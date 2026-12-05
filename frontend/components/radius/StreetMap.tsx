@@ -26,7 +26,13 @@ type Props = {
   /** [west, south, east, north] to show when the search changes. */
   bounds: [number, number, number, number];
   onToggleZip: (zip: string, excluded: boolean) => void;
+  /** Called after every move with the zoom and the visible box (for detailed shapes). */
+  onView: (view: MapView) => void;
+  /** Detailed shape files in use (data-detail, for tests). */
+  detailFiles: number;
 };
+
+export type MapView = { zoom: number; bbox: [number, number, number, number] };
 
 const SOURCES = ["shapes", "points", "rings", "centers"] as const;
 
@@ -106,13 +112,19 @@ function addLayers(map: MapLibreMap, data: Data) {
 }
 
 /** Street map (MapLibre + OpenFreeMap tiles) with the same ZIPs, rings and centers as the SVG map. */
-export default function StreetMap({ data, bounds, onToggleZip }: Props) {
+export default function StreetMap({
+  data,
+  bounds,
+  onToggleZip,
+  onView,
+  detailFiles,
+}: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
-  const latest = useRef({ data, onToggleZip });
+  const latest = useRef({ data, onToggleZip, onView });
   useEffect(() => {
-    latest.current = { data, onToggleZip };
+    latest.current = { data, onToggleZip, onView };
   });
 
   useEffect(() => {
@@ -129,10 +141,19 @@ export default function StreetMap({ data, bounds, onToggleZip }: Props) {
     map.addControl(new NavigationControl({ showCompass: false }), "top-left");
     // Bottom left: the "Street map" switch sits bottom right. Always open (OSM credit rules).
     map.addControl(new AttributionControl({ compact: false }), "bottom-left");
+    const report = () => {
+      const b = map.getBounds();
+      latest.current.onView({
+        zoom: map.getZoom(),
+        bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
+      });
+    };
     map.on("load", () => {
       addLayers(map, latest.current.data);
       setReady(true);
+      report();
     });
+    map.on("moveend", report);
     const toggle = (e: MapLayerMouseEvent) => {
       const f = e.features?.[0]?.properties;
       if (f?.zip) latest.current.onToggleZip(String(f.zip), !f.off);
@@ -173,6 +194,7 @@ export default function StreetMap({ data, bounds, onToggleZip }: Props) {
     <div
       className="street-map"
       data-status={ready ? "ready" : "loading"}
+      data-detail={detailFiles}
       role="region"
       aria-label="Street map of the search area (the results table lists the same ZIP codes)"
     >

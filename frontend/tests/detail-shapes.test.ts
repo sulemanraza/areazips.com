@@ -1,0 +1,60 @@
+/** Detailed ZIP3 shape files: which files a view needs, and their size per view. */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import indexFile from "@/public/data/shapes-detail/index.json";
+import { detailPrefixesInView, type Bbox, type DetailEntry } from "@/lib/data";
+import { topologyToShapes } from "@/lib/topojson";
+import { DETAIL_MAX_KB } from "@/lib/site";
+
+// JSON arrays are typed number[]; the pipeline writes exactly 5 numbers per prefix.
+const index = indexFile.prefixes as unknown as Record<string, DetailEntry>;
+const gzipKb = (prefix: string) =>
+  gzipSync(readFileSync(`public/data/shapes-detail/${prefix}.json`)).length /
+  1024;
+
+// Map views about as large as the street map shows at the detail zoom (10) on a wide screen.
+const VIEWS: Record<string, Bbox> = {
+  boston: [-71.6, 42.1, -70.6, 42.6],
+  houston: [-95.9, 29.5, -94.9, 30.0],
+  nyc: [-74.5, 40.5, -73.5, 41.0],
+  losAngeles: [-118.8, 33.8, -117.8, 34.3],
+  chicago: [-88.2, 41.6, -87.2, 42.1],
+};
+
+describe("detail shape files per view", () => {
+  it("Boston harbor view needs 021", () => {
+    expect(detailPrefixesInView(index, VIEWS.boston, DETAIL_MAX_KB)).toContain(
+      "021",
+    );
+  });
+  it("a whole-country view is too big for detail (null)", () => {
+    expect(
+      detailPrefixesInView(index, [-125, 24, -66, 50], DETAIL_MAX_KB),
+    ).toBeNull();
+  });
+  it.each(Object.entries(VIEWS))(
+    "%s: files in view < 300 KB gzip (measured)",
+    (_, view) => {
+      const prefixes = detailPrefixesInView(index, view, DETAIL_MAX_KB);
+      expect(prefixes).not.toBeNull();
+      const kb = prefixes!.reduce((sum, p) => sum + gzipKb(p), 0);
+      expect(kb).toBeLessThan(300);
+    },
+  );
+  it("index sizes match the real gzip sizes (±10%)", () => {
+    for (const p of ["021", "770", "100", "900"]) {
+      expect(Math.abs(index[p][4] - gzipKb(p))).toBeLessThan(
+        index[p][4] * 0.1 + 0.5,
+      );
+    }
+  });
+  it("a detail file decodes to ZIP shapes with that prefix", () => {
+    const raw = JSON.parse(
+      readFileSync("public/data/shapes-detail/021.json", "utf8"),
+    );
+    const shapes = topologyToShapes(raw);
+    expect(shapes.size).toBeGreaterThan(30);
+    expect([...shapes.keys()].every((z) => z.startsWith("021"))).toBe(true);
+  });
+});

@@ -39,7 +39,7 @@ Steps (each can also run alone):
 | `fetch_hud.py` | HUD-USPS ZIP→county crosswalk, latest quarter → `raw/hud_zip_county.json` |
 | `merge_zips.py` | one record per ZIP → `raw/zips_merged.json` |
 | `write_public.py` | `frontend/public/data/zips/`, `county/`, `states.json`, `zip3.json` |
-| `build_shapes.py` | `frontend/public/data/shapes/{st}.json` (TopoJSON via mapshaper) |
+| `build_shapes.py` | `frontend/public/data/shapes/{st}.json` (simplified 12%, per state) + `shapes-detail/{zip3}.json` (full 1:500k detail, per ZIP3) + `shapes-detail/index.json` (box + gzip KB per file); TopoJSON via mapshaper |
 | `build_pages.py` | `frontend/data/pages/` facts for launch states and cities |
 | `write_sources.py` | `frontend/data/sources.json` |
 | `validate.py` | checks + spot-check table of 20 ZIPs (exit 1 on failure) |

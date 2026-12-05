@@ -42,7 +42,7 @@ SOURCES = {
         "publisher": "U.S. Census Bureau",
         "licence": PUBLIC_DOMAIN,
         "version": "cb_2020_us_zcta520_500k",
-        "used_for": "Map shapes (simplified with mapshaper, split by state)",
+        "used_for": "Map shapes: simplified per state for overview maps, full 1:500k detail per 3-digit ZIP prefix for zoomed-in maps (mapshaper)",
     },
     "zcta_county": {
         "name": "2020 ZCTA to County Relationship File",

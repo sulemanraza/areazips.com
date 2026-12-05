@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   LABEL_BOX_PX,
   pickLabels,
+  ringLabelObstacles,
   type LabelCandidate,
 } from "@/lib/map-labels";
 import type { ZipHit, ZipRecord } from "@/lib/inclusion";
@@ -89,6 +90,33 @@ const hit = (
   miles: 1,
   ringIndex,
   centerIndex,
+});
+
+describe("ring labels block ZIP labels", () => {
+  // Center at (0, 0), ring radius 100 map units, 1 unit per pixel: "10 mi" sits around y = -110.
+  const blocked = ringLabelObstacles([[0, 0]], [{ r: 100, label: "10 mi" }], 1);
+  it("hides a ZIP label under the ring label, keeps one beside it", () => {
+    const kept = pickLabels(
+      [label("02148", 0, -108, 5), label("02149", 80, -108, 1)],
+      1,
+      blocked,
+    ).map((l) => l.zip);
+    expect(kept).toEqual(["02149"]);
+  });
+  it("the box covers the ring label text", () => {
+    const [o] = blocked;
+    expect(o.y).toBeLessThan(-104);
+    expect(o.y).toBeGreaterThan(-116);
+    expect(o.width).toBeGreaterThan(5 * 12 * 0.6);
+  });
+  it("zoomed in, the box shrinks and the label comes back", () => {
+    const small = ringLabelObstacles(
+      [[0, 0]],
+      [{ r: 100, label: "10 mi" }],
+      0.1,
+    );
+    expect(pickLabels([label("02148", 0, -95, 5)], 0.1, small)).toHaveLength(1);
+  });
 });
 
 describe("street map data", () => {

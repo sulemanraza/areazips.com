@@ -3,7 +3,11 @@
 import { memo, useMemo } from "react";
 import type { LatLng } from "@/lib/geo";
 import type { ZipHit, ZipRecord } from "@/lib/inclusion";
-import { pickLabels, type LabelCandidate } from "@/lib/map-labels";
+import {
+  pickLabels,
+  ringLabelObstacles,
+  type LabelCandidate,
+} from "@/lib/map-labels";
 import type { Projection } from "@/lib/map-view";
 import { centerColorClass, hitColorClass } from "@/lib/search-view";
 import type { RingInfo } from "./useZipSearch";
@@ -120,10 +124,15 @@ export const ZipPoints = memo(function ZipPoints({
  */
 export const ZipLabels = memo(function ZipLabels({
   area,
+  points,
+  rings,
   proj,
   scale,
 }: {
   area: readonly ZipHit[];
+  /** Centers and rings: ZIP labels never sit under a ring label ("10 mi"). */
+  points: readonly LatLng[];
+  rings: readonly RingInfo[];
   proj: Projection;
   scale: number;
 }) {
@@ -142,10 +151,16 @@ export const ZipLabels = memo(function ZipLabels({
     [area, proj],
   );
   const show = scale < LABEL_MAX_SCALE;
-  const labels = useMemo(
-    () => (show ? pickLabels(candidates, scale) : []),
-    [show, candidates, scale],
-  );
+  const labels = useMemo(() => {
+    if (!show) return [];
+    const centers = points.map((c) => proj.project([c.lng, c.lat]));
+    const ringBoxes = rings.map((r) => ({
+      r: proj.miles(r.miles),
+      label: r.label,
+    }));
+    const blocked = ringLabelObstacles(centers, ringBoxes, scale);
+    return pickLabels(candidates, scale, blocked);
+  }, [show, candidates, scale, points, rings, proj]);
   if (!show) return null;
   return (
     <g className="lbls">

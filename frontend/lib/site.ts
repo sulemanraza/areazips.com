@@ -105,3 +105,10 @@ export const GOOGLE_ADS_PASTE_LIMIT = 1000;
 /** Street map style (OpenFreeMap, free, no key). Change the look or provider here. */
 export const STREET_MAP_STYLE_URL =
   "https://tiles.openfreemap.org/styles/liberty";
+/**
+ * Detailed ZIP shapes (shapes-detail/{zip3}.json) load on the street map from this
+ * zoom level on, if the files in view add up to at most this much (gzip KB);
+ * a bigger view keeps the light shapes.
+ */
+export const DETAIL_MIN_ZOOM = 10;
+export const DETAIL_MAX_KB = 300;

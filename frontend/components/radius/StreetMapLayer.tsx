@@ -1,8 +1,10 @@
 "use client";
 
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { circleBounds } from "@/lib/geo";
 import { streetMapData } from "@/lib/street-map-data";
+import type { MapView } from "./StreetMap";
+import { useDetailShapes } from "./useDetailShapes";
 import type { ZipSearch } from "./useZipSearch";
 
 // MapLibre is only downloaded the first time this component renders.
@@ -17,18 +19,28 @@ type Props = {
 /** The street map over the SVG map: data from the search, MapLibre loaded on demand. */
 export function StreetMapLayer({ search, excluded, onToggleZip }: Props) {
   const { area, po, shapes, colors, points, rings } = search;
+  const [view, setView] = useState<MapView | null>(null);
+  const detail = useDetailShapes(view);
+  // Zoomed in: detailed shapes where loaded, light shapes for the rest.
+  const shapesInUse = useMemo(
+    () =>
+      detail.shapes?.size
+        ? new Map([...(shapes ?? []), ...detail.shapes])
+        : shapes,
+    [shapes, detail.shapes],
+  );
   const data = useMemo(
     () =>
       streetMapData({
         area,
         po,
-        shapes,
+        shapes: shapesInUse,
         excluded,
         colors,
         points,
         ringsMiles: rings.map((r) => r.miles),
       }),
-    [area, po, shapes, excluded, colors, points, rings],
+    [area, po, shapesInUse, excluded, colors, points, rings],
   );
   const bounds = useMemo((): [number, number, number, number] => {
     const outer = rings[rings.length - 1]?.miles ?? 1;
@@ -50,7 +62,13 @@ export function StreetMapLayer({ search, excluded, onToggleZip }: Props) {
         </div>
       }
     >
-      <StreetMap data={data} bounds={bounds} onToggleZip={onToggleZip} />
+      <StreetMap
+        data={data}
+        bounds={bounds}
+        onToggleZip={onToggleZip}
+        onView={setView}
+        detailFiles={detail.files}
+      />
     </Suspense>
   );
 }

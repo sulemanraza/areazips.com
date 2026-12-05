@@ -23,9 +23,10 @@
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--surface-raised) 86%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    /* Solid, so page content (tables, map buttons) never shows through while
+       scrolling. A blur is not used: the CSS minifier kept only the
+       -webkit- prefix, which Chrome ignores. */
+    background: var(--surface-raised);
     border-bottom: 1px solid var(--line);
   }
   .hdr-row {

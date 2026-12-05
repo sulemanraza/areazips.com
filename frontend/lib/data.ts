@@ -112,6 +112,49 @@ export function loadStateShapes(code: string): Promise<Map<string, Polygon[]>> {
   return loadDecoded(`shapes/${code}.json`, topologyToShapes);
 }
 
+/** [west, south, east, north] in degrees. */
+export type Bbox = [number, number, number, number];
+
+/** One detailed shape file: [west, south, east, north, gzip KB]. */
+export type DetailEntry = [number, number, number, number, number];
+
+/** ZIP3 prefix -> box and size of its detailed shape file (shapes-detail/index.json). */
+export function loadDetailIndex(): Promise<Record<string, DetailEntry>> {
+  return loadDecoded(
+    "shapes-detail/index.json",
+    (raw: { prefixes: Record<string, DetailEntry> }) => raw.prefixes,
+  );
+}
+
+/** Full-detail 2020 ZCTA shapes of one 3-digit ZIP prefix: ZIP -> polygons. */
+export function loadDetailShapes(
+  prefix: string,
+): Promise<Map<string, Polygon[]>> {
+  return loadDecoded(`shapes-detail/${prefix}.json`, topologyToShapes);
+}
+
+/**
+ * ZIP3 prefixes whose detail file overlaps the view box, or null when they add
+ * up to more than `maxKb` (gzip) – then the view is too big for detail.
+ */
+export function detailPrefixesInView(
+  index: Readonly<Record<string, DetailEntry>>,
+  view: Bbox,
+  maxKb: number,
+): string[] | null {
+  const hits = Object.keys(index).filter((p) => boundsOverlap(index[p], view));
+  const kb = hits.reduce((sum, p) => sum + index[p][4], 0);
+  return kb > maxKb ? null : hits.sort();
+}
+
+/** Detailed shapes of several prefixes, merged into one ZIP -> polygons map. */
+export async function loadDetailForPrefixes(
+  prefixes: readonly string[],
+): Promise<Map<string, Polygon[]>> {
+  const maps = await Promise.all(prefixes.map(loadDetailShapes));
+  return new Map(maps.flatMap((m) => [...m]));
+}
+
 /** ZIP lists of several states, as one list. */
 export async function loadZipsForStates(
   codes: readonly string[],

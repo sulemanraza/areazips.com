@@ -29,6 +29,8 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 | `public/data/zips/{st}.json` ×51 | all ZIPs of a state | total 3.3 MB / 1.25 MB; TX 209 / 72 KB |
 | `public/data/county/{st}.json` ×51 | HUD address shares + Census land shares per ZIP | total 2.0 MB / 0.46 MB; TX 129 / 31 KB |
 | `public/data/shapes/{st}.json` ×51 | TopoJSON ZCTA shapes, property `z` = ZIP | total 9.6 MB / 3.2 MB; TX 655 / 214 KB |
+| `public/data/shapes-detail/{zip3}.json` ×891 | full-detail ZCTA shapes (no simplification of the 1:500k source), one file per 3-digit prefix, property `z` | total 49.8 MB / 19.9 MB gzip; median 19 KB gzip, largest 997 (AK) 150 KB; 021 Boston 13 KB, 770 Houston 28 KB |
+| `public/data/shapes-detail/index.json` | prefix → `[west, south, east, north, gzip KB]` | 36 KB / 14 KB gzip |
 | `public/data/states.json` | code, name, counts, bbox [W,S,E,N] | 5.5 / 2.1 KB |
 | `public/data/zip3.json` | 3-digit prefix → state codes (which chunk to load) | 11.9 / 1.8 KB |
 | `data/pages/{st}.json`, `{st}-{city}.json` ×20 | facts for launch states/cities | 497 KB total (build only) |
@@ -47,6 +49,8 @@ Note: `zips/` and `county/` files each have their **own** county index – never
 - City (place): GeoNames place name (all 40,977 had one; HUD city is a fallback only).
 - ZIP location: Census 2020 ZCTA internal point for area ZIPs, GeoNames point for PO Box / unique ZIPs (`merge_zips.pick_point`).
 - Shapes: whole country simplified once (`-simplify 12% keep-shapes`, mapshaper repaired 847 intersections) so borders stay shared, then split by state; quantization 1e5.
+- **Detail level (2026-12-05, SR):** second mapshaper run on the same file without `-simplify` (`DETAIL_SIMPLIFY_PERCENT = "100%"`), split by `z.slice(0,3)`, quantization 1e6 per file (~0.1 m). Neighbors share exact source points, also across files (no gaps). Used by the street map from zoom 10 and later by the ZIP map page. Per view (≈1°×0.5°, zoom 10): Boston 10 files 76 KB, Houston 5 / 133 KB, NYC 31 / 253 KB, LA 22 / 232 KB, Chicago 11 / 142 KB, Dallas 8 / 204 KB, Atlanta 5 / 177 KB gzip. The browser loads only files in view and skips detail when they add up to > 300 KB (`DETAIL_MAX_KB`).
+- **Limit of the source:** the 1:500k cartographic file is already generalized by the Census (clipped to the shoreline). Full-resolution TIGER/Line ZCTAs (`tl_2020_us_zcta520.zip`, 528 MB) follow every road but are **not** clipped to water (shapes cover harbors and lakes). Not used – would need SR approval (big download, water clipping step).
 - City page membership (`build_pages.city_members`): GeoNames place name = city name in that state; **New York City** = ZIPs whose primary county is one of the five borough counties (`match.counties` in `frontend/data/launch.json`), with a `county_groups` list for the page's borough filter: Manhattan 146, Brooklyn 47, Queens 79, Bronx 25, Staten Island 14 = 311 ZIPs (211 area + 100 PO Box/unique).
 - City center = GeoNames cities15000 point (`center` in each city page file) + `nearest_zip_to_center` (nearest area ZIP, for checking). A city with only PO Box ZIPs gets `null` (PO points are unreliable) and `build_pages.py` prints a WARNING.
 
@@ -78,4 +82,4 @@ Note: `zips/` and `county/` files each have their **own** county index – never
 ## How to change common things
 - Refresh data (new HUD quarter / ACS year): set `ACS_YEAR` in `config.py`, run `run_all.py` (HUD may need US VPN), check `validate.py`, rebuild the site.
 - Add a launch city: add a row to `frontend/data/launch.json` (one place for site + pipeline), then `build_pages.py`.
-- Change map detail: `SIMPLIFY_PERCENT` / `TOPO_QUANTIZATION` in `config.py`, then `build_shapes.py`.
+- Change map detail: `SIMPLIFY_PERCENT` / `TOPO_QUANTIZATION` (overview) and `DETAIL_SIMPLIFY_PERCENT` / `DETAIL_QUANTIZATION` (detail) in `config.py`, then `build_shapes.py` (writes both levels + index; validate.py checks every area ZIP is in both).

@@ -10,7 +10,7 @@ Legend: **[T]** title · **[D]** meta description · **[S]** schema
 - [D] Find every ZIP code within a radius of any ZIP or city. Free map, up to 10 centers, 3 inclusion modes, and export to Excel, CSV, KML or Google Ads.
 - [S] WebApplication, FAQPage, (layout: WebSite, Organization)
 - H1: Every ZIP code inside any radius, mapped in one click.
-- Sections: hero (badge, lead, 4 checks) → **tool** (panel | totals | SVG map | results) → data note → ad → features (6) → comparison (verify or remove) → near me (5–50 mi buttons) → use cases (5) → tool links (8) + 15 city pills → ad → FAQ (8) → CTA.
+- Sections: hero (badge, lead, 4 checks) → **tool** (panel | totals | SVG map | results) → data note → ad → features (6) → comparison removed (no competitor claims) → near me (5–50 mi buttons) → use cases (5) → tool links (8) + 15 city pills → ad → FAQ (8) → CTA.
 - Tool: centers (ZIP, "City, ST", My location, map click) up to 10; rings 1–3 with slider + number, ordered; miles/km; modes center / any part / entire (polygon test with boundary chunks); state filter; tabs Area / PO Box & unique; include/exclude per ZIP (map + table); paste list → nearest center; totals (ZIPs, cities, counties, states, population sum labelled); exports Excel (ZIP as text), CSV, copy comma, copy lines, Copy for Ads (no PO Box; check Google Ads + Meta formats first), KML, GeoJSON, PNG (brand + credits), share link (URL state), embed snippet ("Map by AreaZips" link).
 - Map: SVG default; "Street map" loads MapLibre + OpenFreeMap on click; zoom +/−/fit, drag, wheel, **pinch on touch**, Esc reset, tooltip, legend, move-center mode.
 

@@ -210,7 +210,13 @@ export function ZipMap({ ref, ...p }: Props) {
           proj={proj}
           scale={map.scale}
         />
-        <ZipLabels area={area} proj={proj} scale={map.scale} />
+        <ZipLabels
+          area={area}
+          points={points}
+          rings={rings}
+          proj={proj}
+          scale={map.scale}
+        />
       </svg>
       {street ? (
         <StreetMapLayer

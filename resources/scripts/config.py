@@ -88,6 +88,10 @@ SHARE_DECIMALS = 4  # HUD / land shares, 0..1
 # Map shapes: keep this share of vertices (mapshaper -simplify), then quantize.
 SIMPLIFY_PERCENT = "12%"
 TOPO_QUANTIZATION = 100000
+# Detailed shapes (zoomed-in street map, ZIP map page): every vertex of the 1:500k source
+# ("100%" = no simplification), split by ZIP3 so one view loads only a few small files.
+DETAIL_SIMPLIFY_PERCENT = "100%"
+DETAIL_QUANTIZATION = 1000000
 
 SQ_METERS_PER_SQ_MILE = 2_589_988.110336
 

@@ -28,7 +28,7 @@
       "publisher": "U.S. Census Bureau",
       "licence": "Public domain (U.S. Government work)",
       "version": "cb_2020_us_zcta520_500k",
-      "used_for": "Map shapes (simplified with mapshaper, split by state)",
+      "used_for": "Map shapes: simplified per state for overview maps, full 1:500k detail per 3-digit ZIP prefix for zoomed-in maps (mapshaper)",
       "url": "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_zcta520_500k.zip",
       "downloaded_at": "2026-12-05"
     },

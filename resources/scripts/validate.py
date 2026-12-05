@@ -1,6 +1,7 @@
 """Check the output (DATA.md rules) and print a spot-check table of 20 random ZIPs.
 
 Checks: ZIPs are 5-digit strings, ACS counts/dollars are whole numbers, every area ZIP has a shape, every ZIP has a state,
+every area ZIP also has a detailed shape,
 HUD shares per ZIP sum to ~100%, file count is far below Cloudflare's 20,000 limit.
 Spot-check: 20 ZIPs from different states, incl. 2 with a leading zero and 2 split ZIPs.
 Exit code 1 if a check fails.
@@ -16,10 +17,12 @@ from load_sources import load_county_names, load_gazetteer, load_geonames
 SAMPLE_SEED = 20261205  # fixed, so the spot-check list is repeatable
 
 
-def shape_zips() -> set[str]:
-    """All ZIPs that have a shape in public/data/shapes/."""
+def shape_zips(folder: str = "shapes") -> set[str]:
+    """All ZIPs that have a shape in public/data/{folder}/ (state overview or ZIP3 detail)."""
     zips = set()
-    for path in (PUBLIC_DATA / "shapes").glob("*.json"):
+    for path in (PUBLIC_DATA / folder).glob("[0-9a-z][0-9a-z]*.json"):
+        if path.stem == "index":
+            continue
         topo = read_json(path)
         for layer in topo["objects"].values():
             zips.update(g["properties"]["z"] for g in layer["geometries"])
@@ -46,9 +49,10 @@ def run_checks(records: list) -> list[str]:
         errors.append(f"{len(bad)} ZIPs have non-integer ACS counts/dollars - re-run fetch_acs.py")
     if bad := [r["zip"] for r in records if not r["state"]]:
         errors.append(f"{len(bad)} ZIPs have no state")
-    missing = {r["zip"] for r in records if r["type"] == "area"} - shape_zips()
-    if missing:
-        errors.append(f"{len(missing)} area ZIPs have no shape, e.g. {sorted(missing)[:5]}")
+    area = {r["zip"] for r in records if r["type"] == "area"}
+    for folder in ("shapes", "shapes-detail"):
+        if missing := area - shape_zips(folder):
+            errors.append(f"{len(missing)} area ZIPs have no shape in {folder}/, e.g. {sorted(missing)[:5]}")
     off = [r["zip"] for r in records if r["hud"] and abs(sum(t for _, t, _ in r["hud"]) - 1) > SHARE_TOLERANCE]
     if off:
         errors.append(f"{len(off)} ZIPs have HUD shares not summing to 100%")
