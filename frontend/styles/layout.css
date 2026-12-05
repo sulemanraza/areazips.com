@@ -28,6 +28,11 @@
        -webkit- prefix, which Chrome ignores. */
     background: var(--surface-raised);
     border-bottom: 1px solid var(--line);
+    transition: transform 200ms ease;
+  }
+  /* Smart header (SmartHeader.tsx): slid up out of view, still focusable. */
+  .hdr[data-hidden] {
+    transform: translateY(-100%);
   }
   .hdr-row {
     display: flex;
@@ -224,5 +229,37 @@
     .ftr-grid {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+
+  /* Back to top (BackToTop.tsx): hidden = invisible but measurable. */
+  .to-top {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 150ms ease,
+      visibility 150ms;
+  }
+  .to-top[data-shown] {
+    opacity: 1;
+    visibility: visible;
+  }
+  .to-top:hover {
+    border-color: var(--brand);
+    color: var(--brand);
   }
 }

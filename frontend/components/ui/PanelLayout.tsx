@@ -29,6 +29,25 @@ type Props = {
 
 const SIDES: PanelSide[] = ["left", "right"];
 
+/** Panel animation (250 ms, split-layout.css) plus the map's refit. */
+const HOLD_SCROLL_MS = 600;
+let holdTimer = 0;
+
+/**
+ * Opening or closing a panel must never move the page. The browser's scroll
+ * anchoring would shift it while the grid animates (the section changes
+ * height), so it is off until the layout has settled.
+ */
+function holdScroll() {
+  const root = document.documentElement;
+  root.dataset.holdScroll = "";
+  window.clearTimeout(holdTimer);
+  holdTimer = window.setTimeout(
+    () => delete root.dataset.holdScroll,
+    HOLD_SCROLL_MS,
+  );
+}
+
 /**
  * Three-area tool layout (left panel | map | right panel) whose side panels can
  * be closed on wide screens (≥1024 px) to give the map more room. "Hide" tabs
@@ -54,11 +73,14 @@ export function PanelLayout({ sectionRef, ...p }: Props) {
     const side = moved.current;
     if (!side) return;
     moved.current = null;
-    (open[side] ? hideRefs : showRefs).current[side]?.focus();
+    (open[side] ? hideRefs : showRefs).current[side]?.focus({
+      preventScroll: true,
+    });
   }, [open]);
 
   const click = (side: PanelSide) => {
     moved.current = side;
+    holdScroll();
     toggle(side);
   };
   const bodyId = (side: PanelSide) => `${p.id}-${side}`;
@@ -96,6 +118,7 @@ export function PanelLayout({ sectionRef, ...p }: Props) {
       ref={sectionRef}
       id={p.id}
       className={`split ${p.className ?? ""}`}
+      data-tool=""
       data-left={open.left ? "open" : "closed"}
       data-right={open.right ? "open" : "closed"}
       aria-labelledby={p.labelledBy}

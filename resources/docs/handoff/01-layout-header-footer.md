@@ -14,7 +14,8 @@ The frame of every page, ported from `resources/previews/`: skip link, sticky he
 |---|---|
 | `frontend/app/layout.tsx` | `<html lang="en">`, fonts, theme script, WebSite + Organization JSON-LD, SkipLink/Header/main/Footer |
 | `components/layout/SkipLink.tsx` | "Skip to content" → `#main` |
-| `components/layout/Header.tsx` | server component: Logo + MainNav + buttons + ThemeToggle |
+| `components/layout/Header.tsx` | server component: Logo + MainNav + buttons + ThemeToggle, inside `SmartHeader` |
+| `components/layout/SmartHeader.tsx`, `BackToTop.tsx`, `onScrollFrame.ts`, `lib/scroll-ui.ts` | smart header + back-to-top button; rules are pure functions in `lib/scroll-ui.ts` (tests `scroll-ui.test.ts`) |
 | `components/layout/MainNav.tsx` | client: nav links with `aria-current`, mobile menu (≤1060px), Esc closes and returns focus |
 | `components/layout/ThemeToggle.tsx` | client: switches `data-theme`, saves `az-theme` |
 | `components/layout/Logo.tsx` | `LogoMark` (A variant 1) + wordmark "AreaZips" |
@@ -46,7 +47,11 @@ Footer "Directory" column = hub + launch states from `lib/locations.ts` (list in
 - Footer adds the line "Map shapes are Census ZCTAs, not official USPS delivery areas. Distances are straight-line." (CLAUDE.md §6).
 - The menu button uses `.icon-btn.menu-btn` selectors, because `.icon-btn` (later file) would otherwise show it on desktop.
 
+- **Smart header (SR 2026-12-05):** still `position: sticky`, but slides up (`data-hidden`, transform, 200 ms, none with reduced motion) when scrolling down and comes back when scrolling up (8px slack). It never appears while a tool box (`[data-tool]`) is on screen and never sits over one; focus inside the header (Tab, open menu) always shows it.
+- **Back to top (SR 2026-12-05):** round 44px button bottom-right on every page (in `app/layout.tsx`), shown after ~0.9 screen of scrolling, hidden (visibility, so out of the tab order) while it would overlap a `[data-tool]` box (map buttons, street map switch, exports, table). Smooth scroll, instant with reduced motion.
+
 ## Tests and checks
+- `chrome.mjs` (Playwright, 41/41): panels keep scrollY (±2px, 1280 + 1100, click and keyboard); header never over the tool (scroll down/up through the page, inside the tool, panels open/close), returns on scroll up away from the tool, focus shows it; back-to-top shown far down, never over the tool, scrolls to 0; 1280 + 390, light + dark; reduced motion.
 - `tests/nav.test.ts` (aria-current), `tests/json-ld.test.ts` (escaping, breadcrumbs, FAQ).
 - Playwright: menu visible only ≤1060px, opens, `aria-expanded`, Esc closes; skip link first tab stop; no overflow 320–1440; light + dark.
 - Lighthouse Accessibility 100 (home, city, about).

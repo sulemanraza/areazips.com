@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { MainNav } from "./MainNav";
+import { SmartHeader } from "./SmartHeader";
 import { ThemeToggle } from "./ThemeToggle";
 
-/** Sticky site header: logo, main nav, tool buttons, menu and theme toggle. */
+/** Site header (scrolls away, returns on scroll up; see SmartHeader): logo, main nav, tool buttons, menu and theme toggle. */
 export function Header() {
   return (
-    <header className="hdr">
+    <SmartHeader>
       <div className="wrap hdr-row">
         <Logo />
         <MainNav
@@ -23,6 +24,6 @@ export function Header() {
         />
         <ThemeToggle />
       </div>
-    </header>
+    </SmartHeader>
   );
 }

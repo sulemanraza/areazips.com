@@ -189,3 +189,10 @@
     }
   }
 }
+
+/* Opening / closing a panel never moves the page (see holdScroll in PanelLayout). */
+@layer components {
+  :root[data-hold-scroll] {
+    overflow-anchor: none;
+  }
+}
