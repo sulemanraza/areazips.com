@@ -67,7 +67,8 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 - 2 area ZIPs have no ACS row (11717, 11798) → population null. 597 ZCTAs have population 0 (real ACS value). Income null for 3,221 and median age null for 953 area ZIPs (ACS does not publish them for small areas).
 - 1,625 PO Box / unique and 69 area ZIPs are not in the current HUD file (likely retired or special ZIPs): no HUD split; county comes from GeoNames.
 - 49 HUD ZIPs have no GeoNames/ZCTA location → not included. 509 GeoNames military APO/FPO ZIPs, Puerto Rico and other territories (149 ZCTAs) are left out at launch.
-- **Chicago center**: the GeoNames point (41.85003, −87.65005) is in Pilsen, ~3 mi south-west of the Loop; nearest area ZIP 60608, 1.1 mi. SR to confirm or give another point. Other 14 centers are downtown (nearest area ZIP ≤ 0.84 mi: 10007, 75270, 30334, 90013, 32801, 33101, 37219, 89101, 77002, 85003, 98164, 92132, 78701, 78205).
+- **Chicago center = manual override** State & Madison (41.8819, −87.6278) via `CITY_CENTER_OVERRIDES` in `config.py` (GeoNames point was in Pilsen); listed in `sources.json` → `rules.city_center_overrides` with type "manual override" and reason. Nearest area ZIP now 60602 (0.1 mi). Other 14 centers are downtown (nearest area ZIP ≤ 0.84 mi: 10007, 75270, 30334, 90013, 32801, 33101, 37219, 89101, 77002, 85003, 98164, 92132, 78701, 78205).
+- Step 4: "downtown ZIP" answers = nearest area ZIP with population > 0 (not building/government ZIPs like 30334, 92132, 98164, 75270) – see HANDOFF.md.
 - NYC primary county comes from HUD (largest address share); a ZIP split across a borough line counts in one borough only.
 - Shapes for big states are 130–214 KB gzipped; if Step 4 needs lighter maps, lower `SIMPLIFY_PERCENT`.
 - `frontend/data/` is excluded from Prettier (generated).

@@ -102,6 +102,15 @@ CITY_COUNTY_RULES = {
         "36085": "Staten Island (Richmond County)",
     },
 }
+# City centers set by hand when the GeoNames point is not downtown (listed in sources.json).
+CITY_CENTER_OVERRIDES = {
+    "chicago": {
+        "lat": 41.8819,
+        "lng": -87.6278,
+        "reason": "GeoNames point is in Pilsen, ~3 mi from the Loop; State & Madison is "
+        "Chicago's street-numbering zero point downtown (SR decision 2026-12-05).",
+    },
+}
 PLACE_NAME_RULE = "ZIPs whose GeoNames place name equals the city name, in the same state"
 COUNTY_RULE = "ZIPs whose primary county (largest HUD address share) is one of the listed counties"
 

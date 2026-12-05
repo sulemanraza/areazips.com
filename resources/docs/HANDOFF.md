@@ -65,4 +65,8 @@
 
 ## Step notes
 - **2026-12-05 Step 0 done.** Repo root is the git repo (`main`, origin GitHub). Static export works (35 pages), Lighthouse mobile 99–100 / A11y 100 / BP 100 / CLS 0 (SEO low only because `noindex` is on until launch). Windows-only Next.js 16.5 export bug worked around by `frontend/scripts/fix-export-paths.mjs`. **Next:** Step 1 data pipeline (needs Census + HUD keys).
-- **2026-12-05 Step 1 done.** 40,977 ZIPs (33,642 area + 7,335 PO Box/unique) for 50 states + DC; ACS 2020–2024, HUD 2026 Q2; 156 files in `public/data`; validation passes. SR decisions applied: Census points for area ZIPs, New York City = 5 boroughs, city centers from GeoNames cities15000, CT note, data limits. Open: Chicago center point (Pilsen, not the Loop). **Next:** Step 2 radius tool.
+- **2026-12-05 Step 1 done.** 40,977 ZIPs (33,642 area + 7,335 PO Box/unique) for 50 states + DC; ACS 2020–2024, HUD 2026 Q2; 156 files in `public/data`; validation passes. SR decisions applied: Census points for area ZIPs, New York City = 5 boroughs, city centers from GeoNames cities15000, CT note, data limits. Chicago center = manual override State & Madison (41.8819, −87.6278), marked in `sources.json`. **Next:** Step 2 radius tool.
+
+## Notes for Step 4 (not built yet)
+- **"Downtown ZIP" FAQ and similar answers:** use the nearest **area ZIP with population > 0** to the city center – not tiny building/government ZIPs (e.g. 30334, 92132, 98164, 75270). `nearest_zip_to_center` in `frontend/data/pages/*.json` is only a check value; compute the answer with this rule (SR decision 2026-12-05).
+

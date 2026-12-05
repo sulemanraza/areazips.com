@@ -9,6 +9,7 @@ from datetime import date
 from common import read_json, write_json
 from config import (
     BUILD_DATA,
+    CITY_CENTER_OVERRIDES,
     CITY_COUNTY_RULES,
     COUNTY_RULE,
     DATA_LIMITS,
@@ -102,7 +103,10 @@ def rules() -> dict:
             slug: {"rule": COUNTY_RULE, "counties": counties}
             for slug, counties in CITY_COUNTY_RULES.items()
         },
-        "city_center": "GeoNames cities15000 point of the city",
+        "city_center": "GeoNames cities15000 point of the city, unless listed as a manual override",
+        "city_center_overrides": {
+            slug: {**point, "type": "manual override"} for slug, point in CITY_CENTER_OVERRIDES.items()
+        },
     }
 
 

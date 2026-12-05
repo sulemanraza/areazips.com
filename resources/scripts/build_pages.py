@@ -11,6 +11,7 @@ from collections import Counter
 from common import miles_between, read_json, write_json
 from config import (
     BUILD_DATA,
+    CITY_CENTER_OVERRIDES,
     CITY_COUNTY_RULES,
     COUNTY_RULE,
     LAUNCH_CITIES,
@@ -91,12 +92,19 @@ def nearest_zip(center: dict, records: list) -> dict:
     return {"zip": best["zip"], "type": best["type"], "place": best["city"], "miles": round(miles, 2)}
 
 
+def city_center(code: str, slug: str, name: str, centers: dict) -> dict | None:
+    """Manual override if set (CITY_CENTER_OVERRIDES), else the GeoNames cities15000 point."""
+    if override := CITY_CENTER_OVERRIDES.get(slug):
+        return {"lat": override["lat"], "lng": override["lng"], "source": "manual override"}
+    geo = centers.get((code.upper(), name))
+    return {"lat": geo["lat"], "lng": geo["lng"], "source": f"GeoNames {geo['geonameid']}"} if geo else None
+
+
 def city_page(city: tuple, records: list, names: dict, centers: dict) -> dict:
     """Facts for /zip-codes/{st}/{city}/; noindex when there are too few ZIPs."""
     code, slug, name = city
     members, rule, boroughs = city_members(slug, name, records)
-    geo = centers.get((code.upper(), name))
-    center = {"lat": geo["lat"], "lng": geo["lng"], "source": f"GeoNames {geo['geonameid']}"} if geo else None
+    center = city_center(code, slug, name, centers)
     return {
         "state": code,
         "slug": slug,

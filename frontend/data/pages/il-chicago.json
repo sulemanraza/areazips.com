@@ -5,15 +5,15 @@
   "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
   "boroughs": null,
   "center": {
-    "lat": 41.85003,
-    "lng": -87.65005,
-    "source": "GeoNames 4887398"
+    "lat": 41.8819,
+    "lng": -87.6278,
+    "source": "manual override"
   },
   "nearest_zip_to_center": {
-    "zip": "60608",
+    "zip": "60602",
     "type": "area",
     "place": "Chicago",
-    "miles": 1.08
+    "miles": 0.1
   },
   "noindex": false,
   "zips": 84,

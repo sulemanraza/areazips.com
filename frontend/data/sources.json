@@ -112,7 +112,15 @@
         }
       }
     },
-    "city_center": "GeoNames cities15000 point of the city"
+    "city_center": "GeoNames cities15000 point of the city, unless listed as a manual override",
+    "city_center_overrides": {
+      "chicago": {
+        "lat": 41.8819,
+        "lng": -87.6278,
+        "reason": "GeoNames point is in Pilsen, ~3 mi from the Loop; State & Madison is Chicago's street-numbering zero point downtown (SR decision 2026-12-05).",
+        "type": "manual override"
+      }
+    }
   },
   "limits": [
     "Map shapes are Census ZCTAs (2020), not official USPS delivery areas.",
