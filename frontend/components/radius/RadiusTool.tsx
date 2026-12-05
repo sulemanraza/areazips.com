@@ -31,7 +31,8 @@ import { ToolPanel } from "./ToolPanel";
 import { ToolResults } from "./ToolResults";
 import { useExports } from "./useExports";
 import { useZipSearch } from "./useZipSearch";
-import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
+import type { ZipMapHandle } from "@/components/map/ZipMap";
+import { RadiusMap } from "./RadiusMap";
 
 type Props = {
   /** e.g. "ACS 5-year 2020–2024". */
@@ -216,7 +217,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
       }
       top={<ResultTotals totals={totals} acsLabel={acsLabel} />}
       center={(layoutKey) => (
-        <ZipMap
+        <RadiusMap
           ref={mapRef}
           search={search}
           excluded={s.excluded}

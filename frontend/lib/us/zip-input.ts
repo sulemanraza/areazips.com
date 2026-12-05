@@ -16,6 +16,9 @@ export const ZIP_MESSAGES = {
     `ZIP ${zip} was not found. The closest ZIP code number we have is ${near}.`,
   textNotFound: "Not found. Try a ZIP code or a city like “Houston, TX”.",
   needState: (city: string) => `Add the state, e.g. “${city}, TX”.`,
+  mapNotFound:
+    "Not found. Try a ZIP code, a city like “Pasadena, TX” or a county like “Fort Bend County”.",
+  mapNoPoint: "Type a ZIP code, a city or a county.",
 } as const;
 
 /** Longest text we read from a center field (ZIP+4 fits; long junk is cut). */

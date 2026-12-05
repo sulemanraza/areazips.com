@@ -60,16 +60,21 @@ export function useMapView(
     setView(v);
   }, []);
 
+  // Where a running animation ends: quick zoom clicks add up from there.
+  const goal = useRef<ViewBox | null>(null);
   const animateTo = useCallback(
     (target: ViewBox) => {
       cancelAnimationFrame(anim.current);
+      goal.current = null;
       if (prefersReducedMotion()) return apply(target);
+      goal.current = target;
       const from = viewRef.current;
       const t0 = performance.now();
       const step = (now: number) => {
         const t = Math.min(1, (now - t0) / ZOOM_ANIMATION_MS);
         apply(lerpView(from, target, 1 - (1 - t) ** 3));
         if (t < 1) anim.current = requestAnimationFrame(step);
+        else goal.current = null;
       };
       anim.current = requestAnimationFrame(step);
     },
@@ -104,7 +109,8 @@ export function useMapView(
   );
 
   const zoomBy = useCallback(
-    (factor: number) => animateTo(zoomView(viewRef.current, factor)),
+    (factor: number) =>
+      animateTo(zoomView(goal.current ?? viewRef.current, factor)),
     [animateTo],
   );
 
@@ -133,6 +139,7 @@ export function useMapView(
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       cancelAnimationFrame(anim.current);
+      goal.current = null;
       const p = toSvg(e.clientX, e.clientY);
       apply(
         zoomView(
@@ -149,6 +156,7 @@ export function useMapView(
 
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     cancelAnimationFrame(anim.current);
+    goal.current = null;
     e.currentTarget.setPointerCapture(e.pointerId);
     const g = gesture.current;
     const pt = { x: e.clientX, y: e.clientY };
@@ -229,6 +237,7 @@ export function useMapView(
     /** Show a view at once (no animation), e.g. the other map's camera. */
     jump: (v: ViewBox) => {
       cancelAnimationFrame(anim.current);
+      goal.current = null;
       apply(v);
     },
     handlers: {

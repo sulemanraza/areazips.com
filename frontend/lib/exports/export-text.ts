@@ -36,17 +36,25 @@ function csvField(value: string | number): string {
  * Note: Excel may still drop leading zeros when it opens a CSV – the .xlsx keeps them.
  */
 export function toCsv(rows: readonly ExportRow[], unit: Unit): string {
-  const lines = [exportHeader(unit), ...rows.map(exportCells)];
+  return cellsToCsv(exportHeader(unit), rows.map(exportCells));
+}
+
+/** CSV of any table: header row + cell rows (same quoting, BOM and formula guard). */
+export function cellsToCsv(
+  header: readonly string[],
+  rows: readonly (readonly (string | number)[])[],
+): string {
+  const lines = [header, ...rows];
   return `﻿${lines.map((l) => l.map(csvField).join(",")).join("\r\n")}\r\n`;
 }
 
 /** "77002, 77003, 77004" */
-export function commaList(rows: readonly ExportRow[]): string {
+export function commaList(rows: readonly { zip: string }[]): string {
   return rows.map((r) => r.zip).join(", ");
 }
 
 /** One ZIP per line. */
-export function lineList(rows: readonly ExportRow[]): string {
+export function lineList(rows: readonly { zip: string }[]): string {
   return rows.map((r) => r.zip).join("\n");
 }
 

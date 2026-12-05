@@ -4,7 +4,7 @@
  */
 
 /** Endings that only say what kind of county it is (longest first). */
-const COUNTY_SUFFIXES = [
+export const COUNTY_SUFFIXES = [
   " City and Borough",
   " Planning Region",
   " Census Area",

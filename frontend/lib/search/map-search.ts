@@ -1,0 +1,175 @@
+/**
+ * What the ZIP code map's search box finds: one ZIP, or a group of ZIPs (a city
+ * or a county) in one state. Names without a state ("Pasadena") are looked up in
+ * the small name index (names/{letter}.json); the state on screen wins, else the
+ * state where most people live under that name. Field rules: lib/us/zip-input.ts.
+ */
+
+import {
+  DATA_ERROR,
+  loadNameIndex,
+  loadStateZips,
+  loadStates,
+  lookupZip,
+} from "@/lib/data/loaders";
+import { COUNTY_SUFFIXES, splitCountyName } from "@/lib/us/county-name";
+import {
+  closestZipNumber,
+  normalizeName,
+  parseQuery,
+  splitTrailingState,
+  ZIP_MESSAGES,
+} from "@/lib/us/zip-input";
+import { stateCodeFor } from "./centers";
+import type { ZipRecord } from "./inclusion";
+
+export type ZipGroup = {
+  kind: "city" | "county";
+  /** "Pasadena, TX" or "Harris County, TX". */
+  name: string;
+  /** Lowercase state code. */
+  state: string;
+  zips: ZipRecord[];
+  /** Other states with the same name, most people first. */
+  others: string[];
+};
+
+export type MapSearchResult =
+  | { kind: "zip"; record: ZipRecord }
+  | { kind: "group"; group: ZipGroup }
+  | { kind: "error"; message: string };
+
+/**
+ * "Fort Bend County" / "harris county" → "fort bend" / "harris"; also tells
+ * whether a county type was typed (any letter case).
+ */
+export function countyQuery(text: string): { key: string; typed: boolean } {
+  const t = text.trim();
+  const lower = t.toLowerCase();
+  const suffix = COUNTY_SUFFIXES.find(
+    (s) => lower.endsWith(s.toLowerCase()) && t.length > s.length,
+  );
+  const name = suffix ? t.slice(0, -suffix.length) : t;
+  return { key: normalizeName(name), typed: !!suffix };
+}
+
+/** ZIPs of a state whose place name, or primary county, is `key` (normalized). */
+export function matchInState(
+  zips: readonly ZipRecord[],
+  key: string,
+  kind: ZipGroup["kind"],
+): ZipRecord[] {
+  return zips.filter((z) =>
+    kind === "city"
+      ? normalizeName(z.city) === key
+      : normalizeName(splitCountyName(z.county)[0]) === key,
+  );
+}
+
+function groupName(kind: ZipGroup["kind"], zips: ZipRecord[]): string {
+  const z = zips[0];
+  return `${kind === "city" ? z.city : z.county}, ${z.state}`;
+}
+
+/** The group in one state: the city first (unless "County" was typed), then the county. */
+async function findInState(
+  code: string,
+  text: string,
+  others: string[] = [],
+): Promise<ZipGroup | null> {
+  const { key, typed } = countyQuery(text);
+  const zips = await loadStateZips(code);
+  const kinds: ZipGroup["kind"][] = typed ? ["county"] : ["city", "county"];
+  for (const kind of kinds) {
+    const hit = matchInState(
+      zips,
+      kind === "city" ? normalizeName(text) : key,
+      kind,
+    );
+    if (hit.length) {
+      return {
+        kind,
+        name: groupName(kind, hit),
+        state: code,
+        zips: hit,
+        others: others.filter((s) => s !== code),
+      };
+    }
+  }
+  return null;
+}
+
+/** States that have this name (index file), the state on screen first. */
+async function statesWithName(
+  text: string,
+  active: string | null,
+): Promise<string[]> {
+  const { key, typed } = countyQuery(text);
+  const index = await loadNameIndex(key).catch(() => null);
+  if (!index) return [];
+  const places = typed ? [] : (index.places[normalizeName(text)] ?? []);
+  const states = [...places, ...(index.counties[key] ?? [])];
+  const unique = [...new Set(states)];
+  return active && unique.includes(active)
+    ? [active, ...unique.filter((s) => s !== active)]
+    : unique;
+}
+
+async function resolveName(
+  city: string,
+  stateText: string | null,
+  active: string | null,
+): Promise<MapSearchResult> {
+  const notFound = {
+    kind: "error",
+    message: ZIP_MESSAGES.mapNotFound,
+  } as const;
+  if (stateText) {
+    const code = await stateCodeFor(stateText);
+    const group = code ? await findInState(code, city) : null;
+    return group ? { kind: "group", group } : notFound;
+  }
+  // "Pasadena TX" / "Harris County Texas": the state without a comma.
+  const split = splitTrailingState(city, await loadStates());
+  const splitGroup = split ? await findInState(split.state, split.city) : null;
+  if (splitGroup) return { kind: "group", group: splitGroup };
+  const states = await statesWithName(city, active);
+  for (const code of states) {
+    const group = await findInState(code, city, states);
+    if (group) return { kind: "group", group };
+  }
+  return notFound;
+}
+
+/** Resolve the search box text. Never throws: data errors become a message. */
+export async function resolveMapQuery(
+  raw: string,
+  active: string | null,
+): Promise<MapSearchResult> {
+  const q = parseQuery(raw);
+  try {
+    switch (q.kind) {
+      case "empty":
+        return { kind: "error", message: ZIP_MESSAGES.empty };
+      case "error":
+        return { kind: "error", message: q.message };
+      case "point":
+        return { kind: "error", message: ZIP_MESSAGES.mapNoPoint };
+      case "zip": {
+        const { record, samePrefix } = await lookupZip(q.zip);
+        if (record) return { kind: "zip", record };
+        const near = closestZipNumber(q.zip, samePrefix);
+        return {
+          kind: "error",
+          message: near
+            ? ZIP_MESSAGES.notFoundSuggest(q.zip, near)
+            : ZIP_MESSAGES.notFound(q.zip),
+        };
+      }
+      case "city":
+        return await resolveName(q.city, q.state, active);
+    }
+  } catch {
+    return { kind: "error", message: DATA_ERROR };
+  }
+}

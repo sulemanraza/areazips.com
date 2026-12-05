@@ -26,6 +26,7 @@ const SUITES = [
   "partb",
   "routegroup",
   "datareq",
+  "zipmap",
 ];
 
 if (!existsSync(OUT_DIR)) {

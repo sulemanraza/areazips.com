@@ -3,76 +3,103 @@
 import {
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   type Ref,
 } from "react";
-import type { ZipRecord } from "@/lib/search/inclusion";
 import {
-  emptyBounds,
-  extendBounds,
-  makeProjection,
   cameraOfView,
+  makeProjection,
   polygonsToPath,
   viewOfCamera,
-  zipBox,
   type Bounds,
+  type Projection,
 } from "@/lib/map/map-view";
-import {
-  FOCUS_MARGIN_MI,
-  MAP_FALLBACK_CENTER,
-  MAP_FIT_PADDING,
-  MAP_SHAPE_LIMIT,
-} from "@/lib/site";
+import { focusBox, type MapScene } from "@/lib/map/map-scene";
+import type { LngLatBox } from "@/lib/search/geo";
+import { FOCUS_MARGIN_MI, MAP_FIT_PADDING } from "@/lib/site";
 import type { MapEvents, MapHandle } from "./mapHandle";
-import { RingsAndPins, ZipLabels, ZipPoints, ZipShapes } from "./MapLayers";
+import {
+  Outlines,
+  RingsAndPins,
+  SelectedZip,
+  ZipLabels,
+  ZipPoints,
+  ZipShapes,
+} from "./MapLayers";
 import { useMapView, zipOf, type Pt } from "./useMapView";
 import { useSvgDetail } from "./useSvgDetail";
-import type { ZipSearch } from "@/components/radius/useZipSearch";
-
-const NO_NEARBY: ZipRecord[] = [];
 
 /** The SVG map's handle: the shared MapHandle plus the SVG for the PNG export. */
 export type SvgMapHandle = MapHandle & { getSvg: () => SVGSVGElement | null };
 
-type Props = MapEvents & {
-  ref?: Ref<SvgMapHandle>;
-  search: ZipSearch;
-  excluded: ReadonlySet<string>;
+export type MapLayerProps = MapEvents & {
+  scene: MapScene;
+  /** ZIPs drawn grey (removed, or outside the searched group). */
+  off: ReadonlySet<string>;
   /** ZIP with the dark outline (table hover or "show on map"), or null. */
   hl: string | null;
+  /** ZIP with the yellow outline (picked), or null. */
+  selected: string | null;
+  /** "Pick a point" mode: every click reports a point. */
   picking: boolean;
+  /** Screen reader name of the map. */
+  label: string;
 };
 
-/** Interactive SVG map of the radius search (default map; drawing only, ZipMap owns the controls). */
-export function SvgMap({ ref, ...p }: Props) {
-  const { points, rings, colors, area, po, nearby, shapes } = p.search;
+/** Projected bounds of a lng/lat box, grown around its middle by `pad`. */
+function projectBox(box: LngLatBox, proj: Projection, pad = 1): Bounds {
+  const [x0, y0] = proj.project([box[0], box[3]]);
+  const [x1, y1] = proj.project([box[2], box[1]]);
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  const hw = ((x1 - x0) / 2) * pad;
+  const hh = ((y1 - y0) / 2) * pad;
+  return { minX: cx - hw, minY: cy - hh, maxX: cx + hw, maxY: cy + hh };
+}
+
+/** Interactive SVG map of a scene (default map; drawing only, ZipMap owns the controls). */
+export function SvgMap({
+  ref,
+  ...p
+}: MapLayerProps & { ref?: Ref<SvgMapHandle> }) {
+  const { scene } = p;
   const svgRef = useRef<SVGSVGElement>(null);
-  const origin = points[0] ?? MAP_FALLBACK_CENTER;
-  const proj = useMemo(() => makeProjection(origin), [origin]);
+  const { lat, lng } = scene.origin;
+  const proj = useMemo(() => makeProjection({ lat, lng }), [lat, lng]);
 
   const onTap = (zip: string | null, at: Pt) => {
-    if (p.picking) p.onPickPoint(proj.unproject(at.x, at.y));
-    else if (zip) p.onTapZip(zip);
+    if (p.picking || !zip) p.onTapPoint(proj.unproject(at.x, at.y));
+    else p.onTapZip(zip);
   };
   const map = useMapView(svgRef, onTap);
-  const { fit } = map;
+  const { fit, jump, view } = map;
   // Zoomed in far enough: detailed shapes (ZIP3 files in view) for drawing.
-  const detail = useSvgDetail(map.view, map.scale, proj, shapes);
+  const detail = useSvgDetail(view, map.scale, proj, scene.shapes);
   const drawShapes = detail.drawShapes;
 
-  const pointsOnly = !shapes || area.length > MAP_SHAPE_LIMIT;
-  const showNearby =
-    !pointsOnly && area.length + nearby.length <= MAP_SHAPE_LIMIT;
-  const shownNearby = showNearby ? nearby : NO_NEARBY;
-  // One SVG path per drawn ZIP, built once per projection and result set
-  // (panning only changes the viewBox, excluding only changes classes).
+  // A new projection origin (other state) keeps the place and zoom on screen.
+  const projRef = useRef(proj);
+  useLayoutEffect(() => {
+    const prev = projRef.current;
+    projRef.current = proj;
+    const el = svgRef.current;
+    if (prev === proj || !el?.clientWidth) return;
+    const cam = cameraOfView(view, el.clientWidth, prev);
+    jump(viewOfCamera(cam, { w: el.clientWidth, h: el.clientHeight }, proj));
+    // Only when the projection changes; `view` is read as it was before.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proj, jump]);
+
+  // One SVG path per drawn ZIP, built once per projection and scene
+  // (panning only changes the viewBox, greying only changes classes).
   const pathOf = useMemo(() => {
     const paths = new Map<string, string>();
-    if (!pointsOnly) {
+    if (!scene.pointsOnly) {
       const zips = [
-        ...area.map((h) => h.zip.zip),
-        ...shownNearby.map((z) => z.zip),
+        ...scene.area.map((s) => s.zip.zip),
+        ...scene.context.map((z) => z.zip),
       ];
       for (const zip of zips) {
         const polys = drawShapes?.get(zip);
@@ -80,45 +107,48 @@ export function SvgMap({ ref, ...p }: Props) {
       }
     }
     return (zip: string) => paths.get(zip) ?? null;
-  }, [area, shownNearby, drawShapes, proj, pointsOnly]);
+  }, [scene.area, scene.context, scene.pointsOnly, drawShapes, proj]);
   const dots = useMemo(
-    () => (pointsOnly ? area : area.filter((h) => !pathOf(h.zip.zip))),
-    [area, pointsOnly, pathOf],
+    () => scene.area.filter((s) => !pathOf(s.zip.zip)),
+    [scene.area, pathOf],
   );
-  const home = useMemo((): Bounds => {
-    const outer = rings[rings.length - 1]?.miles ?? 0;
-    let b = emptyBounds();
-    for (const c of points) {
-      const [x, y] = proj.project([c.lng, c.lat]);
-      b = extendBounds(b, x, y, proj.miles(outer) * MAP_FIT_PADDING);
-    }
-    return b;
-  }, [points, rings, proj]);
+  const outlinePaths = useMemo(
+    () => scene.outlines.map((polys) => polygonsToPath(polys, proj)),
+    [scene.outlines, proj],
+  );
+  const home = useMemo(
+    () => projectBox(scene.home, proj, MAP_FIT_PADDING),
+    [scene.home, proj],
+  );
 
-  // Fit when the centers or rings change (not when ZIPs are excluded).
+  // Fit when the scene asks for it (a new search), not when ZIPs turn grey.
+  const homeRef = useRef(home);
   useEffect(() => {
-    if (points.length) fit(home, false);
-  }, [home, points.length, fit]);
+    homeRef.current = home;
+  });
+  useEffect(() => {
+    if (scene.homeKey) fit(homeRef.current, false);
+  }, [scene.homeKey, fit]);
+
+  // Report the view (ZIPs in view): rounded, so not on every animation frame.
+  const onViewRef = useRef(p.onView);
+  useEffect(() => {
+    onViewRef.current = p.onView;
+  });
+  useEffect(() => {
+    if (detail.view) onViewRef.current(detail.view);
+  }, [detail.view]);
 
   useImperativeHandle(
     ref,
     () => ({
       zoomBy: (factor) => map.zoomBy(factor),
       fitHome(smooth = true) {
-        if (points.length) fit(home, smooth);
+        if (scene.homeKey) fit(home, smooth);
       },
-      showZip(zip) {
-        const hit = p.search.hits.find((h) => h.zip.zip === zip);
-        if (!hit) return;
-        // Same focus box as the street map, projected to SVG units.
-        const [w, so, e, n] = zipBox(
-          hit.zip,
-          drawShapes?.get(zip),
-          FOCUS_MARGIN_MI,
-        );
-        const [x0, y0] = proj.project([w, n]);
-        const [x1, y1] = proj.project([e, so]);
-        fit(extendBounds(extendBounds(emptyBounds(), x0, y0), x1, y1));
+      showZip(zip, withZips = []) {
+        const box = focusBox(scene, zip, withZips, drawShapes, FOCUS_MARGIN_MI);
+        if (box) fit(projectBox(box, proj));
       },
       getCamera() {
         const w = svgRef.current?.clientWidth;
@@ -132,7 +162,7 @@ export function SvgMap({ ref, ...p }: Props) {
       },
       getSvg: () => svgRef.current,
     }),
-    [map, points.length, fit, home, p.search.hits, proj, drawShapes],
+    [map, fit, home, scene, proj, drawShapes],
   );
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -141,6 +171,13 @@ export function SvgMap({ ref, ...p }: Props) {
     p.onHover(zipOf(e.target), e.clientX, e.clientY);
   };
   const hlPath = p.hl ? pathOf(p.hl) : null;
+  const sel = p.selected;
+  const selPath = sel ? pathOf(sel) : null;
+  const selPoint = useMemo(() => {
+    if (!sel || selPath) return null;
+    const z = [...scene.po, ...scene.area].find((s) => s.zip.zip === sel);
+    return z ? proj.project([z.zip.lng, z.zip.lat]) : null;
+  }, [sel, selPath, scene.po, scene.area, proj]);
 
   return (
     <svg
@@ -149,44 +186,44 @@ export function SvgMap({ ref, ...p }: Props) {
       data-detail={detail.files}
       data-zoom={detail.zoom.toFixed(2)}
       data-bbox={detail.bbox.map((n) => n.toFixed(5)).join(",")}
-      viewBox={map.view.map((n) => n.toFixed(1)).join(" ")}
+      viewBox={view.map((n) => n.toFixed(1)).join(" ")}
       role="img"
-      aria-label="Map of the ZIP codes in the search radius. Use the results table to include or exclude ZIP codes."
+      aria-label={p.label}
       {...map.handlers}
       onPointerMove={onMove}
       onPointerLeave={() => p.onHover(null, 0, 0)}
     >
+      <Outlines paths={outlinePaths} />
       <ZipShapes
-        area={area}
-        nearby={shownNearby}
+        area={scene.area}
+        context={scene.context}
         pathOf={pathOf}
-        excluded={p.excluded}
-        colors={colors}
+        off={p.off}
       />
       {hlPath ? <path d={hlPath} className="zp-hl" /> : null}
       <RingsAndPins
-        points={points}
-        rings={rings}
-        colors={colors}
+        rings={scene.rings}
+        pins={scene.pins}
         proj={proj}
         scale={map.scale}
       />
       <ZipPoints
-        po={po}
+        po={scene.po}
         dots={dots}
-        excluded={p.excluded}
-        colors={colors}
+        off={p.off}
         proj={proj}
         scale={map.scale}
       />
-      <ZipLabels
-        area={area}
-        points={points}
-        rings={rings}
-        proj={proj}
-        scale={map.scale}
-        zoom={detail.zoom}
-      />
+      <SelectedZip path={selPath} point={selPoint} scale={map.scale} />
+      {scene.labels ? (
+        <ZipLabels
+          area={scene.area}
+          rings={scene.rings}
+          proj={proj}
+          scale={map.scale}
+          zoom={detail.zoom}
+        />
+      ) : null}
     </svg>
   );
 }

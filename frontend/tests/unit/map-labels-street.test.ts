@@ -7,11 +7,8 @@ import {
   type LabelCandidate,
 } from "@/lib/map/map-labels";
 import type { ZipHit, ZipRecord } from "@/lib/search/inclusion";
-import {
-  circleRing,
-  colorSlot,
-  streetMapData,
-} from "@/lib/map/street-map-data";
+import { circleRing, streetMapData } from "@/lib/map/street-map-data";
+import { radiusScene } from "@/lib/map/radius-scene";
 import { distanceMiles } from "@/lib/search/geo";
 
 const label = (
@@ -132,9 +129,29 @@ describe("street map data", () => {
       expect(distanceMiles(c, { lat, lng })).toBeCloseTo(10, 0);
     }
   });
-  it("color slot: ring color with one center, center color with several", () => {
-    expect(colorSlot(hit("1", "area", 2), null)).toBe(3);
-    expect(colorSlot(hit("1", "area", 0, 1), [0, 4])).toBe(5);
+  const sceneOf = (
+    area: ZipHit[],
+    colors: number[] | null,
+    points = [{ lat: 29.75, lng: -95.36 }],
+  ) =>
+    radiusScene({
+      points,
+      colors,
+      rings: [{ miles: 5, label: "5 mi" }],
+      area,
+      po: [],
+      nearby: [],
+      shapes: null,
+    });
+  it("paint: ring color with one center, center color with several", () => {
+    expect(sceneOf([hit("1", "area", 2)], null).area[0].paint).toBe("r2");
+    const two = [
+      { lat: 29.75, lng: -95.36 },
+      { lat: 30.27, lng: -97.74 },
+    ];
+    expect(sceneOf([hit("1", "area", 0, 1)], [0, 4], two).area[0].paint).toBe(
+      "k4",
+    );
   });
   it("shapes for area ZIPs with a shape, points for PO Box and the rest", () => {
     const shape = [
@@ -147,11 +164,11 @@ describe("street map data", () => {
         ],
       ],
     ] as never;
-    const d = streetMapData({
+    const scene = radiusScene({
       area: [hit("77002", "area"), hit("77010", "area")],
       po: [hit("77001", "po")],
       shapes: new Map([["77002", shape]]),
-      excluded: new Set(["77010"]),
+      nearby: [],
       colors: null,
       points: [{ lat: 29.75, lng: -95.36 }],
       rings: [
@@ -159,6 +176,7 @@ describe("street map data", () => {
         { miles: 10, label: "10 mi" },
       ],
     });
+    const d = streetMapData(scene, scene.shapes, new Set(["77010"]));
     expect(d.shapes.features.map((f) => f.properties.zip)).toEqual(["77002"]);
     expect(
       d.points.features.map((f) => [

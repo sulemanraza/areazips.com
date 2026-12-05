@@ -22,7 +22,7 @@ export function useSvgDetail(
   view: ViewBox,
   scale: number,
   proj: Projection,
-  shapes: ReadonlyMap<string, Polygon[]> | null,
+  shapes: ReadonlyMap<string, readonly Polygon[]> | null,
 ) {
   const pxWidth = view[2] / scale;
   const raw = svgMapView(view, pxWidth, proj);
@@ -37,6 +37,8 @@ export function useSvgDetail(
   }, [key]);
   const detail = useDetailShapes(shapes ? mapView : null, shapes);
   return {
+    /** Rounded view (changes only when the map really moved). */
+    view: mapView,
     drawShapes: detail.shapes,
     files: detail.files,
     zoom: raw.zoom,

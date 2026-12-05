@@ -209,7 +209,7 @@ export function viewOfCamera(
 }
 
 /** The 48 states, when there is no search yet. */
-const US_BOX: LngLatBox = [-125, 24, -66, 50];
+export const US_BOX: LngLatBox = [-125, 24, -66, 50];
 
 /** Box around every center's largest ring (street map "fit"). */
 export function homeBox(points: readonly LatLng[], miles: number): LngLatBox {

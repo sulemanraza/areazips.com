@@ -23,7 +23,7 @@ import type { Camera, LngLatBox, MapView } from "@/lib/map/map-view";
 import { STREET_MAP_STYLES } from "@/lib/site";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
 import type { MapEvents } from "./mapHandle";
-import { addOverlay, ZIP_LAYERS } from "./streetLayers";
+import { addOverlay, setSelected, ZIP_LAYERS } from "./streetLayers";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/js/vendor/). */
 const WORKER_URL = `/js/vendor/maplibre-gl-worker-${MAPLIBRE_VERSION}.mjs`;
@@ -41,16 +41,19 @@ export type StreetHandle = {
 type Props = MapEvents & {
   ref?: Ref<StreetHandle>;
   data: StreetMapData;
-  /** Box to show when the search changes. */
+  /** Box to show when `homeKey` changes (a new search). */
   home: LngLatBox;
+  homeKey: string;
   /** Where to open (the SVG map's camera when switching), else the home box. */
   camera: Camera | null;
   /** ZIP with the dark outline (table hover or "show on map"), or null. */
   hl: string | null;
-  /** "Move center" mode: a click places the center. */
+  /** ZIP with the yellow outline, or null. */
+  selected: string | null;
+  /** "Pick a point" mode: every click reports a point. */
   picking: boolean;
-  /** Zoom and visible box after every move (detailed shapes). */
-  onView: (view: MapView) => void;
+  /** Screen reader name of the map. */
+  label: string;
   /** Detailed shape files in use (data-detail, for tests). */
   detailFiles: number;
   /** Last reported camera (data-zoom / data-bbox: same test hooks as the SVG map). */
@@ -68,6 +71,7 @@ export default function StreetMap({ ref, ...p }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
+  const zoomGoal = useRef<number | null>(null);
   const latest = useRef(p);
   useEffect(() => {
     latest.current = p;
@@ -116,10 +120,14 @@ export default function StreetMap({ ref, ...p }: Props) {
   useImperativeHandle(ref, () => ({
     zoomBy(factor) {
       const map = mapRef.current;
-      if (map)
-        map.zoomTo(map.getZoom() - Math.log2(factor), {
-          duration: duration(),
-        });
+      if (!map) return;
+      // Quick clicks add up: start from where a running zoom will end.
+      const next = (zoomGoal.current ?? map.getZoom()) - Math.log2(factor);
+      zoomGoal.current = next;
+      map.zoomTo(next, { duration: duration() });
+      map.once("zoomend", () => {
+        if (zoomGoal.current === next) zoomGoal.current = null;
+      });
     },
     fit(box, smooth) {
       const map = mapRef.current;
@@ -156,15 +164,21 @@ export default function StreetMap({ ref, ...p }: Props) {
 
   useHighlight(mapRef, ready, p.hl);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (ready && map) setSelected(map, p.selected);
+  }, [ready, p.selected]);
+
   // A new search shows its home box. Not on the first run: the map was just
   // created at the home box or at the camera it was opened with.
-  const homeKey = p.home.join(",");
+  const homeKey = p.homeKey;
   const firstHome = useRef(true);
   useEffect(() => {
     if (firstHome.current) {
       firstHome.current = false;
       return;
     }
+    if (!homeKey) return;
     mapRef.current?.fitBounds(latest.current.home, {
       padding: FIT_PADDING_PX,
       duration: 0,
@@ -185,7 +199,7 @@ export default function StreetMap({ ref, ...p }: Props) {
       data-zoom={p.view?.zoom.toFixed(2)}
       data-bbox={p.view?.bbox.map((n) => n.toFixed(5)).join(",")}
       role="region"
-      aria-label="Street map of the search area (the results table lists the same ZIP codes)"
+      aria-label={p.label}
     >
       <div ref={boxRef} className="street-canvas" />
     </div>
@@ -226,9 +240,13 @@ function bindEvents(map: MapLibreMap, latest: { current: Props }) {
       if (zip && !latest.current.picking) latest.current.onTapZip(zip);
     });
   }
+  // A click on no ZIP (or any click in "pick a point" mode) reports the point.
   map.on("click", (e) => {
-    if (latest.current.picking) {
-      latest.current.onPickPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+    const onZip = map.queryRenderedFeatures(e.point, {
+      layers: [...ZIP_LAYERS],
+    }).length;
+    if (latest.current.picking || !onZip) {
+      latest.current.onTapPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng });
     }
   });
 }

@@ -27,8 +27,121 @@
   }
   .zp.on {
     fill: color-mix(in srgb, var(--hit) var(--mix, 32%), var(--map-zip));
-    stroke: var(--hit);
+    stroke: var(--edge, var(--hit));
     cursor: pointer;
+  }
+  /* Paint tokens of the ZIP code map (lib/map/map-paint.ts; r0–r2 / k0–k9 in radius-tool.css). */
+  .qnt0 {
+    --hit: var(--c1);
+    --mix: 14%;
+    --edge: var(--map-zip-line);
+  }
+  .qnt1 {
+    --hit: var(--c1);
+    --mix: 30%;
+    --edge: var(--map-zip-line);
+  }
+  .qnt2 {
+    --hit: var(--c1);
+    --mix: 46%;
+    --edge: var(--map-zip-line);
+  }
+  .qnt3 {
+    --hit: var(--c1);
+    --mix: 62%;
+    --edge: var(--map-zip-line);
+  }
+  .qnt4 {
+    --hit: var(--c1);
+    --mix: 80%;
+    --edge: var(--map-zip-line);
+  }
+  .cty0 {
+    --hit: var(--c1);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty1 {
+    --hit: var(--c2);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty2 {
+    --hit: var(--c3);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty3 {
+    --hit: var(--c4);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty4 {
+    --hit: var(--c5);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty5 {
+    --hit: var(--c6);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty6 {
+    --hit: var(--c7);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty7 {
+    --hit: var(--c8);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty8 {
+    --hit: var(--c9);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty9 {
+    --hit: var(--c10);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .nodata {
+    --hit: var(--map-nodata);
+    --mix: 100%;
+    --edge: var(--map-zip-line);
+  }
+  .plain {
+    --hit: var(--c1);
+    --mix: 0%;
+    --edge: var(--map-zip-line);
+  }
+  /* Region borders (states) under the ZIPs. */
+  .ol {
+    fill: color-mix(in srgb, var(--map-zip) 55%, var(--map-land));
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  /* Selected ZIP: yellow outline with a light halo (shape), yellow-edged square (point). */
+  .zp-sel-halo,
+  .zp-sel {
+    fill: none;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .zp-sel-halo {
+    stroke: var(--surface-raised);
+    stroke-width: 7;
+  }
+  .zp-sel {
+    stroke: var(--amber);
+    stroke-width: 3.5;
+  }
+  .pt-sel {
+    fill: none;
+    stroke: var(--amber);
   }
   .zp.on.off,
   .pt.off,
@@ -190,6 +303,26 @@
     height: 9px;
     border-radius: 50%;
     background: var(--dot);
+  }
+  .key-swatch {
+    display: inline-block;
+    flex: none;
+    width: 20px;
+    height: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--hit) var(--mix, 32%), var(--map-zip));
+  }
+  .key-title {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .key-note {
+    max-width: 190px;
+    color: var(--ink-subtle);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
   }
   .key-dot.po {
     --dot: var(--map-pobox);

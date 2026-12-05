@@ -130,3 +130,10 @@ export const DETAIL_MAX_KB = 300;
 
 /** Side panels of tool layouts can be closed from this screen width on (CSS uses the same value). */
 export const PANEL_COLLAPSE_MIN_PX = 1024;
+
+/* ---------- ZIP code map (/zip-code-map/) ---------- */
+
+/** Radius of the "ZIP codes within N miles of …" link on the map's detail card (miles). */
+export const MAP_RADIUS_LINK_MILES = 10;
+/** The "ZIPs in view" list updates this long after the map stops moving. */
+export const MAP_VIEW_DELAY_MS = 150;

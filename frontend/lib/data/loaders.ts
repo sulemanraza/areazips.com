@@ -13,7 +13,7 @@ import {
 } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { DATA_URL_BASE, LABELS } from "./country";
-import { topologyToShapes } from "./topojson";
+import { topologyToShapes, type Topology } from "./topojson";
 
 export const DATA_BASE = DATA_URL_BASE;
 
@@ -116,7 +116,80 @@ export function loadStateZips(code: string): Promise<ZipRecord[]> {
 
 /** Simplified 2020 ZCTA shapes of one state: ZIP → polygons ([lng, lat]). */
 export function loadStateShapes(code: string): Promise<Map<string, Polygon[]>> {
-  return loadDecoded(`shapes/${code}.json`, topologyToShapes);
+  return loadDecoded(`shapes/${code}.json`, (t: Topology) =>
+    topologyToShapes(t),
+  );
+}
+
+/** Outlines of all states (small file, the ZIP map's first view): state code → polygons. */
+export function loadStatesOutline(): Promise<Map<string, Polygon[]>> {
+  return loadDecoded("states-outline.json", (t: Topology) =>
+    topologyToShapes(t, "st"),
+  );
+}
+
+/** Neighbor ZIPs (shared ZCTA border) of one state's area ZIPs: ZIP → neighbor ZIPs. */
+export function loadNeighbors(code: string): Promise<Map<string, string[]>> {
+  return loadDecoded(
+    `neighbors/${code}.json`,
+    (raw: { zips: Record<string, string[]> }) =>
+      new Map(Object.entries(raw.zips)),
+  );
+}
+
+/** One county part of a ZIP: name, FIPS and share 0..1. */
+export type CountyShare = { fips: string; name: string; share: number };
+
+/** County split of a ZIP: HUD share of all addresses, Census share of land. */
+export type CountySplit = { hud: CountyShare[]; land: CountyShare[] };
+
+export type StateCountySplits = {
+  /** HUD file quarter, e.g. "2026 Q2". */
+  hudVersion: string;
+  /** Data note for the state (Connecticut planning regions), or null. */
+  note: string | null;
+  zips: Map<string, CountySplit>;
+};
+
+type RawCountyFile = {
+  hud: string;
+  note: string | null;
+  counties: [string, string | null][];
+  zips: Record<string, [[number, number, number][], [number, number][]]>;
+};
+
+/** Decode county/{st}.json (format: resources/docs/handoff/02-data-pipeline.md). */
+export function decodeCountySplits(raw: RawCountyFile): StateCountySplits {
+  const part = (i: number, share: number): CountyShare => {
+    const [fips, name] = raw.counties[i] ?? ["", null];
+    return { fips, name: name ?? fips, share };
+  };
+  const zips = new Map<string, CountySplit>();
+  for (const [zip, [hud, land]] of Object.entries(raw.zips)) {
+    zips.set(zip, {
+      hud: hud.map(([i, total]) => part(i, total)),
+      land: land.map(([i, share]) => part(i, share)),
+    });
+  }
+  return { hudVersion: raw.hud, note: raw.note, zips };
+}
+
+/** HUD address shares and Census land shares per ZIP of one state. */
+export function loadCountySplits(code: string): Promise<StateCountySplits> {
+  return loadDecoded(`county/${code}.json`, decodeCountySplits);
+}
+
+/** City / county name → state codes (most people first), for names starting with `letter`. */
+export type NameIndex = {
+  places: Record<string, string[]>;
+  counties: Record<string, string[]>;
+};
+
+/** The name index file for a normalized name ("pasadena" → names/p.json). */
+export function loadNameIndex(name: string): Promise<NameIndex> {
+  // Every place and county name starts with a-z; anything else has no file.
+  if (!/^[a-z]/.test(name)) return Promise.resolve({ places: {}, counties: {} });
+  return loadDecoded(`names/${name[0]}.json`, (raw: NameIndex) => raw);
 }
 
 /** One detailed shape file: [west, south, east, north, gzip KB]. */

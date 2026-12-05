@@ -1,7 +1,8 @@
 /**
  * MapLibre sources, layers and icons for the street map, styled like the SVG map
- * (same tokens, PO Box squares, pins, ring labels, ZIP labels, hover outline).
- * Only imported by StreetMap.tsx, so MapLibre stays out of the first load.
+ * (same paint tokens, PO Box squares, pins, ring labels, ZIP labels, hover and
+ * selected outlines, region outlines). Only imported by StreetMap.tsx, so
+ * MapLibre stays out of the first load.
  */
 
 import { cssVars } from "@/lib/ui/browser-prefs";
@@ -14,11 +15,14 @@ import {
   ZIP_LABEL_PX,
 } from "@/lib/map/map-style";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
+import { PAINTS, STREET_MAX_FILL } from "@/lib/map/map-paint";
 
 /** Icons are drawn at 2× for sharp edges on high-DPI screens. */
 const ICON_RATIO = 2;
 /** Fonts on the OpenFreeMap glyph server (both styles). */
 const LABEL_FONT = ["Noto Sans Bold"];
+/** Edge of the selected PO Box square (px), like the SVG map. */
+const SELECTED_PO_LINE = 3;
 
 type Palette = ReturnType<typeof palette>;
 
@@ -26,7 +30,16 @@ type Palette = ReturnType<typeof palette>;
 export function palette() {
   const v = cssVars();
   return {
-    slots: Array.from({ length: 10 }, (_, i) => v(`--c${i + 1}`)),
+    /** token -> [fill color, fill strength, border color] */
+    paints: Object.entries(PAINTS).map(
+      ([token, p]) =>
+        [
+          token,
+          v(p.color),
+          Math.min(p.mix, STREET_MAX_FILL),
+          p.edge === "hit" ? v(p.color) : v("--map-zip-line"),
+        ] as const,
+    ),
     excluded: v("--map-excluded"),
     zipLine: v("--map-zip-line"),
     pobox: v("--map-pobox"),
@@ -35,16 +48,19 @@ export function palette() {
     ink: v("--ink"),
     brand: v("--brand-mark"),
     pinDot: v("--pin-dot"),
+    selected: v("--amber"),
+    outline: v("--line-strong"),
   };
 }
 
-function bySlot(pal: Palette): ExpressionSpecification {
+/** Value per paint token: 1 = fill color, 2 = fill strength, 3 = border color. */
+function byPaint(pal: Palette, part: 1 | 2 | 3): ExpressionSpecification {
   // MapLibre's "match" type is too strict for a list built in code.
   return [
     "match",
-    ["get", "slot"],
-    ...pal.slots.flatMap((c, i) => [i + 1, c]),
-    pal.slots[0],
+    ["get", "paint"],
+    ...pal.paints.flatMap((p) => [p[0], p[part]]),
+    pal.paints[0][part],
   ] as unknown as ExpressionSpecification;
 }
 
@@ -62,15 +78,15 @@ function drawIcon(
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-/** PO Box square (SVG: rect, 1.5 px white edge). */
-function square(fill: string, edge: string): ImageData {
-  const size = 2 * PO_HALF_PX + 3;
+/** PO Box square (SVG: rect, 1.5 px white edge; selected: wider yellow edge). */
+function square(fill: string, edge: string, line = 1.5): ImageData {
+  const size = 2 * PO_HALF_PX + 2 * line;
   return drawIcon(size, size, (ctx) => {
     ctx.fillStyle = fill;
     ctx.strokeStyle = edge;
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(1.5, 1.5, 2 * PO_HALF_PX, 2 * PO_HALF_PX);
-    ctx.strokeRect(1.5, 1.5, 2 * PO_HALF_PX, 2 * PO_HALF_PX);
+    ctx.lineWidth = line;
+    ctx.fillRect(line, line, 2 * PO_HALF_PX, 2 * PO_HALF_PX);
+    ctx.strokeRect(line, line, 2 * PO_HALF_PX, 2 * PO_HALF_PX);
   });
 }
 
@@ -99,10 +115,16 @@ function addImages(map: MapLibreMap, pal: Palette) {
   const opts = { pixelRatio: ICON_RATIO };
   map.addImage("az-po", square(pal.pobox, pal.halo), opts);
   map.addImage("az-po-off", square(pal.excluded, pal.zipLine), opts);
-  map.addImage("az-pin-0", pin(pal.brand, pal.pinDot), opts);
-  pal.slots.forEach((c, i) =>
-    map.addImage(`az-pin-${i + 1}`, pin(c, pal.pinDot), opts),
+  map.addImage(
+    "az-po-sel",
+    square(pal.pobox, pal.selected, SELECTED_PO_LINE),
+    opts,
   );
+  // Pin per paint token ("az-pin-k3"); "az-pin-" = brand color.
+  map.addImage("az-pin-", pin(pal.brand, pal.pinDot), opts);
+  for (const [token, color] of pal.paints) {
+    map.addImage(`az-pin-${token}`, pin(color, pal.pinDot), opts);
+  }
 }
 
 /** Add every source, icon and layer for the search (again after a style change). */
@@ -118,21 +140,27 @@ export function addOverlay(map: MapLibreMap, data: StreetMapData) {
     });
   }
   const off = ["get", "off"] as ExpressionSpecification;
-  const color = bySlot(pal);
+  const color = byPaint(pal, 1);
   const fill: ExpressionSpecification = ["case", off, pal.excluded, color];
-  const edge: ExpressionSpecification = ["case", off, pal.zipLine, color];
+  const edge: ExpressionSpecification = [
+    "case",
+    off,
+    pal.zipLine,
+    byPaint(pal, 3),
+  ];
   const hover: ExpressionSpecification = [
     "boolean",
     ["feature-state", "hl"],
     false,
   ];
+  addOutlines(map, pal);
   map.addLayer({
     id: "zip-fill",
     type: "fill",
     source: "shapes",
     paint: {
       "fill-color": fill,
-      "fill-opacity": ["case", off, 0.75, ["get", "mix"]],
+      "fill-opacity": ["case", off, 0.75, byPaint(pal, 2)],
     },
   });
   map.addLayer({
@@ -151,8 +179,58 @@ export function addOverlay(map: MapLibreMap, data: StreetMapData) {
       "line-opacity": ["case", hover, 1, 0],
     },
   });
+  addSelected(map, pal);
   addRingsAndMarkers(map, pal, color, off);
   addLabels(map, pal, color);
+}
+
+/** Region borders (states) and grey context ZIPs: lines only, so streets stay visible. */
+function addOutlines(map: MapLibreMap, pal: Palette) {
+  map.addLayer({
+    id: "outlines",
+    type: "line",
+    source: "outlines",
+    paint: { "line-color": pal.outline, "line-width": 1.5 },
+  });
+  map.addLayer({
+    id: "context",
+    type: "line",
+    source: "context",
+    paint: { "line-color": pal.zipLine, "line-width": 1 },
+  });
+}
+
+/** The selected ZIP: yellow outline with a light halo (filter set by setSelected). */
+function addSelected(map: MapLibreMap, pal: Palette) {
+  const none: ExpressionSpecification = ["==", ["get", "zip"], ""];
+  map.addLayer({
+    id: "zip-sel-halo",
+    type: "line",
+    source: "shapes",
+    filter: none,
+    paint: { "line-color": pal.halo, "line-width": 7 },
+  });
+  map.addLayer({
+    id: "zip-sel",
+    type: "line",
+    source: "shapes",
+    filter: none,
+    paint: { "line-color": pal.selected, "line-width": 3.5 },
+  });
+}
+
+/** Outline the selected ZIP (shape or PO Box square); null clears it. */
+export function setSelected(map: MapLibreMap, zip: string | null) {
+  const match: ExpressionSpecification = ["==", ["get", "zip"], zip ?? ""];
+  for (const id of ["zip-sel-halo", "zip-sel"]) map.setFilter(id, match);
+  map.setLayoutProperty("po-sq", "icon-image", [
+    "case",
+    ["get", "off"],
+    "az-po-off",
+    match,
+    "az-po-sel",
+    "az-po",
+  ]);
 }
 
 function addRingsAndMarkers(
@@ -195,7 +273,7 @@ function addRingsAndMarkers(
     type: "symbol",
     source: "centers",
     layout: {
-      "icon-image": ["concat", "az-pin-", ["to-string", ["get", "slot"]]],
+      "icon-image": ["concat", "az-pin-", ["get", "paint"]],
       "icon-anchor": "bottom",
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,

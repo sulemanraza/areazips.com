@@ -20,8 +20,8 @@ type Detail = { shapes: Map<string, Polygon[]>; prefixes: Set<string> };
  */
 export function useDetailShapes(
   view: MapView | null,
-  base: ReadonlyMap<string, Polygon[]> | null,
-) {
+  base: ReadonlyMap<string, readonly Polygon[]> | null,
+): { shapes: ReadonlyMap<string, readonly Polygon[]> | null; files: number } {
   const [detail, setDetail] = useState<Detail>(() => ({
     shapes: new Map(),
     prefixes: new Set(),
@@ -53,7 +53,10 @@ export function useDetailShapes(
   const merged = useMemo(
     () =>
       zoomedIn && detail.shapes.size
-        ? new Map([...(base ?? []), ...detail.shapes])
+        ? new Map<string, readonly Polygon[]>([
+            ...(base ?? []),
+            ...detail.shapes,
+          ])
         : base,
     [zoomedIn, base, detail.shapes],
   );

@@ -1,5 +1,6 @@
 /**
- * Minimal TopoJSON reader for our ZCTA shape files (public/data/{country}/shapes/{st}.json).
+ * Minimal TopoJSON reader for our shape files (ZCTAs: public/data/{country}/shapes/{st}.json;
+ * state outlines: states-outline.json).
  * Supports quantized, delta-encoded arcs with Polygon / MultiPolygon geometries –
  * exactly what the data pipeline writes – so we need no extra library.
  */
@@ -8,9 +9,9 @@ import type { Polygon, Position, Ring } from "@/lib/search/geo";
 
 type ArcIndexes = number[];
 type Geometry =
-  | { type: "Polygon"; arcs: ArcIndexes[]; properties?: { z?: string } }
-  | { type: "MultiPolygon"; arcs: ArcIndexes[][]; properties?: { z?: string } }
-  | { type: string; arcs?: unknown; properties?: { z?: string } };
+  | { type: "Polygon"; arcs: ArcIndexes[]; properties?: Record<string, string> }
+  | { type: "MultiPolygon"; arcs: ArcIndexes[][]; properties?: Record<string, string> }
+  | { type: string; arcs?: unknown; properties?: Record<string, string> };
 
 export type Topology = {
   type: "Topology";
@@ -47,13 +48,19 @@ function buildRing(indexes: ArcIndexes, arcs: Position[][]): Ring {
   return ring;
 }
 
-/** ZIP → polygons for every geometry in the file that has a `z` (ZIP) property. */
-export function topologyToShapes(topo: Topology): Map<string, Polygon[]> {
+/**
+ * Key → polygons for every geometry that has the key property: "z" (ZIP code,
+ * the default) or "st" (state code in states-outline.json).
+ */
+export function topologyToShapes(
+  topo: Topology,
+  key = "z",
+): Map<string, Polygon[]> {
   const arcs = decodeArcs(topo);
   const shapes = new Map<string, Polygon[]>();
   for (const obj of Object.values(topo.objects)) {
     for (const g of obj.geometries) {
-      const zip = g.properties?.z;
+      const zip = g.properties?.[key];
       if (!zip) continue;
       if (g.type === "Polygon") {
         const rings = g.arcs as ArcIndexes[];

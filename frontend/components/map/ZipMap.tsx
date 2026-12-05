@@ -7,24 +7,28 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from "react";
 import { useFullscreen, whenSizeSettles } from "@/components/ui/useFullscreen";
-import { roundPoint, type LatLng, type Unit } from "@/lib/search/geo";
-import type { Camera } from "@/lib/map/map-view";
-import { MAP_SHAPE_LIMIT } from "@/lib/site";
+import { roundPoint, type LatLng } from "@/lib/search/geo";
+import {
+  sceneZipIndex,
+  type MapScene,
+  type SceneZip,
+} from "@/lib/map/map-scene";
+import type { Camera, MapView } from "@/lib/map/map-view";
 import type { MapEvents, MapHandle } from "./mapHandle";
 import { MapControls } from "./MapControls";
-import { MapLegend } from "./MapLegend";
 import { MapTooltip, type MapTooltipHandle } from "./MapTooltip";
 import { StreetMapLayer } from "./StreetMapLayer";
 import { StreetToggle } from "./StreetToggle";
 import { SvgMap, type SvgMapHandle } from "./SvgMap";
-import type { ZipSearch } from "@/components/radius/useZipSearch";
 
-/** What the results table may ask the map to do. */
+/** What the tables and panels may ask the map to do. */
 export type ZipMapHandle = {
-  showZip: (zip: string) => void;
+  /** Zoom to one ZIP (and these other ZIPs, e.g. its neighbors). */
+  showZip: (zip: string, withZips?: readonly string[]) => void;
   /**
    * The SVG for the PNG export, showing what the user sees now: with the
    * street map on, the SVG map first moves to the street map's camera.
@@ -38,39 +42,65 @@ const nextPaint = () =>
     requestAnimationFrame(() => requestAnimationFrame(() => done())),
   );
 
+/** "Move center" mode of the radius tool: the next click places a center. */
+export type PickMode = {
+  on: boolean;
+  onPick: (point: LatLng) => void;
+  onMode: (on: boolean) => void;
+};
+
 type Props = {
   ref?: Ref<ZipMapHandle>;
-  search: ZipSearch;
-  excluded: ReadonlySet<string>;
-  unit: Unit;
-  picking: boolean;
-  /** ZIP under the mouse in the table or on the map (shared, so both highlight it). */
+  scene: MapScene;
+  /** ZIPs drawn grey (removed, or outside the searched group). */
+  off: ReadonlySet<string>;
+  /** ZIP with the yellow outline (picked on the ZIP map), or null. */
+  selected?: string | null;
+  /** ZIP under the mouse in a table or on the map (shared, so both highlight it). */
   hoverZip: string | null;
   onHoverZip: (zip: string | null) => void;
-  onToggleZip: (zip: string, excluded: boolean) => void;
-  onPick: (point: LatLng) => void;
-  onPickMode: (on: boolean) => void;
+  onTapZip: (zip: string) => void;
+  /** Click on the map outside any ZIP (e.g. a state). */
+  onTapPoint?: (point: LatLng) => void;
+  /** Esc in the map or the fit button: besides fitting, e.g. clear a selection. */
+  onReset?: () => void;
+  /** The view moved (zoom + visible box), from whichever map is shown. */
+  onView?: (view: MapView) => void;
+  /** Hover card text of a ZIP. */
+  tooltip: (zip: SceneZip) => ReactNode;
+  /** Map key over the map (MapLegend). */
+  legend: ReactNode;
+  /** Hint at the bottom left, e.g. "Click a ZIP to see its details". */
+  note: string;
+  /** Screen reader name of the map. */
+  label: string;
+  /** Name of the fit button. */
+  fitLabel?: string;
+  /** Radius tool only: the "move center" button. */
+  pick?: PickMode;
   /** Changes when the layout around the map changes (panels): the map refits. */
   layoutKey?: string;
 };
 
+const NO_PICK: PickMode = { on: false, onPick: () => {}, onMode: () => {} };
+const IGNORE = () => {};
+
 /**
  * The map area: SVG map (default) or street map, with ONE set of buttons, tooltip,
  * hover, click, Esc and full screen for both (they only differ behind MapHandle).
+ * Tool-neutral: the owner gives the scene, texts, key and click handling.
  */
 export function ZipMap({ ref, ...p }: Props) {
-  const { area, shapes, colors, rings } = p.search;
+  const { scene } = p;
+  const pick = p.pick ?? NO_PICK;
   const boxRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<MapTooltipHandle>(null);
   const svgMap = useRef<SvgMapHandle>(null);
   const streetMap = useRef<MapHandle>(null);
-  // Last ZIP the table asked to show: keeps its outline after the zoom, until
-  // the view is reset or the results change (a new search starts clean).
-  const [shown, setShown] = useState<{
-    zip: string;
-    of: ZipSearch["hits"];
-  } | null>(null);
-  const shownZip = shown?.of === p.search.hits ? shown.zip : null;
+  // Last ZIP a table asked to show: keeps its outline after the zoom, until
+  // the view is reset or a new scene arrives (a new search starts clean).
+  const [shown, setShown] = useState<{ zip: string; of: string } | null>(null);
+  const shownZip = shown?.of === scene.homeKey ? shown.zip : null;
   // Street map (MapLibre) is off until the user asks for it. It opens at the
   // SVG map's camera, and the SVG map takes the street map's camera back.
   const [street, setStreet] = useState(false);
@@ -80,35 +110,38 @@ export function ZipMap({ ref, ...p }: Props) {
     () => (street ? streetMap.current : svgMap.current),
     [street],
   );
-  const hits = p.search.hits;
-  const byZip = useMemo(() => new Map(hits.map((h) => [h.zip.zip, h])), [hits]);
+  const byZip = useMemo(() => sceneZipIndex(scene), [scene]);
 
-  const { onHoverZip, onToggleZip, onPick, onPickMode, excluded } = p;
+  const { onHoverZip, onTapZip, tooltip } = p;
+  const onTapPoint = p.onTapPoint ?? IGNORE;
+  const onView = p.onView ?? IGNORE;
   const events = useMemo<MapEvents>(
     () => ({
       onHover(zip, x, y) {
         const hit = zip ? byZip.get(zip) : undefined;
-        if (hit) tipRef.current?.show(hit, x, y);
+        if (hit) tipRef.current?.show(tooltip(hit), x, y);
         else tipRef.current?.hide();
         onHoverZip(hit ? hit.zip.zip : null);
       },
       onTapZip(zip) {
-        if (byZip.has(zip)) onToggleZip(zip, !excluded.has(zip));
+        if (byZip.has(zip)) onTapZip(zip);
       },
-      onPickPoint(point) {
-        onPick(roundPoint(point));
-        onPickMode(false);
+      onTapPoint(point) {
+        if (!pick.on) return onTapPoint(point);
+        pick.onPick(roundPoint(point));
+        pick.onMode(false);
       },
+      onView,
     }),
-    [byZip, onHoverZip, onToggleZip, onPick, onPickMode, excluded],
+    [byZip, onHoverZip, onTapZip, tooltip, onTapPoint, onView, pick],
   );
 
   useImperativeHandle(
     ref,
     () => ({
-      showZip(zip) {
-        setShown({ zip, of: hits });
-        active()?.showZip(zip);
+      showZip(zip, withZips) {
+        setShown({ zip, of: scene.homeKey });
+        active()?.showZip(zip, withZips);
       },
       async getPictureSvg() {
         const cam = street ? streetMap.current?.getCamera() : null;
@@ -119,7 +152,7 @@ export function ZipMap({ ref, ...p }: Props) {
         return svgMap.current?.getSvg() ?? null;
       },
     }),
-    [active, hits, street],
+    [active, scene.homeKey, street],
   );
 
   const switchMap = (on: boolean) => {
@@ -133,12 +166,15 @@ export function ZipMap({ ref, ...p }: Props) {
     setStreet(on);
   };
 
+  const { onReset } = p;
+  const { onMode } = pick;
   const resetView = useCallback(() => {
     setShown(null);
-    onPickMode(false);
+    onMode(false);
     tipRef.current?.hide();
+    onReset?.();
     active()?.fitHome();
-  }, [onPickMode, active]);
+  }, [onMode, onReset, active]);
 
   // Panels opened / closed or full screen changed: refit once the size settles.
   // Not when switching maps (the new map keeps the camera): `active` via a ref.
@@ -152,17 +188,22 @@ export function ZipMap({ ref, ...p }: Props) {
     return whenSizeSettles(el, () => activeRef.current()?.fitHome(false));
   }, [p.layoutKey, full.on]);
 
-  useMapEscape(boxRef, p.picking, resetView);
+  useMapEscape(boxRef, pick.on, resetView);
 
-  const hl = p.hoverZip ?? shownZip;
   const shared = {
-    search: p.search,
-    excluded,
-    hl,
-    picking: p.picking,
+    scene,
+    off: p.off,
+    hl: p.hoverZip ?? shownZip,
+    selected: p.selected ?? null,
+    picking: pick.on,
+    label: p.label,
     ...events,
   };
-  const manyPoints = !!shapes && area.length > MAP_SHAPE_LIMIT && !street;
+  const note = pick.on
+    ? "Click the map to place the center"
+    : scene.pointsOnly && !street
+      ? "Many ZIPs: shown as points"
+      : p.note;
 
   return (
     // tabIndex -1: a click on the map focuses it, so Esc can tell the map is in use.
@@ -177,22 +218,16 @@ export function ZipMap({ ref, ...p }: Props) {
         <StreetMapLayer ref={streetMap} camera={streetStart} {...shared} />
       ) : null}
       <MapControls
-        picking={p.picking}
+        pick={p.pick ? { on: pick.on, onMode: pick.onMode } : null}
         onZoom={(f) => active()?.zoomBy(f)}
         onFit={resetView}
-        onPickMode={onPickMode}
+        fitLabel={p.fitLabel ?? "Fit map to results"}
         fullscreen={full}
       />
-      <p className="ov ov-bl mapnote">
-        {p.picking
-          ? "Click the map to place the center"
-          : manyPoints
-            ? "Many ZIPs: shown as points"
-            : "Click a ZIP to remove it or add it back"}
-      </p>
-      <MapLegend colors={colors} rings={rings} />
+      <p className="ov ov-bl mapnote">{note}</p>
+      {p.legend}
       <StreetToggle on={street} onChange={switchMap} />
-      <MapTooltip ref={tipRef} unit={p.unit} excluded={excluded} />
+      <MapTooltip ref={tipRef} />
     </div>
   );
 }

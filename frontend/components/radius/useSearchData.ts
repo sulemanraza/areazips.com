@@ -10,7 +10,7 @@ import {
 import type { LatLng, Polygon } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { MAP_SHAPE_MAX_STATES } from "@/lib/site";
-import { useAsyncValue } from "./useAsyncValue";
+import { useAsyncValue } from "@/components/ui/useAsyncValue";
 
 export type StatesNear = {
   /** Lowercase codes of the state files around the centers; null while loading. */

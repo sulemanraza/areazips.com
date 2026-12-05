@@ -39,6 +39,7 @@
   --map-excluded: #e2e8f0;
   --map-ring: #059669;
   --map-pobox: #334155;
+  --map-nodata: #b4bfcc;
   --map-label: #090d16;
 
   --c1: #059669;
@@ -117,6 +118,7 @@
   --map-excluded: #1e293b;
   --map-ring: #10b981;
   --map-pobox: #cbd5e1;
+  --map-nodata: #46536a;
   --map-label: #f8fafc;
 
   --c1: #10b981;

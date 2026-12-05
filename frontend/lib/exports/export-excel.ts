@@ -24,41 +24,63 @@ function cell(value: string | number, index: number): Cell {
   return { type: String, value: String(safeCell(value)) };
 }
 
+/** Any table for Excel: header, rows (first column = ZIP), notes for the "About" sheet. */
+export type ExcelTable = {
+  header: readonly string[];
+  rows: readonly (readonly (string | number)[])[];
+  notes: readonly string[];
+  /** Column widths in characters, in header order. */
+  widths: readonly number[];
+};
+
 /**
  * Two sheets: "ZIP codes" (header + one row per ZIP, ZIP column as text,
- * frozen header) and "About" (what was searched, sources, ZCTA note).
+ * frozen header) and "About" (sources, ZCTA note, what was exported).
  */
-export function excelSheets(
-  rows: readonly ExportRow[],
-  ctx: ExportContext,
-  date: Date,
-): Sheet<Blob>[] {
-  const header: Cell[] = exportHeader(ctx.unit).map((value) => ({
+export function tableSheets(t: ExcelTable): Sheet<Blob>[] {
+  const header: Cell[] = t.header.map((value) => ({
     value,
     fontWeight: "bold",
   }));
-  const body = rows.map((r) => exportCells(r).map(cell));
-  const notes = exportNotes(ctx, date).map((line) => [
-    { type: String, value: line } as Cell,
-  ]);
+  const body = t.rows.map((r) => r.map(cell));
+  const notes = t.notes.map((line) => [{ type: String, value: line } as Cell]);
   return [
     {
       sheet: "ZIP codes",
       data: [header, ...body],
-      columns: COLUMN_WIDTHS.map((width) => ({ width })),
+      columns: t.widths.map((width) => ({ width })),
       stickyRowsCount: 1,
     },
     { sheet: "About", data: notes, columns: [{ width: 100 }] },
   ];
 }
 
-/** Build the .xlsx file (loads the writer on first use). */
+/** The radius results as sheets (see tableSheets). */
+export function excelSheets(
+  rows: readonly ExportRow[],
+  ctx: ExportContext,
+  date: Date,
+): Sheet<Blob>[] {
+  return tableSheets({
+    header: exportHeader(ctx.unit),
+    rows: rows.map(exportCells),
+    notes: exportNotes(ctx, date),
+    widths: COLUMN_WIDTHS,
+  });
+}
+
+/** Build an .xlsx file from sheets (loads the writer on first use). */
+export async function sheetsToBlob(sheets: Sheet<Blob>[]): Promise<Blob> {
+  const { default: writeExcelFile } =
+    await import("write-excel-file/universal");
+  return writeExcelFile(sheets).toBlob();
+}
+
+/** Build the radius .xlsx file (loads the writer on first use). */
 export async function makeExcelBlob(
   rows: readonly ExportRow[],
   ctx: ExportContext,
   date = new Date(),
 ): Promise<Blob> {
-  const { default: writeExcelFile } =
-    await import("write-excel-file/universal");
-  return writeExcelFile(excelSheets(rows, ctx, date)).toBlob();
+  return sheetsToBlob(excelSheets(rows, ctx, date));
 }

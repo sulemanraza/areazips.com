@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { LAUNCH_CITIES, cityPath, stateAbbr } from "@/lib/us/locations";
+import { CityPills } from "@/components/ui/CityPills";
 import { FEATURES, TOOL_LINKS, USE_CASES } from "./content";
 
 /** Six feature cards. */
@@ -60,16 +60,7 @@ export function ToolLinks() {
           </Link>
         ))}
       </div>
-      <h3 className="cities-title">ZIP code maps for popular cities</h3>
-      <ul className="cities">
-        {LAUNCH_CITIES.map((c) => (
-          <li key={`${c.state}-${c.slug}`}>
-            <Link href={cityPath(c)}>
-              {c.name}, {stateAbbr(c.state)}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <CityPills title="ZIP code maps for popular cities" />
     </section>
   );
 }

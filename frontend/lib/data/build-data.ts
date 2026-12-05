@@ -29,3 +29,8 @@ export function totalZipCount(): number {
 export function stateNameMap(): Record<string, string> {
   return Object.fromEntries(states.states.map((s) => [s.code, s.name]));
 }
+
+/** ZIP counts of one state (lowercase code), or undefined. */
+export function stateInfo(code: string): StateInfo | undefined {
+  return states.states.find((s) => s.code === code);
+}
