@@ -2,7 +2,7 @@
 
 Only counts, ranges and maxima of real values – no estimates. The population total is the
 sum of ZCTA population estimates (ACS) and must be labelled that way on the page.
-Launch states/cities and their rules come from frontend/data/launch.json (launch.py):
+Launch states/cities and their rules come from frontend/data/{country}/launch.json (launch.py):
 city membership = GeoNames place name = city name (same state), unless the city has
 match.counties (New York City = five borough counties). City center = GeoNames cities15000,
 unless the city has a manual center.

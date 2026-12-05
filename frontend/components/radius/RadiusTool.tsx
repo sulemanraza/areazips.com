@@ -11,23 +11,27 @@ import {
 import {
   PanelLayout,
   type PanelLayoutHandle,
-} from "@/components/ui/PanelLayout";
+} from "@/components/layout/PanelLayout";
 import { Toast, useToast } from "@/components/ui/Toast";
-import { resolveCenter } from "@/lib/centers";
-import { copyText } from "@/lib/clipboard";
-import { NEAR_ME_EVENT, type NearMeDetail } from "@/lib/events";
-import type { LatLng } from "@/lib/geo";
-import { getCurrentPoint } from "@/lib/geolocation";
-import { stateFilterOptions } from "@/lib/search-view";
-import { initialToolState, toShareState, toolReducer } from "@/lib/tool-state";
-import { computeTotals, formatCount } from "@/lib/totals";
-import { decodeShareState, encodeShareState } from "@/lib/url-state";
+import { resolveCenter } from "@/lib/search/centers";
+import { copyText } from "@/lib/exports/clipboard";
+import { NEAR_ME_EVENT, type NearMeDetail } from "@/lib/ui/events";
+import type { LatLng } from "@/lib/search/geo";
+import { getCurrentPoint } from "@/lib/search/geolocation";
+import { stateFilterOptions } from "@/lib/search/search-view";
+import {
+  initialToolState,
+  toShareState,
+  toolReducer,
+} from "@/lib/search/tool-state";
+import { computeTotals, formatCount } from "@/lib/search/totals";
+import { decodeShareState, encodeShareState } from "@/lib/search/url-state";
 import { ResultTotals } from "./ResultTotals";
 import { ToolPanel } from "./ToolPanel";
 import { ToolResults } from "./ToolResults";
 import { useExports } from "./useExports";
 import { useZipSearch } from "./useZipSearch";
-import { ZipMap, type ZipMapHandle } from "./ZipMap";
+import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
 
 type Props = {
   /** e.g. "ACS 5-year 2020–2024". */
@@ -168,7 +172,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
   const makePng = useCallback(async (summary: string) => {
     const svg = await mapRef.current?.getPictureSvg();
     if (!svg) throw new Error("map not ready");
-    const { mapToPng } = await import("@/lib/map-png");
+    const { mapToPng } = await import("@/lib/map/map-png");
     return mapToPng(svg, summary);
   }, []);
   const exports = useExports({

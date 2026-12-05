@@ -12,8 +12,8 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 ## Files
 | File | Purpose |
 |---|---|
-| `resources/scripts/config.py` | all paths, URLs, years, timeouts, constants; reads launch list from `frontend/data/launch.json` |
-| `frontend/data/launch.json` | launch states/cities + city rules (`match.counties`, manual `center`) – shared with `frontend/lib/locations.ts`; read lazily by `resources/scripts/launch.py` |
+| `resources/scripts/config.py` | all paths, URLs, years, timeouts, constants; reads launch list from `frontend/data/us/launch.json` |
+| `frontend/data/us/launch.json` | launch states/cities + city rules (`match.counties`, manual `center`) – shared with `frontend/lib/us/locations.ts`; read lazily by `resources/scripts/launch.py` |
 | `resources/scripts/secrets_env.py`, `check_env.py` | load keys from `.env.local`; True/False check only |
 | `resources/scripts/common.py` | download + manifest, JSON IO, `clean_zip()`, `load_merged()`, `records_by_state()`, `type_counts()` |
 | `resources/scripts/download_public.py`, `fetch_acs.py`, `fetch_hud.py` | get sources into `raw/` |
@@ -51,7 +51,7 @@ Note: `zips/` and `county/` files each have their **own** county index – never
 - Shapes: whole country simplified once (`-simplify 12% keep-shapes`, mapshaper repaired 847 intersections) so borders stay shared, then split by state; quantization 1e5.
 - **Detail level (2026-12-05, SR):** second mapshaper run on the same file without `-simplify` (`DETAIL_SIMPLIFY_PERCENT = "100%"`), split by `z.slice(0,3)`, quantization 1e6 per file (~0.1 m). Neighbors share exact source points, also across files (no gaps). Used by the street map from zoom 10 and later by the ZIP map page. Per view (≈1°×0.5°, zoom 10): Boston 10 files 76 KB, Houston 5 / 133 KB, NYC 31 / 253 KB, LA 22 / 232 KB, Chicago 11 / 142 KB, Dallas 8 / 204 KB, Atlanta 5 / 177 KB gzip. The browser loads only files in view and skips detail when they add up to > 300 KB (`DETAIL_MAX_KB`).
 - **Limit of the source:** the 1:500k cartographic file is already generalized by the Census (clipped to the shoreline). Full-resolution TIGER/Line ZCTAs (`tl_2020_us_zcta520.zip`, 528 MB) follow every road but are **not** clipped to water (shapes cover harbors and lakes). Not used – would need SR approval (big download, water clipping step).
-- City page membership (`build_pages.city_members`): GeoNames place name = city name in that state; **New York City** = ZIPs whose primary county is one of the five borough counties (`match.counties` in `frontend/data/launch.json`), with a `county_groups` list for the page's borough filter: Manhattan 146, Brooklyn 47, Queens 79, Bronx 25, Staten Island 14 = 311 ZIPs (211 area + 100 PO Box/unique).
+- City page membership (`build_pages.city_members`): GeoNames place name = city name in that state; **New York City** = ZIPs whose primary county is one of the five borough counties (`match.counties` in `frontend/data/us/launch.json`), with a `county_groups` list for the page's borough filter: Manhattan 146, Brooklyn 47, Queens 79, Bronx 25, Staten Island 14 = 311 ZIPs (211 area + 100 PO Box/unique).
 - City center = GeoNames cities15000 point (`center` in each city page file) + `nearest_zip_to_center` (nearest area ZIP, for checking). A city with only PO Box ZIPs gets `null` (PO points are unreliable) and `build_pages.py` prints a WARNING.
 
 ## Decisions and why
@@ -73,7 +73,7 @@ Note: `zips/` and `county/` files each have their **own** county index – never
 - 2 area ZIPs have no ACS row (11717, 11798) → population null. 597 ZCTAs have population 0 (real ACS value). Income null for 3,221 and median age null for 953 area ZIPs (ACS does not publish them for small areas).
 - 1,625 PO Box / unique and 69 area ZIPs are not in the current HUD file (likely retired or special ZIPs): no HUD split; county comes from GeoNames.
 - 49 HUD ZIPs have no GeoNames/ZCTA location → not included. 509 GeoNames military APO/FPO ZIPs, Puerto Rico and other territories (149 ZCTAs) are left out at launch.
-- **Chicago center = manual override** State & Madison (41.8819, −87.6278) via `center` in `frontend/data/launch.json` (GeoNames point was in Pilsen); listed in `sources.json` → `rules.city_center_overrides` with type "manual override" and reason. Nearest area ZIP now 60602 (0.1 mi). Other 14 centers are downtown (nearest area ZIP ≤ 0.84 mi: 10007, 75270, 30334, 90013, 32801, 33101, 37219, 89101, 77002, 85003, 98164, 92132, 78701, 78205).
+- **Chicago center = manual override** State & Madison (41.8819, −87.6278) via `center` in `frontend/data/us/launch.json` (GeoNames point was in Pilsen); listed in `sources.json` → `rules.city_center_overrides` with type "manual override" and reason. Nearest area ZIP now 60602 (0.1 mi). Other 14 centers are downtown (nearest area ZIP ≤ 0.84 mi: 10007, 75270, 30334, 90013, 32801, 33101, 37219, 89101, 77002, 85003, 98164, 92132, 78701, 78205).
 - Step 4: "downtown ZIP" answers = nearest area ZIP with population > 0 (not building/government ZIPs like 30334, 92132, 98164, 75270) – see HANDOFF.md.
 - NYC primary county comes from HUD (largest address share); a ZIP split across a borough line counts in one borough only.
 - Shapes for big states are 130–214 KB gzipped; if Step 4 needs lighter maps, lower `SIMPLIFY_PERCENT`.
@@ -81,5 +81,5 @@ Note: `zips/` and `county/` files each have their **own** county index – never
 
 ## How to change common things
 - Refresh data (new HUD quarter / ACS year): set `ACS_YEAR` in `config.py`, run `run_all.py` (HUD may need US VPN), check `validate.py`, rebuild the site.
-- Add a launch city: add a row to `frontend/data/launch.json` (one place for site + pipeline), then `build_pages.py`.
+- Add a launch city: add a row to `frontend/data/us/launch.json` (one place for site + pipeline), then `build_pages.py`.
 - Change map detail: `SIMPLIFY_PERCENT` / `TOPO_QUANTIZATION` (overview) and `DETAIL_SIMPLIFY_PERCENT` / `DETAIL_QUANTIZATION` (detail) in `config.py`, then `build_shapes.py` (writes both levels + index; validate.py checks every area ZIP is in both).

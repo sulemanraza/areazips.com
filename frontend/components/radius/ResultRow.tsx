@@ -1,12 +1,12 @@
 "use client";
 
 import { memo, type Dispatch } from "react";
-import { splitCountyName } from "@/lib/county-name";
-import type { Unit } from "@/lib/geo";
-import type { ZipHit } from "@/lib/inclusion";
-import { hitColorClass } from "@/lib/search-view";
-import type { ToolAction } from "@/lib/tool-state";
-import { formatDistance } from "@/lib/totals";
+import { splitCountyName } from "@/lib/us/county-name";
+import type { Unit } from "@/lib/search/geo";
+import type { ZipHit } from "@/lib/search/inclusion";
+import { hitColorClass } from "@/lib/search/search-view";
+import type { ToolAction } from "@/lib/search/tool-state";
+import { formatDistance } from "@/lib/search/totals";
 
 type Props = {
   hit: ZipHit;

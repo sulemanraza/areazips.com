@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/layout/PageIntro";
-import { getLaunchStates, statePath } from "@/lib/locations";
+import { getLaunchStates, statePath } from "@/lib/us/locations";
 import { FOOTER_TOOLS } from "@/lib/site";
 
 export const metadata: Metadata = {

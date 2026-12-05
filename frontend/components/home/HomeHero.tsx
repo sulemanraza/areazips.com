@@ -1,6 +1,6 @@
-import { Icon } from "@/components/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { MAX_CENTERS, MAX_RINGS, NEAR_ME_DEFAULT_MILES } from "@/lib/site";
-import { formatCount } from "@/lib/totals";
+import { formatCount } from "@/lib/search/totals";
 import { NearMeButton } from "./NearMeButton";
 
 type Props = { zipCount: number };

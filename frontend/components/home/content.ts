@@ -1,12 +1,12 @@
-import { formatCount } from "@/lib/totals";
+import { formatCount } from "@/lib/search/totals";
 /**
  * Text for the home page sections (ported from resources/previews/01-home.html).
  * Wording checked against CLAUDE.md §6: no claims about other tools, no unverifiable numbers.
  */
 
-import type { IconName } from "@/components/Icon";
+import type { IconName } from "@/components/ui/Icon";
 import type { FaqItem } from "@/lib/json-ld";
-import { INCLUSION_MODES } from "@/lib/inclusion";
+import { INCLUSION_MODES } from "@/lib/search/inclusion";
 import { BULK_LIMIT, DEFAULT_RINGS, MAX_CENTERS, MAX_RINGS } from "@/lib/site";
 
 const [R1, R2, R3] = DEFAULT_RINGS.mi;

@@ -2,7 +2,7 @@
 
 import { useState, type Dispatch } from "react";
 import { Segmented } from "@/components/ui/Segmented";
-import type { Unit } from "@/lib/geo";
+import type { Unit } from "@/lib/search/geo";
 import {
   MAX_RINGS,
   RADIUS_MAX,
@@ -10,7 +10,7 @@ import {
   RADIUS_SLIDER_MAX,
   RADIUS_STEP,
 } from "@/lib/site";
-import { ringRanks, type ToolAction } from "@/lib/tool-state";
+import { ringRanks, type ToolAction } from "@/lib/search/tool-state";
 
 type Props = {
   rings: readonly number[];

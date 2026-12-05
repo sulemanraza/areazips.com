@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { Cta } from "@/components/layout/Cta";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Cta } from "@/components/ui/Cta";
 import { PageIntro } from "@/components/layout/PageIntro";
 import {
   LAUNCH_CITIES,
@@ -10,7 +10,7 @@ import {
   hasStatePage,
   stateAbbr,
   statePath,
-} from "@/lib/locations";
+} from "@/lib/us/locations";
 import { cityMeta, pageMetadata } from "@/lib/seo";
 
 // Only launch cities are built; anything else is a 404 (required for static export).

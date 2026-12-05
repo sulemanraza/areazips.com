@@ -1,8 +1,8 @@
 "use client";
 
-import { Icon, type IconName } from "@/components/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { GOOGLE_ADS_PASTE_LIMIT } from "@/lib/site";
-import { formatCount } from "@/lib/totals";
+import { formatCount } from "@/lib/search/totals";
 import type { ExportKind, ExportStatus } from "./useExports";
 
 type Props = {

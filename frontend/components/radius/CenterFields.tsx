@@ -1,10 +1,10 @@
 "use client";
 
 import type { Dispatch } from "react";
-import { Icon } from "@/components/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { MAX_CENTERS } from "@/lib/site";
-import { MAX_QUERY_LENGTH } from "@/lib/zip-input";
-import type { CenterField, ToolAction } from "@/lib/tool-state";
+import { MAX_QUERY_LENGTH } from "@/lib/us/zip-input";
+import type { CenterField, ToolAction } from "@/lib/search/tool-state";
 
 type Props = {
   centers: readonly CenterField[];

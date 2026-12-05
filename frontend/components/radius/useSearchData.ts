@@ -6,9 +6,9 @@ import {
   loadStates,
   loadZipsForStates,
   statesNear,
-} from "@/lib/data";
-import type { LatLng, Polygon } from "@/lib/geo";
-import type { ZipRecord } from "@/lib/inclusion";
+} from "@/lib/data/loaders";
+import type { LatLng, Polygon } from "@/lib/search/geo";
+import type { ZipRecord } from "@/lib/search/inclusion";
 import { MAP_SHAPE_MAX_STATES } from "@/lib/site";
 import { useAsyncValue } from "./useAsyncValue";
 

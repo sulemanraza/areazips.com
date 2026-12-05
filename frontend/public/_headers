@@ -10,3 +10,11 @@
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# ZIP data files: public by design (the tools run in the browser), but never in
+# search results. No Access-Control-Allow-Origin on purpose: other sites cannot
+# read them with fetch(). File names have no hash, so cache for a day and
+# refresh in the background (data is rebuilt at most once per quarter).
+/data/*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

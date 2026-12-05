@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { Cta } from "@/components/layout/Cta";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Cta } from "@/components/ui/Cta";
 import { PageIntro } from "@/components/layout/PageIntro";
-import { getLaunchStates, statePath } from "@/lib/locations";
+import { getLaunchStates, statePath } from "@/lib/us/locations";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(PAGE_META.hub);

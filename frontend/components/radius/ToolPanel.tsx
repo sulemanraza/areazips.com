@@ -2,7 +2,7 @@
 
 import { useState, type Dispatch } from "react";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
-import type { ToolAction, ToolState } from "@/lib/tool-state";
+import type { ToolAction, ToolState } from "@/lib/search/tool-state";
 import { CenterFields } from "./CenterFields";
 import { PastePanel } from "./PastePanel";
 import { RingControls } from "./RingControls";

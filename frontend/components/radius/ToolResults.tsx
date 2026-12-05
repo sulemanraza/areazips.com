@@ -2,10 +2,10 @@
 
 import type { Dispatch } from "react";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
-import type { Unit } from "@/lib/geo";
-import type { ZipType } from "@/lib/inclusion";
-import type { ToolAction } from "@/lib/tool-state";
-import { formatCount } from "@/lib/totals";
+import type { Unit } from "@/lib/search/geo";
+import type { ZipType } from "@/lib/search/inclusion";
+import type { ToolAction } from "@/lib/search/tool-state";
+import { formatCount } from "@/lib/search/totals";
 import { ExportBar } from "./ExportBar";
 import { ResultsTable } from "./ResultsTable";
 import type { useExports } from "./useExports";

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Route / scope | e.g. `/zip-codes/[st]/[city]/` or `lib/inclusion.ts` |
+| Route / scope | e.g. `/zip-codes/[st]/[city]/` or `lib/search/inclusion.ts` |
 | Status | done / in progress / blocked |
 | Last updated | YYYY-MM-DD, step N |
 

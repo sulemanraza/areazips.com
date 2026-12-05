@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
-import { LAUNCH_CITIES, cityPath, stateAbbr } from "@/lib/locations";
+import { Icon } from "@/components/ui/Icon";
+import { LAUNCH_CITIES, cityPath, stateAbbr } from "@/lib/us/locations";
 import { FEATURES, TOOL_LINKS, USE_CASES } from "./content";
 
 /** Six feature cards. */

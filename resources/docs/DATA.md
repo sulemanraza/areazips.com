@@ -1,6 +1,6 @@
 # AreaZips – data pipeline
 
-Scripts in `resources/scripts/` (Python 3, run locally or in CI, not shipped). Output: `public/data/{cc}/` (loaded by the browser) and `data/{cc}/` (used at build time), `{cc}` = lowercase country code from `COUNTRY` in `config.py` (`us` today; SR 2026-12-05). The launch list `data/launch.json` stays outside the country folder. Keep source, licence, version and download date of every file in `data/{cc}/sources.json` (feeds `/data-sources/`). Paths below are relative to the country folder (e.g. `public/data/us/shapes/tx.json`).
+Scripts in `resources/scripts/` (Python 3, run locally or in CI, not shipped). Output: `public/data/{cc}/` (loaded by the browser) and `data/{cc}/` (used at build time), `{cc}` = lowercase country code from `COUNTRY` in `config.py` (`us` today; SR 2026-12-05). The launch list `data/us/launch.json` stays outside the country folder. Keep source, licence, version and download date of every file in `data/{cc}/sources.json` (feeds `/data-sources/`). Paths below are relative to the country folder (e.g. `public/data/us/shapes/tx.json`).
 
 > The Claude Code workspace may not reach GeoNames/Census/HUD (network allowlist). Plan B: SR runs the scripts on his computer, or downloads the files and puts them in `resources/scripts/raw/`.
 

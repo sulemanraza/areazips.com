@@ -1,4 +1,4 @@
-"""Launch states/cities from frontend/data/launch.json (shared with frontend/lib/locations.ts).
+"""Launch states/cities from frontend/data/{country}/launch.json (shared with frontend/lib/us/locations.ts).
 
 Read lazily, so scripts that do not need the list (downloads, check_env) never depend on it.
 """

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Icon } from "@/components/Icon";
-import { prefersReducedMotion } from "@/lib/browser-prefs";
-import { backToTopVisible } from "@/lib/scroll-ui";
+import { Icon } from "@/components/ui/Icon";
+import { prefersReducedMotion } from "@/lib/ui/browser-prefs";
+import { backToTopVisible } from "@/lib/ui/scroll-ui";
 import { onScrollFrame } from "./onScrollFrame";
 
 /**

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Icon } from "@/components/Icon";
-import { isCurrentPath } from "@/lib/nav";
+import { Icon } from "@/components/ui/Icon";
+import { isCurrentPath } from "@/lib/ui/nav";
 import { MAIN_NAV } from "@/lib/site";
 
 const NAV_ID = "main-nav";

@@ -6,7 +6,7 @@ import {
   headerVisible,
   inViewport,
   type Box,
-} from "@/lib/scroll-ui";
+} from "@/lib/ui/scroll-ui";
 import { onScrollFrame, queueScrollFrame } from "./onScrollFrame";
 
 /**

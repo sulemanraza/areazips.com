@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { NEAR_ME_EVENT, type NearMeDetail } from "@/lib/events";
+import { NEAR_ME_EVENT, type NearMeDetail } from "@/lib/ui/events";
 
 type Props = { miles: number; className?: string; children: ReactNode };
 

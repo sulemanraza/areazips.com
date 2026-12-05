@@ -1,11 +1,14 @@
 "use client";
 
 import type { Dispatch } from "react";
-import { Icon, type IconName } from "@/components/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
-import type { Unit } from "@/lib/geo";
-import { INCLUSION_MODE_TITLES, type InclusionMode } from "@/lib/inclusion";
-import type { ToolAction } from "@/lib/tool-state";
+import type { Unit } from "@/lib/search/geo";
+import {
+  INCLUSION_MODE_TITLES,
+  type InclusionMode,
+} from "@/lib/search/inclusion";
+import type { ToolAction } from "@/lib/search/tool-state";
 
 const UNITS: SegmentedOption<Unit>[] = [
   { value: "mi", label: "Miles (mi)" },

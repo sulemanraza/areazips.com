@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { INCLUSION_MODES } from "./inclusion";
+import { INCLUSION_MODES } from "@/lib/search/inclusion";
 import { MAX_CENTERS, OG_IMAGE_PATH, SITE_NAME, SITE_URL } from "./site";
-import type { City, State } from "./locations";
-import { stateAbbr } from "./locations";
+import type { City, State } from "@/lib/us/locations";
+import { stateAbbr } from "@/lib/us/locations";
 
 export type PageMeta = { title: string; description: string; path: string };
 

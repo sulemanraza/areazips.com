@@ -1,4 +1,4 @@
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
 

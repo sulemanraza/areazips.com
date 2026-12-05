@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLaunchStates, statePath } from "@/lib/locations";
+import { getLaunchStates, statePath } from "@/lib/us/locations";
 import {
   FOOTER_SITE,
   FOOTER_TOOLS,

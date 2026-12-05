@@ -13,7 +13,7 @@ export const SITE_DESCRIPTION =
 export const THEME_COLOR = "#047857";
 export const THEME_COLOR_DARK = "#090D16";
 
-/** localStorage key for the light/dark choice (also used in public/theme-init.js). */
+/** localStorage key for the light/dark choice (also used in public/js/theme-init.js). */
 export const THEME_STORAGE_KEY = "az-theme";
 
 /** Shared Open Graph image (1200×630, made in Step 5). */

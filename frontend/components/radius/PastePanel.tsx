@@ -1,14 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Icon } from "@/components/Icon";
-import { DATA_ERROR, lookupZips } from "@/lib/data";
-import type { Unit } from "@/lib/geo";
-import type { ZipRecord } from "@/lib/inclusion";
-import { pasteRows } from "@/lib/search-view";
+import { Icon } from "@/components/ui/Icon";
+import { DATA_ERROR, lookupZips } from "@/lib/data/loaders";
+import type { Unit } from "@/lib/search/geo";
+import type { ZipRecord } from "@/lib/search/inclusion";
+import { pasteRows } from "@/lib/search/search-view";
 import { BULK_LIMIT } from "@/lib/site";
-import { distanceHeader, formatCount, formatDistance } from "@/lib/totals";
-import { parseZipList } from "@/lib/zip-input";
+import {
+  distanceHeader,
+  formatCount,
+  formatDistance,
+} from "@/lib/search/totals";
+import { parseZipList } from "@/lib/us/zip-input";
 import type { ResolvedCenter } from "./useZipSearch";
 
 type Props = {

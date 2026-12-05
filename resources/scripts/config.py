@@ -8,7 +8,7 @@ RAW = SCRIPTS / "raw"  # downloads + intermediate files (git-ignored)
 ENV_FILE = SCRIPTS / ".env.local"  # secrets, never read by Claude, never printed
 MERGED_FILE = RAW / "zips_merged.json"  # one record per ZIP (merge_zips.py)
 
-# Country of this dataset (ISO 3166-1 alpha-2), same as COUNTRY in frontend/lib/country.ts.
+# Country of this dataset (ISO 3166-1 alpha-2), same as COUNTRY in frontend/lib/data/country.ts.
 # AreaZips may add other countries later (as /uk/, /ca/ subfolders); keep country-specific
 # values keyed on this, not hard-coded. Its data lives in a folder named after it ("us").
 COUNTRY = "US"
@@ -101,8 +101,8 @@ DETAIL_QUANTIZATION = 1000000
 
 SQ_METERS_PER_SQ_MILE = 2_589_988.110336
 
-# Launch states/cities: one shared list with the website (frontend/lib/locations.ts), see launch.py.
-LAUNCH_FILE = FRONTEND / "data" / "launch.json"  # site-wide launch list (not per country yet)
+# Launch states/cities: one shared list with the website (frontend/lib/us/locations.ts), see launch.py.
+LAUNCH_FILE = BUILD_DATA / "launch.json"  # launch states/cities, shared with frontend/lib/us/locations.ts
 
 # Texts for /data-sources/ (via sources.json). ZIP location: area ZIPs use the Census ZCTA
 # internal point, PO Box / unique ZIPs the GeoNames point (SR decision 2026-12-05).

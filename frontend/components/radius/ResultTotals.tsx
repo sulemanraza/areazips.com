@@ -1,4 +1,8 @@
-import { formatCount, formatPopulation, type Totals } from "@/lib/totals";
+import {
+  formatCount,
+  formatPopulation,
+  type Totals,
+} from "@/lib/search/totals";
 
 type Props = {
   totals: Totals;

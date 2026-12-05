@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { JsonLd } from "@/components/JsonLd";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Must block rendering (no async/defer): sets the theme before first paint. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/theme-init.js" />
+        <script src="/js/theme-init.js" />
         <JsonLd data={siteJsonLd()} />
       </head>
       <body>

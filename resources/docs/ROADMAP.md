@@ -31,7 +31,7 @@ Home, ZIP map, distance, county, hub, 5 states (CA, TX, FL, NY, NJ), 15 cities, 
 
 ## Other countries (later, not planned yet)
 - Possible subfolders `/uk/`, `/ca/` with their own postal-code data. **US stays at the root** (no `/us/`, no redirects).
-- Ready for it (2026-12-05): US pages in `app/(us)/` route group; country values in `frontend/lib/country.ts` + `resources/scripts/config.py` (`COUNTRY = "US"`); local terms in `LABELS`. A new country = new route group + data folder + labels, after SR decides; hreflang/i18n only then.
+- Ready for it (2026-12-05): US pages in `app/(us)/` route group; country values in `frontend/lib/data/country.ts` + `resources/scripts/config.py` (`COUNTRY = "US"`); local terms in `LABELS`. A new country = new route group + data folder + labels, after SR decides; hreflang/i18n only then.
 - Data is already per country: `frontend/public/data/us/`, `frontend/data/us/` (paths from `COUNTRY`).
 - US-only UI parts (e.g. HUD county split) → `components/us/`; shared map/table/exports stay in `components/`.
 - Pipeline: another country → `resources/scripts/{cc}/`, shared helpers stay common (scripts not moved yet).

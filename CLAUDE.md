@@ -30,7 +30,7 @@ areazips.com/          ← repo root
 ```
 - Keep the root clean: only `CLAUDE.md`, `README.md`, `.claude/`, `frontend/`, `backend/`, `resources/` (plus `.gitignore`, `.github/` if needed).
 - **The Next.js app lives in `frontend/`.** Do not run create-next-app again and do not move the app. Run npm commands inside `frontend/` (`cd frontend && npm run build`).
-- Data scripts live in `resources/scripts/` and write to `frontend/public/data/{cc}/` and `frontend/data/{cc}/` (`{cc}` = lowercase country code, `us` today; `frontend/data/launch.json` stays at `frontend/data/`).
+- Data scripts live in `resources/scripts/` and write to `frontend/public/data/{cc}/` and `frontend/data/{cc}/` (`{cc}` = lowercase country code, `us` today; launch list `frontend/data/us/launch.json`).
 - `backend/` stays empty (the site is fully static, no server). Do not add backend code unless SR asks.
 - Do not delete or rewrite files in `resources/docs/`, `resources/prompts/`, `resources/design/`, `resources/previews/` unless SR asks. At the end of each step add a short note to `resources/docs/HANDOFF.md` (done / next).
 - `frontend/AGENTS.md` (made by create-next-app) has Next.js-specific hints – follow it for Next.js APIs; this `CLAUDE.md` wins for project rules.
@@ -44,15 +44,36 @@ areazips.com/          ← repo root
 - Fonts with `next/font`, self-hosted: **Plus Jakarta Sans** (UI/text) + **JetBrains Mono** (ZIP codes, numbers). No Google Fonts `<link>`.
 - Analytics: Cloudflare Web Analytics (cookie-free).
 - Excel export: `write-excel-file` loaded **only on click** (dynamic import). Not SheetJS `xlsx` 0.18.x: known vulnerabilities (SR approved 2026-12-05). Street map: MapLibre GL + OpenFreeMap, loaded **only on click** (tile URL in one config value).
-- No UI library. Small own components. Icons from `components/Icon.tsx` (SVG, `currentColor`).
+- No UI library. Small own components. Icons from `components/ui/Icon.tsx` (SVG, `currentColor`).
 
 ## 3c. Other countries later (SR 2026-12-05)
 - AreaZips may add other countries later as subfolders (`/uk/`, `/ca/`). **The US stays at the root – do not move it**, do not add `/us/` or i18n routing now.
-- Country is a config value, not hard-coded: `frontend/lib/country.ts` (`COUNTRY`: code, locale, URL prefix, data folder, default unit) and `COUNTRY` in `resources/scripts/config.py`.
-- Local words (ZIP code, state, county …) for shared UI labels and export headers live in `LABELS` in `frontend/lib/country.ts`, not spread through components. Page copy (titles, prose) stays with the page.
-- Data by country: `frontend/public/data/{cc}/` (browser) and `frontend/data/{cc}/` (build time). Paths come only from `COUNTRY` (`DATA_URL_BASE`, `PUBLIC_DATA_DIR`, `BUILD_DATA_DIR` in `lib/country.ts`, read on disk via `lib/country-files.ts`) and `COUNTRY_DIR` in `config.py` – never write `"us"` in a path.
+- Country is a config value, not hard-coded: `frontend/lib/data/country.ts` (`COUNTRY`: code, locale, URL prefix, data folder, default unit) and `COUNTRY` in `resources/scripts/config.py`.
+- Local words (ZIP code, state, county …) for shared UI labels and export headers live in `LABELS` in `frontend/lib/data/country.ts`, not spread through components. Page copy (titles, prose) stays with the page.
+- Data by country: `frontend/public/data/{cc}/` (browser) and `frontend/data/{cc}/` (build time). Paths come only from `COUNTRY` (`DATA_URL_BASE`, `PUBLIC_DATA_DIR`, `BUILD_DATA_DIR` in `lib/data/country.ts`, read on disk via `lib/data/country-files.ts`) and `COUNTRY_DIR` in `config.py` – never write `"us"` in a path. Only exception: `lib/data/country-launch.ts`, the one registry that statically imports each country's `launch.json` (bundlers need a fixed path; client code uses it).
 - Components: shared parts (map engine, table, exports, ZIP input) stay in `components/` and must stay country-neutral. **US-only parts (e.g. HUD county split) go in `components/us/` when we build them.** Pipeline: another country → `resources/scripts/{cc}/`, shared helpers stay common.
 - US pages live in the route group `frontend/app/(us)/` (folder name is not in the URL). Shared code stays in `components/` and `lib/`; `layout.tsx`, `not-found.tsx`, icons and (later) sitemap/robots/manifest stay at the `app/` root.
+
+**Where new files go** (all under `frontend/` unless noted; SR 2026-12-05)
+| What | Where |
+|---|---|
+| US page | `app/(us)/{route}/page.tsx` (only composes components + lib) |
+| Site-wide app files | `app/` root: `layout.tsx`, `not-found.tsx`, icons, `globals.css`, sitemap/robots (Step 5) |
+| Header, footer, nav, back-to-top, panel layout | `components/layout/` |
+| Shared map (SVG + street map, controls, tooltip, `MapHandle`) | `components/map/` |
+| Radius tool (home) | `components/radius/`; home page sections `components/home/`; next tools get their own folder (e.g. `components/zip-map/`) |
+| Small shared UI (Icon, Faq, Cta, AdSlot, Breadcrumbs, JsonLd, Tabs, Toast) | `components/ui/` |
+| US-only UI (e.g. HUD county split) | `components/us/` |
+| Pure logic (no React) | `lib/map/` (map math, style, labels, PNG) · `lib/search/` (geo, inclusion, tool + URL state, centers, totals) · `lib/exports/` (rows, CSV/KML/Excel, download, clipboard) · `lib/data/` (loaders, country config + labels, build-time files) · `lib/ui/` (browser prefs, scroll, nav, events) · `lib/us/` (US-only: ZIP input rules, county names, launch states/cities) |
+| Site-wide config, SEO, JSON-LD | `lib/site.ts`, `lib/seo.ts`, `lib/json-ld.ts` |
+| Browser data | `public/data/{cc}/` (written by the pipeline only) |
+| Build-time data, launch list | `data/{cc}/` |
+| Our own static scripts / workers | `public/js/` (`theme-init.js`; MapLibre worker in `public/js/vendor/`, copied by `scripts/copy-vendor.mjs`) |
+| Root-only public files | `public/` root: icons, `site.webmanifest`, `_headers` (robots later) |
+| Unit tests (Vitest) | `tests/unit/*.test.ts` → `npm test` |
+| Browser tests (Playwright) | `tests/e2e/*.mjs` → `npm run build && npm run test:e2e` (all suites; output in `tests/e2e/output/`, git-ignored) |
+| Build helper scripts | `scripts/` |
+| Data pipeline | `resources/scripts/` (another country later → `resources/scripts/{cc}/`) |
 
 ## 4. Design (approved, keep it)
 - The approved look is in `resources/previews/` (green "emerald" design). Port it; do not redesign.
@@ -97,16 +118,16 @@ areazips.com/          ← repo root
 - Comments explain **why**, not what. Every exported function in `lib/` gets a 1–2 line JSDoc.
 - No magic numbers: constants in `frontend/lib/site.ts` (e.g. `MAX_CENTERS = 10`, `BULK_LIMIT = 1000`).
 - No duplicate code: reuse helpers (ZIP input, exports, map) across pages.
-- **Every map feature must work on BOTH maps** (SVG map and street map): hover, highlight, click, zoom, buttons, labels, markers, full screen. Build it once behind the shared `MapHandle` / `MapEvents` (`components/radius/mapHandle.ts`) and test the same list on both (SR 2026-12-05).
+- **Every map feature must work on BOTH maps** (SVG map and street map): hover, highlight, click, zoom, buttons, labels, markers, full screen. Build it once behind the shared `MapHandle` / `MapEvents` (`components/map/mapHandle.ts`) and test the same list on both (SR 2026-12-05).
 - **Tool boxes carry `data-tool`** (set by `PanelLayout`; add it by hand if a tool does not use it). The smart header and the back-to-top button never cover a `[data-tool]` box. Opening/closing panels must never move the page (SR 2026-12-05).
 - No inline styles; Tailwind classes or tokens in `globals.css`. Exception: dynamic positions (map transforms, tooltip position) may use style/CSS variables set from code.
 - Format with Prettier (default settings) and lint clean before every commit.
 
 **Scalability**
-- Data loading through one module (`lib/data.ts`) with per-state chunks and an in-memory cache – pages never fetch files directly.
+- Data loading through one module (`lib/data/loaders.ts`) with per-state chunks and an in-memory cache – pages never fetch files directly.
 - Page content from data + templates, so adding a state or city = adding data, not code.
 - Heavy things lazy-loaded (xlsx, MapLibre, boundary chunks). Keep each page's JS small.
-- Config in one place (`lib/site.ts`: site URL, tile URL, limits; launch list: `data/launch.json`).
+- Config in one place (`lib/site.ts`: site URL, tile URL, limits; launch list: `data/us/launch.json`).
 
 **Security**
 - Follow `.claude/claude-security-guidance.md` (input handling, no secrets in frontend, CSP headers, allowed third-party scripts).
@@ -114,7 +135,7 @@ areazips.com/          ← repo root
 - The `security-guidance` plugin is enabled in `.claude/settings.json`; fix its findings in the same session.
 
 **Tests**
-- Vitest for everything in `lib/` (geo math, inclusion modes, exports, URL state, ZIP input). Tests must pass before commit.
+- Vitest for everything in `lib/` (geo math, inclusion modes, exports, URL state, ZIP input) in `tests/unit/`. Playwright suites in `tests/e2e/` (`npm run test:e2e` after a build). Both must pass before commit.
 
 **After every page / tool / shared module is finished**
 1. Run lint, typecheck, tests, build.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Route / scope | `frontend/` config, `lib/site.ts`, `lib/locations.ts`, `lib/seo.ts`, `lib/json-ld.ts`, `styles/`, favicon set, empty pages for all launch routes |
+| Route / scope | `frontend/` config, `lib/site.ts`, `lib/us/locations.ts`, `lib/seo.ts`, `lib/json-ld.ts`, `styles/`, favicon set, empty pages for all launch routes |
 | Status | done |
 | Last updated | 2026-12-05, step 0 |
 
@@ -21,18 +21,18 @@ Turns the fresh create-next-app project into a fully static site (`out/`) with t
 | `frontend/styles/base.css` | element styles, focus ring, reduced motion, `.wrap` |
 | `frontend/styles/layout.css` / `components.css` | header/footer/nav; buttons, cards, intro, crumbs, ad slot, FAQ, CTA |
 | `frontend/app/globals.css` | imports the above + Tailwind `@theme inline` (utilities like `bg-surface-raised`, `text-ink-muted`) |
-| `frontend/public/theme-init.js` | sets `data-theme` before first paint (no flash) |
+| `frontend/public/js/theme-init.js` | sets `data-theme` before first paint (no flash) |
 | `frontend/app/icon.svg`, `favicon.ico`, `apple-icon.png`, `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `public/site.webmanifest` | favicon set (A variant 1, Classic dot) |
 | `resources/scripts/make_icons.py` | regenerates the PNG/ICO icons from the same shapes (`python resources/scripts/make_icons.py`) |
 | `frontend/public/_headers` | Cloudflare security + cache headers (CSP still TODO) |
 | `frontend/lib/site.ts` | site URL, name, nav links, `INDEXING_ENABLED`, `ADS_ENABLED` |
-| `frontend/lib/locations.ts` | launch states (CA, TX, FL, NY, NJ) and 15 cities from `frontend/data/launch.json`, path helpers |
+| `frontend/lib/us/locations.ts` | launch states (CA, TX, FL, NY, NJ) and 15 cities from `frontend/data/us/launch.json`, path helpers |
 | `frontend/lib/seo.ts` | `pageMetadata()` (title, description, canonical, OG), `PAGE_META`, `stateMeta()`, `cityMeta()` |
 | `frontend/lib/json-ld.ts` | safe JSON-LD serializer + WebSite, Organization, BreadcrumbList, FAQPage, WebApplication |
 | `frontend/app/**/page.tsx`, `not-found.tsx` | empty pages with H1, lead, breadcrumbs, CTA, correct metadata |
 
 ## Data it uses
-`frontend/data/launch.json` – the one list of launch states/cities, shared with the data pipeline (`resources/scripts/config.py`).
+`frontend/data/us/launch.json` – the one list of launch states/cities, shared with the data pipeline (`resources/scripts/config.py`).
 
 ## How it works (key logic only)
 - Theme: `theme-init.js` (blocking, in `<head>`) reads `localStorage["az-theme"]`, else `prefers-color-scheme`, and sets `<html data-theme>`. `ThemeToggle` flips it and saves. `<html suppressHydrationWarning>` because the attribute is added before React.
@@ -63,7 +63,7 @@ Turns the fresh create-next-app project into a fully static site (`out/`) with t
 - `sitemap.xml`, `robots.txt`, `llms.txt`, 404 search box: Step 5.
 
 ## How to change common things
-- New launch state/city: add a row in `frontend/data/launch.json`, run `build_pages.py` (resources/scripts) → `npm run build`.
+- New launch state/city: add a row in `frontend/data/us/launch.json`, run `build_pages.py` (resources/scripts) → `npm run build`.
 - Change a page title/description: `PAGE_META` in `frontend/lib/seo.ts` (tests check uniqueness and length).
 - Change a color: `frontend/styles/tokens.css` (light and dark block) and keep `resources/design/tokens-green.json` in sync.
 - Allow indexing at launch: `INDEXING_ENABLED = true` in `frontend/lib/site.ts`. Show ads: `ADS_ENABLED = true`.

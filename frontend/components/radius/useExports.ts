@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { copyText } from "@/lib/clipboard";
-import { downloadFile, MIME } from "@/lib/download";
+import { copyText } from "@/lib/exports/clipboard";
+import { downloadFile, MIME } from "@/lib/exports/download";
 import {
   buildExportRows,
   exportFileName,
   type ExportContext,
   type ExportRow,
   type ShapeLookup,
-} from "@/lib/export-rows";
+} from "@/lib/exports/export-rows";
 import {
   adRows,
   batchCount,
@@ -21,10 +21,10 @@ import {
   toCsv,
   toGeoJson,
   toKml,
-} from "@/lib/export-text";
-import type { ZipHit, ZipType } from "@/lib/inclusion";
+} from "@/lib/exports/export-text";
+import type { ZipHit, ZipType } from "@/lib/search/inclusion";
 import { GOOGLE_ADS_PASTE_LIMIT } from "@/lib/site";
-import { formatCount } from "@/lib/totals";
+import { formatCount } from "@/lib/search/totals";
 
 export type ExportKind =
   | "xlsx"
@@ -81,7 +81,7 @@ function save(j: Job, ext: string, data: string, type: string, what: string) {
 const ACTIONS: Record<ExportKind, (j: Job) => Promise<string> | string> = {
   async xlsx(j) {
     j.toast("Preparing the Excel file…");
-    const { makeExcelBlob } = await import("@/lib/export-excel");
+    const { makeExcelBlob } = await import("@/lib/exports/export-excel");
     downloadFile(j.file("xlsx"), await makeExcelBlob(j.rows, j.ctx));
     return `Excel file saved: ${zips(j.rows.length)}`;
   },

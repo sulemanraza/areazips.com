@@ -1,4 +1,4 @@
-import { TOOL_BOX_ATTR, type Box } from "@/lib/scroll-ui";
+import { TOOL_BOX_ATTR, type Box } from "@/lib/ui/scroll-ui";
 
 /** A page-chrome callback; gets the tool boxes measured once for this frame. */
 type FrameRun = (tools: readonly Box[]) => void;

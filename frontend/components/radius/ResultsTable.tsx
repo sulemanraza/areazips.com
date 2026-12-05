@@ -8,14 +8,14 @@ import {
   type Dispatch,
   type RefObject,
 } from "react";
-import { Icon } from "@/components/Icon";
-import { LABELS } from "@/lib/country";
-import type { Unit } from "@/lib/geo";
-import type { ZipHit, ZipType } from "@/lib/inclusion";
+import { Icon } from "@/components/ui/Icon";
+import { LABELS } from "@/lib/data/country";
+import type { Unit } from "@/lib/search/geo";
+import type { ZipHit, ZipType } from "@/lib/search/inclusion";
 import { TABLE_PAGE_SIZE } from "@/lib/site";
-import { sortHits, type SortDir, type SortKey } from "@/lib/sort-hits";
-import type { ToolAction } from "@/lib/tool-state";
-import { distanceHeader, formatCount } from "@/lib/totals";
+import { sortHits, type SortDir, type SortKey } from "@/lib/search/sort-hits";
+import type { ToolAction } from "@/lib/search/tool-state";
+import { distanceHeader, formatCount } from "@/lib/search/totals";
 import { ResultRow } from "./ResultRow";
 
 type Props = {

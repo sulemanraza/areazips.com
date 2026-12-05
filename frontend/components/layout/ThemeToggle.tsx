@@ -1,11 +1,11 @@
 "use client";
 
-import { Icon } from "@/components/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { THEME_STORAGE_KEY } from "@/lib/site";
 
 /**
  * Switches light/dark. The current theme lives on <html data-theme>, set before
- * paint by public/theme-init.js, so this button keeps no React state and both
+ * paint by public/js/theme-init.js, so this button keeps no React state and both
  * icons are rendered (CSS shows the right one) – no hydration mismatch.
  */
 export function ThemeToggle() {

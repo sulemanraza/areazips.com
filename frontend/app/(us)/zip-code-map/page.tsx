@@ -1,6 +1,6 @@
-import { JsonLd } from "@/components/JsonLd";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { Cta } from "@/components/layout/Cta";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Cta } from "@/components/ui/Cta";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { webApplicationJsonLd } from "@/lib/json-ld";
 import { PAGE_META, pageMetadata } from "@/lib/seo";

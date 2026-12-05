@@ -1,12 +1,25 @@
 "use client";
 
 import { useDeferredValue, useMemo } from "react";
-import { DATA_ERROR, OUTSIDE_DATA } from "@/lib/data";
-import { toMiles, type LatLng, type Polygon, type Unit } from "@/lib/geo";
-import { findZipsInRadius, type ZipHit, type ZipRecord } from "@/lib/inclusion";
-import { filterByState, nearbyZips, splitByType } from "@/lib/search-view";
+import { DATA_ERROR, OUTSIDE_DATA } from "@/lib/data/loaders";
+import {
+  toMiles,
+  type LatLng,
+  type Polygon,
+  type Unit,
+} from "@/lib/search/geo";
+import {
+  findZipsInRadius,
+  type ZipHit,
+  type ZipRecord,
+} from "@/lib/search/inclusion";
+import {
+  filterByState,
+  nearbyZips,
+  splitByType,
+} from "@/lib/search/search-view";
 import { MAP_CONTEXT_EXTRA_MI, MAP_CONTEXT_FACTOR } from "@/lib/site";
-import type { ToolState } from "@/lib/tool-state";
+import type { ToolState } from "@/lib/search/tool-state";
 import { useShapes, useStatesNear, useZipList } from "./useSearchData";
 
 export type SearchStatus = "idle" | "loading" | "ready" | "error";

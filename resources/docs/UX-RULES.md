@@ -1,7 +1,7 @@
 # AreaZips – UX, forms, map and responsive rules
 
 ## 1. Field validation (all ZIP / city inputs)
-Shared helper `lib/zip-input.ts` – same behavior everywhere.
+Shared helper `lib/us/zip-input.ts` – same behavior everywhere.
 
 | Input | Result |
 |---|---|
