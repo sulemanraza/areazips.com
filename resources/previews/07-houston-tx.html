@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houston, TX ZIP Codes – Map and Full List (95 ZIPs) | AreaZips</title>
+<meta name="description" content="All 95 Houston, TX ZIP codes on a map and in a full list with county, land area and population. Filter, sort and download to Excel.">
+<link rel="canonical" href="https://areazips.com/zip-codes/tx/houston/">
+<meta property="og:title" content="Houston, TX ZIP Codes – Map and Full List (95 ZIPs) | AreaZips">
+<meta property="og:description" content="All 95 Houston, TX ZIP codes on a map and in a full list with county, land area and population. Filter, sort and download to Excel.">
+<meta property="og:url" content="https://areazips.com/zip-codes/tx/houston/">
+<meta property="og:image" content="https://areazips.com/og-image.png">
+<meta name="theme-color" content="#047857">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23047857'/><path d='M11 54 L27 10 H37 L53 54 H43 L32 22 L21 54 Z' fill='%23FFFFFF'/><circle cx='32' cy='42' r='6.5' fill='%23FBBF24'/></svg>" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem("az-theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many ZIP codes does Houston have?", "acceptedAnswer": {"@type": "Answer", "text": "Houston has 95 ZIP codes: 88 area ZIPs and 7 PO Box or unique ZIPs."}}, {"@type": "Question", "name": "What is the largest ZIP code in Houston?", "acceptedAnswer": {"@type": "Answer", "text": "By land area, 77053 is the largest at 33.6 square miles. The smallest area ZIP is 77098 at 2.3 square miles."}}, {"@type": "Question", "name": "Which Houston ZIP code has the most people?", "acceptedAnswer": {"@type": "Answer", "text": "77042, with about 77,046 people (ACS 5-year estimate)."}}, {"@type": "Question", "name": "What county is Houston in?", "acceptedAnswer": {"@type": "Answer", "text": "Houston ZIP codes are in 2 counties: Fort Bend County, Harris County. 2 ZIP codes cross a county line: 77053, 77083."}}, {"@type": "Question", "name": "What is the ZIP code for downtown Houston?", "acceptedAnswer": {"@type": "Answer", "text": "77002 covers most of downtown Houston. PO Box and unique ZIPs such as 77001 and 77201 are also downtown."}}, {"@type": "Question", "name": "Can I download all Houston ZIP codes?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use the Excel or CSV button under the list. ZIP codes are saved as text, with county, land area and population."}}]}</script>
+<style>
+/* AreaZips.com – Precision Cartography & Territory Intelligence Design System */
+:root{
+  --surface:#F8FAFC;
+  --surface-raised:#FFFFFF;
+  --surface-sunken:#F1F5F9;
+  --ink:#090D16;
+  --ink-muted:#475569;
+  --ink-subtle:#5B6B80;
+  --line:#E2E8F0;
+  --line-strong:#CBD5E1;
+  --teal:#047857;
+  --teal-hover:#065F46;
+  --teal-soft:#ECFDF5;
+  --teal-ink:#065F46;
+  --on-teal:#FFFFFF;
+  --amber:#F59E0B;
+  --amber-hover:#D97706;
+  --amber-soft:#FEF3C7;
+  --amber-ink:#92400E;
+  --on-amber:#451A03;
+  --indigo:#6366F1;
+  --success:#047857;
+  --danger:#DC2626;
+  --focus-ring:#047857;
+
+  /* Map Palette */
+  --map-land:#EEF2F6;
+  --map-water:#DBEAFE;
+  --map-zip:#FFFFFF;
+  --map-zip-line:#CBD5E1;
+  --map-selected:#A7F3D0;
+  --map-selected-line:#059669;
+  --map-hover:#6EE7B7;
+  --map-excluded:#E2E8F0;
+  --map-ring:#059669;
+  --map-pobox:#6366F1;
+  --map-label:#090D16;
+
+  /* Ring & Multi-Center Series */
+  --c1:#059669;
+  --c2:#6366F1;
+  --c3:#F59E0B;
+  --c4:#EC4899;
+  --c5:#0284C7;
+  --c6:#84CC16;
+  --c7:#8B5CF6;
+  --c8:#EA580C;
+  --c9:#0D9488;
+  --c10:#E11D48;
+
+  /* Brand & Logo Tokens */
+  --logo-ink:#090D16;
+  --logo-teal:#047857;
+  --brand-mark:#047857;
+  --brand-ring:#10B981;
+  --pin-dot:#FBBF24;
+  --cta-em:#34D399;
+
+  --shadow-card:0 1px 3px rgba(9,13,22,.05),0 1px 2px rgba(9,13,22,.03);
+  --shadow-tool:0 4px 6px -1px rgba(9,13,22,.05),0 20px 40px -12px rgba(9,13,22,.10);
+  --shadow-pop:0 10px 28px rgba(9,13,22,.16);
+  --r-sm:6px;
+  --r-md:10px;
+  --r-lg:14px;
+  --r-pill:999px;
+  --pad:clamp(16px,4vw,32px);
+  --max:1340px;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",monospace;
+  color-scheme:light;
+}
+
+:root[data-theme=dark]{
+  --surface:#090D16;
+  --surface-raised:#111827;
+  --surface-sunken:#060910;
+  --ink:#F8FAFC;
+  --ink-muted:#94A3B8;
+  --ink-subtle:#8A97AD;
+  --line:#1E293B;
+  --line-strong:#334155;
+  --teal:#10B981;
+  --teal-hover:#34D399;
+  --teal-soft:#064E3B;
+  --teal-ink:#6EE7B7;
+  --on-teal:#022C22;
+  --amber:#FBBF24;
+  --amber-hover:#FCD34D;
+  --amber-soft:#451A03;
+  --amber-ink:#FDE68A;
+  --on-amber:#451A03;
+  --indigo:#818CF8;
+  --success:#34D399;
+  --danger:#F87171;
+  --focus-ring:#34D399;
+
+  --map-land:#0B111E;
+  --map-water:#0F172A;
+  --map-zip:#151F32;
+  --map-zip-line:#28354D;
+  --map-selected:#065F46;
+  --map-selected-line:#10B981;
+  --map-hover:#047857;
+  --map-excluded:#1E293B;
+  --map-ring:#10B981;
+  --map-pobox:#818CF8;
+  --map-label:#F8FAFC;
+
+  --c1:#10B981;
+  --c2:#818CF8;
+  --c3:#FBBF24;
+  --c4:#F472B6;
+  --c5:#38BDF8;
+  --c6:#A3E635;
+  --c7:#C084FC;
+  --c8:#FB923C;
+  --c9:#2DD4BF;
+  --c10:#FB7185;
+
+  --logo-ink:#F8FAFC;
+  --logo-teal:#10B981;
+  --brand-mark:#059669;
+  --brand-ring:#10B981;
+  --pin-dot:#FBBF24;
+  --cta-em:#34D399;
+
+  --shadow-card:0 1px 3px rgba(0,0,0,.45);
+  --shadow-tool:0 20px 44px -10px rgba(0,0,0,.65);
+  --shadow-pop:0 12px 32px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px;scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--surface);
+  background-image:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--teal) 6%, transparent) 0%, transparent 55%);
+  color:var(--ink);
+  font:400 16px/1.65 var(--sans);
+  overflow-wrap:break-word;
+  word-break:normal;
+  hyphens:manual;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{text-wrap:balance;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.15;font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.25;font-weight:700;letter-spacing:-.02em}
+h3{font-size:19px;line-height:26px;font-weight:700}
+p{margin:0 0 1em}
+a{color:var(--teal);text-underline-offset:3px;transition:color .15s}
+a:hover{color:var(--teal-hover)}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px;border-radius:var(--r-sm)}
+.mono,.zip{font-family:var(--mono)}
+.zip{font-weight:600;font-size:14.5px;letter-spacing:-.01em}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.muted{color:var(--ink-muted)}
+.subtle{color:var(--ink-subtle);font-size:14px;line-height:20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico-sm{width:16px;height:16px}
+
+/* Top announcement / status bar */
+.pv{
+  background:var(--ink);
+  color:var(--surface-raised);
+  font-size:13px;
+  line-height:20px;
+  text-align:center;
+  padding:7px var(--pad);
+  font-weight:500;
+  letter-spacing:.01em;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.pv-dot{width:7px;height:7px;border-radius:50%;background:var(--cta-em);display:inline-block;box-shadow:0 0 8px var(--cta-em)}
+
+/* Skip link */
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--teal);color:var(--on-teal);padding:10px 16px;border-radius:var(--r-md);font-weight:600;text-decoration:none}
+.skip:focus{top:12px;color:var(--on-teal)}
+
+/* Header */
+.hdr{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:color-mix(in srgb,var(--surface-raised) 86%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.hdr .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:inline-flex;align-items:center;gap:11px;flex:none;text-decoration:none;color:var(--logo-ink)}
+.logo-mark{width:36px;height:36px;flex:none;display:block}
+.logo-word{font-family:var(--sans);font-weight:800;font-size:20px;letter-spacing:-.035em;line-height:1;color:var(--logo-ink)}
+.logo-word span{color:var(--logo-teal)}
+
+.nav{display:flex;gap:4px;margin-left:10px}
+.hdr-cta{display:flex;gap:8px;margin-left:auto}
+@media (max-width:1060px){.hdr-cta .btn-out{display:none}}
+@media (max-width:560px){.hdr-cta{display:none}}
+.nav a{
+  display:inline-flex;
+  align-items:center;
+  padding:8px 12px;
+  border-radius:var(--r-md);
+  color:var(--ink-muted);
+  text-decoration:none;
+  font-size:14.5px;
+  font-weight:600;
+  white-space:nowrap;
+  transition:background .15s,color .15s;
+}
+.nav a:hover{background:var(--surface-sunken);color:var(--ink)}
+.nav a[aria-current=page]{color:var(--teal-ink);background:var(--teal-soft)}
+
+.icon-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  border-radius:var(--r-md);
+  border:1px solid var(--line);
+  background:var(--surface-raised);
+  color:var(--ink);
+  cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.icon-btn:hover{background:var(--surface-sunken);border-color:var(--line-strong)}
+.menu-btn{display:none}
+@media (max-width:1060px){
+  .nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--surface-raised);border-bottom:1px solid var(--line);padding:12px var(--pad) 20px;box-shadow:var(--shadow-pop)}
+  .nav.open{display:flex}
+  .nav a{padding:12px}
+  .menu-btn{display:inline-flex}
+  .hdr .wrap{gap:8px}
+}
+.theme-dark-ico{display:none}
+:root[data-theme=dark] .theme-dark-ico{display:block}
+:root[data-theme=dark] .theme-light-ico{display:none}
+
+/* Cards, Buttons, Inputs */
+.card{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-card)}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:40px;
+  padding:8px 15px;
+  border-radius:var(--r-md);
+  border:1px solid var(--line-strong);
+  background:var(--surface-raised);
+  color:var(--ink);
+  font:600 14.5px/1.2 var(--sans);
+  cursor:pointer;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:all .15s ease;
+}
+.btn:hover{background:var(--surface-sunken);border-color:var(--ink-subtle);color:var(--ink)}
+.btn-teal{background:var(--teal);border-color:var(--teal);color:var(--on-teal);box-shadow:0 1px 2px rgba(4,120,87,.25)}
+.btn-teal:hover{background:var(--teal-hover);border-color:var(--teal-hover);color:var(--on-teal)}
+.btn-ink{background:var(--ink);border-color:var(--ink);color:var(--surface-raised)}
+.btn-ink:hover{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.btn-amber{background:var(--amber);border-color:var(--amber);color:var(--on-amber);font-weight:700}
+.btn-amber:hover{background:var(--amber-hover);border-color:var(--amber-hover);color:var(--on-amber)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+label,.label{font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+.input,select.input{
+  width:100%;
+  min-height:44px;
+  padding:10px 12px;
+  border-radius:var(--r-md);
+  border:1px solid var(--line-strong);
+  background:var(--surface-raised);
+  color:var(--ink);
+  font:500 15px/1.3 var(--sans);
+  transition:border-color .15s,box-shadow .15s;
+}
+.input:focus,select.input:focus{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 18%,transparent);outline:none}
+.input::placeholder{color:var(--ink-subtle);font-weight:400}
+textarea.input{font-family:var(--mono);font-size:14.5px;resize:vertical}
+
+/* Hero Section */
+.hero{
+  padding:48px 0 32px;
+  display:grid;
+  grid-template-columns:1.25fr .75fr;
+  gap:32px;
+  align-items:end;
+}
+@media (max-width:960px){.hero{grid-template-columns:1fr;padding:36px 0 24px;gap:20px}}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 13px;
+  border-radius:var(--r-pill);
+  background:var(--teal-soft);
+  border:1px solid color-mix(in srgb,var(--teal) 25%,transparent);
+  color:var(--teal-ink);
+  font-size:13px;
+  line-height:18px;
+  font-weight:700;
+  margin-bottom:16px;
+}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.hero h1{font-size:clamp(34px,4.8vw,52px);line-height:1.08;letter-spacing:-.035em;margin-bottom:16px}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(120deg, var(--teal) 0%, var(--indigo) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+@media (forced-colors:active){.hero h1 em{background:none;-webkit-text-fill-color:currentColor}}
+.hero .lead{font-size:17.5px;line-height:1.6;color:var(--ink-muted);max-width:620px;margin-bottom:0}
+
+.hero-meta{
+  background:var(--surface-raised);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:18px 20px;
+  box-shadow:var(--shadow-card);
+}
+.checks{display:grid;grid-template-columns:1fr;gap:10px;list-style:none;padding:0;margin:0;font-size:14px;line-height:20px;color:var(--ink-muted)}
+@media (max-width:960px){.checks{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+.checks li{display:flex;align-items:center;gap:9px}
+.checks .ico{width:17px;height:17px;color:var(--teal);flex:none}
+.checks b{color:var(--ink);font-weight:700}
+
+/* Tool Workbench Frame: panel | map | results */
+.tool{
+  display:grid;
+  grid-template-columns:312px minmax(0,1fr) 390px;
+  grid-template-rows:auto 1fr;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:var(--shadow-tool);
+  border:1px solid var(--line-strong);
+}
+.panel{
+  grid-row:1/3;
+  padding:20px;
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  background:var(--surface-raised);
+}
+.totals{
+  grid-column:2/4;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  border-bottom:1px solid var(--line);
+  margin:0;
+  background:var(--surface-raised);
+}
+.totals div{padding:14px 18px;border-right:1px solid var(--line);min-width:0;position:relative}
+.totals div:last-child{border-right:0}
+.totals dt{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-subtle)}
+.totals dd{margin:4px 0 0;font:700 24px/28px var(--mono);color:var(--ink)}
+.totals div:first-child dd{color:var(--teal)}
+.totals dd small{font:500 11.5px/15px var(--sans);color:var(--ink-subtle);display:block;margin-top:2px}
+.mapbox{position:relative;background:var(--map-land);min-height:570px;border-right:1px solid var(--line);min-width:0}
+.results{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface-raised)}
+
+@media (max-width:1200px){
+  .tool{grid-template-columns:300px minmax(0,1fr)}
+  .results{grid-column:1/3;border-top:1px solid var(--line)}
+  .mapbox{border-right:0}
+  .totals{grid-template-columns:repeat(3,1fr)}
+  .totals div:nth-child(n+4){border-top:1px solid var(--line)}
+}
+@media (max-width:820px){
+  .tool{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .panel,.totals,.results{grid-column:auto;grid-row:auto}
+  .panel{border-right:0;border-bottom:1px solid var(--line)}
+  .mapbox{min-height:420px}
+  .totals{grid-template-columns:repeat(2,1fr)}
+  .totals div:nth-child(even){border-right:0}
+  .totals div:nth-child(n+3){border-top:1px solid var(--line)}
+  .totals div:last-child{grid-column:span 2}
+}
+
+/* Panel Controls */
+.cap{display:block;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-subtle);margin-bottom:8px}
+.segs{display:flex;padding:3px;border-radius:10px;background:var(--surface-sunken);border:1px solid var(--line);position:relative}
+.segs input{position:absolute;opacity:0;pointer-events:none}
+.segs label,.segs button{flex:1;text-align:center;padding:7px 6px;border-radius:7px;cursor:pointer;color:var(--ink-muted);font:600 13.5px/20px var(--sans);border:0;background:none;transition:all .15s}
+.segs input:checked+label,.segs button[aria-selected=true]{background:var(--surface-raised);color:var(--ink);box-shadow:0 1px 3px rgba(9,13,22,.1);font-weight:700}
+.segs input:focus-visible+label{outline:3px solid var(--focus-ring);outline-offset:1px}
+.fs{border:0;margin:0;padding:0;min-width:0}
+.fs legend{padding:0}
+.row{display:flex;gap:8px;align-items:center}
+.center-row{margin-bottom:8px}
+.center-row .input{flex:1;min-width:0;min-height:40px;padding:8px 10px;font-size:14.5px}
+.cdot{width:10px;height:10px;border-radius:50%;flex:none}
+.err{color:var(--danger);font-size:13px;line-height:18px;margin:-2px 0 8px 18px;font-weight:500}
+.hint{font-size:13px;line-height:17px;color:var(--ink-subtle);margin:0 0 10px}
+.sm{min-height:35px;padding:5px 10px;font-size:13.5px}
+.ring-row{display:grid;grid-template-columns:10px 1fr 66px 20px;gap:8px;align-items:center;margin-top:8px}
+.ring-row input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}
+.ring-row .input{min-height:34px;padding:4px 8px;font-family:var(--mono);font-size:13.5px;text-align:right;font-weight:600}
+.ring-row .u{font-size:12.5px;font-weight:600;color:var(--ink-subtle)}
+.modes{display:flex;flex-direction:column;gap:6px}
+.mode{position:relative}
+.mode input{position:absolute;opacity:0}
+.mode label{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer;font-weight:600;font-size:13.5px;line-height:18px;background:var(--surface-raised);transition:all .15s}
+.mode label:hover{border-color:var(--line-strong);background:var(--surface-sunken)}
+.mode label .ico{width:22px;height:22px;color:var(--ink-muted)}
+.mode label span{display:block;font-weight:400;font-size:12.5px;color:var(--ink-subtle)}
+.mode input:checked+label{border-color:var(--teal);background:var(--teal-soft);box-shadow:inset 0 0 0 1px var(--teal)}
+.mode input:checked+label .ico{color:var(--teal)}
+.mode input:focus-visible+label{outline:3px solid var(--focus-ring);outline-offset:2px}
+.panel .input{min-height:40px;padding:8px 10px;font-size:14.5px}
+.panel-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:17px;color:var(--ink-subtle)}
+#pastePane textarea{min-height:150px}
+#pasteOut{margin-top:10px;max-height:260px;overflow:auto;font-size:13.5px}
+#pasteOut table{font-size:13.5px}
+
+/* Interactive Map */
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#map.drag{cursor:grabbing}
+#map.pick{cursor:crosshair}
+#map .z{stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .15s}
+#map .z.on{cursor:pointer}
+#map .lbl{font-family:var(--mono);font-weight:600;pointer-events:none;paint-order:stroke;stroke-linejoin:round}
+.ov{position:absolute;z-index:3;display:flex;gap:6px}
+.ov-tl{top:14px;left:14px;flex-direction:column}
+.ov-tr{top:14px;right:14px}
+.ov-bl{bottom:14px;left:14px}
+.ov-br{bottom:14px;right:14px}
+.ov .btn{background:var(--surface-raised);box-shadow:var(--shadow-card);border-color:var(--line)}
+.ov .btn[aria-pressed=true]{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.zbtn{width:38px;height:38px;padding:0;min-height:38px}
+.key{background:color-mix(in srgb,var(--surface-raised) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:8px 12px;font-size:12.5px;font-weight:600;line-height:20px;list-style:none;margin:0}
+.key li{display:flex;align-items:center;gap:8px}
+.key i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.mapnote{background:color-mix(in srgb,var(--surface-raised) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r-md);padding:5px 11px;font-size:12.5px;font-weight:500;line-height:18px;color:var(--ink-muted)}
+.tip{position:absolute;pointer-events:none;z-index:5;background:var(--surface-raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:var(--r-md);box-shadow:var(--shadow-pop);padding:9px 12px;font-size:13.5px;line-height:19px;min-width:165px;display:none}
+.tip b{font-family:var(--mono);font-size:15px;color:var(--teal)}
+
+/* Results Column & Table */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding:0 14px;background:var(--surface-raised)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:13px 8px;font:700 13.5px var(--sans);color:var(--ink-muted);cursor:pointer;margin-bottom:-1px;transition:color .15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal)}
+.count{font-family:var(--mono);font-weight:600;font-size:12px;padding:1px 6px;border-radius:var(--r-pill);background:var(--surface-sunken);color:var(--ink-muted);margin-left:4px}
+.tabs button[aria-selected=true] .count{background:var(--teal-soft);color:var(--teal-ink)}
+.tbl-wrap{flex:1 1 0;overflow:auto;min-height:300px}
+@media (max-width:1200px){.tbl-wrap{flex:none;max-height:420px}}
+table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:20px}
+th,td{padding:8px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--surface-sunken);z-index:1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-subtle)}
+th button{min-height:24px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px;padding:0;text-transform:inherit;letter-spacing:inherit}
+th button .ico{width:12px;height:12px}
+td.num,th.num{text-align:right;font-family:var(--mono);font-weight:500}
+td .cdot{display:inline-block;margin-right:6px;width:8px;height:8px}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:var(--surface-sunken)}
+tbody tr.off td{color:var(--ink-subtle);text-decoration:line-through}
+tbody tr.off td:first-child{text-decoration:none}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--teal);vertical-align:middle;margin:0;cursor:pointer}
+.empty{padding:28px 16px;text-align:center;color:var(--ink-muted);white-space:normal}
+
+.exports{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px;border-top:1px solid var(--line);background:var(--surface-sunken)}
+.exports .btn{min-height:32px;padding:5px 10px;font-size:12.5px;font-weight:600;background:var(--surface-raised);border-color:var(--line)}
+.exports .btn:hover{border-color:var(--line-strong)}
+.exports .btn-amber{background:var(--amber);border-color:var(--amber);color:var(--on-amber);font-weight:700}
+.exports .btn-amber:hover{background:var(--amber-hover);border-color:var(--amber-hover)}
+.dnote{display:flex;gap:8px;margin:14px 0 0;font-size:13px;line-height:1.6;color:var(--ink-subtle)}
+.dnote .ico{width:16px;height:16px;margin-top:3px;color:var(--teal)}
+
+/* Ad Slot */
+.ad{
+  min-height:92px;
+  border-radius:var(--r-lg);
+  border:1px dashed var(--line-strong);
+  color:var(--ink-subtle);
+  letter-spacing:.1em;
+  font-size:11.5px;
+  font-weight:600;
+  text-transform:uppercase;
+  background:var(--surface-sunken);
+}
+
+/* Marketing Sections */
+.sec{margin:88px 0}
+.eyebrow{display:inline-block;font-size:12px;line-height:18px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.sec h2{font-size:clamp(26px,3.4vw,36px);line-height:1.15;letter-spacing:-.025em;font-weight:800;margin-bottom:12px}
+.sec .intro{color:var(--ink-muted);max-width:620px;margin-bottom:32px;font-size:16.5px}
+
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:900px){.feats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.feats{grid-template-columns:1fr}}
+.feat{padding:26px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.feat:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--teal) 45%,var(--line));box-shadow:var(--shadow-tool)}
+.feat .tile{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:11px;background:var(--teal-soft);color:var(--teal);margin-bottom:18px}
+.feat .tile .ico{width:20px;height:20px}
+.feat h3{font-size:17.5px;line-height:24px;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.feat p{margin:0;color:var(--ink-muted);font-size:15px;line-height:1.6}
+.new{font:700 10.5px/18px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:var(--r-pill);background:var(--teal-soft);color:var(--teal-ink);border:1px solid color-mix(in srgb,var(--teal) 25%,transparent)}
+
+/* Comparison Table */
+.cmp{overflow:auto}
+.cmp table{font-size:15px;line-height:22px;min-width:640px}
+.cmp th,.cmp td{padding:14px 18px;text-align:center}
+.cmp th:first-child,.cmp td:first-child{text-align:left;white-space:normal;font-weight:500}
+.cmp thead th{background:var(--surface-raised);font-size:12.5px}
+.cmp .us{background:color-mix(in srgb,var(--teal-soft) 55%,var(--surface-raised));color:var(--teal-ink);font-weight:700}
+.cmp .yes{color:var(--teal);font-weight:800;font-size:16px}
+.cmp .no{color:var(--ink-subtle)}
+.cmp .part{color:var(--amber-ink);font-weight:600;font-size:13.5px}
+.cmp tbody tr:last-child td{border-bottom:0}
+.small{font-size:13px;color:var(--ink-subtle);margin-top:12px}
+
+/* Use Cases */
+.jobs{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;list-style:none;padding:0;margin:0}
+@media (max-width:960px){.jobs{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.jobs{grid-template-columns:1fr}}
+.jobs li{
+  background:var(--surface-raised);
+  border:1px solid var(--line);
+  border-top:3px solid var(--teal);
+  border-radius:var(--r-md);
+  padding:18px;
+  box-shadow:var(--shadow-card);
+}
+.jobs h3{font-size:16px;line-height:22px;margin-bottom:6px}
+.jobs p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-muted)}
+
+/* More Tools Directory */
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:900px){.tools{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.tools{grid-template-columns:1fr}}
+.tools a{display:block;padding:18px 20px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.tools a:hover{border-color:var(--teal);transform:translateY(-2px)}
+.tools b{display:block;font-size:15.5px;font-weight:700;color:var(--ink)}
+.tools a:hover b{color:var(--teal)}
+.tools span{display:block;font-size:13.5px;color:var(--ink-muted);margin-top:4px}
+
+.cities{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.cities a{display:inline-block;padding:7px 15px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface-raised);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;transition:all .15s}
+.cities a:hover{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-ink)}
+
+/* FAQ */
+.faq2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:800px){.faq2{grid-template-columns:1fr}}
+.faq2 details{padding:0 20px;transition:border-color .15s}
+.faq2 details[open]{border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}
+.faq2 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 0;font-weight:700;font-size:15.5px}
+.faq2 summary::-webkit-details-marker{display:none}
+.faq2 summary::after{content:"+";font:500 22px/1 var(--mono);color:var(--teal)}
+.faq2 details[open] summary::after{content:"−"}
+.faq2 details p{margin:0 0 18px;color:var(--ink-muted);font-size:14.5px;line-height:1.6}
+
+/* CTA Banner */
+.cta{
+  background:linear-gradient(135deg, #090D16 0%, #111827 60%, #064E3B 100%);
+  color:#fff;
+  border-radius:20px;
+  padding:52px clamp(24px,5vw,60px);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px;
+  flex-wrap:wrap;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:var(--shadow-tool);
+}
+.cta h2{color:#fff;margin:0;font-size:clamp(26px,3.5vw,38px);line-height:1.15;letter-spacing:-.025em}
+.cta h2 em{font-style:normal;color:var(--cta-em)}
+.cta .btn{background:#047857;color:#fff;border-color:#047857;font-weight:700;padding:12px 24px;min-height:48px;font-size:15.5px}
+.cta .btn:hover{background:#047857;border-color:#047857;transform:translateY(-1px)}
+
+/* Footer */
+.ftr{margin-top:80px;background:var(--surface-raised);border-top:1px solid var(--line);padding:56px 0 36px;font-size:14.5px;line-height:1.6}
+.ftr-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:36px}
+@media (max-width:820px){.ftr-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.ftr-grid{grid-template-columns:1fr}}
+.ftr h2{font-size:12px;line-height:20px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-subtle);font-weight:800;margin-bottom:14px}
+.ftr ul{list-style:none;margin:0;padding:0}
+.ftr li{margin:8px 0}
+.ftr a{color:var(--ink-muted);text-decoration:none;font-weight:500}
+.ftr a:hover{color:var(--teal);text-decoration:underline}
+.ftr .legal{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);color:var(--ink-subtle);font-size:13.5px;line-height:1.6}
+.ftr .legal p{margin:0 0 6px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--surface-raised);padding:11px 18px;border-radius:var(--r-md);box-shadow:var(--shadow-pop);font-size:14.5px;font-weight:600;opacity:0;transition:.2s;z-index:60;pointer-events:none;max-width:90vw;border:1px solid var(--line-strong)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+[hidden]{display:none!important}
+/* ===== shared extras for inner pages ===== */
+.crumbs{font-size:13.5px;line-height:20px;margin:22px 0 0;color:var(--ink-muted)}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.crumbs li+li::before{content:"/";margin-right:6px;color:var(--line-strong)}
+.crumbs a{color:var(--ink-muted);font-weight:600;text-decoration:none}
+.crumbs a:hover{color:var(--teal);text-decoration:underline}
+.hero.hero-sm{padding:22px 0 28px}
+.hero.hero-sm h1{font-size:clamp(30px,4.2vw,46px)}
+.hero.hero-1{grid-template-columns:1fr}
+.err{color:var(--danger);font-size:13px;line-height:18px;margin:6px 0 0;font-weight:500}
+.err:empty{display:none}
+
+/* generic two-pane tool card */
+.tcard{display:grid;grid-template-columns:380px minmax(0,1fr);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-tool);border:1px solid var(--line-strong);background:var(--surface-raised)}
+.tcard>.panel{grid-row:auto}
+.tcard .out{min-width:0;display:flex;flex-direction:column}
+@media (max-width:900px){.tcard{grid-template-columns:minmax(0,1fr)}.tcard>.panel{border-right:0;border-bottom:1px solid var(--line)}}
+.field{display:grid;gap:6px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.pair .swap{width:40px;height:44px;padding:0;min-height:44px}
+.big{font:700 clamp(40px,6vw,64px)/1 var(--mono);letter-spacing:-.03em;color:var(--ink)}
+.big small{font:700 20px var(--sans);color:var(--ink-muted);letter-spacing:0;margin-left:6px}
+.resultbox{padding:24px;border-bottom:1px solid var(--line)}
+.resultbox .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:36px 8px;color:var(--ink-muted);font-size:14.5px}
+.resultbox .empty .ico{width:36px;height:36px;color:var(--teal)}
+.sub{color:var(--ink-muted);font-weight:600;margin:8px 0 16px}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+@media (max-width:560px){.ends{grid-template-columns:1fr}}
+.ends div{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;background:var(--surface-sunken);min-width:0}
+.ends b{display:block;font:700 18px var(--mono)}
+.ends span{display:block;font-size:13.5px;color:var(--ink-muted)}
+.ends i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-subtle)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .btn{min-height:38px;font-size:13.5px}
+.minimap{display:block;width:100%;height:auto;max-height:320px;background:var(--map-land);border-top:1px solid var(--line)}
+.out .tbl-wrap{flex:1 1 auto;max-height:480px;min-height:160px}
+.note-box{background:var(--surface-sunken);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;font-size:13.5px;line-height:1.55;color:var(--ink-muted)}
+.share{font-family:var(--mono);font-weight:600}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--teal);vertical-align:middle;margin-right:8px}
+.bar.o{background:var(--amber)}
+
+/* answer box + facts (location pages) */
+.answer{border-left:4px solid var(--teal);background:var(--surface-raised);border-radius:0 var(--r-lg) var(--r-lg) 0;padding:18px 22px;box-shadow:var(--shadow-card);font-size:17px;line-height:1.6;margin:0 0 20px}
+.answer p{margin:0}
+.facts{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:0 0 28px;padding:0}
+@media (max-width:1100px){.facts{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.facts{grid-template-columns:repeat(2,1fr)}}
+.facts div{background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--shadow-card);min-width:0}
+.facts dt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-subtle)}
+.facts dd{margin:4px 0 0;font:700 22px/28px var(--mono);color:var(--ink)}
+.facts dd small{display:block;font:500 12px/16px var(--sans);color:var(--ink-subtle)}
+.locmap{display:grid;grid-template-columns:minmax(0,1fr) 440px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-tool);border:1px solid var(--line-strong);background:var(--surface-raised)}
+@media (max-width:1000px){.locmap{grid-template-columns:minmax(0,1fr)}}
+.locmap .mapbox{min-height:560px;border-right:1px solid var(--line)}
+@media (max-width:1000px){.locmap .mapbox{min-height:420px;border-right:0;border-bottom:1px solid var(--line)}}
+.listpane{display:flex;flex-direction:column;min-width:0}
+.listtools{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.listtools .input{flex:1;min-width:140px;min-height:38px;padding:6px 10px;font-size:14px}
+.listtools select.input{flex:0 0 auto;width:auto}
+.listpane .tbl-wrap{flex:1 1 0;min-height:300px;max-height:560px}
+@media (max-width:1000px){.listpane .tbl-wrap{flex:none;max-height:440px}}
+.listpane tbody tr{cursor:pointer}
+.listpane tbody tr.sel{background:var(--teal-soft)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:var(--r-pill);background:var(--teal-soft);color:var(--teal-ink)}
+.pill.po{background:color-mix(in srgb,var(--map-pobox) 16%,transparent);color:var(--map-pobox)}
+.bycounty{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.bycounty .card{padding:18px 20px}
+.bycounty h3{font-size:16.5px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.bycounty h3 span{font:700 14px var(--mono);color:var(--teal)}
+.bycounty p{margin:0 0 10px;font-size:13.5px;color:var(--ink-muted)}
+.ziplist{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.ziplist a,.ziplist span{display:inline-block;font:600 13px var(--mono);padding:3px 8px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface-sunken);color:var(--ink);text-decoration:none}
+.ziplist a:hover{border-color:var(--teal);color:var(--teal-ink)}
+.near{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.near a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;text-decoration:none;color:var(--ink);font-weight:600}
+.near a:hover{border-color:var(--teal)}
+.near span{font:600 13px var(--mono);color:var(--ink-muted)}
+.updated{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13.5px;color:var(--ink-subtle);margin-top:18px}
+.updated .ico{width:16px;height:16px;color:var(--teal);vertical-align:-3px;margin-right:4px}
+
+/* US tile grid (hub) */
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;max-width:880px}
+.tiles .t{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font:700 14px var(--mono);text-decoration:none;border:1px solid var(--line);background:var(--surface-raised);color:var(--ink-subtle)}
+.tiles a.t{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.tiles a.t:hover{background:var(--teal-hover)}
+.tiles .t small{font:600 9px var(--sans);opacity:.85}
+@media (max-width:560px){.tiles{gap:3px}.tiles .t{font-size:11px;border-radius:5px}.tiles .t small{display:none}}
+.key2{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-muted);margin-top:14px}
+.key2 i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.statelist{columns:4 200px;column-gap:24px;list-style:none;margin:0;padding:0}
+.statelist li{break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.statelist a{font-weight:700;text-decoration:none}
+.statelist .soon{color:var(--ink-subtle);font-size:12.5px}
+
+/* prose pages */
+.prose{max-width:780px}
+.prose h2{font-size:clamp(22px,2.6vw,26px);margin:40px 0 12px}
+.prose h3{font-size:18px;margin:26px 0 8px}
+.prose p,.prose li{color:var(--ink-muted);font-size:16.5px;line-height:1.7}
+.prose ul{padding-left:22px}
+.prose li{margin:6px 0}
+.prose strong{color:var(--ink)}
+.prose .lead2{font-size:18.5px;color:var(--ink)}
+.dtable{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+.dtable th,.dtable td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);white-space:normal}
+.dtable thead th{background:var(--surface-sunken);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-subtle)}
+.dtable td:first-child{font-weight:700;color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:18px 0 0;padding:0}
+.toc a{display:inline-block;padding:6px 14px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface-raised);text-decoration:none;font-size:13.5px;font-weight:600;color:var(--ink)}
+.toc a:hover{border-color:var(--teal);color:var(--teal-ink)}
+.side2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:start}
+@media (max-width:960px){.side2{grid-template-columns:minmax(0,1fr)}}
+.aside-card{padding:22px;position:sticky;top:90px}
+.aside-card h2{font-size:17px;margin:0 0 10px}
+.aside-card ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14.5px}
+.mailbox{display:flex;align-items:center;gap:14px;padding:20px 22px;margin:18px 0}
+.mailbox .tile2{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--teal-soft);color:var(--teal)}
+.mailbox b{display:block;font-size:19px;font-family:var(--mono)}
+.mailbox span{font-size:14px;color:var(--ink-muted)}
+.prose .toc{padding-left:0}
+.prose.wide{max-width:1040px}
+.aside-card a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600}
+.aside-card a:hover{text-decoration:underline}
+.dtable td:last-child{word-break:break-word}
+
+.locmap .mapbox #map{cursor:grab}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-data-sources" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/> <path d="M3 5V19A9 3 0 0 0 21 19V5"/> <path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-excel" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/> <path d="M14 2v4a2 2 0 0 0 2 2h4"/> <path d="M8 13h2"/> <path d="M14 13h2"/> <path d="M8 17h2"/> <path d="M14 17h2"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/> <line x1="4" x2="20" y1="6" y2="6"/> <line x1="4" x2="20" y1="18" y2="18"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/></symbol><symbol id="i-sort-down" viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/> <path d="M7 20V4"/> <path d="M11 4h10"/> <path d="M11 8h7"/> <path d="M11 12h4"/></symbol><symbol id="i-sort-up" viewBox="0 0 24 24"><path d="m3 8 4-4 4 4"/> <path d="M7 4v16"/> <path d="M11 12h4"/> <path d="M11 16h7"/> <path d="M11 20h10"/></symbol><symbol id="i-street-map" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/> <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/> <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/> <path d="M12 2v2"/> <path d="M12 20v2"/> <path d="m4.93 4.93 1.41 1.41"/> <path d="m17.66 17.66 1.41 1.41"/> <path d="M2 12h2"/> <path d="M20 12h2"/> <path d="m6.34 17.66-1.41 1.41"/> <path d="m19.07 4.93-1.41 1.41"/></symbol><symbol id="i-updated" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/> <path d="M16 2v4"/> <path d="M8 2v4"/> <path d="M3 10h5"/> <path d="M17.5 17.5 16 16.3V14"/> <circle cx="16" cy="16" r="6"/></symbol><symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/> <line x1="21" x2="16.65" y1="21" y2="16.65"/> <line x1="11" x2="11" y1="8" y2="14"/> <line x1="8" x2="14" y1="11" y2="11"/></symbol><symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/> <line x1="21" x2="16.65" y1="21" y2="16.65"/> <line x1="8" x2="14" y1="11" y2="11"/></symbol></svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="pv" role="note">
+  <span class="pv-dot" aria-hidden="true"></span>
+  <span>Design preview · demo data (Houston area only) · not the live site</span>
+</div>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="AreaZips.com home">
+      <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--brand-mark)"/><path d="M11 54 L27 10 H37 L53 54 H43 L32 22 L21 54 Z" fill="#FFFFFF"/><circle cx="32" cy="42" r="6.5" style="fill:var(--pin-dot)"/></svg>
+      <span class="logo-word">AreaZips<span>.com</span></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/">Radius tool</a>
+      <a href="/zip-code-map/">ZIP code map</a>
+      <a href="/zip-code-distance/">Distance</a>
+      <a href="/county-by-zip-code/">County by ZIP</a>
+      <a href="/zip-codes/" aria-current="page">ZIP codes by state</a>
+    </nav>
+
+    <div class="hdr-cta">
+      <a class="btn btn-out" href="/zip-code-distance/">ZIP distance</a>
+      <a class="btn btn-teal" href="/#tool">Radius tool</a>
+    </div>
+
+    <button class="icon-btn menu-btn" type="button" aria-controls="nav" aria-expanded="false" id="menuBtn" aria-label="Open menu">
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
+    </button>
+    <button class="icon-btn" type="button" id="themeBtn" aria-label="Switch dark or light theme">
+      <svg class="ico theme-light-ico" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
+      <svg class="ico theme-dark-ico" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/zip-codes/">ZIP codes</a></li><li><a href="/zip-codes/tx/">Texas</a></li><li aria-current="page">Houston</li></ol></nav><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://areazips.com/"}, {"@type": "ListItem", "position": 2, "name": "ZIP codes", "item": "https://areazips.com/zip-codes/"}, {"@type": "ListItem", "position": 3, "name": "Texas", "item": "https://areazips.com/zip-codes/tx/"}, {"@type": "ListItem", "position": 4, "name": "Houston", "item": "https://areazips.com/zip-codes/tx/houston/"}]}</script>
+<section class="hero hero-sm hero-1"><div><h1>Houston, TX ZIP codes: <em>map and full list</em></h1></div></section>
+<div class="answer"><p>Houston, TX has <b>95 ZIP codes</b>: 88 area ZIPs and 7 PO Box or unique ZIPs. They run from <span class="zip">77001</span> to <span class="zip">77265</span> and lie in 2 counties (Fort Bend, Harris). The largest by land is <span class="zip">77053</span> (33.6 sq mi); the most people live in <span class="zip">77042</span>.</p></div>
+<dl class="facts"><div><dt>ZIP codes</dt><dd>95<small>total</small></dd></div><div><dt>Area ZIPs</dt><dd>88<small>with a map shape</small></dd></div><div><dt>PO Box / unique</dt><dd>7<small>points only</small></dd></div><div><dt>Land area</dt><dd>867<small>sq mi (sum)</small></dd></div><div><dt>Largest ZIP</dt><dd>77053<small>33.6 sq mi</small></dd></div><div><dt>Population</dt><dd>3.67M<small>sum of ACS estimates</small></dd></div></dl>
+<div class="locmap" id="tool">
+<div class="mapbox">
+<svg id="map" role="img" aria-label="Map of Houston ZIP codes. Click a ZIP to select it."></svg>
+<div class="ov ov-tl"><button type="button" class="btn zbtn" id="zin" aria-label="Zoom in"><svg class="ico ico-sm" aria-hidden="true" focusable="false"><use href="#i-zoom-in"/></svg></button><button type="button" class="btn zbtn" id="zout" aria-label="Zoom out"><svg class="ico ico-sm" aria-hidden="true" focusable="false"><use href="#i-zoom-out"/></svg></button><button type="button" class="btn zbtn" id="zfit" aria-label="Reset map"><svg class="ico ico-sm" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg></button></div>
+<div class="ov ov-bl mapnote">Click a ZIP · drag to move · Esc to reset</div>
+<div class="ov ov-br"><button type="button" class="btn sm" id="streetBtn"><svg class="ico ico-sm" aria-hidden="true" focusable="false"><use href="#i-street-map"/></svg>Street map</button></div>
+<div class="tip" id="tip"></div>
+</div>
+<div class="listpane">
+<div class="listtools">
+<label class="sr-only" for="lq">Search ZIP codes</label><input type="text" class="input" id="lq" placeholder="Search ZIP or city" autocomplete="off">
+<label class="sr-only" for="ltype">ZIP type</label><select class="input" id="ltype"><option value="all">All types</option><option value="area">Area ZIPs</option><option value="po">PO Box / unique</option></select>
+
+</div>
+<div style="padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-muted)"><b class="mono" id="lN" style="color:var(--ink)">0</b> ZIP codes</div>
+<div class="tbl-wrap"><table id="lt" aria-label="Houston ZIP codes"></table></div>
+<div class="exports"><button type="button" class="btn btn-amber" id="xXls"><svg class="ico ico-sm" aria-hidden="true" focusable="false"><use href="#i-excel"/></svg>Excel (.xlsx)</button><button type="button" class="btn" id="xCsv">CSV</button><button type="button" class="btn" id="xCopy">Copy ZIPs</button><button type="button" class="btn" id="xPng">Map image</button></div>
+</div></div>
+<p class="dnote"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Map shapes are Census 2020 ZCTAs, not official USPS delivery areas. Population is the ACS 5-year ZCTA estimate. County shares are from the HUD-USPS ZIP–County file. <a href="/data-sources/">Data sources</a></span></p>
+<aside class="ad" aria-label="Advertisement 1" style="display:flex;align-items:center;justify-content:center;margin-top:28px">Ad slot · responsive</aside>
+<section class="sec" aria-labelledby="sc"><span class="eyebrow">By county</span><h2 id="sc">Houston ZIP codes by county</h2><div class="bycounty" style="margin-top:20px"><div class="card"><h3>Harris County <span>93</span></h3><p>FIPS 48201 · 3,579,968 people (est.)</p><ul class="ziplist"><li><a href="#tool" data-pick="77001">77001</a></li><li><a href="#tool" data-pick="77002">77002</a></li><li><a href="#tool" data-pick="77003">77003</a></li><li><a href="#tool" data-pick="77004">77004</a></li><li><a href="#tool" data-pick="77005">77005</a></li><li><a href="#tool" data-pick="77006">77006</a></li><li><a href="#tool" data-pick="77007">77007</a></li><li><a href="#tool" data-pick="77008">77008</a></li><li><a href="#tool" data-pick="77009">77009</a></li><li><a href="#tool" data-pick="77011">77011</a></li><li><a href="#tool" data-pick="77012">77012</a></li><li><a href="#tool" data-pick="77013">77013</a></li><li><a href="#tool" data-pick="77014">77014</a></li><li><a href="#tool" data-pick="77015">77015</a></li><li><a href="#tool" data-pick="77016">77016</a></li><li><a href="#tool" data-pick="77017">77017</a></li><li><a href="#tool" data-pick="77018">77018</a></li><li><a href="#tool" data-pick="77019">77019</a></li><li><a href="#tool" data-pick="77020">77020</a></li><li><a href="#tool" data-pick="77021">77021</a></li><li><a href="#tool" data-pick="77022">77022</a></li><li><a href="#tool" data-pick="77023">77023</a></li><li><a href="#tool" data-pick="77024">77024</a></li><li><a href="#tool" data-pick="77025">77025</a></li><li><a href="#tool" data-pick="77026">77026</a></li><li><a href="#tool" data-pick="77027">77027</a></li><li><a href="#tool" data-pick="77028">77028</a></li><li><a href="#tool" data-pick="77029">77029</a></li><li><a href="#tool" data-pick="77030">77030</a></li><li><a href="#tool" data-pick="77031">77031</a></li><li><a href="#tool" data-pick="77032">77032</a></li><li><a href="#tool" data-pick="77033">77033</a></li><li><a href="#tool" data-pick="77034">77034</a></li><li><a href="#tool" data-pick="77035">77035</a></li><li><a href="#tool" data-pick="77036">77036</a></li><li><a href="#tool" data-pick="77037">77037</a></li><li><a href="#tool" data-pick="77038">77038</a></li><li><a href="#tool" data-pick="77039">77039</a></li><li><a href="#tool" data-pick="77040">77040</a></li><li><a href="#tool" data-pick="77041">77041</a></li><li><a href="#tool" data-pick="77042">77042</a></li><li><a href="#tool" data-pick="77043">77043</a></li><li><a href="#tool" data-pick="77044">77044</a></li><li><a href="#tool" data-pick="77045">77045</a></li><li><a href="#tool" data-pick="77047">77047</a></li><li><a href="#tool" data-pick="77048">77048</a></li><li><a href="#tool" data-pick="77049">77049</a></li><li><a href="#tool" data-pick="77050">77050</a></li><li><a href="#tool" data-pick="77051">77051</a></li><li><a href="#tool" data-pick="77052">77052</a></li><li><a href="#tool" data-pick="77054">77054</a></li><li><a href="#tool" data-pick="77055">77055</a></li><li><a href="#tool" data-pick="77056">77056</a></li><li><a href="#tool" data-pick="77057">77057</a></li><li><a href="#tool" data-pick="77058">77058</a></li><li><a href="#tool" data-pick="77059">77059</a></li><li><a href="#tool" data-pick="77060">77060</a></li><li><a href="#tool" data-pick="77061">77061</a></li><li><a href="#tool" data-pick="77062">77062</a></li><li><a href="#tool" data-pick="77063">77063</a></li><li><a href="#tool" data-pick="77064">77064</a></li><li><a href="#tool" data-pick="77065">77065</a></li><li><a href="#tool" data-pick="77066">77066</a></li><li><a href="#tool" data-pick="77067">77067</a></li><li><a href="#tool" data-pick="77070">77070</a></li><li><a href="#tool" data-pick="77071">77071</a></li><li><a href="#tool" data-pick="77072">77072</a></li><li><a href="#tool" data-pick="77074">77074</a></li><li><a href="#tool" data-pick="77075">77075</a></li><li><a href="#tool" data-pick="77076">77076</a></li><li><a href="#tool" data-pick="77077">77077</a></li><li><a href="#tool" data-pick="77078">77078</a></li><li><a href="#tool" data-pick="77079">77079</a></li><li><a href="#tool" data-pick="77080">77080</a></li><li><a href="#tool" data-pick="77081">77081</a></li><li><a href="#tool" data-pick="77082">77082</a></li><li><a href="#tool" data-pick="77084">77084</a></li><li><a href="#tool" data-pick="77086">77086</a></li><li><a href="#tool" data-pick="77087">77087</a></li><li><a href="#tool" data-pick="77088">77088</a></li><li><a href="#tool" data-pick="77089">77089</a></li><li><a href="#tool" data-pick="77091">77091</a></li><li><a href="#tool" data-pick="77092">77092</a></li><li><a href="#tool" data-pick="77093">77093</a></li><li><a href="#tool" data-pick="77095">77095</a></li><li><a href="#tool" data-pick="77096">77096</a></li><li><a href="#tool" data-pick="77098">77098</a></li><li><a href="#tool" data-pick="77099">77099</a></li><li><a href="#tool" data-pick="77201">77201</a></li><li><a href="#tool" data-pick="77202">77202</a></li><li><a href="#tool" data-pick="77222">77222</a></li><li><a href="#tool" data-pick="77251">77251</a></li><li><a href="#tool" data-pick="77265">77265</a></li></ul></div><div class="card"><h3>Fort Bend County <span>2</span></h3><p>FIPS 48157 · 93,819 people (est.)</p><ul class="ziplist"><li><a href="#tool" data-pick="77053">77053</a></li><li><a href="#tool" data-pick="77083">77083</a></li></ul></div></div></section>
+<section class="sec" aria-labelledby="sn"><span class="eyebrow">Nearby</span><h2 id="sn">Cities near Houston</h2><p class="intro">Distance from downtown Houston to the middle of each city’s ZIP codes.</p><ul class="near"><li><a class="card" href="/zip-code-map/#q=Bellaire">Bellaire, TX<span>7 mi · 1 ZIP</span></a></li><li><a class="card" href="/zip-code-map/#q=Galena%20Park">Galena Park, TX<span>8 mi · 1 ZIP</span></a></li><li><a class="card" href="/zip-code-map/#q=South%20Houston">South Houston, TX<span>11 mi · 1 ZIP</span></a></li><li><a class="card" href="/zip-code-map/#q=Pasadena">Pasadena, TX<span>12 mi · 4 ZIPs</span></a></li><li><a class="card" href="/zip-code-map/#q=Humble">Humble, TX<span>15 mi · 1 ZIP</span></a></li><li><a class="card" href="/zip-code-map/#q=Channelview">Channelview, TX<span>15 mi · 1 ZIP</span></a></li><li><a class="card" href="/zip-code-map/#q=Stafford">Stafford, TX<span>15 mi · 1 ZIP</span></a></li><li><a class="card" href="/zip-code-map/#q=Pearland">Pearland, TX<span>15 mi · 2 ZIPs</span></a></li></ul></section>
+<aside class="ad" aria-label="Advertisement 2" style="display:flex;align-items:center;justify-content:center">Ad slot · in-content</aside>
+<section class="sec" aria-labelledby="sf"><span class="eyebrow">FAQ</span><h2 id="sf">Houston ZIP code questions</h2><div class="faq2" style="margin-top:24px"><details class="card" open><summary>How many ZIP codes does Houston have?</summary><p>Houston has 95 ZIP codes: 88 area ZIPs and 7 PO Box or unique ZIPs.</p></details><details class="card"><summary>What is the largest ZIP code in Houston?</summary><p>By land area, 77053 is the largest at 33.6 square miles. The smallest area ZIP is 77098 at 2.3 square miles.</p></details><details class="card"><summary>Which Houston ZIP code has the most people?</summary><p>77042, with about 77,046 people (ACS 5-year estimate).</p></details><details class="card"><summary>What county is Houston in?</summary><p>Houston ZIP codes are in 2 counties: Fort Bend County, Harris County. 2 ZIP codes cross a county line: 77053, 77083.</p></details><details class="card"><summary>What is the ZIP code for downtown Houston?</summary><p>77002 covers most of downtown Houston. PO Box and unique ZIPs such as 77001 and 77201 are also downtown.</p></details><details class="card"><summary>Can I download all Houston ZIP codes?</summary><p>Yes. Use the Excel or CSV button under the list. ZIP codes are saved as text, with county, land area and population.</p></details></div></section>
+<p class="updated"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-updated"/></svg>Updated December 2026 (preview with demo data)</span><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-data-sources"/></svg>Sources: GeoNames, US Census Bureau (2020 ZCTA, ACS 5-year), HUD-USPS · <a href="/data-sources/">details</a></span></p>
+<section class="cta" aria-labelledby="sx" style="margin-top:48px"><h2 id="sx">ZIP codes within a radius of Houston?<br><em>Open the radius tool.</em></h2><a class="btn" href="/#c=Houston&amp;r=10">ZIP codes near Houston</a></section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div>
+        <a class="logo" href="/" aria-label="AreaZips.com home">
+          <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--brand-mark)"/><path d="M11 54 L27 10 H37 L53 54 H43 L32 22 L21 54 Z" fill="#FFFFFF"/><circle cx="32" cy="42" r="6.5" style="fill:var(--pin-dot)"/></svg>
+          <span class="logo-word">AreaZips<span>.com</span></span>
+        </a>
+        <p class="muted" style="margin-top:14px;max-width:36ch">Explore ZIP Codes. Map Your Area. Free ZIP code radius maps, city lists and Excel export.</p>
+      </div>
+      <div>
+        <h2>Tools</h2>
+        <ul>
+          <li><a href="/">ZIP radius tool</a></li>
+          <li><a href="/zip-code-map/">US ZIP code map</a></li>
+          <li><a href="/zip-code-distance/">ZIP code distance</a></li>
+          <li><a href="/county-by-zip-code/">County by ZIP code</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Directory</h2>
+        <ul>
+          <li><a href="/zip-codes/">All US states</a></li>
+          <li><a href="/zip-codes/ca/">California ZIPs</a></li>
+          <li><a href="/zip-codes/tx/">Texas ZIPs</a></li>
+          <li><a href="/zip-codes/fl/">Florida ZIPs</a></li>
+          <li><a href="/zip-codes/tx/houston/">Houston, TX</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>AreaZips.com</h2>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/data-sources/">Data sources</a></li>
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/privacy/">Privacy policy</a></li>
+          <li><a href="/terms/">Terms of use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p>AreaZips is an independent ZIP code mapping tool. It is not affiliated with or endorsed by the USPS. ZIP Code™ is a trademark of the USPS.</p>
+      <p>Data attribution: <a href="/data-sources/">GeoNames (CC BY 4.0), US Census Bureau TIGER/ACS, HUD</a>. Map tiles © OpenFreeMap &amp; OpenStreetMap contributors.</p>
+      <p>© 2026 AreaZips.com · All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+<script>(function(){var r=document.documentElement,b=document.getElementById("themeBtn");
+function set(t){r.dataset.theme=t;try{localStorage.setItem("az-theme",t)}catch(e){}}
+b.addEventListener("click",function(){set(r.dataset.theme==="dark"?"light":"dark")});
+var m=document.getElementById("menuBtn"),n=document.getElementById("nav");
+m.addEventListener("click",function(){var o=n.classList.toggle("open");m.setAttribute("aria-expanded",o)});})();</script>
+<script>window.AZ_DATA=[{"z":"77002","lat":29.756,"lng":-95.365,"c":"Houston","co":"Harris","t":"Area","a":4.1,"p":36531,"poly":[[-95.3469,29.7759],[-95.36,29.7402],[-95.3728,29.7395],[-95.3876,29.7651],[-95.3845,29.774],[-95.3469,29.7759]]},{"z":"77003","lat":29.749,"lng":-95.346,"c":"Houston","co":"Harris","t":"Area","a":4.4,"p":23396,"poly":[[-95.3357,29.7719],[-95.3244,29.7572],[-95.3271,29.7419],[-95.3405,29.727],[-95.36,29.7402],[-95.3469,29.7759],[-95.3357,29.7719]]},{"z":"77004","lat":29.724,"lng":-95.363,"c":"Houston","co":"Harris","t":"Area","a":4.3,"p":41896,"poly":[[-95.3405,29.727],[-95.3405,29.7148],[-95.3775,29.7055],[-95.3847,29.7199],[-95.3728,29.7395],[-95.36,29.7402],[-95.3405,29.727]]},{"z":"77005","lat":29.718,"lng":-95.423,"c":"Houston","co":"Harris","t":"Area","a":3.0,"p":61321,"poly":[[-95.4311,29.7322],[-95.4066,29.7207],[-95.4189,29.6999],[-95.4413,29.7084],[-95.445,29.717],[-95.4311,29.7322]]},{"z":"77006","lat":29.741,"lng":-95.391,"c":"Houston","co":"Harris","t":"Area","a":3.4,"p":15626,"poly":[[-95.3847,29.7199],[-95.3995,29.724],[-95.404,29.742],[-95.3876,29.7651],[-95.3728,29.7395],[-95.3847,29.7199]]},{"z":"77007","lat":29.772,"lng":-95.411,"c":"Houston","co":"Harris","t":"Area","a":5.1,"p":17476,"poly":[[-95.393,29.7911],[-95.3845,29.774],[-95.3876,29.7651],[-95.3917,29.7625],[-95.4351,29.7625],[-95.4482,29.7768],[-95.393,29.7911]]},{"z":"77008","lat":29.799,"lng":-95.418,"c":"Houston","co":"Harris","t":"Area","a":7.6,"p":74197,"poly":[[-95.4035,29.8224],[-95.3915,29.8066],[-95.393,29.7911],[-95.4482,29.7768],[-95.4551,29.7832],[-95.4555,29.7983],[-95.4523,29.8035],[-95.4035,29.8224]]},{"z":"77009","lat":29.794,"lng":-95.367,"c":"Houston","co":"Harris","t":"Area","a":6.6,"p":52589,"poly":[[-95.347,29.776],[-95.3845,29.774],[-95.393,29.7911],[-95.3915,29.8066],[-95.3492,29.8183],[-95.347,29.776]]},{"z":"77011","lat":29.742,"lng":-95.307,"c":"Houston","co":"Harris","t":"Area","a":4.7,"p":19104,"poly":[[-95.3244,29.7572],[-95.2875,29.7615],[-95.28,29.7419],[-95.2987,29.7246],[-95.3271,29.7419],[-95.3244,29.7572]]},{"z":"77012","lat":29.715,"lng":-95.282,"c":"Houston","co":"Harris","t":"Area","a":6.0,"p":39676,"poly":[[-95.2987,29.7246],[-95.28,29.7419],[-95.2653,29.7347],[-95.2547,29.7169],[-95.2756,29.6903],[-95.3026,29.7093],[-95.2987,29.7246]]},{"z":"77013","lat":29.79,"lng":-95.23,"c":"Houston","co":"Harris","t":"Area","a":13.0,"p":56141,"poly":[[-95.268,29.798],[-95.2571,29.8143],[-95.2014,29.8329],[-95.1971,29.8243],[-95.21,29.76],[-95.235,29.765],[-95.268,29.798]]},{"z":"77014","lat":29.98,"lng":-95.47,"c":"Houston","co":"Harris","t":"Area","a":14.4,"p":16366,"poly":[[-95.475,29.955],[-95.515,30.015],[-95.4651,30.0146],[-95.3996,30.0053],[-95.475,29.955]]},{"z":"77015","lat":29.78,"lng":-95.18,"c":"Houston","co":"Harris","t":"Area","a":16.9,"p":50443,"poly":[[-95.1971,29.8243],[-95.152,29.7972],[-95.1427,29.7411],[-95.17,29.735],[-95.198,29.742],[-95.21,29.76],[-95.1971,29.8243]]},{"z":"77016","lat":29.86,"lng":-95.3,"c":"Houston","co":"Harris","t":"Area","a":7.2,"p":28243,"poly":[[-95.32,29.882],[-95.3082,29.8891],[-95.2718,29.8709],[-95.2757,29.8514],[-95.32,29.8367],[-95.32,29.882]]},{"z":"77017","lat":29.69,"lng":-95.25,"c":"Houston","co":"Harris","t":"Area","a":6.9,"p":14812,"poly":[[-95.2547,29.7169],[-95.2283,29.7117],[-95.224,29.69],[-95.225,29.685],[-95.2542,29.6655],[-95.2755,29.6903],[-95.2547,29.7169]]},{"z":"77018","lat":29.83,"lng":-95.43,"c":"Houston","co":"Harris","t":"Area","a":5.8,"p":18512,"poly":[[-95.4035,29.8224],[-95.4523,29.8035],[-95.4507,29.8363],[-95.4094,29.8488],[-95.4035,29.839],[-95.4035,29.8224]]},{"z":"77019","lat":29.753,"lng":-95.411,"c":"Houston","co":"Harris","t":"Area","a":2.5,"p":44856,"poly":[[-95.3917,29.7625],[-95.404,29.742],[-95.4291,29.7476],[-95.4351,29.7625],[-95.3917,29.7625]]},{"z":"77020","lat":29.776,"lng":-95.311,"c":"Houston","co":"Harris","t":"Area","a":6.9,"p":43672,"poly":[[-95.2773,29.794],[-95.2875,29.7615],[-95.3244,29.7572],[-95.3357,29.7719],[-95.3009,29.8032],[-95.2773,29.794]]},{"z":"77021","lat":29.696,"lng":-95.356,"c":"Houston","co":"Harris","t":"Area","a":5.4,"p":17291,"poly":[[-95.3277,29.6974],[-95.3574,29.6756],[-95.3762,29.6815],[-95.3797,29.6945],[-95.3775,29.7055],[-95.3405,29.7148],[-95.3277,29.6974]]},{"z":"77022","lat":29.83,"lng":-95.377,"c":"Houston","co":"Harris","t":"Area","a":6.9,"p":30204,"poly":[[-95.361,29.8481],[-95.3435,29.8265],[-95.3492,29.8183],[-95.3915,29.8066],[-95.4035,29.8224],[-95.4035,29.839],[-95.361,29.8481]]},{"z":"77023","lat":29.724,"lng":-95.318,"c":"Houston","co":"Harris","t":"Area","a":4.9,"p":18845,"poly":[[-95.3271,29.7419],[-95.2987,29.7246],[-95.3026,29.7093],[-95.3277,29.6974],[-95.3405,29.7148],[-95.3405,29.727],[-95.3271,29.7419]]},{"z":"77024","lat":29.77,"lng":-95.513,"c":"Houston","co":"Harris","t":"Area","a":7.1,"p":53736,"poly":[[-95.5086,29.7502],[-95.5383,29.7579],[-95.5493,29.775],[-95.5376,29.7887],[-95.5163,29.7934],[-95.4846,29.7699],[-95.5086,29.7502]]},{"z":"77025","lat":29.689,"lng":-95.434,"c":"Houston","co":"Harris","t":"Area","a":6.0,"p":44153,"poly":[[-95.4579,29.674],[-95.4413,29.7084],[-95.4189,29.6999],[-95.4163,29.6945],[-95.4216,29.6598],[-95.4509,29.6613],[-95.4579,29.674]]},{"z":"77026","lat":29.796,"lng":-95.329,"c":"Houston","co":"Harris","t":"Area","a":7.4,"p":16477,"poly":[[-95.3435,29.8265],[-95.3241,29.8298],[-95.3009,29.8032],[-95.3357,29.7719],[-95.347,29.776],[-95.3492,29.8183],[-95.3435,29.8265]]},{"z":"77027","lat":29.739,"lng":-95.446,"c":"Houston","co":"Harris","t":"Area","a":4.7,"p":74641,"poly":[[-95.4351,29.7625],[-95.4291,29.7476],[-95.4311,29.7322],[-95.445,29.717],[-95.4619,29.7239],[-95.4477,29.7759],[-95.4351,29.7625]]},{"z":"77028","lat":29.83,"lng":-95.29,"c":"Houston","co":"Harris","t":"Area","a":9.6,"p":54846,"poly":[[-95.32,29.8367],[-95.2757,29.8514],[-95.2571,29.8143],[-95.268,29.798],[-95.2773,29.794],[-95.3009,29.8032],[-95.3241,29.8298],[-95.32,29.8367]]},{"z":"77029","lat":29.76,"lng":-95.26,"c":"Houston","co":"Harris","t":"Area","a":7.9,"p":21361,"poly":[[-95.2875,29.7615],[-95.2773,29.794],[-95.268,29.798],[-95.235,29.765],[-95.2653,29.7347],[-95.28,29.7419],[-95.2875,29.7615]]},{"z":"77030","lat":29.705,"lng":-95.401,"c":"Houston","co":"Harris","t":"Area","a":3.8,"p":28909,"poly":[[-95.3847,29.7199],[-95.3775,29.7055],[-95.3797,29.6945],[-95.4163,29.6945],[-95.4189,29.6999],[-95.4066,29.7207],[-95.3995,29.724],[-95.3847,29.7199]]},{"z":"77031","lat":29.65,"lng":-95.55,"c":"Houston","co":"Harris","t":"Area","a":5.5,"p":59767,"poly":[[-95.5375,29.619],[-95.5722,29.6491],[-95.5541,29.6764],[-95.535,29.6725],[-95.535,29.621],[-95.5375,29.619]]},{"z":"77032","lat":29.95,"lng":-95.33,"c":"Houston","co":"Harris","t":"Area","a":21.0,"p":59508,"poly":[[-95.295,29.935],[-95.3,29.93],[-95.3621,29.93],[-95.383,30.0029],[-95.295,29.9904],[-95.295,29.935]]},{"z":"77033","lat":29.669,"lng":-95.338,"c":"Houston","co":"Harris","t":"Area","a":5.9,"p":56141,"poly":[[-95.3091,29.6582],[-95.3098,29.6481],[-95.3485,29.6512],[-95.3574,29.6756],[-95.328,29.6951],[-95.3091,29.6582]]},{"z":"77034","lat":29.63,"lng":-95.21,"c":"Houston","co":"Harris","t":"Area","a":8.0,"p":16662,"poly":[[-95.1675,29.6075],[-95.1708,29.5989],[-95.2385,29.6159],[-95.241,29.631],[-95.211,29.651],[-95.1675,29.6075]]},{"z":"77035","lat":29.652,"lng":-95.482,"c":"Houston","co":"Harris","t":"Area","a":7.1,"p":55697,"poly":[[-95.4558,29.6676],[-95.4509,29.6613],[-95.4684,29.6219],[-95.4805,29.6176],[-95.4998,29.628],[-95.5014,29.6585],[-95.4558,29.6676]]},{"z":"77036","lat":29.699,"lng":-95.54,"c":"Houston","co":"Harris","t":"Area","a":6.0,"p":56363,"poly":[[-95.535,29.6725],[-95.5541,29.6764],[-95.5604,29.685],[-95.5596,29.7148],[-95.5429,29.723],[-95.5195,29.7113],[-95.535,29.6725]]},{"z":"77037","lat":29.89,"lng":-95.39,"c":"Houston","co":"Harris","t":"Area","a":9.0,"p":42044,"poly":[[-95.4112,29.8686],[-95.4189,29.8783],[-95.4215,29.8941],[-95.415,29.905],[-95.3658,29.9173],[-95.3564,29.8893],[-95.3624,29.8793],[-95.4112,29.8686]]},{"z":"77038","lat":29.92,"lng":-95.44,"c":"Houston","co":"Harris","t":"Area","a":6.9,"p":15737,"poly":[[-95.4215,29.8941],[-95.465,29.905],[-95.465,29.9283],[-95.4242,29.9419],[-95.415,29.905],[-95.4215,29.8941]]},{"z":"77039","lat":29.91,"lng":-95.33,"c":"Houston","co":"Harris","t":"Area","a":10.5,"p":28724,"poly":[[-95.3564,29.8893],[-95.3658,29.9173],[-95.3621,29.93],[-95.3,29.93],[-95.3082,29.8891],[-95.32,29.882],[-95.3564,29.8893]]},{"z":"77040","lat":29.87,"lng":-95.53,"c":"Houston","co":"Harris","t":"Area","a":12.6,"p":15515,"poly":[[-95.4892,29.8689],[-95.5044,29.8459],[-95.546,29.8405],[-95.5506,29.8428],[-95.56,29.89],[-95.515,29.899],[-95.4906,29.8794],[-95.4892,29.8689]]},{"z":"77041","lat":29.86,"lng":-95.58,"c":"Houston","co":"Harris","t":"Area","a":17.4,"p":54180,"poly":[[-95.6093,29.8193],[-95.6275,29.865],[-95.6173,29.8855],[-95.5783,29.9022],[-95.56,29.89],[-95.5506,29.8428],[-95.6093,29.8193]]},{"z":"77042","lat":29.74,"lng":-95.56,"c":"Houston","co":"Harris","t":"Area","a":9.1,"p":77046,"poly":[[-95.5596,29.7148],[-95.596,29.7336],[-95.565,29.775],[-95.5493,29.775],[-95.5383,29.7579],[-95.5429,29.723],[-95.5596,29.7148]]},{"z":"77043","lat":29.81,"lng":-95.56,"c":"Houston","co":"Harris","t":"Area","a":11.9,"p":22064,"poly":[[-95.565,29.775],[-95.6093,29.8193],[-95.5506,29.8428],[-95.546,29.8405],[-95.5376,29.7887],[-95.5493,29.775],[-95.565,29.775]]},{"z":"77044","lat":29.88,"lng":-95.18,"c":"Houston","co":"Harris","t":"Area","a":22.9,"p":33941,"poly":[[-95.2014,29.8332],[-95.2286,29.8968],[-95.2265,29.9076],[-95.197,29.9413],[-95.157,29.9063],[-95.1338,29.8737],[-95.2014,29.8332]]},{"z":"77045","lat":29.632,"lng":-95.437,"c":"Houston","co":"Harris","t":"Area","a":12.3,"p":43746,"poly":[[-95.4216,29.6598],[-95.4039,29.6475],[-95.4103,29.5901],[-95.4684,29.6219],[-95.4509,29.6613],[-95.4216,29.6598]]},{"z":"77047","lat":29.625,"lng":-95.375,"c":"Houston","co":"Harris","t":"Area","a":17.0,"p":22915,"poly":[[-95.3602,29.6391],[-95.3484,29.5819],[-95.3946,29.552],[-95.4103,29.5901],[-95.4039,29.6475],[-95.3602,29.6391]]},{"z":"77048","lat":29.632,"lng":-95.341,"c":"Houston","co":"Harris","t":"Area","a":12.4,"p":52959,"poly":[[-95.3037,29.6367],[-95.3115,29.5903],[-95.3484,29.5819],[-95.3602,29.6391],[-95.3485,29.6512],[-95.3098,29.6481],[-95.3037,29.6367]]},{"z":"77049","lat":29.83,"lng":-95.15,"c":"Houston","co":"Harris","t":"Area","a":15.7,"p":20917,"poly":[[-95.2014,29.8332],[-95.1338,29.8737],[-95.1058,29.8319],[-95.152,29.7972],[-95.1971,29.8243],[-95.2014,29.8332]]},{"z":"77050","lat":29.9,"lng":-95.28,"c":"Houston","co":"Harris","t":"Area","a":12.9,"p":55253,"poly":[[-95.295,29.935],[-95.2265,29.9076],[-95.2286,29.8968],[-95.2718,29.8709],[-95.3082,29.8891],[-95.3,29.93],[-95.295,29.935]]},{"z":"77051","lat":29.658,"lng":-95.368,"c":"Houston","co":"Harris","t":"Area","a":5.7,"p":35347,"poly":[[-95.3602,29.6391],[-95.4026,29.6481],[-95.3762,29.6815],[-95.3574,29.6756],[-95.3485,29.6512],[-95.3602,29.6391]]},{"z":"77053","lat":29.59,"lng":-95.46,"c":"Houston","co":"Fort Bend","t":"Area","a":33.6,"p":54439,"poly":[[-95.495,29.545],[-95.4805,29.6176],[-95.4684,29.6219],[-95.4103,29.5901],[-95.3946,29.552],[-95.4099,29.5092],[-95.4859,29.5177],[-95.495,29.545]]},{"z":"77054","lat":29.684,"lng":-95.401,"c":"Houston","co":"Harris","t":"Area","a":5.9,"p":73827,"poly":[[-95.4163,29.6945],[-95.3797,29.6945],[-95.3762,29.6815],[-95.4039,29.6475],[-95.4216,29.6598],[-95.4163,29.6945]]},{"z":"77055","lat":29.797,"lng":-95.493,"c":"Houston","co":"Harris","t":"Area","a":7.7,"p":63652,"poly":[[-95.4826,29.77],[-95.5163,29.7934],[-95.4973,29.8234],[-95.4555,29.7983],[-95.4551,29.7832],[-95.4826,29.77]]},{"z":"77056","lat":29.745,"lng":-95.468,"c":"Houston","co":"Harris","t":"Area","a":5.4,"p":25690,"poly":[[-95.4477,29.7759],[-95.4619,29.7239],[-95.4769,29.7284],[-95.4826,29.77],[-95.4551,29.7832],[-95.4477,29.7759]]},{"z":"77057","lat":29.742,"lng":-95.49,"c":"Houston","co":"Harris","t":"Area","a":3.8,"p":19807,"poly":[[-95.4769,29.7284],[-95.5027,29.7235],[-95.5086,29.7502],[-95.4846,29.7699],[-95.4769,29.7284]]},{"z":"77058","lat":29.56,"lng":-95.1,"c":"Houston","co":"Harris","t":"Area","a":10.1,"p":56067,"poly":[[-95.0684,29.6008],[-95.0651,29.563],[-95.0671,29.548],[-95.0853,29.5253],[-95.1175,29.5575],[-95.11,29.58],[-95.0684,29.6008]]},{"z":"77059","lat":29.6,"lng":-95.12,"c":"Houston","co":"Harris","t":"Area","a":24.2,"p":55253,"poly":[[-95.11,29.58],[-95.17,29.6],[-95.1675,29.6075],[-95.141,29.6445],[-95.0748,29.674],[-95.0684,29.6008],[-95.11,29.58]]},{"z":"77060","lat":29.93,"lng":-95.4,"c":"Houston","co":"Harris","t":"Area","a":16.8,"p":60396,"poly":[[-95.3621,29.93],[-95.3658,29.9173],[-95.415,29.905],[-95.4242,29.9419],[-95.3989,30.0052],[-95.383,30.0029],[-95.3621,29.93]]},{"z":"77061","lat":29.665,"lng":-95.279,"c":"Houston","co":"Harris","t":"Area","a":7.7,"p":26208,"poly":[[-95.2755,29.6903],[-95.2542,29.6655],[-95.2562,29.6462],[-95.3037,29.6367],[-95.3098,29.6481],[-95.3091,29.6582],[-95.2755,29.6903]]},{"z":"77062","lat":29.57,"lng":-95.13,"c":"Houston","co":"Harris","t":"Area","a":9.9,"p":40194,"poly":[[-95.17,29.6],[-95.11,29.58],[-95.1175,29.5575],[-95.1589,29.5437],[-95.178,29.5666],[-95.17,29.6]]},{"z":"77063","lat":29.735,"lng":-95.522,"c":"Houston","co":"Harris","t":"Area","a":5.6,"p":19363,"poly":[[-95.5195,29.7113],[-95.5429,29.723],[-95.5383,29.7579],[-95.5086,29.7502],[-95.5027,29.7235],[-95.5088,29.7138],[-95.5195,29.7113]]},{"z":"77064","lat":29.92,"lng":-95.54,"c":"Houston","co":"Harris","t":"Area","a":13.8,"p":53477,"poly":[[-95.515,29.899],[-95.56,29.89],[-95.5783,29.9022],[-95.5726,29.9416],[-95.542,29.962],[-95.515,29.935],[-95.515,29.899]]},{"z":"77065","lat":29.93,"lng":-95.61,"c":"Houston","co":"Harris","t":"Area","a":18.7,"p":65946,"poly":[[-95.5726,29.9416],[-95.5783,29.9022],[-95.6173,29.8855],[-95.6573,29.9522],[-95.6322,29.9773],[-95.5726,29.9416]]},{"z":"77066","lat":29.96,"lng":-95.5,"c":"Houston","co":"Harris","t":"Area","a":13.4,"p":16736,"poly":[[-95.475,29.955],[-95.4771,29.9445],[-95.515,29.935],[-95.542,29.962],[-95.5288,30.015],[-95.515,30.015],[-95.475,29.955]]},{"z":"77067","lat":29.95,"lng":-95.45,"c":"Houston","co":"Harris","t":"Area","a":10.2,"p":54735,"poly":[[-95.4242,29.9419],[-95.465,29.9283],[-95.4771,29.9445],[-95.475,29.955],[-95.3989,30.0052],[-95.4242,29.9419]]},{"z":"77070","lat":29.98,"lng":-95.58,"c":"Houston","co":"Harris","t":"Area","a":19.9,"p":16514,"poly":[[-95.542,29.962],[-95.5726,29.9416],[-95.6322,29.9773],[-95.6047,30.0047],[-95.58,30.015],[-95.5288,30.015],[-95.542,29.962]]},{"z":"77071","lat":29.65,"lng":-95.52,"c":"Houston","co":"Harris","t":"Area","a":6.3,"p":58879,"poly":[[-95.5014,29.6585],[-95.4998,29.628],[-95.535,29.621],[-95.535,29.6725],[-95.5073,29.6676],[-95.5014,29.6585]]},{"z":"77072","lat":29.7,"lng":-95.58,"c":"Houston","co":"Harris","t":"Area","a":7.5,"p":27577,"poly":[[-95.6136,29.685],[-95.5958,29.7329],[-95.5596,29.7148],[-95.5604,29.685],[-95.6136,29.685]]},{"z":"77074","lat":29.689,"lng":-95.511,"c":"Houston","co":"Harris","t":"Area","a":4.8,"p":49592,"poly":[[-95.5326,29.6734],[-95.5195,29.7113],[-95.5088,29.7138],[-95.4908,29.6918],[-95.5073,29.6676],[-95.5326,29.6734]]},{"z":"77075","lat":29.62,"lng":-95.27,"c":"Houston","co":"Harris","t":"Area","a":13.4,"p":63541,"poly":[[-95.2562,29.6462],[-95.241,29.631],[-95.2385,29.6159],[-95.254,29.59],[-95.3115,29.5903],[-95.3037,29.6367],[-95.2562,29.6462]]},{"z":"77076","lat":29.858,"lng":-95.383,"c":"Houston","co":"Harris","t":"Area","a":6.1,"p":52256,"poly":[[-95.4094,29.8488],[-95.4112,29.8686],[-95.3624,29.8793],[-95.361,29.8481],[-95.4035,29.839],[-95.4094,29.8488]]},{"z":"77077","lat":29.75,"lng":-95.65,"c":"Houston","co":"Harris","t":"Area","a":15.9,"p":44375,"poly":[[-95.6872,29.72],[-95.6919,29.7854],[-95.6379,29.7921],[-95.6203,29.7482],[-95.6625,29.72],[-95.6872,29.72]]},{"z":"77078","lat":29.85,"lng":-95.25,"c":"Houston","co":"Harris","t":"Area","a":15.3,"p":70867,"poly":[[-95.2286,29.8968],[-95.2014,29.8329],[-95.2571,29.8143],[-95.2757,29.8514],[-95.2718,29.8709],[-95.2286,29.8968]]},{"z":"77079","lat":29.77,"lng":-95.6,"c":"Houston","co":"Harris","t":"Area","a":14.1,"p":35791,"poly":[[-95.6203,29.7482],[-95.6379,29.7921],[-95.6105,29.8195],[-95.565,29.775],[-95.596,29.7336],[-95.6203,29.7482]]},{"z":"77080","lat":29.816,"lng":-95.523,"c":"Houston","co":"Harris","t":"Area","a":8.1,"p":47261,"poly":[[-95.5376,29.7887],[-95.546,29.8405],[-95.5044,29.8459],[-95.4973,29.8234],[-95.5163,29.7934],[-95.5376,29.7887]]},{"z":"77081","lat":29.711,"lng":-95.484,"c":"Houston","co":"Harris","t":"Area","a":4.3,"p":56363,"poly":[[-95.5027,29.7235],[-95.4769,29.7284],[-95.4659,29.7233],[-95.4785,29.6912],[-95.4908,29.6918],[-95.5088,29.7138],[-95.5027,29.7235]]},{"z":"77082","lat":29.72,"lng":-95.63,"c":"Houston","co":"Harris","t":"Area","a":8.5,"p":46336,"poly":[[-95.6625,29.72],[-95.6203,29.7482],[-95.5958,29.7329],[-95.6139,29.6876],[-95.6625,29.72]]},{"z":"77083","lat":29.69,"lng":-95.65,"c":"Houston","co":"Fort Bend","t":"Area","a":17.8,"p":39380,"poly":[[-95.6136,29.685],[-95.6275,29.6363],[-95.6403,29.62],[-95.6777,29.6687],[-95.6849,29.6875],[-95.6872,29.72],[-95.6625,29.72],[-95.6136,29.685]]},{"z":"77084","lat":29.83,"lng":-95.66,"c":"Houston","co":"Harris","t":"Area","a":22.6,"p":34681,"poly":[[-95.6275,29.865],[-95.6105,29.8195],[-95.6379,29.7921],[-95.6919,29.7854],[-95.695,29.865],[-95.6275,29.865]]},{"z":"77086","lat":29.92,"lng":-95.49,"c":"Houston","co":"Harris","t":"Area","a":10.0,"p":30796,"poly":[[-95.4906,29.8794],[-95.515,29.899],[-95.515,29.935],[-95.4771,29.9445],[-95.465,29.9283],[-95.465,29.905],[-95.4906,29.8794]]},{"z":"77087","lat":29.688,"lng":-95.301,"c":"Houston","co":"Harris","t":"Area","a":5.6,"p":72162,"poly":[[-95.3026,29.7093],[-95.2756,29.6903],[-95.3091,29.6582],[-95.328,29.6951],[-95.3026,29.7093]]},{"z":"77088","lat":29.88,"lng":-95.45,"c":"Houston","co":"Harris","t":"Area","a":9.0,"p":25616,"poly":[[-95.4892,29.8689],[-95.4906,29.8794],[-95.465,29.905],[-95.4215,29.8941],[-95.4189,29.8783],[-95.4632,29.857],[-95.4892,29.8689]]},{"z":"77089","lat":29.59,"lng":-95.22,"c":"Houston","co":"Harris","t":"Area","a":15.3,"p":64947,"poly":[[-95.254,29.59],[-95.2385,29.6159],[-95.1708,29.5989],[-95.178,29.5666],[-95.2273,29.5455],[-95.254,29.59]]},{"z":"77091","lat":29.853,"lng":-95.437,"c":"Houston","co":"Harris","t":"Area","a":5.5,"p":71089,"poly":[[-95.4507,29.8363],[-95.4632,29.857],[-95.4189,29.8783],[-95.4112,29.8686],[-95.4094,29.8488],[-95.4507,29.8363]]},{"z":"77092","lat":29.832,"lng":-95.472,"c":"Houston","co":"Harris","t":"Area","a":9.7,"p":30463,"poly":[[-95.4555,29.7983],[-95.4973,29.8234],[-95.5044,29.8459],[-95.4892,29.8689],[-95.4632,29.857],[-95.4507,29.8363],[-95.4523,29.8035],[-95.4555,29.7983]]},{"z":"77093","lat":29.86,"lng":-95.34,"c":"Houston","co":"Harris","t":"Area","a":9.1,"p":18179,"poly":[[-95.361,29.8481],[-95.3624,29.8793],[-95.3564,29.8893],[-95.32,29.882],[-95.32,29.8367],[-95.3241,29.8298],[-95.3435,29.8265],[-95.361,29.8481]]},{"z":"77095","lat":29.9,"lng":-95.66,"c":"Houston","co":"Harris","t":"Area","a":18.6,"p":55512,"poly":[[-95.6173,29.8855],[-95.6275,29.865],[-95.695,29.865],[-95.6923,29.9134],[-95.6573,29.9522],[-95.6173,29.8855]]},{"z":"77096","lat":29.672,"lng":-95.486,"c":"Houston","co":"Harris","t":"Area","a":4.3,"p":34718,"poly":[[-95.4908,29.6918],[-95.4785,29.6912],[-95.4579,29.674],[-95.4558,29.6676],[-95.5014,29.6585],[-95.5073,29.6676],[-95.4908,29.6918]]},{"z":"77098","lat":29.735,"lng":-95.415,"c":"Houston","co":"Harris","t":"Area","a":2.3,"p":51775,"poly":[[-95.4291,29.7476],[-95.404,29.742],[-95.3995,29.724],[-95.4066,29.7207],[-95.4311,29.7322],[-95.4291,29.7476]]},{"z":"77099","lat":29.67,"lng":-95.58,"c":"Houston","co":"Harris","t":"Area","a":9.8,"p":49481,"poly":[[-95.5722,29.6491],[-95.6275,29.6363],[-95.6136,29.685],[-95.5604,29.685],[-95.5541,29.6764],[-95.5722,29.6491]]},{"z":"77401","lat":29.702,"lng":-95.461,"c":"Bellaire","co":"Harris","t":"Area","a":4.4,"p":38011,"poly":[[-95.445,29.717],[-95.4413,29.7084],[-95.4579,29.674],[-95.4785,29.6912],[-95.4659,29.7233],[-95.445,29.717]]},{"z":"77396","lat":29.95,"lng":-95.26,"c":"Humble","co":"Harris","t":"Area","a":21.2,"p":67241,"poly":[[-95.2265,29.9076],[-95.295,29.935],[-95.295,29.9904],[-95.2551,29.9846],[-95.237,29.9763],[-95.197,29.9413],[-95.2265,29.9076]]},{"z":"77459","lat":29.56,"lng":-95.55,"c":"Missouri City","co":"Fort Bend","t":"Area","a":22.4,"p":46003,"poly":[[-95.4859,29.5177],[-95.5539,29.5252],[-95.5672,29.5295],[-95.5777,29.5387],[-95.6087,29.579],[-95.5473,29.5973],[-95.495,29.545],[-95.4859,29.5177]]},{"z":"77477","lat":29.627,"lng":-95.57,"c":"Stafford","co":"Fort Bend","t":"Area","a":18.9,"p":33793,"poly":[[-95.5473,29.5973],[-95.6087,29.579],[-95.6403,29.62],[-95.6275,29.6363],[-95.5722,29.6491],[-95.5375,29.619],[-95.5473,29.5973]]},{"z":"77489","lat":29.6,"lng":-95.51,"c":"Missouri City","co":"Fort Bend","t":"Area","a":13.2,"p":58139,"poly":[[-95.4998,29.628],[-95.4805,29.6176],[-95.495,29.545],[-95.5473,29.5973],[-95.535,29.621],[-95.4998,29.628]]},{"z":"77502","lat":29.68,"lng":-95.2,"c":"Pasadena","co":"Harris","t":"Area","a":4.2,"p":17513,"poly":[[-95.224,29.69],[-95.1813,29.69],[-95.1765,29.6712],[-95.2086,29.6605],[-95.225,29.685],[-95.224,29.69]]},{"z":"77503","lat":29.69,"lng":-95.16,"c":"Pasadena","co":"Harris","t":"Area","a":30.0,"p":20917,"poly":[[-95.17,29.735],[-95.1427,29.7411],[-95.0784,29.7154],[-95.0748,29.674],[-95.141,29.6445],[-95.1765,29.6712],[-95.1813,29.69],[-95.17,29.735]]},{"z":"77504","lat":29.65,"lng":-95.19,"c":"Pasadena","co":"Harris","t":"Area","a":9.7,"p":50776,"poly":[[-95.141,29.6445],[-95.1675,29.6075],[-95.211,29.651],[-95.2086,29.6605],[-95.1765,29.6712],[-95.141,29.6445]]},{"z":"77506","lat":29.7,"lng":-95.2,"c":"Pasadena","co":"Harris","t":"Area","a":9.0,"p":43672,"poly":[[-95.2283,29.7117],[-95.198,29.742],[-95.17,29.735],[-95.1813,29.69],[-95.224,29.69],[-95.2283,29.7117]]},{"z":"77530","lat":29.79,"lng":-95.12,"c":"Channelview","co":"Harris","t":"Area","a":23.1,"p":24469,"poly":[[-95.1427,29.7411],[-95.152,29.7972],[-95.1058,29.8319],[-95.0909,29.8094],[-95.0851,29.793],[-95.0784,29.7154],[-95.1427,29.7411]]},{"z":"77546","lat":29.52,"lng":-95.19,"c":"Friendswood","co":"Galveston","t":"Area","a":23.6,"p":69350,"poly":[[-95.178,29.5666],[-95.1589,29.5437],[-95.1454,29.4963],[-95.1939,29.4852],[-95.254,29.4919],[-95.2273,29.5455],[-95.178,29.5666]]},{"z":"77547","lat":29.74,"lng":-95.24,"c":"Galena Park","co":"Harris","t":"Area","a":9.2,"p":37900,"poly":[[-95.2653,29.7347],[-95.235,29.765],[-95.21,29.76],[-95.198,29.742],[-95.2283,29.7117],[-95.2547,29.7169],[-95.2653,29.7347]]},{"z":"77581","lat":29.56,"lng":-95.27,"c":"Pearland","co":"Brazoria","t":"Area","a":20.5,"p":23507,"poly":[[-95.311,29.59],[-95.254,29.59],[-95.2273,29.5455],[-95.254,29.4919],[-95.2726,29.494],[-95.311,29.59]]},{"z":"77584","lat":29.54,"lng":-95.32,"c":"Pearland","co":"Brazoria","t":"Area","a":33.7,"p":49037,"poly":[[-95.3946,29.552],[-95.3484,29.5819],[-95.3115,29.5903],[-95.2726,29.494],[-95.4099,29.5092],[-95.3946,29.552]]},{"z":"77587","lat":29.66,"lng":-95.23,"c":"South Houston","co":"Harris","t":"Area","a":6.4,"p":43931,"poly":[[-95.225,29.685],[-95.2086,29.6605],[-95.211,29.651],[-95.241,29.631],[-95.2562,29.6462],[-95.2542,29.6655],[-95.225,29.685]]},{"z":"77598","lat":29.54,"lng":-95.12,"c":"Webster","co":"Harris","t":"Area","a":11.2,"p":14960,"poly":[[-95.1589,29.5437],[-95.1175,29.5575],[-95.0853,29.5253],[-95.1104,29.5063],[-95.1454,29.4963],[-95.1589,29.5437]]},{"z":"77001","lat":29.76,"lng":-95.37,"c":"Houston","co":"Harris","t":"PO Box","a":0,"p":0,"poly":null},{"z":"77052","lat":29.755,"lng":-95.36,"c":"Houston","co":"Harris","t":"PO Box","a":0,"p":0,"poly":null},{"z":"77201","lat":29.758,"lng":-95.368,"c":"Houston","co":"Harris","t":"Unique","a":0,"p":0,"poly":null},{"z":"77202","lat":29.752,"lng":-95.372,"c":"Houston","co":"Harris","t":"PO Box","a":0,"p":0,"poly":null},{"z":"77222","lat":29.81,"lng":-95.36,"c":"Houston","co":"Harris","t":"PO Box","a":0,"p":0,"poly":null},{"z":"77251","lat":29.735,"lng":-95.42,"c":"Houston","co":"Harris","t":"PO Box","a":0,"p":0,"poly":null},{"z":"77265","lat":29.7,"lng":-95.42,"c":"Houston","co":"Harris","t":"PO Box","a":0,"p":0,"poly":null}];
+window.AZ_SPLIT={"77053": {"hud": [["Fort Bend", 78.4], ["Harris", 21.6]], "land": [["Fort Bend", 81.0], ["Harris", 19.0]]}, "77083": {"hud": [["Fort Bend", 63.9], ["Harris", 36.1]], "land": [["Fort Bend", 58.2], ["Harris", 41.8]]}, "77546": {"hud": [["Galveston", 91.7], ["Harris", 8.3]], "land": [["Galveston", 89.5], ["Harris", 10.5]]}, "77489": {"hud": [["Fort Bend", 99.2], ["Harris", 0.8]], "land": [["Fort Bend", 97.6], ["Harris", 2.4]]}};window.AZ_FIPS={"Harris": "48201", "Fort Bend": "48157", "Galveston": "48167", "Brazoria": "48039"};(function(){"use strict";
+var $=function(s){return document.getElementById(s);};
+var NS="http://www.w3.org/2000/svg";
+function v(n){return getComputedStyle(document.documentElement).getPropertyValue("--"+n).trim();}
+function hex(h){h=h.replace("#","");return[0,2,4].map(function(i){return parseInt(h.substr(i,2),16);});}
+function mix(a,b,t){a=hex(a);b=hex(b);return"#"+a.map(function(x,i){return Math.round(x*t+b[i]*(1-t)).toString(16).padStart(2,"0");}).join("");}
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n){return Number(n).toLocaleString("en-US");}
+function hav(a,b,c,d){var R=3958.8,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
+function bearing(a,b,c,d){var r=Math.PI/180,y=Math.sin((d-b)*r)*Math.cos(c*r),x=Math.cos(a*r)*Math.sin(c*r)-Math.sin(a*r)*Math.cos(c*r)*Math.cos((d-b)*r);var deg=(Math.atan2(y,x)/r+360)%360;return["north","northeast","east","southeast","south","southwest","west","northwest"][Math.round(deg/45)%8];}
+var _tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(_tt);_tt=setTimeout(function(){t.classList.remove("show");},2600);}
+function dl(name,data,type){var b=data instanceof Blob?data:new Blob([data],{type:type}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function copy(t,msg){function fb(){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg);}catch(e){toast("Copy failed – select and copy by hand");}ta.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast(msg);},fb);else fb();}
+function csv(rows){return"﻿"+rows.map(function(r){return r.map(function(c){c=String(c);return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(",");}).join("\r\n");}
+function xlsx(rows,name,about){
+  function go(){var X=window.XLSX,ws=X.utils.aoa_to_sheet(rows),g=X.utils.decode_range(ws["!ref"]);
+    for(var r=1;r<=g.e.r;r++)for(var c=0;c<=g.e.c;c++){var cell=ws[X.utils.encode_cell({r:r,c:c})];if(cell&&/^ZIP/.test(rows[0][c])&&cell.v!==""){cell.t="s";cell.v=String(cell.v);cell.z="@";}}
+    var wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"ZIP codes");
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([["Made with AreaZips – areazips.com"]].concat((about||[]).map(function(a){return[a];})).concat([["Map shapes are Census ZCTAs, not official USPS delivery areas."],["Data: GeoNames (CC BY 4.0), US Census Bureau, HUD."],["PREVIEW: demo data."]])),"About");
+    X.writeFile(wb,name);}
+  if(window.XLSX)return go();toast("Preparing Excel…");
+  var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=go;s.onerror=function(){toast("Could not load the Excel library");};document.head.appendChild(s);}
+function zips(text){return(String(text).match(/\b\d{5}\b/g)||[]);}
+
+function normZip(q){q=String(q||"").trim();var m=q.match(/^(\d{5})(?:-\d{4})?$/);if(m)return{zip:m[1]};
+  if(/^\d{1,4}$/.test(q))return{err:"ZIP codes have 5 digits."+(q.length===4?" Did you mean 0"+q+"?":"")};
+  if(/^\d{6,}$/.test(q))return{err:"ZIP codes have 5 digits – check for an extra number."};return null;}
+function invalid(id,on){var e=$(id);if(!e)return;if(on)e.setAttribute("aria-invalid","true");else e.removeAttribute("aria-invalid");}
+
+window.AZ_LOC={"scope": "city", "city": "Houston", "center": [29.7604, -95.3698], "distLabel": "Miles", "file": "areazips-houston-tx-zip-codes", "title": "Houston, TX ZIP codes", "radius": "/#c=Houston&r=10"};
+var D=window.AZ_DATA,S=window.AZ_SPLIT||{},CFG=window.AZ_LOC,byZip={};D.forEach(function(z){byZip[z.z]=z;});
+var LAT0=29.76,LNG0=-95.37,COS0=Math.cos(LAT0*Math.PI/180),K=1000;
+var IN=D.filter(function(z){return CFG.scope==="state"||z.c===CFG.city;}),inSet={};IN.forEach(function(z){inSet[z.z]=1;z.dc=hav(CFG.center[0],CFG.center[1],z.lat,z.lng);});
+var COUNTIES=[];IN.forEach(function(z){if(COUNTIES.indexOf(z.co)<0)COUNTIES.push(z.co);});
+var st={sel:null,q:"",type:"all",county:"all",sort:["z",1]},svg=$("map"),gZ,gS,gP,gL,view,home,anim;
+function px(lng,lat){return[(lng-LNG0)*COS0*K,-(lat-LAT0)*K];}
+function scale(){return view[2]/(svg.clientWidth||1);}
+function setView(){svg.setAttribute("viewBox",view.map(function(n){return n.toFixed(1);}).join(" "));}
+function bbox(list){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;list.forEach(function(z){(z.poly||[[z.lng,z.lat]]).forEach(function(p){var q=px(p[0],p[1]);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);});});return[x0,y0,x1,y1];}
+function fitBox(b,padF){var w=Math.max(b[2]-b[0],30),h=Math.max(b[3]-b[1],30),pad=Math.max(w,h)*(padF||.06),x0=b[0]-pad,y0=b[1]-pad;w+=2*pad;h+=2*pad;
+  var ar=svg.clientWidth/svg.clientHeight||1.4;if(w/h>ar){var nh=w/ar;y0-=(nh-h)/2;h=nh;}else{var nw=h*ar;x0-=(nw-w)/2;w=nw;}return[x0,y0,w,h];}
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fly(to){cancelAnimationFrame(anim);if(reduce){view=to;setView();draw();return;}var from=view.slice(),t0=performance.now();
+  (function step(t){var k=Math.min(1,(t-t0)/250),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;view=from.map(function(a,i){return a+(to[i]-a)*e;});setView();if(k<1)anim=requestAnimationFrame(step);else draw();})(t0);}
+function build(){
+  gZ=el("g",{},svg);gS=el("g",{"pointer-events":"none"},svg);gP=el("g",{},svg);gL=el("g",{"pointer-events":"none"},svg);
+  D.forEach(function(z){if(!z.poly)return;z.d=z.poly.map(function(p,i){var q=px(p[0],p[1]);return(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}).join("")+"Z";z.el=el("path",{d:z.d,class:"z"+(inSet[z.z]?" on":""),"data-z":z.z},gZ);});
+  home=fitBox(bbox(IN.filter(function(z){return z.poly;})),.08);view=home.slice();setView();
+}
+function fillOf(z){var land=v("map-zip");if(!inSet[z.z])return mix(v("map-land"),land,.6);
+  if(CFG.scope==="state")return mix(v("c"+(COUNTIES.indexOf(z.co)%10+1)),land,.36);return v("map-selected");}
+function draw(){
+  var zl=v("map-zip-line"),surf=v("surface-raised"),s=scale();svg.style.background=v("map-land");
+  D.forEach(function(z){if(!z.el)return;z.el.setAttribute("fill",fillOf(z));z.el.setAttribute("stroke",inSet[z.z]?(CFG.scope==="state"?mix(v("c"+(COUNTIES.indexOf(z.co)%10+1)),zl,.6):v("map-selected-line")):zl);});
+  gS.textContent="";gP.textContent="";gL.textContent="";
+  var cz=px(CFG.center[1],CFG.center[0]),g=el("g",{transform:"translate("+cz[0]+" "+cz[1]+") scale("+s+")"},gS);
+  if(CFG.scope==="city"){el("circle",{r:7,fill:"#F59E0B",stroke:"#fff","stroke-width":2.5},g);}
+  if(st.sel&&byZip[st.sel].poly){var z=byZip[st.sel];el("path",{d:z.d,fill:"none",stroke:surf,"stroke-width":7,"vector-effect":"non-scaling-stroke","stroke-linejoin":"round"},gS);el("path",{d:z.d,fill:"none",stroke:"#F59E0B","stroke-width":3.5,"vector-effect":"non-scaling-stroke","stroke-linejoin":"round"},gS);}
+  IN.forEach(function(z){var p=px(z.lng,z.lat);
+    if(!z.poly){el("circle",{cx:p[0],cy:p[1],r:(st.sel===z.z?6.5:4.5)*s,fill:v("map-pobox"),stroke:st.sel===z.z?"#F59E0B":surf,"stroke-width":(st.sel===z.z?2.5:1.5)*s,class:"z on","data-z":z.z},gP);}
+    else if(s<0.85){var t=el("text",{x:p[0],y:p[1]+4*s,"text-anchor":"middle",fill:v("map-label"),stroke:surf,class:"lbl"},gL);t.style.fontSize=11*s+"px";t.style.strokeWidth=3*s+"px";t.textContent=z.z;}});
+}
+function zoom(f,cx,cy){if(cx==null){cx=view[0]+view[2]/2;cy=view[1]+view[3]/2;}var nw=Math.max(12,Math.min(home[2]*3,view[2]*f)),k=nw/view[2];view=[cx-(cx-view[0])*k,cy-(cy-view[1])*k,nw,view[3]*k];setView();draw();}
+function svgPt(e){var r=svg.getBoundingClientRect();return[view[0]+(e.clientX-r.left)/r.width*view[2],view[1]+(e.clientY-r.top)/r.height*view[3]];}
+svg.addEventListener("wheel",function(e){e.preventDefault();var p=svgPt(e);zoom(e.deltaY>0?1.2:1/1.2,p[0],p[1]);},{passive:false});
+var drag=null,moved=false;
+svg.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,v:view.slice()};moved=false;svg.setPointerCapture(e.pointerId);});
+svg.addEventListener("pointermove",function(e){if(drag){var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add("drag");}if(moved){var s=view[2]/svg.clientWidth;view=[drag.v[0]-dx*s,drag.v[1]-dy*s,view[2],view[3]];setView();}hideTip();return;}tip(e);});
+svg.addEventListener("pointerup",function(e){svg.classList.remove("drag");if(drag&&!moved){var z=e.target.getAttribute&&e.target.getAttribute("data-z");if(z&&inSet[z])select(z,true,true);}if(drag&&moved)draw();drag=null;});
+svg.addEventListener("pointerleave",hideTip);
+var tipEl=$("tip");
+function tip(e){var z=e.target.getAttribute&&e.target.getAttribute("data-z");if(!z||!inSet[z]){hideTip();return;}var Z=byZip[z];
+  tipEl.innerHTML="<b>"+z+"</b> · "+esc(Z.c)+"<br>"+(Z.poly?"Pop. est. "+fmt(Z.p)+" · "+Z.a+" sq mi":Z.t+" ZIP (point)");var b=svg.parentNode.getBoundingClientRect();tipEl.style.display="block";var x=e.clientX-b.left+14,y=e.clientY-b.top+14;if(x+190>b.width)x-=205;tipEl.style.left=x+"px";tipEl.style.top=y+"px";}
+function hideTip(){tipEl.style.display="none";}
+$("zin").onclick=function(){zoom(1/1.4);};$("zout").onclick=function(){zoom(1.4);};$("zfit").onclick=function(){st.sel=null;renderTable();fly(home.slice());};
+$("streetBtn").onclick=function(){toast("Street map (MapLibre + OpenFreeMap) loads here on the live site");};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){hideTip();st.sel=null;renderTable();fly(home.slice());}});
+function select(z,zoomTo,scrollRow){st.sel=z;var Z=byZip[z];if(zoomTo){var b=bbox([Z].concat(Z.poly?[]:[]));fly(fitBox(b,Z.poly?1.2:3));}else draw();renderTable();
+  if(scrollRow){var tr=document.querySelector('#lt tr[data-z="'+z+'"]');if(tr)tr.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"});}}
+/* table */
+function county(z){var s=S[z.z];return s?esc(s.hud[0][0])+' <span class="subtle">'+s.hud[0][1].toFixed(0)+'%, '+s.hud.slice(1).map(function(c){return esc(c[0])+" "+c[1].toFixed(0)+"%";}).join(", ")+'</span>':esc(z.co);}
+function rows(){var q=st.q.toLowerCase();return IN.filter(function(z){return(st.type==="all"||(st.type==="area")===!!z.poly)&&(st.county==="all"||z.co===st.county)&&(!q||z.z.indexOf(q)===0||z.c.toLowerCase().indexOf(q)>=0);});}
+var COLS=[["z","ZIP"],["co","County"],["a","Sq mi"],["p","Pop."],["dc","Miles"]];
+function renderTable(){
+  var r=rows(),k=st.sort[0],d=st.sort[1];r.sort(function(a,b){var x=a[k],y=b[k];return(x>y?1:x<y?-1:0)*d;});
+  $("lN").textContent=r.length;
+  $("lt").innerHTML="<thead><tr>"+COLS.map(function(c){var on=k===c[0],num=["a","p","dc"].indexOf(c[0])>=0;return'<th scope="col" class="'+(num?"num":"")+'" aria-sort="'+(on?(d>0?"ascending":"descending"):"none")+'"><button type="button" data-sort="'+c[0]+'">'+(c[0]==="dc"?CFG.distLabel:c[1])+(on?'<svg class="ico"><use href="#i-sort-'+(d>0?"up":"down")+'"/></svg>':"")+'</button></th>';}).join("")+"</tr></thead><tbody>"+
+   (r.map(function(z){return'<tr data-z="'+z.z+'" tabindex="0" class="'+(st.sel===z.z?"sel":"")+'"><td class="zip">'+z.z+(z.poly?"":' <span class="pill po">'+z.t+'</span>')+'</td><td style="white-space:normal">'+county(z)+'</td><td class="num">'+(z.poly?z.a.toFixed(1):"–")+'</td><td class="num">'+(z.poly?fmt(z.p):"–")+'</td><td class="num">'+z.dc.toFixed(1)+'</td></tr>';}).join("")||'<tr><td colspan="5" class="empty">No ZIP codes match.</td></tr>')+"</tbody>";
+}
+$("lt").addEventListener("click",function(e){var b=e.target.closest("[data-sort]");if(b){var k=b.dataset.sort;st.sort=[k,st.sort[0]===k?-st.sort[1]:1];renderTable();return;}var tr=e.target.closest("tr[data-z]");if(tr)select(tr.dataset.z,true,false);});
+$("lt").addEventListener("keydown",function(e){if(e.key==="Enter"){var tr=e.target.closest("tr[data-z]");if(tr)select(tr.dataset.z,true,false);}});
+$("lq").oninput=function(){st.q=this.value.trim();renderTable();};
+$("ltype").onchange=function(){st.type=this.value;renderTable();};
+if($("lco"))$("lco").onchange=function(){st.county=this.value;renderTable();};
+/* exports */
+function table(){var r=rows().sort(function(a,b){return a.z<b.z?-1:1;});return[["ZIP code","Type","City","State","County","Other counties (HUD share)","Land area (sq mi)","ZCTA population estimate",CFG.distLabel]].concat(r.map(function(z){var s=S[z.z];return[z.z,z.poly?"Area":z.t,z.c,"TX",z.co,s?s.hud.slice(1).map(function(c){return c[0]+" "+c[1]+"%";}).join("; "):"",z.poly?z.a:"",z.poly?z.p:"",+z.dc.toFixed(1)];}));}
+$("xXls").onclick=function(){xlsx(table(),CFG.file+".xlsx",[CFG.title]);};
+$("xCsv").onclick=function(){dl(CFG.file+".csv",csv(table()),"text/csv");};
+$("xCopy").onclick=function(){var r=rows();copy(r.map(function(z){return z.z;}).join(", "),"Copied "+r.length+" ZIP codes");};
+$("xPng").onclick=function(){var W=1600,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),cl=svg.cloneNode(true);cl.setAttribute("width",W);cl.setAttribute("height",H-80);cl.setAttribute("xmlns",NS);
+  cl.querySelectorAll(".lbl").forEach(function(t){t.style.fontFamily="monospace";t.style.paintOrder="stroke";});
+  var img=new Image();img.onload=function(){x.fillStyle=v("map-land");x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H-80);x.fillStyle=v("surface-raised");x.fillRect(0,H-80,W,80);
+    x.fillStyle=v("teal");x.font="800 28px sans-serif";x.fillText("AreaZips",32,H-36);x.fillStyle=v("ink-muted");x.font="600 18px sans-serif";x.fillText(CFG.title+" · areazips.com",180,H-36);
+    x.font="14px sans-serif";x.fillText("Shapes: Census 2020 ZCTA (not USPS delivery areas). Data: GeoNames CC BY 4.0, US Census Bureau. DEMO PREVIEW.",32,H-12);c.toBlob(function(b){dl(CFG.file+".png",b);});};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(cl));};
+new MutationObserver(function(){draw();}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+window.addEventListener("resize",function(){draw();});
+build();draw();renderTable();
+document.querySelectorAll("[data-pick]").forEach(function(a){a.addEventListener("click",function(){select(a.dataset.pick,true,true);});});
+})();</script>
+</body>
+</html>

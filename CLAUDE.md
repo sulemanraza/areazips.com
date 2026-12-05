@@ -1,0 +1,115 @@
+# CLAUDE.md – rules for building AreaZips
+
+Read this file first, every session. Then `resources/docs/HANDOFF.md`, `resources/docs/PLAN.md`, and the doc for the step you are on.
+
+## 1. Talking to the owner (SR)
+- Reply in **Pakistani Urdu (Urdu script, right-to-left)**. Never Hindi.
+- Short and to the point. Tables and bullet lists. Western digits (1, 2, 3).
+- Use simple English only for technical words (Next.js, build, deploy). Keep code, file names and commands in English.
+- **Ask before** big or hard-to-undo steps: deleting files, changing the design, adding a paid service, deploying, changing URLs.
+- At the end of each step: say what was done, what was checked, and what SR must do (if anything). No long recaps.
+
+## 2. Product in one line
+AreaZips (areazips.com) – free, fast, static US ZIP code toolkit: radius search, ZIP map, distance, county lookup, and state/city ZIP pages with Excel export. Money: Google AdSense. No login, no backend, no database server.
+
+## 3. Repo layout (important)
+```
+areazips.com/          ← repo root
+├─ CLAUDE.md           ← these rules
+├─ README.md
+├─ .claude/           ← settings.json (security-guidance plugin), claude-security-guidance.md
+├─ frontend/           ← Next.js app (SR creates it: npx create-next-app@latest frontend)
+├─ backend/            ← empty for now (only README.md); Django later, only if needed and approved by SR
+└─ resources/          ← everything else
+   ├─ docs/            ← HANDOFF (+ handoff/ one file per page/module), PLAN, PAGES, DESIGN, UX-RULES, DATA, SEO-KEYWORDS, AUDIT, QA-CHECKLIST, ROADMAP
+   ├─ prompts/         ← one prompt file per step
+   ├─ design/          ← tokens-green.json, favicon-a.svg, a-variants/, Icon.tsx
+   ├─ previews/        ← 12 approved HTML pages (demo data)
+   ├─ brief/  research/
+   └─ scripts/         ← Python data pipeline (not shipped)
+```
+- Keep the root clean: only `CLAUDE.md`, `README.md`, `.claude/`, `frontend/`, `backend/`, `resources/` (plus `.gitignore`, `.github/` if needed).
+- **The Next.js app lives in `frontend/`.** Do not run create-next-app again and do not move the app. Run npm commands inside `frontend/` (`cd frontend && npm run build`).
+- Data scripts live in `resources/scripts/` and write to `frontend/public/data/` and `frontend/data/`.
+- `backend/` stays empty (the site is fully static, no server). Do not add backend code unless SR asks.
+- Do not delete or rewrite files in `resources/docs/`, `resources/prompts/`, `resources/design/`, `resources/previews/` unless SR asks. At the end of each step add a short note to `resources/docs/HANDOFF.md` (done / next).
+- `frontend/AGENTS.md` (made by create-next-app) has Next.js-specific hints – follow it for Next.js APIs; this `CLAUDE.md` wins for project rules.
+- If create-next-app enabled Cache Components or React Compiler, check they work with `output: "export"`; if not, turn them off and tell SR.
+
+## 3b. Stack (do not change without asking)
+- Next.js App Router, `output: "export"` (fully static), TypeScript (strict), Tailwind CSS v4 (`@theme` tokens in `app/globals.css`).
+- Host: Cloudflare (Pages or Workers static assets). `www` → apex 301. Trailing slashes on (`trailingSlash: true`).
+- Cloudflare free plan: **max 20,000 files per deploy** → data in few chunked files (by state), never one file per ZIP.
+- All radius / distance / export work runs **in the browser**.
+- Fonts with `next/font`, self-hosted: **Plus Jakarta Sans** (UI/text) + **JetBrains Mono** (ZIP codes, numbers). No Google Fonts `<link>`.
+- Analytics: Cloudflare Web Analytics (cookie-free).
+- Excel export: `xlsx` (SheetJS) loaded **only on click** (dynamic import). Street map: MapLibre GL + OpenFreeMap, loaded **only on click** (tile URL in one config value).
+- No UI library. Small own components. Icons from `components/Icon.tsx` (SVG, `currentColor`).
+
+## 4. Design (approved, keep it)
+- The approved look is in `resources/previews/` (green "emerald" design). Port it; do not redesign.
+- Tokens: `resources/design/tokens-green.json` → CSS variables (light + `[data-theme=dark]`, default from `prefers-color-scheme`, saved in localStorage key `az-theme`).
+- Brand: name **AreaZips** (wordmark currently shows "AreaZips.com" – SR will confirm). Icon/favicon: **"A" monogram** (`resources/design/favicon-a.svg`): white A, yellow dot as crossbar, on green `#047857`. Final variant pending SR choice (see `resources/design/a-variants/`).
+- Text/buttons green is `#047857` (WCAG AA). Map strokes may use `#059669`. Yellow `#F59E0B` only for Excel button and map center marker / selected ZIP outline.
+- Content max width 1340px, side padding `clamp(16px,4vw,32px)`, radius 6/10/14/pill.
+
+## 5. Quality bar (must pass before launch)
+- W3C Nu validator: 0 errors. `html-validate`: pass (no inline styles in final code).
+- Lighthouse mobile: Performance ≥ 95, Accessibility 100, Best Practices ≥ 95, SEO 100, CLS 0.
+- Text never breaks inside words (`overflow-wrap:break-word; word-break:normal; hyphens:manual`), headings `text-wrap:balance`.
+- Body 16–17px, line-height ~1.65; min 14px on mobile; all text WCAG AA in light and dark.
+- Keyboard usable, visible focus, skip link, `prefers-reduced-motion` respected, one `<h1>` per page.
+- No horizontal scroll at 360px width.
+
+## 6. Data honesty (very important)
+- Never invent data. Every number comes from the pipeline in `resources/docs/DATA.md` and is listed in `data/sources.json`.
+- Names on the site: "ZIP code" (USPS 5-digit) · "2020 ZCTA boundary" (Census shape) · "ZCTA population estimate" (ACS) · "ZIP location" (GeoNames point).
+- Always show: *Map shapes are Census ZCTAs, not official USPS delivery areas.* Distances are straight-line.
+- Footer on every page: "AreaZips is an independent ZIP code mapping tool. It is not affiliated with or endorsed by the USPS. ZIP Code™ is a trademark of the USPS." + data credits.
+- No unverifiable marketing claims (no "verified", "industry-standard", "EDDM", made-up competitor facts). The comparison table on home must be checked against real competitor sites before launch, or removed.
+- Plain English for normal users. Avoid jargon (geodesic, centroid, isochrone).
+- If a location page does not have enough real data → `noindex`.
+
+## 7. SEO rules
+- Unique `<title>` + meta description per page (see `resources/docs/PAGES.md`). Canonical absolute with trailing slash. Open Graph + `og-image.png`.
+- Schema: `WebApplication` on tools, `BreadcrumbList` on location pages, `FAQPage` allowed.
+- `sitemap.xml`, `robots.txt`. Internal links: home ↔ tools ↔ states ↔ cities ↔ nearby.
+- Launch only the pages in `resources/docs/PAGES.md`. More states/cities only after Search Console shows >80% indexed.
+
+## 8. Ads
+- Fixed-size ad slots (no CLS). Never inside tool controls or between results and export buttons.
+- EEA/UK/CH: Google-certified CMP (AdSense "Privacy & messaging") before ad cookies.
+
+## 9. Code rules – readable, scalable, safe
+**Readability (a human must understand it fast)**
+- TypeScript strict. No `any` without a comment saying why.
+- Clear names: `findZipsInRadius`, not `calc2`. Files and folders named after what they do.
+- Small pieces: functions ≤ ~40 lines, components ≤ ~200 lines, files ≤ ~300 lines. Split when bigger.
+- One job per file. Pure logic in `frontend/lib/` (no React), UI in `frontend/components/`, pages only compose.
+- Comments explain **why**, not what. Every exported function in `lib/` gets a 1–2 line JSDoc.
+- No magic numbers: constants in `frontend/lib/site.ts` (e.g. `MAX_CENTERS = 10`, `BULK_LIMIT = 1000`).
+- No duplicate code: reuse helpers (ZIP input, exports, map) across pages.
+- No inline styles; Tailwind classes or tokens in `globals.css`.
+- Format with Prettier (default settings) and lint clean before every commit.
+
+**Scalability**
+- Data loading through one module (`lib/data.ts`) with per-state chunks and an in-memory cache – pages never fetch files directly.
+- Page content from data + templates, so adding a state or city = adding data, not code.
+- Heavy things lazy-loaded (xlsx, MapLibre, boundary chunks). Keep each page's JS small.
+- Config in one place (`lib/site.ts`: site URL, tile URL, limits, launch states/cities).
+
+**Security**
+- Follow `.claude/claude-security-guidance.md` (input handling, no secrets in frontend, CSP headers, allowed third-party scripts).
+- The `security-guidance` plugin is enabled in `.claude/settings.json`; fix its findings in the same session.
+
+**Tests**
+- Vitest for everything in `lib/` (geo math, inclusion modes, exports, URL state, ZIP input). Tests must pass before commit.
+
+**After every page / tool / shared module is finished**
+1. Run lint, typecheck, tests, build.
+2. Write or update its handoff file in `resources/docs/handoff/` (template `_TEMPLATE.md`) and the status table in `resources/docs/HANDOFF.md`.
+3. Tell SR in Urdu what was done and remind him he can run `/simplify`, `/code-review` and `/security-review` before the commit.
+4. Commit with a clear message (small commits). Ask before force-push or deleting branches.
+
+## 10. When unsure
+Check `resources/previews/` (how it should look and behave), `resources/docs/PAGES.md` (what each page contains), `resources/brief/BRIEF.md` (original spec). If still unsure, ask SR one short question in Urdu.

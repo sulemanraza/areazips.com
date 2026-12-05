@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+
+# Secrets (Census API key, HUD token, etc.)
+.env*
+frontend/.env*
+resources/scripts/.env*
+!.env.example
+*.pem
+
+# Data pipeline downloads (large, re-downloadable)
+resources/scripts/raw/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+npm-debug.log*
+
+# Claude Code local settings
+.claude/settings.local.json

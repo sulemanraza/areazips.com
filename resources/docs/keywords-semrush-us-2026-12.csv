@@ -1,0 +1,71 @@
+keyword,volume_us,cpc_usd,competition,kd,intent,target_page
+"zip code map",14800,2.68,0.01,28,informational,/zip-code-map/
+"texas zip codes",12100,0.45,0.01,17,,/zip-codes/tx/
+"california zip codes",12100,0.44,0.01,34,informational,/zip-codes/ca/
+"florida zip codes",12100,0.45,0.01,23,,/zip-codes/fl/
+"zip codes near me",9900,0.44,0.01,27,transactional,/
+"houston zip code map",3600,0,0.02,19,informational,/zip-codes/tx/houston/
+"new york zip codes",2900,0.45,0.01,17,informational,/zip-codes/ny/
+"county by zip code",2400,6.45,0.01,29,informational,/county-by-zip-code/
+"houston zip codes",2400,0,0.33,26,informational,/zip-codes/tx/houston/
+"dallas zip codes",2400,0.45,0.33,9,informational,/zip-codes/tx/dallas/
+"dallas zip code map",2400,0,0.33,10,informational,/zip-codes/tx/dallas/
+"san antonio zip codes",2400,0,0.33,13,informational,/zip-codes/tx/san-antonio/
+"new jersey zip codes",2400,0.45,0.33,17,informational,/zip-codes/nj/
+"chicago zip codes",2400,0.46,0.33,15,informational,/zip-codes/il/chicago/
+"chicago zip code map",2400,0,0.33,11,informational,/zip-codes/il/chicago/
+"atlanta zip codes",2400,0.22,0.01,8,,/zip-codes/ga/atlanta/
+"austin zip codes",1900,0,0,12,informational,/zip-codes/tx/austin/
+"florida zip code map",1900,0,0.02,19,informational,/zip-codes/fl/
+"nyc zip code map",1900,0,0.33,28,informational,/zip-codes/ny/new-york/
+"los angeles zip codes",1900,0.57,0.33,23,informational,/zip-codes/ca/los-angeles/
+"los angeles zip code map",1900,0,0.33,24,informational,/zip-codes/ca/los-angeles/
+"miami zip codes",1900,0.48,0.33,20,informational,/zip-codes/fl/miami/
+"las vegas zip codes",1900,0.73,0.01,12,informational,/zip-codes/nv/las-vegas/
+"san diego zip codes",1900,0,0,21,informational,/zip-codes/ca/san-diego/
+"zip code county lookup",1600,2.25,0.01,32,informational,/county-by-zip-code/
+"county zip code lookup",1600,2.25,0.01,37,informational,/county-by-zip-code/
+"texas zip code map",1600,0,0.01,18,informational,/zip-codes/tx/
+"nashville zip codes",1600,0,0,19,informational,/zip-codes/tn/nashville/
+"phoenix zip codes",1600,0.58,0.33,20,informational,/zip-codes/az/phoenix/
+"seattle zip codes",1600,0.47,0.33,21,informational,/zip-codes/wa/seattle/
+"us zip code map",1300,2.4,0.33,48,informational,/zip-code-map/
+"california zip code map",1300,0,0.33,25,informational,/zip-codes/ca/
+"orlando zip codes",1300,0.22,0.33,15,informational,/zip-codes/fl/orlando/
+"zip code radius",1000,0,0.33,25,informational,/
+"zip code to county",880,0.48,0.01,31,informational,/county-by-zip-code/
+"zip code radius map",720,2.31,0.02,18,informational,/
+"map zip codes",720,2.5,0.33,31,informational,/zip-code-map/
+"zip code map usa",590,0,0.01,33,informational,/zip-code-map/
+"zip codes by state",590,3.62,0.01,56,informational,/zip-codes/
+"houston zip codes map",590,0,0.02,26,informational,/zip-codes/tx/houston/
+"distance between zip codes",480,0,0.33,19,informational,/zip-code-distance/
+"zip codes by county",480,6.47,0.33,27,informational,/county-by-zip-code/
+"zip code radius tool",390,0,0.33,17,informational,/
+"zip code distance calculator",390,0,0.33,6,informational,/zip-code-distance/
+"zip code distance",390,0,0.33,20,informational,/zip-code-distance/
+"zip code boundary map",260,4.43,0.05,29,informational,/zip-code-map/
+"list of zip codes by state",260,0,0.01,49,informational,/zip-codes/
+"zip code boundaries",210,4.43,0.05,60,informational,/zip-code-map/
+"zip code map maker",140,2.41,0.37,14,informational,/zip-code-map/
+"miles between zip codes",140,0,0.33,20,informational,/zip-code-distance/
+"distance between two zip codes",140,0,0.33,6,informational,/zip-code-distance/
+"zip code population",110,3.41,0.04,33,informational,/zip-code-map/ (color by population)
+"zip codes within radius",90,0,0.33,23,commercial,/
+"plot zip codes on a map free",70,1.19,0.41,16,informational,/zip-code-map/
+"what county is this zip code in",70,0,0.33,24,informational,/county-by-zip-code/
+"zip codes within 20 miles of me",20,0,0.01,0,,/
+"zip codes within 10 miles of me",20,0,0.33,0,,/
+"zip codes within a radius excel",20,0,0.29,0,,/
+"zip code radius excel",20,0,0.43,0,,/
+"zip code radius list",20,0,0.08,0,,/
+"list of zip codes near me",20,0,0.33,0,,/
+"zcta map",20,0,0.33,0,,/zip-code-map/
+"zip codes within 10 miles",,,,,,no Semrush data (very low volume) – /
+"zip codes within 20 miles",,,,,,no Semrush data (very low volume) – /
+"zip codes within 5 miles",,,,,,no Semrush data (very low volume) – /
+"zip codes within 25 miles",,,,,,no Semrush data (very low volume) – /
+"zip codes within 50 miles",,,,,,no Semrush data (very low volume) – /
+"zip codes within 5 miles of me",,,,,,no Semrush data (very low volume) – /
+"radius map zip codes",,,,,,no Semrush data (very low volume) – /
+"zip codes google ads",,,,,,no Semrush data (very low volume) – /zip-code-map/
