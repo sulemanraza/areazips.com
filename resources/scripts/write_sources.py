@@ -11,12 +11,12 @@ from config import (
     BUILD_DATA,
     COUNTY_RULE,
     DATA_LIMITS,
-    LAUNCH,
     MANUAL_CENTER,
     PLACE_NAME_RULE,
     STATE_NOTES,
     ZIP_LOCATION_RULE,
 )
+from launch import city_counties, load_launch
 
 PUBLIC_DOMAIN = "Public domain (U.S. Government work)"
 
@@ -91,19 +91,20 @@ SOURCES = {
 
 def rules() -> dict:
     """How ZIP fields and city lists are decided (for /data-sources/)."""
+    cities = load_launch()["cities"]
     return {
         "zip_location": ZIP_LOCATION_RULE,
         "zip_type": "Area ZIP = has a 2020 ZCTA boundary; PO Box / unique = GeoNames ZIP without a ZCTA.",
         "primary_county": "County with the largest HUD total address share; else GeoNames county; else largest land part.",
         "city_default": PLACE_NAME_RULE,
         "city_exceptions": {
-            city["slug"]: {"rule": COUNTY_RULE, "counties": city["match"]["counties"]}
-            for city in LAUNCH["cities"]
-            if "counties" in city.get("match", {})
+            city["slug"]: {"rule": COUNTY_RULE, "counties": counties}
+            for city in cities
+            if (counties := city_counties(city))
         },
         "city_center": "GeoNames cities15000 point of the city, unless listed as a manual override",
         "city_center_overrides": {
-            city["slug"]: {**city["center"], "type": MANUAL_CENTER} for city in LAUNCH["cities"] if "center" in city
+            city["slug"]: {**city["center"], "type": MANUAL_CENTER} for city in cities if "center" in city
         },
     }
 

@@ -96,7 +96,7 @@ areazips.com/          ← repo root
 - Data loading through one module (`lib/data.ts`) with per-state chunks and an in-memory cache – pages never fetch files directly.
 - Page content from data + templates, so adding a state or city = adding data, not code.
 - Heavy things lazy-loaded (xlsx, MapLibre, boundary chunks). Keep each page's JS small.
-- Config in one place (`lib/site.ts`: site URL, tile URL, limits, launch states/cities).
+- Config in one place (`lib/site.ts`: site URL, tile URL, limits; launch list: `data/launch.json`).
 
 **Security**
 - Follow `.claude/claude-security-guidance.md` (input handling, no secrets in frontend, CSP headers, allowed third-party scripts).

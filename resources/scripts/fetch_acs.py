@@ -8,12 +8,11 @@ Counts and dollars are stored as whole numbers (as ACS publishes them); median a
 import requests
 
 from common import clean_zip, record_download, write_json
-from config import ACS_TIMEOUT, ACS_URL, ACS_VARIABLES, ACS_YEAR, CENSUS_KEY_NAME, RAW
+from config import ACS_DECIMAL_FIELDS, ACS_TIMEOUT, ACS_URL, ACS_VARIABLES, ACS_YEAR, CENSUS_KEY_NAME, RAW
 from secrets_env import get_secret
 
 GEOGRAPHY = "zip code tabulation area:*"
 OUT_FILE = RAW / "acs_zcta.json"
-DECIMAL_FIELDS = {"age"}  # every other ACS value is a whole number
 
 
 def census_number(text: str | None, whole: bool) -> int | float | None:
@@ -48,7 +47,7 @@ def parse(rows: list[list[str]]) -> dict[str, dict]:
             continue
         values = {}
         for field, code in ACS_VARIABLES.items():
-            whole = field not in DECIMAL_FIELDS
+            whole = field not in ACS_DECIMAL_FIELDS
             values[field] = census_number(row[index[f"{code}E"]], whole)
             values[f"{field}_moe"] = census_number(row[index[f"{code}M"]], whole)
         result[zcta] = values

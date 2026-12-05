@@ -16,6 +16,10 @@ describe("launch locations", () => {
     expect(LAUNCH_CITIES).toHaveLength(15);
   });
 
+  it("knows the name of every launch state (data/launch.json stateNames)", () => {
+    for (const state of getLaunchStates()) expect(state.name).toBeTruthy();
+  });
+
   it("knows the state name of every launch city", () => {
     for (const city of LAUNCH_CITIES)
       expect(getState(city.state)).toBeDefined();

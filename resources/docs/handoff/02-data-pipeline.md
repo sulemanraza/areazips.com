@@ -13,7 +13,7 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 | File | Purpose |
 |---|---|
 | `resources/scripts/config.py` | all paths, URLs, years, timeouts, constants; reads launch list from `frontend/data/launch.json` |
-| `frontend/data/launch.json` | launch states/cities + city rules (`match.counties`, manual `center`) – shared with `frontend/lib/locations.ts` |
+| `frontend/data/launch.json` | launch states/cities + city rules (`match.counties`, manual `center`) – shared with `frontend/lib/locations.ts`; read lazily by `resources/scripts/launch.py` |
 | `resources/scripts/secrets_env.py`, `check_env.py` | load keys from `.env.local`; True/False check only |
 | `resources/scripts/common.py` | download + manifest, JSON IO, `clean_zip()`, `load_merged()`, `records_by_state()`, `type_counts()` |
 | `resources/scripts/download_public.py`, `fetch_acs.py`, `fetch_hud.py` | get sources into `raw/` |
@@ -37,6 +37,7 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 156 files in `public/data` (limit target 2,000; Cloudflare max 20,000).
 
 **`zips/{st}.json` format:** `{v, state, fields, places[], counties[[fips,name]], rows[[...]]}`. Row order = `fields`: `zip` (string), `type` (0 area / 1 PO Box-unique), `place` (index into `places`), `county` (index into `counties`, primary county; this list holds only primary counties), `lat`, `lng`, `land_sqmi`, `pop`, `pop_moe`, `income`, `income_moe` (whole numbers), `age`, `age_moe` (decimals) (ACS; null if not published).
+Note: `zips/` and `county/` files each have their **own** county index – never mix them. `land_sqmi` (and `largest_land.value` in page files) is written with one decimal, e.g. `13.0` (JS reads it as 13).
 **`county/{st}.json`:** `{v, state, hud:"2026 Q2", land:"2020", counties[[fips,name]], zips:{zip:[hud[[countyIdx,totShare,resShare]], land[[countyIdx,landShare]]]}}` – shares 0..1, largest first; county indexes refer to this file's own `counties`.
 
 ## How it works (key logic only)
@@ -47,7 +48,7 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 - ZIP location: Census 2020 ZCTA internal point for area ZIPs, GeoNames point for PO Box / unique ZIPs (`merge_zips.pick_point`).
 - Shapes: whole country simplified once (`-simplify 12% keep-shapes`, mapshaper repaired 847 intersections) so borders stay shared, then split by state; quantization 1e5.
 - City page membership (`build_pages.city_members`): GeoNames place name = city name in that state; **New York City** = ZIPs whose primary county is one of the five borough counties (`match.counties` in `frontend/data/launch.json`), with a `county_groups` list for the page's borough filter: Manhattan 146, Brooklyn 47, Queens 79, Bronx 25, Staten Island 14 = 311 ZIPs (211 area + 100 PO Box/unique).
-- City center = GeoNames cities15000 point (`center` in each city page file) + `nearest_zip_to_center` (nearest area ZIP, for checking).
+- City center = GeoNames cities15000 point (`center` in each city page file) + `nearest_zip_to_center` (nearest area ZIP, for checking). A city with only PO Box ZIPs gets `null` (PO points are unreliable) and `build_pages.py` prints a WARNING.
 
 ## Decisions and why
 - **Gazetteer 2025 edition** for ZCTAs: the "2020 Gazetteer" ZCTA file still uses 2010 ZCTAs (33,144) – it did not match the 2020 shapes/ACS. 2025 edition = 2020 ZCTAs (33,791).
@@ -62,7 +63,7 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 - **Data limits** (`DATA_LIMITS` in `config.py` → `sources.json.limits`), incl. "Not included: APO/FPO military ZIPs and US territories".
 
 ## Tests and checks
-`validate.py` (all pass): ZIPs are 5-digit strings; every ZIP has a state; all 33,642 area ZIPs have a shape; HUD shares sum to 100% ±2%; file count. Spot-check of 20 ZIPs (fixed seed, 20 states, incl. 01096/05489 leading zero and 78932/24141 split) printed by `validate.py`. After the switch to Census points, `validate.py` also prints a point table for the 20 ZIPs: all 19 area ZIPs use exactly the Census gazetteer point (moved 0.2–4.2 mi from GeoNames); the PO Box ZIP (87594) keeps GeoNames. A check fails if any area ZIP does not use the Census point. Population, land area and HUD split of 5 of them re-checked by a separate Census API query, the raw gazetteer and HUD single-ZIP API: all equal. Frontend `npm run check` still passes.
+`validate.py` (all pass): ZIPs are 5-digit strings; ACS counts/dollars are whole numbers (fails if an old `acs_zcta.json` with floats is reused); every ZIP has a state; all 33,642 area ZIPs have a shape; HUD shares sum to 100% ±2%; file count. Spot-check of 20 ZIPs (fixed seed, 20 states, incl. 01096/05489 leading zero and 78932/24141 split) printed by `validate.py`. After the switch to Census points, `validate.py` also prints a point table for the 20 ZIPs: all 19 area ZIPs use exactly the Census gazetteer point (moved 0.2–4.2 mi from GeoNames); the PO Box ZIP (87594) keeps GeoNames. A check fails if any area ZIP does not use the Census point. Population, land area and HUD split of 5 of them re-checked by a separate Census API query, the raw gazetteer and HUD single-ZIP API: all equal. Frontend `npm run check` still passes.
 
 ## Known issues / TODO
 - 2 area ZIPs have no ACS row (11717, 11798) → population null. 597 ZCTAs have population 0 (real ACS value). Income null for 3,221 and median age null for 953 area ZIPs (ACS does not publish them for small areas).

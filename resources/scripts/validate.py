@@ -1,6 +1,6 @@
 """Check the output (DATA.md rules) and print a spot-check table of 20 random ZIPs.
 
-Checks: ZIPs are 5-digit strings, every area ZIP has a shape, every ZIP has a state,
+Checks: ZIPs are 5-digit strings, ACS counts/dollars are whole numbers, every area ZIP has a shape, every ZIP has a state,
 HUD shares per ZIP sum to ~100%, file count is far below Cloudflare's 20,000 limit.
 Spot-check: 20 ZIPs from different states, incl. 2 with a leading zero and 2 split ZIPs.
 Exit code 1 if a check fails.
@@ -10,7 +10,7 @@ import random
 import sys
 
 from common import ZIP_RE, load_merged, miles_between, read_json
-from config import MAX_PUBLIC_FILES, PUBLIC_DATA, SHARE_TOLERANCE
+from config import ACS_DECIMAL_FIELDS, ACS_FIELDS, MAX_PUBLIC_FILES, PUBLIC_DATA, SHARE_TOLERANCE
 from load_sources import load_county_names, load_gazetteer, load_geonames
 
 SAMPLE_SEED = 20261205  # fixed, so the spot-check list is repeatable
@@ -32,11 +32,18 @@ def uses_census_point(rec: dict) -> bool:
     return bool(gaz) and (gaz["lat"], gaz["lng"]) == (rec["lat"], rec["lng"])
 
 
+def not_whole_acs(rec: dict) -> bool:
+    """True if an ACS count or dollar value is not an int (e.g. 16669.0 from an old acs_zcta.json)."""
+    return any(rec[f] is not None and type(rec[f]) is not int for f in ACS_FIELDS if f not in ACS_DECIMAL_FIELDS)
+
+
 def run_checks(records: list) -> list[str]:
     """Return a list of failed checks (empty = all good)."""
     errors = []
     if bad := [r["zip"] for r in records if not ZIP_RE.match(r["zip"])]:
         errors.append(f"{len(bad)} ZIPs are not 5-digit strings")
+    if bad := [r["zip"] for r in records if not_whole_acs(r)]:
+        errors.append(f"{len(bad)} ZIPs have non-integer ACS counts/dollars - re-run fetch_acs.py")
     if bad := [r["zip"] for r in records if not r["state"]]:
         errors.append(f"{len(bad)} ZIPs have no state")
     missing = {r["zip"] for r in records if r["type"] == "area"} - shape_zips()

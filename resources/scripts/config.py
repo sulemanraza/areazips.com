@@ -1,6 +1,5 @@
 """Paths, source URLs and constants for the AreaZips data pipeline (one place to change them)."""
 
-import json
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -58,6 +57,7 @@ ACS_VARIABLES = {
     "age": "B01002_001",  # median age (the only non-integer value)
 }
 ACS_FIELDS = [name for key in ACS_VARIABLES for name in (key, f"{key}_moe")]
+ACS_DECIMAL_FIELDS = {"age", "age_moe"}  # every other ACS value is a whole number (count, dollars)
 HUD_URL = "https://www.huduser.gov/hudapi/public/usps"
 HUD_ZIP_COUNTY_TYPE = 2  # HUD API: 2 = ZIP to county
 
@@ -86,8 +86,8 @@ MAPSHAPER = "mapshaper@0.8.18"  # run with npx, pinned for repeatable output
 
 SQ_METERS_PER_SQ_MILE = 2_589_988.110336
 
-# Launch states/cities: one shared list with the website (frontend/lib/locations.ts).
-LAUNCH = json.loads((BUILD_DATA / "launch.json").read_text(encoding="utf-8"))
+# Launch states/cities: one shared list with the website (frontend/lib/locations.ts), see launch.py.
+LAUNCH_FILE = BUILD_DATA / "launch.json"
 
 # Texts for /data-sources/ (via sources.json). ZIP location: area ZIPs use the Census ZCTA
 # internal point, PO Box / unique ZIPs the GeoNames point (SR decision 2026-12-05).

@@ -2,7 +2,7 @@
 
 Only counts, ranges and maxima of real values – no estimates. The population total is the
 sum of ZCTA population estimates (ACS) and must be labelled that way on the page.
-Launch states/cities and their rules come from frontend/data/launch.json (config.LAUNCH):
+Launch states/cities and their rules come from frontend/data/launch.json (launch.py):
 city membership = GeoNames place name = city name (same state), unless the city has
 match.counties (New York City = five borough counties). City center = GeoNames cities15000,
 unless the city has a manual center.
@@ -11,7 +11,8 @@ unless the city has a manual center.
 from collections import Counter
 
 from common import load_merged, miles_between, records_by_state, type_counts, write_json
-from config import BUILD_DATA, COUNTY_RULE, LAUNCH, MANUAL_CENTER, MIN_CITY_ZIPS, PLACE_NAME_RULE
+from config import BUILD_DATA, COUNTY_RULE, MANUAL_CENTER, MIN_CITY_ZIPS, PLACE_NAME_RULE
+from launch import city_counties, load_launch
 from load_sources import load_city_centers, load_county_names, load_states
 
 OUT_DIR = BUILD_DATA / "pages"
@@ -64,7 +65,7 @@ def state_page(code: str, records: list, names: dict, state_names: dict) -> dict
 
 def city_members(city: dict, records: list) -> tuple[list, str, list | None]:
     """(member records, rule text, county groups for the page filter or None) for one city."""
-    counties = city.get("match", {}).get("counties")
+    counties = city_counties(city)
     if not counties:
         return [r for r in records if r["city"] == city["name"]], PLACE_NAME_RULE, None
     members = [r for r in records if r["county"] in counties]
@@ -75,7 +76,8 @@ def city_members(city: dict, records: list) -> tuple[list, str, list | None]:
 
 def nearest_zip(center: dict, records: list) -> dict | None:
     """Area ZIP whose Census point is closest to the city center (to check it is downtown).
-    PO Box ZIPs are skipped: GeoNames often places them exactly on the city point."""
+    PO Box ZIPs are skipped: GeoNames often places them exactly on the city point, so a city
+    with only PO Box ZIPs gets None (main() prints a warning)."""
     distances = [(miles_between(center["lat"], center["lng"], r["lat"], r["lng"]), r)
                  for r in records if r["type"] == "area"]  # fmt: skip
     if not distances:
@@ -113,15 +115,18 @@ def main() -> None:
     print("Writing location page facts to frontend/data/pages")
     by_state = records_by_state(load_merged()["records"])
     names, state_names = load_county_names(), load_states()
-    for code in LAUNCH["states"]:
+    launch = load_launch()
+    for code in launch["states"]:
         write_json(OUT_DIR / f"{code}.json", state_page(code, by_state[code], names, state_names), False)
     centers = load_city_centers()
-    for city in LAUNCH["cities"]:
+    for city in launch["cities"]:
         code, name = city["state"], city["name"]
         page = city_page(city, by_state[code], names, centers)
         write_json(OUT_DIR / f"{code}-{city['slug']}.json", page, False)
         near, center = page["nearest_zip_to_center"] or {}, page["center"] or {}
         flag = "  NOINDEX" if page["noindex"] else ""
+        if center and not near:
+            flag += "  WARNING: no area ZIP, no nearest ZIP to center"
         print(f"  {name}, {code.upper()}: {page['zips']} ZIPs | center {center.get('lat')}, "
               f"{center.get('lng')} | nearest {near.get('zip')} {near.get('place')} "
               f"({near.get('type')}, {near.get('miles')} mi){flag}")
