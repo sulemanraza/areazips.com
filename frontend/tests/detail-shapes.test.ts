@@ -62,11 +62,11 @@ describe("detail shape files per view", () => {
 
 describe("svgMapView (SVG map → web-map zoom)", () => {
   const proj = makeProjection({ lat: 29.75, lng: -95.36 });
-  it("a 1° wide view on 360 px is zoom log2(360·360/256)", () => {
+  it("a 1° wide view on 360 px is zoom log2(360·360/512)", () => {
     const [x0, y0] = proj.project([-95.86, 30.0]);
     const [x1, y1] = proj.project([-94.86, 29.5]);
     const v = svgMapView([x0, y0, x1 - x0, y1 - y0], 360, proj);
-    expect(v.zoom).toBeCloseTo(Math.log2((360 * 360) / 256), 5);
+    expect(v.zoom).toBeCloseTo(Math.log2((360 * 360) / 512), 5);
     expect(v.bbox.map((n) => Number(n.toFixed(4)))).toEqual([
       -95.86, 29.5, -94.86, 30,
     ]);

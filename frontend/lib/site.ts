@@ -102,14 +102,23 @@ export const IDLE_FALLBACK_MS = 200;
  * (support.google.com/google-ads/answer/1722043, checked 2026-12-05).
  */
 export const GOOGLE_ADS_PASTE_LIMIT = 1000;
-/** Street map style (OpenFreeMap, free, no key). Change the look or provider here. */
-export const STREET_MAP_STYLE_URL =
-  "https://tiles.openfreemap.org/styles/liberty";
+/**
+ * Street map styles (OpenFreeMap, free, no key), one per site theme so the
+ * map colors from the tokens read well. Change the look or provider here.
+ */
+export const STREET_MAP_STYLES = {
+  light: "https://tiles.openfreemap.org/styles/liberty",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+} as const;
 /**
  * Detailed ZIP shapes (shapes-detail/{zip3}.json) load on the SVG map and the street
  * map from this web-map zoom level on, if the files in view add up to at most this
- * much (gzip KB); a bigger view keeps the light shapes. 12 keeps the default example
- * (10 mi rings ≈ zoom 10–11) on the light shapes, so the first load stays small.
+ * much (gzip KB); a bigger view keeps the light shapes. Zoom numbers are MapLibre's
+ * (512 px tiles). 11 keeps the default example (10 mi rings ≈ zoom 9.3–10.1) on the
+ * light shapes, so the first load stays small.
  */
-export const DETAIL_MIN_ZOOM = 12;
+export const DETAIL_MIN_ZOOM = 11;
 export const DETAIL_MAX_KB = 300;
+
+/** Side panels of tool layouts can be closed from this screen width on (CSS uses the same value). */
+export const PANEL_COLLAPSE_MIN_PX = 1024;

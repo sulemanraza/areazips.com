@@ -4,6 +4,7 @@
  */
 
 import {
+  circleBounds,
   MILES_PER_DEG_LAT,
   type LatLng,
   type Polygon,
@@ -125,13 +126,13 @@ export function lerpView(a: ViewBox, b: ViewBox, t: number): ViewBox {
 /** What a map shows: web-map zoom level and the visible box [west, south, east, north]. */
 export type MapView = { zoom: number; bbox: [number, number, number, number] };
 
-/** Tile size of web maps (MapLibre / OpenStreetMap zoom levels). */
-const TILE_PX = 256;
+/** World width in px at zoom 0 in MapLibre (512 px tiles), so both maps share zoom numbers. */
+const TILE_PX = 512;
 
 /**
  * The SVG map's view as a web-map zoom level and lng/lat box, so the SVG map
  * and the street map share one detail threshold (DETAIL_MIN_ZOOM).
- * zoom = log2(360° · pixel width / (256 · degrees of longitude in view)).
+ * zoom = log2(360° · pixel width / (512 · degrees of longitude in view)).
  */
 export function svgMapView(
   v: ViewBox,
@@ -145,4 +146,40 @@ export function svgMapView(
     zoom: Math.log2((360 * Math.max(1, pxWidth)) / (TILE_PX * lngSpan)),
     bbox: [nw.lng, se.lat, se.lng, nw.lat],
   };
+}
+
+/** [west, south, east, north] in degrees. */
+export type LngLatBox = [number, number, number, number];
+
+/** The 48 states, when there is no search yet. */
+const US_BOX: LngLatBox = [-125, 24, -66, 50];
+
+/** Box around every center's largest ring (street map "fit"). */
+export function homeBox(points: readonly LatLng[], miles: number): LngLatBox {
+  if (!points.length) return US_BOX;
+  const boxes = points.map((c) => circleBounds(c, Math.max(miles, 0.1)));
+  return [
+    Math.min(...boxes.map((b) => b[0])),
+    Math.min(...boxes.map((b) => b[1])),
+    Math.max(...boxes.map((b) => b[2])),
+    Math.max(...boxes.map((b) => b[3])),
+  ];
+}
+
+/** Box around one ZIP: its shape (outer rings) plus `marginMiles` around its point. */
+export function zipBox(
+  point: LatLng,
+  polys: readonly Polygon[] | undefined,
+  marginMiles: number,
+): LngLatBox {
+  const b = circleBounds(point, marginMiles);
+  for (const poly of polys ?? []) {
+    for (const [lng, lat] of poly[0]) {
+      b[0] = Math.min(b[0], lng);
+      b[1] = Math.min(b[1], lat);
+      b[2] = Math.max(b[2], lng);
+      b[3] = Math.max(b[3], lat);
+    }
+  }
+  return b;
 }

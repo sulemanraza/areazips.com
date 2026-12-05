@@ -1,129 +1,72 @@
 "use client";
 
-// Loaded only when the user clicks "Street map" (React.lazy in ZipMap.tsx),
+// Loaded only when the user clicks "Street map" (React.lazy in StreetMapLayer.tsx),
 // so MapLibre (~300 KB gzip) and its CSS are never part of the first page load.
 import {
   AttributionControl,
   Map as MapLibreMap,
-  NavigationControl,
   setWorkerUrl,
-  type ExpressionSpecification,
   type GeoJSONSource,
   type MapLayerMouseEvent,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { version as MAPLIBRE_VERSION } from "maplibre-gl/package.json";
-import { useEffect, useRef, useState } from "react";
-import type { streetMapData } from "@/lib/street-map-data";
-import type { MapView } from "@/lib/map-view";
-import { STREET_MAP_STYLE_URL } from "@/lib/site";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
+import type { LngLatBox, MapView } from "@/lib/map-view";
+import { STREET_MAP_STYLES } from "@/lib/site";
+import { STREET_SOURCES, type StreetMapData } from "@/lib/street-map-data";
+import type { MapEvents } from "./mapHandle";
+import { addOverlay, ZIP_LAYERS } from "./streetLayers";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/vendor/). */
 const WORKER_URL = `/vendor/maplibre-gl-worker-${MAPLIBRE_VERSION}.mjs`;
+const FIT_PADDING_PX = 24;
+const MOVE_MS = 250;
 
-type Data = ReturnType<typeof streetMapData>;
-type Props = {
-  data: Data;
-  /** [west, south, east, north] to show when the search changes. */
-  bounds: [number, number, number, number];
-  onToggleZip: (zip: string, excluded: boolean) => void;
-  /** Called after every move with the zoom and the visible box (for detailed shapes). */
+/** Camera moves the parent can ask for. */
+export type StreetHandle = {
+  zoomBy: (factor: number) => void;
+  fit: (box: LngLatBox, smooth: boolean) => void;
+};
+
+type Props = MapEvents & {
+  ref?: Ref<StreetHandle>;
+  data: StreetMapData;
+  /** Box to show when the search changes. */
+  home: LngLatBox;
+  /** ZIP with the dark outline (table hover or "show on map"), or null. */
+  hl: string | null;
+  /** "Move center" mode: a click places the center. */
+  picking: boolean;
+  /** Zoom and visible box after every move (detailed shapes). */
   onView: (view: MapView) => void;
   /** Detailed shape files in use (data-detail, for tests). */
   detailFiles: number;
+  /** Last reported camera (data-zoom / data-bbox: same test hooks as the SVG map). */
+  view: MapView | null;
 };
 
-const SOURCES = ["shapes", "points", "rings", "centers"] as const;
-
-/** Colors from the design tokens, read once when the map starts. */
-function palette() {
-  const css = getComputedStyle(document.documentElement);
-  const v = (name: string) => css.getPropertyValue(name).trim();
-  const slots = Array.from({ length: 10 }, (_, i) => v(`--c${i + 1}`));
-  const bySlot = [
-    "match",
-    ["get", "slot"],
-    ...slots.flatMap((c, i) => [i + 1, c]),
-    slots[0],
-  ] as unknown as ExpressionSpecification; // MapLibre's match type is too strict for a built list
-  return {
-    bySlot,
-    excluded: v("--map-excluded"),
-    pobox: v("--map-pobox"),
-    white: "#ffffff",
-    center: v("--amber"),
-    brand: v("--brand-mark"),
-  };
-}
-
-function addLayers(map: MapLibreMap, data: Data) {
-  const c = palette();
-  const hitColor: ExpressionSpecification = [
-    "case",
-    ["get", "off"],
-    c.excluded,
-    ["get", "po"],
-    c.pobox,
-    c.bySlot,
+const duration = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : MOVE_MS;
+const themeStyle = () =>
+  STREET_MAP_STYLES[
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light"
   ];
-  for (const id of SOURCES)
-    map.addSource(id, { type: "geojson", data: data[id] as GeoJSON.GeoJSON });
-  map.addLayer({
-    id: "zip-fill",
-    type: "fill",
-    source: "shapes",
-    paint: { "fill-color": hitColor, "fill-opacity": 0.32 },
-  });
-  map.addLayer({
-    id: "zip-line",
-    type: "line",
-    source: "shapes",
-    paint: { "line-color": hitColor, "line-width": 1.2 },
-  });
-  map.addLayer({
-    id: "rings",
-    type: "line",
-    source: "rings",
-    paint: { "line-color": c.bySlot, "line-width": 2.5 },
-  });
-  map.addLayer({
-    id: "zip-pts",
-    type: "circle",
-    source: "points",
-    paint: {
-      "circle-radius": 5,
-      "circle-color": hitColor,
-      "circle-stroke-color": c.white,
-      "circle-stroke-width": 1.5,
-    },
-  });
-  map.addLayer({
-    id: "centers",
-    type: "circle",
-    source: "centers",
-    paint: {
-      "circle-radius": 7,
-      "circle-color": c.center,
-      "circle-stroke-color": c.brand,
-      "circle-stroke-width": 3,
-    },
-  });
-}
 
-/** Street map (MapLibre + OpenFreeMap tiles) with the same ZIPs, rings and centers as the SVG map. */
-export default function StreetMap({
-  data,
-  bounds,
-  onToggleZip,
-  onView,
-  detailFiles,
-}: Props) {
+/** Street map (MapLibre + OpenFreeMap) that looks and behaves like the SVG map. */
+export default function StreetMap({ ref, ...p }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
-  const latest = useRef({ data, onToggleZip, onView });
+  const latest = useRef(p);
   useEffect(() => {
-    latest.current = { data, onToggleZip, onView };
+    latest.current = p;
   });
 
   useEffect(() => {
@@ -131,73 +74,150 @@ export default function StreetMap({
     setWorkerUrl(WORKER_URL);
     const map = new MapLibreMap({
       container: boxRef.current,
-      style: STREET_MAP_STYLE_URL,
-      bounds,
-      fitBoundsOptions: { padding: 24 },
+      style: themeStyle(),
+      bounds: latest.current.home,
+      fitBoundsOptions: { padding: FIT_PADDING_PX },
       attributionControl: false,
     });
     mapRef.current = map;
-    map.addControl(new NavigationControl({ showCompass: false }), "top-left");
-    // Bottom left: the "Street map" switch sits bottom right. Always open (OSM credit rules).
+    // Only the required credit; zoom / fit / move-center are AreaZips' own buttons.
     map.addControl(new AttributionControl({ compact: false }), "bottom-left");
-    const report = () => {
-      const b = map.getBounds();
-      latest.current.onView({
-        zoom: map.getZoom(),
-        bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
-      });
-    };
-    map.on("load", () => {
-      addLayers(map, latest.current.data);
+    bindEvents(map, latest);
+    // Overlay again after every style load (first load and theme switch).
+    map.on("style.load", () => {
+      addOverlay(map, latest.current.data);
       setReady(true);
-      report();
     });
-    map.on("moveend", report);
-    const toggle = (e: MapLayerMouseEvent) => {
-      const f = e.features?.[0]?.properties;
-      if (f?.zip) latest.current.onToggleZip(String(f.zip), !f.off);
-    };
-    for (const layer of ["zip-fill", "zip-pts"]) {
-      map.on("click", layer, toggle);
-      map.on(
-        "mouseenter",
-        layer,
-        () => (map.getCanvas().style.cursor = "pointer"),
-      );
-      map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
-    }
+    // Follow the site's light / dark switch with the matching base map.
+    const themeWatch = new MutationObserver(() => {
+      setReady(false);
+      map.setStyle(themeStyle(), { diff: false });
+    });
+    themeWatch.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     return () => {
+      themeWatch.disconnect();
       map.remove();
       mapRef.current = null;
     };
-    // The map is made once; data and bounds updates are handled below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useImperativeHandle(ref, () => ({
+    zoomBy(factor) {
+      const map = mapRef.current;
+      if (map)
+        map.zoomTo(map.getZoom() - Math.log2(factor), {
+          duration: duration(),
+        });
+    },
+    fit(box, smooth) {
+      const map = mapRef.current;
+      if (!map) return;
+      map.resize(); // the box may have changed size (panels, full screen)
+      map.fitBounds(box, {
+        padding: FIT_PADDING_PX,
+        duration: smooth ? duration() : 0,
+      });
+    },
+  }));
 
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    for (const id of SOURCES)
-      (map.getSource(id) as GeoJSONSource).setData(data[id] as GeoJSON.GeoJSON);
-  }, [data, ready]);
+    for (const id of STREET_SOURCES) {
+      (map.getSource(id) as GeoJSONSource).setData(
+        p.data[id] as GeoJSON.GeoJSON,
+      );
+    }
+  }, [p.data, ready]);
 
-  const boundsKey = bounds.join(",");
+  useHighlight(mapRef, ready, p.hl);
+
+  const homeKey = p.home.join(",");
   useEffect(() => {
-    mapRef.current?.fitBounds(bounds, { padding: 24, duration: 0 });
-    // Compare by value: a new array with the same numbers is not a move.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [boundsKey]);
+    mapRef.current?.fitBounds(latest.current.home, {
+      padding: FIT_PADDING_PX,
+      duration: 0,
+    });
+  }, [homeKey]);
+
+  useEffect(() => {
+    const canvas = mapRef.current?.getCanvas();
+    if (canvas) canvas.style.cursor = p.picking ? "crosshair" : "";
+  }, [p.picking]);
 
   // Outer box is ours (position in the map area); MapLibre styles only the inner one.
   return (
     <div
       className="street-map"
       data-status={ready ? "ready" : "loading"}
-      data-detail={detailFiles}
+      data-detail={p.detailFiles}
+      data-zoom={p.view?.zoom.toFixed(2)}
+      data-bbox={p.view?.bbox.map((n) => n.toFixed(5)).join(",")}
       role="region"
       aria-label="Street map of the search area (the results table lists the same ZIP codes)"
     >
       <div ref={boxRef} className="street-canvas" />
     </div>
   );
+}
+
+/** Mouse and view events → the same callbacks the SVG map uses. */
+function bindEvents(map: MapLibreMap, latest: { current: Props }) {
+  const report = () => {
+    const b = map.getBounds();
+    latest.current.onView({
+      zoom: map.getZoom(),
+      bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
+    });
+  };
+  map.on("load", report);
+  map.on("moveend", report);
+  const zipAt = (e: MapLayerMouseEvent) => {
+    const zip = e.features?.[0]?.properties?.zip;
+    return zip ? String(zip) : null;
+  };
+  const cursor = (c: string) => {
+    if (!latest.current.picking) map.getCanvas().style.cursor = c;
+  };
+  for (const layer of ZIP_LAYERS) {
+    map.on("mousemove", layer, (e) => {
+      const zip = zipAt(e);
+      cursor(zip ? "pointer" : "");
+      const { clientX, clientY } = e.originalEvent;
+      latest.current.onHover(zip, clientX, clientY);
+    });
+    map.on("mouseleave", layer, () => {
+      cursor("");
+      latest.current.onHover(null, 0, 0);
+    });
+    map.on("click", layer, (e) => {
+      const zip = zipAt(e);
+      if (zip && !latest.current.picking) latest.current.onTapZip(zip);
+    });
+  }
+  map.on("click", (e) => {
+    if (latest.current.picking) {
+      latest.current.onPickPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+    }
+  });
+}
+
+/** Dark outline on one ZIP via feature-state: no data reload, no re-render. */
+function useHighlight(
+  mapRef: { current: MapLibreMap | null },
+  ready: boolean,
+  hl: string | null,
+) {
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !hl) return;
+    const target = { source: "shapes", id: hl };
+    map.setFeatureState(target, { hl: true });
+    return () => {
+      if (map.getSource("shapes")) map.setFeatureState(target, { hl: false });
+    };
+  }, [mapRef, ready, hl]);
 }

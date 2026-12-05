@@ -89,6 +89,7 @@ areazips.com/          ← repo root
 - Comments explain **why**, not what. Every exported function in `lib/` gets a 1–2 line JSDoc.
 - No magic numbers: constants in `frontend/lib/site.ts` (e.g. `MAX_CENTERS = 10`, `BULK_LIMIT = 1000`).
 - No duplicate code: reuse helpers (ZIP input, exports, map) across pages.
+- **Every map feature must work on BOTH maps** (SVG map and street map): hover, highlight, click, zoom, buttons, labels, markers, full screen. Build it once behind the shared `MapHandle` / `MapEvents` (`components/radius/mapHandle.ts`) and test the same list on both (SR 2026-12-05).
 - No inline styles; Tailwind classes or tokens in `globals.css`. Exception: dynamic positions (map transforms, tooltip position) may use style/CSS variables set from code.
 - Format with Prettier (default settings) and lint clean before every commit.
 

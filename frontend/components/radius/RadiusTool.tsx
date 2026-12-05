@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { PanelLayout } from "@/components/ui/PanelLayout";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { resolveCenter } from "@/lib/centers";
 import { copyText } from "@/lib/clipboard";
@@ -16,7 +17,7 @@ import type { LatLng } from "@/lib/geo";
 import { getCurrentPoint } from "@/lib/geolocation";
 import { stateFilterOptions } from "@/lib/search-view";
 import { initialToolState, toShareState, toolReducer } from "@/lib/tool-state";
-import { computeTotals } from "@/lib/totals";
+import { computeTotals, formatCount } from "@/lib/totals";
 import { decodeShareState, encodeShareState } from "@/lib/url-state";
 import { ResultTotals } from "./ResultTotals";
 import { ToolPanel } from "./ToolPanel";
@@ -97,9 +98,14 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
         place(point);
         showToast("Using your location (it stays in your browser)");
         if (miles !== undefined) {
-          toolRef.current
-            ?.querySelector(".results")
-            ?.scrollIntoView({ block: "start" });
+          // The results, or the tool if the results panel is closed.
+          const results = toolRef.current?.querySelector(".results");
+          (results?.checkVisibility()
+            ? results
+            : toolRef.current
+          )?.scrollIntoView({
+            block: "start",
+          });
         }
       } catch (e) {
         showToast((e as Error).message);
@@ -169,48 +175,61 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
   );
 
   return (
-    <section
-      ref={toolRef}
-      className="card tool"
+    <PanelLayout
       id="tool"
-      aria-labelledby="tool-title"
+      className="card tool"
+      sectionRef={toolRef}
+      labelledBy="tool-title"
+      heading={
+        <h2 id="tool-title" className="sr-only">
+          ZIP code radius tool
+        </h2>
+      }
+      names={{ left: "controls", right: "results" }}
+      summary={{ right: `${formatCount(included.length)} ZIPs` }}
+      left={
+        <ToolPanel
+          s={s}
+          dispatch={dispatch}
+          search={search}
+          stateOptions={stateOptions}
+          onMyLocation={() => locateMe()}
+        />
+      }
+      top={<ResultTotals totals={totals} acsLabel={acsLabel} />}
+      center={(layoutKey) => (
+        <ZipMap
+          ref={mapRef}
+          search={search}
+          excluded={s.excluded}
+          unit={s.unit}
+          picking={picking}
+          hoverZip={hoverZip}
+          onHoverZip={setHoverZip}
+          onToggleZip={toggleZip}
+          onPick={place}
+          onPickMode={setPicking}
+          layoutKey={layoutKey}
+        />
+      )}
+      right={
+        <ToolResults
+          search={search}
+          tab={s.tab}
+          excluded={s.excluded}
+          unit={s.unit}
+          loadingShapes={s.mode !== "center"}
+          includedCount={included.length}
+          dispatch={dispatch}
+          onShowZip={(zip) => mapRef.current?.showZip(zip)}
+          hoverZip={hoverZip}
+          onHover={setHoverZip}
+          onShare={share}
+          exports={exports}
+        />
+      }
     >
-      <h2 id="tool-title" className="sr-only">
-        ZIP code radius tool
-      </h2>
-      <ToolPanel
-        s={s}
-        dispatch={dispatch}
-        search={search}
-        stateOptions={stateOptions}
-        onMyLocation={() => locateMe()}
-      />
-      <ResultTotals totals={totals} acsLabel={acsLabel} />
-      <ZipMap
-        ref={mapRef}
-        search={search}
-        excluded={s.excluded}
-        unit={s.unit}
-        picking={picking}
-        hoverZip={hoverZip}
-        onToggleZip={toggleZip}
-        onPick={place}
-        onPickMode={setPicking}
-      />
-      <ToolResults
-        search={search}
-        tab={s.tab}
-        excluded={s.excluded}
-        unit={s.unit}
-        loadingShapes={s.mode !== "center"}
-        includedCount={included.length}
-        dispatch={dispatch}
-        onShowZip={(zip) => mapRef.current?.showZip(zip)}
-        onHover={setHoverZip}
-        onShare={share}
-        exports={exports}
-      />
       <Toast message={toastMessage} />
-    </section>
+    </PanelLayout>
   );
 }

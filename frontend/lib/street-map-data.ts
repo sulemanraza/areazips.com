@@ -52,8 +52,13 @@ export type StreetMapInput = {
   /** Field index per center when there are several, else null (ring colors). */
   colors: readonly number[] | null;
   points: readonly LatLng[];
-  ringsMiles: readonly number[];
+  /** Rings smallest first: radius in miles and label ("5 mi"). */
+  rings: readonly { miles: number; label: string }[];
 };
+
+/** Fill strength per ring, same as the SVG map (--mix of .r0/.r1/.r2); 0.32 with several centers. */
+const RING_FILL = [0.34, 0.22, 0.14] as const;
+const CENTER_FILL = 0.32;
 
 /** Palette slot 1–10 (CSS --c1…--c10) of a hit: ring color, or center color with several centers. */
 export function colorSlot(
@@ -72,45 +77,91 @@ function feature<G>(
   return { type: "Feature", properties, geometry };
 }
 
-/** All layers' data for one search. Area ZIPs without a loaded shape become points. */
-export function streetMapData(p: StreetMapInput) {
+/** Ring color slot: ring rank with one center, the center's field color with several. */
+function ringSlot(colors: readonly number[] | null, ci: number, ri: number) {
+  return 1 + (colors ? (colors[ci] ?? ci) : ri);
+}
+
+/** ZIP shapes (area ZIPs with a loaded shape) and points (PO Box + area ZIPs without one). */
+function zipFeatures(p: StreetMapInput) {
   const shapes: Feature<unknown>[] = [];
   const points: Feature<unknown>[] = [];
+  const labels: Feature<unknown>[] = [];
   for (const h of [...p.area, ...p.po]) {
+    const z = h.zip;
     const props = {
-      zip: h.zip.zip,
+      zip: z.zip,
       slot: colorSlot(h, p.colors),
-      off: p.excluded.has(h.zip.zip),
-      po: h.zip.type === "po",
+      off: p.excluded.has(z.zip),
+      po: z.type === "po",
+      mix: p.colors ? CENTER_FILL : (RING_FILL[h.ringIndex] ?? CENTER_FILL),
     };
-    const polys = h.zip.type === "area" ? p.shapes?.get(h.zip.zip) : undefined;
+    const at = { type: "Point", coordinates: [z.lng, z.lat] };
+    const polys = z.type === "area" ? p.shapes?.get(z.zip) : undefined;
     if (polys?.length) {
       shapes.push(feature({ type: "MultiPolygon", coordinates: polys }, props));
     } else {
-      points.push(
-        feature({ type: "Point", coordinates: [h.zip.lng, h.zip.lat] }, props),
-      );
+      points.push(feature(at, props));
+    }
+    // Labels on area ZIPs only (like the SVG map); bigger ZIPs are placed first.
+    if (z.type === "area") {
+      labels.push(feature(at, { zip: z.zip, sort: -(z.landSqMi ?? 0) }));
     }
   }
+  return { shapes, points, labels };
+}
+
+/** All layers' data for one search. Area ZIPs without a loaded shape become points. */
+export function streetMapData(p: StreetMapInput) {
+  const zips = zipFeatures(p);
   const rings = p.points.flatMap((c, ci) =>
-    p.ringsMiles.map((mi, ri) =>
+    p.rings.map((r, ri) =>
       feature(
-        { type: "LineString", coordinates: circleRing(c, mi) },
-        { slot: 1 + (p.colors ? (p.colors[ci] ?? ci) : ri) },
+        { type: "LineString", coordinates: circleRing(c, r.miles) },
+        { slot: ringSlot(p.colors, ci, ri) },
       ),
     ),
   );
-  const centers = p.points.map((c) =>
-    feature({ type: "Point", coordinates: [c.lng, c.lat] }, {}),
+  // Ring label at the top of each ring, like the SVG map.
+  const ringLabels = p.points.flatMap((c, ci) =>
+    p.rings.map((r, ri) =>
+      feature(
+        {
+          type: "Point",
+          coordinates: [c.lng, c.lat + r.miles / MILES_PER_DEG_LAT],
+        },
+        { label: r.label, slot: ringSlot(p.colors, ci, ri) },
+      ),
+    ),
+  );
+  // Pin color: brand (slot 0) with one center, the field color with several.
+  const centers = p.points.map((c, ci) =>
+    feature(
+      { type: "Point", coordinates: [c.lng, c.lat] },
+      { slot: p.colors ? ringSlot(p.colors, ci, 0) : 0 },
+    ),
   );
   const fc = <G>(features: Feature<G>[]): FeatureCollection<G> => ({
     type: "FeatureCollection",
     features,
   });
   return {
-    shapes: fc(shapes),
-    points: fc(points),
+    shapes: fc(zips.shapes),
+    points: fc(zips.points),
+    labels: fc(zips.labels),
     rings: fc(rings),
+    ringLabels: fc(ringLabels),
     centers: fc(centers),
   };
 }
+
+/** Names of the GeoJSON sources the street map keeps in sync with the search. */
+export const STREET_SOURCES = [
+  "shapes",
+  "points",
+  "labels",
+  "rings",
+  "ringLabels",
+  "centers",
+] as const;
+export type StreetMapData = ReturnType<typeof streetMapData>;

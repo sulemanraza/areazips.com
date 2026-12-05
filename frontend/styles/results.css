@@ -181,6 +181,11 @@
     height: 8px;
     margin-right: 6px;
   }
+  /* Row of the ZIP under the mouse on either map (same ZIP is outlined on the map). */
+  .tool tbody tr.hl {
+    background: var(--surface-sunken);
+    box-shadow: inset 3px 0 0 var(--ink);
+  }
   .tool tbody tr:hover {
     background: var(--surface-sunken);
   }

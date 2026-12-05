@@ -150,7 +150,10 @@ describe("street map data", () => {
       excluded: new Set(["77010"]),
       colors: null,
       points: [{ lat: 29.75, lng: -95.36 }],
-      ringsMiles: [5, 10],
+      rings: [
+        { miles: 5, label: "5 mi" },
+        { miles: 10, label: "10 mi" },
+      ],
     });
     expect(d.shapes.features.map((f) => f.properties.zip)).toEqual(["77002"]);
     expect(

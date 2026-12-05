@@ -1,26 +1,44 @@
 "use client";
 
-import { lazy, Suspense, useMemo, useState } from "react";
-import { circleBounds } from "@/lib/geo";
+import {
+  lazy,
+  Suspense,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
+import { homeBox, zipBox, type MapView } from "@/lib/map-view";
 import { streetMapData } from "@/lib/street-map-data";
-import type { MapView } from "@/lib/map-view";
+import type { MapEvents, MapHandle } from "./mapHandle";
+import type { StreetHandle } from "./StreetMap";
 import { useDetailShapes } from "./useDetailShapes";
 import type { ZipSearch } from "./useZipSearch";
 
 // MapLibre is only downloaded the first time this component renders.
 const StreetMap = lazy(() => import("./StreetMap"));
 
-type Props = {
+/** Extra miles around a single ZIP when the table asks the map to show it (same as the SVG map). */
+const FOCUS_MARGIN_MI = 1.5;
+
+type Props = MapEvents & {
+  ref?: Ref<MapHandle>;
   search: ZipSearch;
   excluded: ReadonlySet<string>;
-  onToggleZip: (zip: string, excluded: boolean) => void;
+  hl: string | null;
+  picking: boolean;
 };
 
-/** The street map over the SVG map: data from the search, MapLibre loaded on demand. */
-export function StreetMapLayer({ search, excluded, onToggleZip }: Props) {
-  const { area, po, shapes, colors, points, rings } = search;
+/**
+ * The street map over the SVG map: data from the search, detailed shapes when
+ * zoomed in, MapLibre loaded on demand. Implements the same MapHandle as the SVG map.
+ */
+export function StreetMapLayer({ ref, search, excluded, ...p }: Props) {
+  const { area, po, shapes, colors, points, rings, hits } = search;
   const [view, setView] = useState<MapView | null>(null);
   const detail = useDetailShapes(view);
+  const street = useRef<StreetHandle>(null);
   // Zoomed in: detailed shapes where loaded, light shapes for the rest.
   const shapesInUse = useMemo(
     () =>
@@ -38,21 +56,29 @@ export function StreetMapLayer({ search, excluded, onToggleZip }: Props) {
         excluded,
         colors,
         points,
-        ringsMiles: rings.map((r) => r.miles),
+        rings,
       }),
     [area, po, shapesInUse, excluded, colors, points, rings],
   );
-  const bounds = useMemo((): [number, number, number, number] => {
-    const outer = rings[rings.length - 1]?.miles ?? 1;
-    const boxes = points.map((c) => circleBounds(c, outer));
-    if (!boxes.length) return [-125, 24, -66, 50]; // the 48 states
-    return [
-      Math.min(...boxes.map((b) => b[0])),
-      Math.min(...boxes.map((b) => b[1])),
-      Math.max(...boxes.map((b) => b[2])),
-      Math.max(...boxes.map((b) => b[3])),
-    ];
-  }, [points, rings]);
+  const home = useMemo(
+    () => homeBox(points, rings[rings.length - 1]?.miles ?? 1),
+    [points, rings],
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      zoomBy: (factor) => street.current?.zoomBy(factor),
+      fitHome: (smooth = true) => street.current?.fit(home, smooth),
+      showZip(zip) {
+        const hit = hits.find((h) => h.zip.zip === zip);
+        if (!hit) return;
+        const box = zipBox(hit.zip, shapesInUse?.get(zip), FOCUS_MARGIN_MI);
+        street.current?.fit(box, true);
+      },
+    }),
+    [home, hits, shapesInUse],
+  );
 
   return (
     <Suspense
@@ -63,11 +89,13 @@ export function StreetMapLayer({ search, excluded, onToggleZip }: Props) {
       }
     >
       <StreetMap
+        ref={street}
         data={data}
-        bounds={bounds}
-        onToggleZip={onToggleZip}
+        home={home}
         onView={setView}
+        view={view}
         detailFiles={detail.files}
+        {...p}
       />
     </Suspense>
   );

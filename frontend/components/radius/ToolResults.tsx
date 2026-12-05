@@ -20,6 +20,8 @@ type Props = {
   includedCount: number;
   dispatch: Dispatch<ToolAction>;
   onShowZip: (zip: string) => void;
+  /** ZIP under the mouse on the map or in the table (row highlight). */
+  hoverZip: string | null;
   onHover: (zip: string | null) => void;
   onShare: () => void;
   exports: ReturnType<typeof useExports>;
@@ -88,6 +90,7 @@ export function ToolResults(p: Props) {
           emptyText={emptyText(p)}
           dispatch={p.dispatch}
           onShowZip={p.onShowZip}
+          hoverZip={p.hoverZip}
           onHover={p.onHover}
         />
       </div>

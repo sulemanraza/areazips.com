@@ -43,5 +43,5 @@ export function useSvgDetail(
         : shapes,
     [shapes, detail.shapes],
   );
-  return { drawShapes, files: detail.files };
+  return { drawShapes, files: detail.files, zoom: raw.zoom };
 }

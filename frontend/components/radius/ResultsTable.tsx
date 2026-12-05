@@ -2,7 +2,14 @@
 
 import { formatCount, formatDistance } from "@/lib/totals";
 
-import { useMemo, useState, type Dispatch } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type RefObject,
+} from "react";
 import { Icon } from "@/components/Icon";
 import type { Unit } from "@/lib/geo";
 import type { ZipHit, ZipType } from "@/lib/inclusion";
@@ -23,6 +30,8 @@ type Props = {
   emptyText: string;
   dispatch: Dispatch<ToolAction>;
   onShowZip: (zip: string) => void;
+  /** ZIP under the mouse on the map or in the table: its row is highlighted. */
+  hoverZip: string | null;
   onHover: (zip: string | null) => void;
 };
 
@@ -53,6 +62,29 @@ function CountyName({ name }: { name: string }) {
   );
 }
 
+/**
+ * Keep the highlighted row visible inside the table box (hover on the map),
+ * by scrolling the box only – never the page.
+ */
+function useRowInView(
+  wrap: RefObject<HTMLDivElement | null>,
+  zip: string | null,
+) {
+  useEffect(() => {
+    const box = wrap.current;
+    const row = zip
+      ? box?.querySelector<HTMLElement>(`tr[data-zip="${zip}"]`)
+      : null;
+    if (!box || !row) return;
+    const head =
+      box.querySelector("thead")?.getBoundingClientRect().height ?? 0;
+    const top = row.offsetTop - head;
+    const bottom = row.offsetTop + row.offsetHeight - box.clientHeight;
+    if (box.scrollTop > top) box.scrollTo({ top });
+    else if (box.scrollTop < bottom) box.scrollTo({ top: bottom });
+  }, [wrap, zip]);
+}
+
 /** Sortable results table with include/exclude checkboxes; every map action is possible here too. */
 export function ResultsTable({
   rows,
@@ -63,8 +95,11 @@ export function ResultsTable({
   emptyText,
   dispatch,
   onShowZip,
+  hoverZip,
   onHover,
 }: Props) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useRowInView(wrapRef, hoverZip);
   const [sort, setSort] = useState<[SortKey, SortDir]>(["miles", 1]);
   const [limit, setLimit] = useState(TABLE_PAGE_SIZE);
   const sorted = useMemo(() => sortHits(rows, sort[0], sort[1]), [rows, sort]);
@@ -80,7 +115,7 @@ export function ResultsTable({
     });
 
   return (
-    <div className="tbl-wrap">
+    <div className="tbl-wrap" ref={wrapRef}>
       <table aria-label={`${what} in the search area`}>
         <thead>
           <tr>
@@ -144,7 +179,12 @@ export function ResultsTable({
             return (
               <tr
                 key={z.zip}
-                className={off ? "off" : undefined}
+                data-zip={z.zip}
+                className={
+                  [off ? "off" : "", hoverZip === z.zip ? "hl" : ""]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
                 onMouseEnter={() => onHover(z.zip)}
                 onMouseLeave={() => onHover(null)}
               >
