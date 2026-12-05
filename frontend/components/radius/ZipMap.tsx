@@ -29,6 +29,7 @@ import { RingsAndPins, ZipLabels, ZipPoints, ZipShapes } from "./MapLayers";
 import { StreetMapLayer } from "./StreetMapLayer";
 import { StreetToggle } from "./StreetToggle";
 import { useMapView, zipOf, type Pt } from "./useMapView";
+import { useSvgDetail } from "./useSvgDetail";
 import type { ZipSearch } from "./useZipSearch";
 import type { ZipRecord } from "@/lib/inclusion";
 
@@ -72,6 +73,20 @@ export function ZipMap({ ref, ...p }: Props) {
     [p.search.hits],
   );
 
+  const onTap = (zip: string | null, at: Pt) => {
+    if (p.picking) {
+      p.onPick(roundPoint(proj.unproject(at.x, at.y)));
+      p.onPickMode(false);
+      return;
+    }
+    if (zip && byZip.has(zip)) p.onToggleZip(zip, !p.excluded.has(zip));
+  };
+  const map = useMapView(svgRef, onTap);
+  const { fit } = map;
+  // Zoomed in far enough: detailed shapes (ZIP3 files in view) for drawing.
+  const detail = useSvgDetail(map.view, map.scale, proj, shapes);
+  const drawShapes = detail.drawShapes;
+
   const pointsOnly = !shapes || area.length > MAP_SHAPE_LIMIT;
   const showNearby =
     !pointsOnly && area.length + nearby.length <= MAP_SHAPE_LIMIT;
@@ -86,12 +101,12 @@ export function ZipMap({ ref, ...p }: Props) {
         ...shownNearby.map((z) => z.zip),
       ];
       for (const zip of zips) {
-        const polys = shapes?.get(zip);
+        const polys = drawShapes?.get(zip);
         if (polys) paths.set(zip, polygonsToPath(polys, proj));
       }
     }
     return (zip: string) => paths.get(zip) ?? null;
-  }, [area, shownNearby, shapes, proj, pointsOnly]);
+  }, [area, shownNearby, drawShapes, proj, pointsOnly]);
   const dots = useMemo(
     () => (pointsOnly ? area : area.filter((h) => !pathOf(h.zip.zip))),
     [area, pointsOnly, pathOf],
@@ -105,17 +120,6 @@ export function ZipMap({ ref, ...p }: Props) {
     }
     return b;
   }, [points, rings, proj]);
-
-  const onTap = (zip: string | null, at: Pt) => {
-    if (p.picking) {
-      p.onPick(roundPoint(proj.unproject(at.x, at.y)));
-      p.onPickMode(false);
-      return;
-    }
-    if (zip && byZip.has(zip)) p.onToggleZip(zip, !p.excluded.has(zip));
-  };
-  const map = useMapView(svgRef, onTap);
-  const { fit } = map;
 
   // Fit when the centers or rings change (not when ZIPs are excluded).
   useEffect(() => {
@@ -180,6 +184,7 @@ export function ZipMap({ ref, ...p }: Props) {
       <svg
         ref={svgRef}
         className={`zmap${p.picking ? " pick" : ""}`}
+        data-detail={detail.files}
         viewBox={map.view.map((n) => n.toFixed(1)).join(" ")}
         role="img"
         aria-label="Map of the ZIP codes in the search radius. Use the results table to include or exclude ZIP codes."

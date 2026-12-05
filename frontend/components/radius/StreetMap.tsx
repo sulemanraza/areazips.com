@@ -15,6 +15,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { version as MAPLIBRE_VERSION } from "maplibre-gl/package.json";
 import { useEffect, useRef, useState } from "react";
 import type { streetMapData } from "@/lib/street-map-data";
+import type { MapView } from "@/lib/map-view";
 import { STREET_MAP_STYLE_URL } from "@/lib/site";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/vendor/). */
@@ -31,8 +32,6 @@ type Props = {
   /** Detailed shape files in use (data-detail, for tests). */
   detailFiles: number;
 };
-
-export type MapView = { zoom: number; bbox: [number, number, number, number] };
 
 const SOURCES = ["shapes", "points", "rings", "centers"] as const;
 

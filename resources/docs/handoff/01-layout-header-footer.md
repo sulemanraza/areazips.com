@@ -39,6 +39,7 @@ Footer "Directory" column = hub + launch states from `lib/locations.ts` (list in
 - Ad slot heights: `content` 280px, `banner` 100px (reserved → CLS 0 when ads load).
 
 ## Decisions and why
+- **Layout + header (SR 2026-12-05):** one container `.wrap` (`--container: 1400px`, `--gutter`, text `--measure: 720px`) for header, main and footer – edges line up at every width (Playwright edges test). Header background solid (`--surface-raised`; the blur was dropped by the CSS minifier). Header logo mark 28px + wordmark 19px (both centered on one line; yellow dot 5.7px, visible light + dark); footer logo unchanged (36px / 20px).
 - Wordmark is **"AreaZips"** (no ".com") and icon is **variant 1, Classic dot** – SR decision 2026-12-05.
 - Ad slots render nothing until AdSense is approved, so visitors never see empty dashed boxes. Flip `ADS_ENABLED` in `lib/site.ts`.
 - Links are underlined by default (Tailwind preflight removes it): links inside text must not rely on color only (Lighthouse `link-in-text-block`). Nav, buttons, breadcrumbs and footer columns remove it on purpose.

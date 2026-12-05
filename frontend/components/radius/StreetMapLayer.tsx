@@ -3,7 +3,7 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { circleBounds } from "@/lib/geo";
 import { streetMapData } from "@/lib/street-map-data";
-import type { MapView } from "./StreetMap";
+import type { MapView } from "@/lib/map-view";
 import { useDetailShapes } from "./useDetailShapes";
 import type { ZipSearch } from "./useZipSearch";
 

@@ -5,6 +5,7 @@ import { gzipSync } from "node:zlib";
 import indexFile from "@/public/data/shapes-detail/index.json";
 import { detailPrefixesInView, type Bbox, type DetailEntry } from "@/lib/data";
 import { topologyToShapes } from "@/lib/topojson";
+import { makeProjection, svgMapView } from "@/lib/map-view";
 import { DETAIL_MAX_KB } from "@/lib/site";
 
 // JSON arrays are typed number[]; the pipeline writes exactly 5 numbers per prefix.
@@ -56,5 +57,23 @@ describe("detail shape files per view", () => {
     const shapes = topologyToShapes(raw);
     expect(shapes.size).toBeGreaterThan(30);
     expect([...shapes.keys()].every((z) => z.startsWith("021"))).toBe(true);
+  });
+});
+
+describe("svgMapView (SVG map → web-map zoom)", () => {
+  const proj = makeProjection({ lat: 29.75, lng: -95.36 });
+  it("a 1° wide view on 360 px is zoom log2(360·360/256)", () => {
+    const [x0, y0] = proj.project([-95.86, 30.0]);
+    const [x1, y1] = proj.project([-94.86, 29.5]);
+    const v = svgMapView([x0, y0, x1 - x0, y1 - y0], 360, proj);
+    expect(v.zoom).toBeCloseTo(Math.log2((360 * 360) / 256), 5);
+    expect(v.bbox.map((n) => Number(n.toFixed(4)))).toEqual([
+      -95.86, 29.5, -94.86, 30,
+    ]);
+  });
+  it("zooming in 2× adds 1 zoom level", () => {
+    const a = svgMapView([0, 0, 1000, 600], 700, proj).zoom;
+    const b = svgMapView([250, 150, 500, 300], 700, proj).zoom;
+    expect(b - a).toBeCloseTo(1, 5);
   });
 });

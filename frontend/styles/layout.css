@@ -70,6 +70,17 @@
     letter-spacing: -0.035em;
     color: var(--logo-ink);
   }
+  /* Header: smaller mark; the wordmark's cap height roughly matches the A. */
+  .hdr .logo {
+    gap: 9px;
+  }
+  .hdr .logo-mark {
+    width: 28px;
+    height: 28px;
+  }
+  .hdr .logo-word {
+    font-size: 19px;
+  }
 
   /* Main navigation */
   .nav {

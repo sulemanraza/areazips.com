@@ -10,6 +10,7 @@ import { TABLE_PAGE_SIZE } from "@/lib/site";
 import { sortHits, type SortDir, type SortKey } from "@/lib/sort-hits";
 import type { ToolAction } from "@/lib/tool-state";
 import { hitColorClass } from "@/lib/search-view";
+import { splitCountyName } from "@/lib/county-name";
 
 type Props = {
   /** Hits of the current tab. */
@@ -25,13 +26,32 @@ type Props = {
   onHover: (zip: string | null) => void;
 };
 
-const COLUMNS: { key: SortKey; label: string }[] = [
+/** `short` is shown on desktop (narrow column); the button's name stays the full label. */
+const COLUMNS: { key: SortKey; label: string; short?: string }[] = [
   { key: "zip", label: "ZIP" },
   { key: "miles", label: "" },
   { key: "city", label: "City" },
   { key: "county", label: "County" },
-  { key: "state", label: "State" },
+  { key: "state", label: "State", short: "St" },
 ];
+
+function columnLabels(key: SortKey, label: string, unit: Unit) {
+  if (key !== "miles") return { full: label, short: undefined };
+  return unit === "mi"
+    ? { full: "Miles", short: "Mi" }
+    : { full: "Km", short: undefined };
+}
+
+/** "Harris" + " County"; the ending is hidden on desktop (CSS .cty-end) to keep rows on one line. */
+function CountyName({ name }: { name: string }) {
+  const [base, end] = splitCountyName(name);
+  return (
+    <>
+      {base}
+      {end ? <span className="cty-end">{end}</span> : null}
+    </>
+  );
+}
 
 /** Sortable results table with include/exclude checkboxes; every map action is possible here too. */
 export function ResultsTable({
@@ -65,16 +85,22 @@ export function ResultsTable({
         <thead>
           <tr>
             <th scope="col">
-              <input
-                type="checkbox"
-                checked={allOn}
-                disabled={!rows.length}
-                aria-label={`Include all ${what.toLowerCase()} in this list`}
-                onChange={(e) => toggleAll(e.target.checked)}
-              />
+              {/* The label gives the small checkbox a 24×24 px click area. */}
+              <label className="cb-hit">
+                <input
+                  type="checkbox"
+                  checked={allOn}
+                  disabled={!rows.length}
+                  aria-label={`Include all ${what.toLowerCase()} in this list`}
+                  onChange={(e) => toggleAll(e.target.checked)}
+                />
+              </label>
             </th>
             {COLUMNS.map((c) => {
               const on = sort[0] === c.key;
+              const labels = columnLabels(c.key, c.label, unit);
+              const full = labels.full;
+              const short = c.short ?? labels.short;
               return (
                 <th
                   key={c.key}
@@ -86,15 +112,19 @@ export function ResultsTable({
                 >
                   <button
                     type="button"
+                    aria-label={full}
                     onClick={() =>
                       setSort([c.key, on ? (-sort[1] as SortDir) : 1])
                     }
                   >
-                    {c.key === "miles"
-                      ? unit === "mi"
-                        ? "Miles"
-                        : "Km"
-                      : c.label}
+                    {short ? (
+                      <>
+                        <span className="th-full">{full}</span>
+                        <span className="th-short">{short}</span>
+                      </>
+                    ) : (
+                      full
+                    )}
                     {on ? (
                       <Icon
                         name={sort[1] > 0 ? "sort-up" : "sort-down"}
@@ -119,18 +149,20 @@ export function ResultsTable({
                 onMouseLeave={() => onHover(null)}
               >
                 <td>
-                  <input
-                    type="checkbox"
-                    checked={!off}
-                    aria-label={`Include ${z.zip}`}
-                    onChange={(e) =>
-                      dispatch({
-                        type: "setExcluded",
-                        zips: [z.zip],
-                        excluded: !e.target.checked,
-                      })
-                    }
-                  />
+                  <label className="cb-hit">
+                    <input
+                      type="checkbox"
+                      checked={!off}
+                      aria-label={`Include ${z.zip}`}
+                      onChange={(e) =>
+                        dispatch({
+                          type: "setExcluded",
+                          zips: [z.zip],
+                          excluded: !e.target.checked,
+                        })
+                      }
+                    />
+                  </label>
                 </td>
                 <td>
                   <button
@@ -149,8 +181,16 @@ export function ResultsTable({
                   />
                   {formatDistance(h.miles, unit)}
                 </td>
-                <td className="wrap">{z.city}</td>
-                <td className="wrap">{z.county}</td>
+                <td>
+                  <span className="clip" title={z.city}>
+                    {z.city}
+                  </span>
+                </td>
+                <td>
+                  <span className="clip" title={z.county}>
+                    <CountyName name={z.county} />
+                  </span>
+                </td>
                 <td>{z.state}</td>
               </tr>
             );

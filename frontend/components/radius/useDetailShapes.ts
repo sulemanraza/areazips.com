@@ -8,7 +8,7 @@ import {
 } from "@/lib/data";
 import type { Polygon } from "@/lib/geo";
 import { DETAIL_MAX_KB, DETAIL_MIN_ZOOM } from "@/lib/site";
-import type { MapView } from "./StreetMap";
+import type { MapView } from "@/lib/map-view";
 
 type Detail = { shapes: Map<string, Polygon[]>; prefixes: Set<string> };
 

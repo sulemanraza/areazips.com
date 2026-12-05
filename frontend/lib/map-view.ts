@@ -121,3 +121,28 @@ export function panView(
 export function lerpView(a: ViewBox, b: ViewBox, t: number): ViewBox {
   return a.map((n, i) => n + (b[i] - n) * t) as ViewBox;
 }
+
+/** What a map shows: web-map zoom level and the visible box [west, south, east, north]. */
+export type MapView = { zoom: number; bbox: [number, number, number, number] };
+
+/** Tile size of web maps (MapLibre / OpenStreetMap zoom levels). */
+const TILE_PX = 256;
+
+/**
+ * The SVG map's view as a web-map zoom level and lng/lat box, so the SVG map
+ * and the street map share one detail threshold (DETAIL_MIN_ZOOM).
+ * zoom = log2(360° · pixel width / (256 · degrees of longitude in view)).
+ */
+export function svgMapView(
+  v: ViewBox,
+  pxWidth: number,
+  proj: Projection,
+): MapView {
+  const nw = proj.unproject(v[0], v[1]);
+  const se = proj.unproject(v[0] + v[2], v[1] + v[3]);
+  const lngSpan = Math.max(1e-9, se.lng - nw.lng);
+  return {
+    zoom: Math.log2((360 * Math.max(1, pxWidth)) / (TILE_PX * lngSpan)),
+    bbox: [nw.lng, se.lat, se.lng, nw.lat],
+  };
+}

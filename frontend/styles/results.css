@@ -91,19 +91,74 @@
     text-transform: inherit;
     cursor: pointer;
   }
-  /* Desktop: the results column is narrow, so long city / county names wrap
-     (between words only) and every column, STATE included, fits without
-     sideways scroll. Phones keep one line per row and scroll inside the box. */
-  @media (min-width: 1201px) {
+  /* Checkbox click / touch area at least 24×24 px (WCAG 2.2), also when the box is small. */
+  .cb-hit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  /* Desktop: compact rows so every row fits on one line in the narrow results
+     column (no sideways scroll). County shows "Harris" (exports keep the full
+     name). Phones keep the roomier rows and touch sizes above. */
+  @media (min-width: 1024px) {
+    .tool .tbl-wrap table {
+      font-size: 14px;
+      line-height: 18px;
+    }
     .tool .tbl-wrap th,
     .tool .tbl-wrap td {
-      padding: 8px 5px;
+      padding: 3px 5px;
     }
-    .tool .tbl-wrap td.wrap {
-      min-width: 64px;
-      white-space: normal;
-      overflow-wrap: normal;
-      word-break: normal;
+    .tool .tbl-wrap th:first-child,
+    .tool .tbl-wrap td:first-child {
+      padding: 3px 2px 3px 6px;
+    }
+    .tool .tbl-wrap thead th {
+      letter-spacing: 0.03em;
+    }
+    .tool .tbl-wrap .num {
+      padding-right: 6px;
+    }
+    .tool .tbl-wrap input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+    .tool .tbl-wrap .cdot {
+      margin-right: 4px;
+    }
+    .tool .tbl-wrap thead th {
+      font-size: 13px;
+    }
+    .tool .tbl-wrap .zip {
+      font-size: 14px;
+    }
+    /* Very long names end with "…" (full name on hover and in every export). */
+    .tool .tbl-wrap .clip {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tool .tbl-wrap td:nth-child(4) .clip {
+      max-width: 128px;
+    }
+    .tool .tbl-wrap td:nth-child(5) .clip {
+      max-width: 92px;
+    }
+    .cty-end,
+    .th-full {
+      display: none;
+    }
+  }
+  .th-short {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .th-short {
+      display: inline;
     }
   }
   .tab-note {

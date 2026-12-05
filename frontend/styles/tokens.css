@@ -71,7 +71,7 @@
   --r-pill: 999px;
   /* Layout: ONE container for header, every section and footer (.wrap in base.css),
      so left and right edges line up at every width. */
-  --container: 1440px;
+  --container: 1400px;
   --gutter: clamp(16px, 4vw, 32px);
   /* Comfortable line length for long text (leads, intros, FAQ answers). */
   --measure: 720px;

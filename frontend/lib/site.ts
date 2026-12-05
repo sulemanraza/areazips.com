@@ -106,9 +106,10 @@ export const GOOGLE_ADS_PASTE_LIMIT = 1000;
 export const STREET_MAP_STYLE_URL =
   "https://tiles.openfreemap.org/styles/liberty";
 /**
- * Detailed ZIP shapes (shapes-detail/{zip3}.json) load on the street map from this
- * zoom level on, if the files in view add up to at most this much (gzip KB);
- * a bigger view keeps the light shapes.
+ * Detailed ZIP shapes (shapes-detail/{zip3}.json) load on the SVG map and the street
+ * map from this web-map zoom level on, if the files in view add up to at most this
+ * much (gzip KB); a bigger view keeps the light shapes. 12 keeps the default example
+ * (10 mi rings ≈ zoom 10–11) on the light shapes, so the first load stays small.
  */
-export const DETAIL_MIN_ZOOM = 10;
+export const DETAIL_MIN_ZOOM = 12;
 export const DETAIL_MAX_KB = 300;
