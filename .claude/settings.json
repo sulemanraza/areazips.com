@@ -4,18 +4,13 @@
   },
   "permissions": {
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.local)",
-      "Read(./.env.*.local)",
-      "Read(./.env.development)",
-      "Read(./.env.production)",
-      "Read(./.env.test)",
-      "Read(**/.env)",
-      "Read(**/.env.local)",
-      "Read(**/.env.*.local)",
-      "Read(**/.env.development)",
-      "Read(**/.env.production)",
-      "Read(**/.env.test)"
+      "Read(./.env*)",
+      "Read(**/.env*)",
+      "Edit(./.env*)",
+      "Edit(**/.env*)",
+      "Write(./.env*)",
+      "Write(**/.env*)",
+      "Bash(*.env*)"
     ]
   }
 }

@@ -1,16 +1,20 @@
-"""Load API keys from .env.local without ever printing them."""
+"""Load API keys from .env.local without ever printing them.
+
+dotenv_values() reads the file without copying the keys into os.environ, so child processes
+(for example npx mapshaper in build_shapes.py) never receive them.
+"""
 
 import os
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values
 
 from config import ENV_FILE
 
 
 def _read(name: str) -> str:
-    """Secret value or "" (load_dotenv does not override variables that are already set)."""
-    load_dotenv(ENV_FILE)
-    return os.getenv(name, "").strip()
+    """Secret value or "": an already-set environment variable wins, else .env.local."""
+    value = os.environ.get(name) or dotenv_values(ENV_FILE).get(name) or ""
+    return value.strip()
 
 
 def get_secret(name: str) -> str:

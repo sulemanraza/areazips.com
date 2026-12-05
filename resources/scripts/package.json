@@ -1,0 +1,8 @@
+{
+  "name": "areazips-data-pipeline",
+  "private": true,
+  "description": "Node tools for the Python data pipeline (map shape simplification). Install with: npm ci",
+  "devDependencies": {
+    "mapshaper": "0.8.18"
+  }
+}

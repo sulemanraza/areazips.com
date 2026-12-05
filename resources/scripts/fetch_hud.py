@@ -17,7 +17,11 @@ def request_crosswalk() -> dict:
     """Download all ZIP->county rows. The token goes in a header and is never printed."""
     headers = {"Authorization": f"Bearer {get_secret(HUD_TOKEN_NAME)}"}
     params = {"type": HUD_ZIP_COUNTY_TYPE, "query": "All"}
-    response = requests.get(HUD_URL, params=params, headers=headers, timeout=HUD_TIMEOUT)
+    try:
+        response = requests.get(HUD_URL, params=params, headers=headers, timeout=HUD_TIMEOUT)
+    except requests.RequestException as error:
+        # Short message only: a traceback could show request details.
+        raise SystemExit(f"HUD API request failed ({type(error).__name__}). Check the network / US VPN.") from None
     if response.status_code == 403:
         raise SystemExit("HUD API 403: blocked network. Turn on a US VPN and run again.")
     if response.status_code != 200:

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import requests
 
-from config import DOWNLOAD_TIMEOUT, MERGED_FILE, RAW
+from config import DOWNLOAD_TIMEOUT, MAX_DOWNLOAD_BYTES, MERGED_FILE, RAW
 
 MANIFEST = RAW / "manifest.json"  # what was downloaded, from where, when
 CHUNK_BYTES = 1 << 20
@@ -48,11 +48,19 @@ def download(key: str, url: str, filename: str, force: bool = False) -> Path:
         return target
     print(f"  downloading {url}")
     RAW.mkdir(parents=True, exist_ok=True)
+    partial = target.with_name(target.name + ".part")  # never leave a half file under the real name
+    size = 0
     with requests.get(url, stream=True, timeout=DOWNLOAD_TIMEOUT) as response:
         response.raise_for_status()
-        with open(target, "wb") as out:
+        with open(partial, "wb") as out:
             for chunk in response.iter_content(CHUNK_BYTES):
+                size += len(chunk)
+                if size > MAX_DOWNLOAD_BYTES:
+                    out.close()
+                    partial.unlink()
+                    raise SystemExit(f"{filename} is larger than {MAX_DOWNLOAD_BYTES >> 20} MB – stopped")
                 out.write(chunk)
+    partial.replace(target)
     record_download(key, url)
     return target
 

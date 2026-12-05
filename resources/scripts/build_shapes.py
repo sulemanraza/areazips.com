@@ -1,6 +1,7 @@
 """Write simplified ZCTA boundaries per state: frontend/public/data/shapes/{st}.json (TopoJSON).
 
-Uses mapshaper (Node, via npx) on the Census 2020 ZCTA cartographic boundary file.
+Uses mapshaper (Node; exact version in package.json + package-lock.json, install with `npm ci`)
+on the Census 2020 ZCTA cartographic boundary file.
 The whole country is simplified in one pass, so shared borders stay shared (no gaps),
 then split into one file per state. Each shape has one property: "z" = ZIP (string).
 A ZCTA that crosses a state line is stored once, in the ZIP's USPS state.
@@ -11,7 +12,7 @@ import shutil
 import subprocess
 
 from common import load_merged
-from config import MAPSHAPER, PUBLIC_DATA, RAW, SHAPEFILE, SIMPLIFY_PERCENT, TOPO_QUANTIZATION
+from config import MAPSHAPER_JS, PUBLIC_DATA, RAW, SHAPEFILE, SIMPLIFY_PERCENT, TOPO_QUANTIZATION
 
 JOIN_CSV = RAW / "zcta_state.csv"
 OUT_DIR = PUBLIC_DATA / "shapes"
@@ -30,9 +31,11 @@ def write_join_table() -> int:
 
 def mapshaper_command() -> list[str]:
     """mapshaper steps: keep ZIP field, attach state, simplify, split, write TopoJSON."""
-    npx = shutil.which("npx") or "npx"
+    if not MAPSHAPER_JS.exists():
+        raise SystemExit("mapshaper is not installed: run `npm ci --ignore-scripts` in resources/scripts")
+    node = shutil.which("node") or "node"
     return [
-        npx, "--yes", MAPSHAPER,
+        node, str(MAPSHAPER_JS),
         "-i", str(SHAPEFILE),
         "-rename-fields", "z=ZCTA5CE20",
         "-filter-fields", "z",

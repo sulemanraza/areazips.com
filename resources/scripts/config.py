@@ -63,6 +63,12 @@ HUD_ZIP_COUNTY_TYPE = 2  # HUD API: 2 = ZIP to county
 
 # Request timeouts (seconds): national API answers are large and slow.
 DOWNLOAD_TIMEOUT = 120
+
+# Largest public download is the ZCTA shapefile zip (~64 MB); anything far bigger is wrong.
+MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024
+
+# Local mapshaper (pinned in package-lock.json, no download at run time).
+MAPSHAPER_JS = SCRIPTS / "node_modules" / "mapshaper" / "bin" / "mapshaper"
 ACS_TIMEOUT = 300
 HUD_TIMEOUT = 600
 
@@ -82,7 +88,6 @@ SHARE_DECIMALS = 4  # HUD / land shares, 0..1
 # Map shapes: keep this share of vertices (mapshaper -simplify), then quantize.
 SIMPLIFY_PERCENT = "12%"
 TOPO_QUANTIZATION = 100000
-MAPSHAPER = "mapshaper@0.8.18"  # run with npx, pinned for repeatable output
 
 SQ_METERS_PER_SQ_MILE = 2_589_988.110336
 

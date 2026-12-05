@@ -28,11 +28,18 @@ def census_number(text: str | None, whole: bool) -> int | float | None:
 def request_rows() -> list[list[str]]:
     """Ask the API for all ZCTAs. The key is sent as a parameter and never printed."""
     columns = [f"{code}{suffix}" for code in ACS_VARIABLES.values() for suffix in ("E", "M")]
-    params = {"get": ",".join(columns), "for": GEOGRAPHY, "key": get_secret(CENSUS_KEY_NAME)}
-    response = requests.get(ACS_URL, params=params, timeout=ACS_TIMEOUT)
+    key = get_secret(CENSUS_KEY_NAME)
+    params = {"get": ",".join(columns), "for": GEOGRAPHY, "key": key}
+    try:
+        response = requests.get(ACS_URL, params=params, timeout=ACS_TIMEOUT)
+    except requests.RequestException as error:
+        # requests puts the full URL (with ?key=...) in its message: show only the error type.
+        # "from None" also hides the chained traceback that would contain the URL.
+        raise SystemExit(f"Census API request failed ({type(error).__name__}). Check the network.") from None
     if response.status_code != 200:
-        # Do not echo the URL: it contains the key.
-        raise SystemExit(f"Census API error {response.status_code}: {response.text[:200]}")
+        # Never echo the URL; mask the key in case the error page repeats it.
+        body = response.text[:200].replace(key, "***")
+        raise SystemExit(f"Census API error {response.status_code}: {body}")
     return response.json()
 
 

@@ -48,6 +48,8 @@
 - `.env.local` is git-ignored and must never be opened, printed or logged; template without values: `resources/scripts/.env.example`. Check with `check_env.py` (prints only True/False).
 - HUD returns **403 from Spain**: SR runs `fetch_hud.py` with a **US VPN**. On 403, do not change the code – ask SR to turn the VPN on.
 - Never needed by `frontend/`.
+- Keys are read with `dotenv_values` (not put into `os.environ`), so child processes such as mapshaper never get them. API errors show only the error type (no URL, no key).
+- `.claude/settings.json` blocks Read/Edit/Write of `.env*` (incl. `.env.example`) and any Bash command containing `.env` – the names above are the reference.
 
 ## Build progress (Claude Code updates this after each page/module)
 | # | Page / module | Status | Handoff file |
@@ -70,3 +72,6 @@
 ## Notes for Step 4 (not built yet)
 - **"Downtown ZIP" FAQ and similar answers:** use the nearest **area ZIP with population > 0** to the city center – not tiny building/government ZIPs (e.g. 30334, 92132, 98164, 75270). `nearest_zip_to_center` in `frontend/data/pages/*.json` is only a check value; compute the answer with this rule (SR decision 2026-12-05).
 
+## Notes for Step 6 (security headers – TODO, not built yet)
+- **Content-Security-Policy** in `frontend/public/_headers`: allow only self + AdSense, Google CMP (Privacy & messaging), Cloudflare Web Analytics and OpenFreeMap tiles. Next.js static pages have inline `<script>` tags → test on a Cloudflare preview deploy (report-only first) before enforcing.
+- **HSTS**: `Strict-Transport-Security: max-age=31536000; includeSubDomains` (add `preload` only after SR agrees – hard to undo).

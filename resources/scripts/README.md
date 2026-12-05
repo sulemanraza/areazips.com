@@ -9,7 +9,10 @@ cd resources/scripts
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt   # Windows (macOS/Linux: .venv/bin/python)
 ```
-Also needs **Node.js** (for `npx mapshaper`, downloaded automatically, pinned in `config.py`).
+Also needs **Node.js** for mapshaper (exact version in `package-lock.json`):
+```bash
+npm ci --ignore-scripts
+```
 
 ## Secrets
 Copy `.env.example` to `.env.local` (git-ignored) and fill in:
