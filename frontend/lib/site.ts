@@ -56,3 +56,30 @@ export const FOOTER_SITE: readonly NavLink[] = [
   { href: "/privacy/", label: "Privacy policy" },
   { href: "/terms/", label: "Terms of use" },
 ];
+
+/* ---------- Radius tool limits (home page) ---------- */
+
+/** Most center points in one radius search. */
+export const MAX_CENTERS = 10;
+/** Most rings around each center. */
+export const MAX_RINGS = 3;
+/** Radius limits for the number box (same unit as the search: mi or km). */
+export const RADIUS_MIN = 0.5;
+export const RADIUS_MAX = 500;
+export const RADIUS_STEP = 0.5;
+/** The slider stops here; bigger values go in the number box. */
+export const RADIUS_SLIDER_MAX = { mi: 100, km: 160 } as const;
+/** Default rings when the user picks 1, 2 or 3 rings. */
+export const DEFAULT_RINGS = { mi: [5, 10, 20], km: [8, 16, 32] } as const;
+/** Most ZIP codes read from one pasted list. */
+export const BULK_LIMIT = 1000;
+/** Example search shown when the home page opens without a share link. */
+export const DEFAULT_CENTER_QUERY = "77002";
+/** Above this many ZIP shapes the map draws points only (keeps the page fast). */
+export const MAP_SHAPE_LIMIT = 2500;
+/** In "center" mode the map loads ZIP shapes only when the search covers at most this many states. */
+export const MAP_SHAPE_MAX_STATES = 4;
+/** ZIPs this much beyond the largest ring are drawn grey on the map for context. */
+export const MAP_CONTEXT_FACTOR = 1.5;
+/** Rows shown at once in the results table ("Show more" adds the next batch). */
+export const TABLE_PAGE_SIZE = 300;

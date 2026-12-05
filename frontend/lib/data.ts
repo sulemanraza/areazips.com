@@ -1,0 +1,163 @@
+/**
+ * The one place that loads ZIP data in the browser (files in public/data/).
+ * Each file is fetched once per page visit and kept in memory; pages and
+ * components never fetch data files themselves.
+ */
+
+import { boundsOverlap, circleBounds, type LatLng, type Polygon } from "./geo";
+import type { ZipRecord } from "./inclusion";
+import { topologyToShapes, type Topology } from "./topojson";
+
+export const DATA_BASE = "/data";
+
+export type StateInfo = {
+  code: string;
+  name: string;
+  zips: number;
+  area: number;
+  po: number;
+  /** [west, south, east, north] */
+  bbox: [number, number, number, number];
+};
+
+/** Raw `zips/{st}.json` (see resources/docs/handoff/02-data-pipeline.md). */
+export type RawStateZips = {
+  v: number;
+  state: string;
+  fields: string[];
+  places: string[];
+  counties: [string, string][];
+  rows: (string | number | null)[][];
+};
+
+const cache = new Map<string, Promise<unknown>>();
+
+function loadJson<T>(path: string): Promise<T> {
+  let p = cache.get(path) as Promise<T> | undefined;
+  if (!p) {
+    p = fetch(`${DATA_BASE}/${path}`).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json() as Promise<T>;
+    });
+    // Forget failed loads so the next try fetches again.
+    p.catch(() => cache.delete(path));
+    cache.set(path, p);
+  }
+  return p;
+}
+
+/** Plain-English message for any data loading error. */
+export const DATA_ERROR =
+  "Could not load ZIP data. Check your connection and try again.";
+
+/** All 50 states + DC with ZIP counts and bounding boxes. */
+export async function loadStates(): Promise<StateInfo[]> {
+  return (await loadJson<{ states: StateInfo[] }>("states.json")).states;
+}
+
+/** 3-digit ZIP prefix → state codes that use it (tells us which state file holds a ZIP). */
+export async function loadZip3(): Promise<Record<string, string[]>> {
+  return (await loadJson<{ prefixes: Record<string, string[]> }>("zip3.json"))
+    .prefixes;
+}
+
+/** Turn a raw state file into ZipRecords (names looked up, ZIP kept as text). */
+export function decodeStateZips(raw: RawStateZips): ZipRecord[] {
+  const col = (name: string) => raw.fields.indexOf(name);
+  const [iZip, iType, iPlace, iCounty, iLat, iLng, iLand, iPop] = [
+    "zip",
+    "type",
+    "place",
+    "county",
+    "lat",
+    "lng",
+    "land_sqmi",
+    "pop",
+  ].map(col);
+  const state = raw.state.toUpperCase();
+  return raw.rows.map((r) => {
+    const county = raw.counties[r[iCounty] as number] ?? ["", ""];
+    return {
+      zip: String(r[iZip]),
+      type: r[iType] === 1 ? "po" : "area",
+      state,
+      city: raw.places[r[iPlace] as number] ?? "",
+      countyFips: county[0],
+      county: county[1],
+      lat: r[iLat] as number,
+      lng: r[iLng] as number,
+      landSqMi: (r[iLand] as number | null) ?? null,
+      pop: (r[iPop] as number | null) ?? null,
+    };
+  });
+}
+
+const zipCache = new Map<string, Promise<ZipRecord[]>>();
+
+/** All ZIP codes of one state (lowercase code, e.g. "tx"). */
+export function loadStateZips(code: string): Promise<ZipRecord[]> {
+  let p = zipCache.get(code);
+  if (!p) {
+    p = loadJson<RawStateZips>(`zips/${code}.json`).then(decodeStateZips);
+    p.catch(() => zipCache.delete(code));
+    zipCache.set(code, p);
+  }
+  return p;
+}
+
+const shapeCache = new Map<string, Promise<Map<string, Polygon[]>>>();
+
+/** Simplified 2020 ZCTA shapes of one state: ZIP → polygons ([lng, lat]). */
+export function loadStateShapes(code: string): Promise<Map<string, Polygon[]>> {
+  let p = shapeCache.get(code);
+  if (!p) {
+    p = loadJson<Topology>(`shapes/${code}.json`).then(topologyToShapes);
+    p.catch(() => shapeCache.delete(code));
+    shapeCache.set(code, p);
+  }
+  return p;
+}
+
+/** Codes of the states whose box overlaps any circle (center + radius in miles). */
+export async function statesNear(
+  centers: readonly LatLng[],
+  radiusMiles: number,
+): Promise<string[]> {
+  const states = await loadStates();
+  const boxes = centers.map((c) => circleBounds(c, radiusMiles));
+  return states
+    .filter((s) => boxes.some((b) => boundsOverlap(b, s.bbox)))
+    .map((s) => s.code);
+}
+
+export type ZipLookup = {
+  record: ZipRecord | null;
+  /** ZIPs that share the first 3 digits (for a "closest ZIP" hint when not found). */
+  samePrefix: string[];
+};
+
+/** Find one ZIP code, loading only the state file(s) its prefix points to. */
+export async function lookupZip(zip: string): Promise<ZipLookup> {
+  const prefixes = await loadZip3();
+  const codes = prefixes[zip.slice(0, 3)] ?? [];
+  const lists = await Promise.all(codes.map(loadStateZips));
+  const all = lists.flat();
+  const record = all.find((z) => z.zip === zip) ?? null;
+  const samePrefix = all
+    .filter((z) => z.zip.startsWith(zip.slice(0, 3)))
+    .map((z) => z.zip);
+  return { record, samePrefix };
+}
+
+/** Look up many ZIPs at once (pasted lists). Missing ZIPs are left out of the map. */
+export async function lookupZips(
+  zips: readonly string[],
+): Promise<Map<string, ZipRecord>> {
+  const prefixes = await loadZip3();
+  const codes = new Set(zips.flatMap((z) => prefixes[z.slice(0, 3)] ?? []));
+  const lists = await Promise.all([...codes].map(loadStateZips));
+  const wanted = new Set(zips);
+  const found = new Map<string, ZipRecord>();
+  for (const z of lists.flat()) if (wanted.has(z.zip)) found.set(z.zip, z);
+  return found;
+}

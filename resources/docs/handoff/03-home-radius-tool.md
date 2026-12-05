@@ -1,0 +1,73 @@
+# Handoff – Home page radius tool (Step 2, Part A)
+
+| | |
+|---|---|
+| Route / scope | `/` – `frontend/app/page.tsx`, `components/radius/*`, `components/home/*`, `lib/` tool modules |
+| Status | Part A done · Part B (exports, embed, street map) not started |
+| Last updated | 2026-12-05, step 2 part A |
+
+## What it does (2–4 lines, plain English)
+The home page radius tool with real data: type a ZIP, "City, ST", use your location or click the map (up to 10 centers), set 1–3 rings in miles or km, choose how ZIPs count (center / any part / entire), filter by state, and remove single ZIPs. Totals, a sortable results table (Area / PO Box & unique tabs), an interactive SVG map, a paste-list distance check and a share link. Plus all other home sections from the preview.
+
+## Files
+| File | Purpose |
+|---|---|
+| `app/page.tsx` | composes hero, tool, data note, ads, sections, FAQ (+ FAQPage JSON-LD), CTA, WebApplication JSON-LD |
+| `components/radius/RadiusTool.tsx` | client root: reducer state, center lookup, share link, "my location", near-me event |
+| `components/radius/useZipSearch.ts` | loads state chunks (+ shapes) and computes hits, nearby ZIPs, status |
+| `components/radius/ToolPanel.tsx`, `CenterFields.tsx`, `RingControls.tsx`, `SearchOptions.tsx`, `PastePanel.tsx` | left panel |
+| `components/radius/ResultTotals.tsx`, `ToolResults.tsx`, `ResultsTable.tsx` | totals, tabs, table, share button |
+| `components/radius/ZipMap.tsx`, `MapLayers.tsx`, `MapControls.tsx`, `MapLegend.tsx`, `MapTooltip.tsx`, `useMapView.ts` | SVG map, layers, buttons, key, tooltip, zoom/pan/pinch |
+| `components/ui/Tabs.tsx`, `components/ui/Toast.tsx` | reusable tabs (arrow keys) and toast (`role="status"`) |
+| `components/home/HomeHero.tsx`, `HomeSections.tsx`, `NearMe.tsx`, `content.ts` | hero, features, use cases, tool links + city pills, near-me buttons, texts |
+| `components/home/Comparison.tsx` | **not rendered** (TODO: competitor claims unverified) |
+| `lib/geo.ts` | distance (haversine), units, flat geometry, bounds |
+| `lib/inclusion.ts` | `findZipsInRadius` (3 modes, rings, nearest center), `nearestCenter`, `ZipRecord` type |
+| `lib/zip-input.ts` | `parseQuery`, `parseZipList`, messages (UX-RULES §1), `closestZipNumber` |
+| `lib/url-state.ts` | share link `encodeShareState` / `decodeShareState` (strict) |
+| `lib/data.ts` | the only data loader (states, zip3, state ZIPs, shapes) with in-memory cache |
+| `lib/topojson.ts` | small TopoJSON → polygons reader (no library) |
+| `lib/centers.ts` | text → map point (ZIP, City/ST, lat/lng) |
+| `lib/tool-state.ts` | reducer with every user action |
+| `lib/map-view.ts`, `lib/totals.ts`, `lib/sort-hits.ts` | projection/viewBox math, totals + formats, table sort |
+| `lib/build-data.ts` | build-time facts (ACS label, ZIP count, state names) |
+| `lib/clipboard.ts`, `lib/geolocation.ts`, `lib/events.ts` | small browser helpers |
+| `styles/radius-tool.css`, `zip-map.css`, `results.css`, `home.css` | ported preview styles (brand tokens) |
+| `tests/geo, inclusion, zip-input, url-state, topojson, map-totals, tool-state .test.ts` | Vitest |
+
+## Data it uses
+- Browser: `public/data/states.json` (bbox → which state chunks), `zip3.json` (ZIP → state chunk), `zips/{st}.json` (zip, type, place, county, lat, lng, land, pop), `shapes/{st}.json` (TopoJSON).
+- Build: `data/sources.json` (ACS label "ACS 5-year 2020–2024"), `states.json` (total 40,977 ZIPs, state names).
+
+## How it works (key logic only)
+- `statesNear()` picks the state files whose box touches any circle (+ map context), so a 10-mile search in Houston loads only `tx`.
+- Modes (`zipInCircle`): center = ZIP location within radius; any part = shape touches circle (box pre-check, then point-in-polygon + edge distance); entire = all corners inside. PO Box / unique ZIPs always use their point.
+- A ZIP inside several circles is listed once under its nearest matching center; `ringIndex` = smallest ring that includes it.
+- Shapes: loaded **immediately** for any part / entire (needed to count); in center mode they load **in idle time only to draw the map** (and only if ≤ 4 states). Above 2,500 area ZIPs the map draws points.
+- "City, ST": average of that city's area ZIP locations in the state. A bare city name works only for launch cities ("Houston"); else "Add the state".
+- Map: memoized paths, viewBox changes only on pan/zoom; wheel, drag, two-finger pinch, one-finger pan, buttons (250 ms ease, jump with reduced motion), Esc = fit + cancel move-center. Click a ZIP = exclude/include. Table: checkbox, click ZIP = zoom map to it, hover = outline on map.
+- Share link: `#c=77002|Austin%2C%20TX&r=5,10&u=mi&m=center&s=tx&x=77003&t=po`; `#tool` and other hashes are ignored.
+
+## Decisions and why
+- **Shapes in center mode** load in idle time for the map look (preview design). Counting never waits for them. SR can ask for points-only in center mode.
+- **Distance column moved next to ZIP** (preview had it last): on phones it was hidden behind horizontal scroll.
+- Texts changed for data honesty: hero "40,977 US ZIP codes" (was "41,000+"), "Data: US Census, HUD & GeoNames", features heading "What you can do with AreaZips" (was "What other free radius tools still miss"), "New" badges removed, CTA "in a few clicks." (was "in under 10 seconds"), FAQ data-source answer matches the real pipeline, paste limit 1,000 (BULK_LIMIT).
+- Comparison table hidden, code kept in `Comparison.tsx` with TODO.
+- Default example search on first visit: 77002, rings 5 + 10 mi.
+- Tooltip position is set with `element.style.transform` at runtime (no inline style in the HTML).
+
+## Tests and checks
+- `npm run check`: Prettier, ESLint, typecheck, 71 Vitest tests, build – pass.
+- Playwright (Chrome, scratch script): 77002 + 10 mi → 135 ZIPs (any part 153, entire 120), exclude via table and map, zoom + Esc, all validation messages (4/6 digits, not found, HTML as text, ZIP+4, City/ST), 2 centers, share link restore, paste list, PO tab; pinch zoom + one-finger pan via touch events; no horizontal scroll at 320/360/375/414/768/1024/1366/1920 in light and dark; 0 console errors.
+- Lighthouse mobile (local static server): Performance 93–100, Accessibility 100 (light + dark), Best Practices 100, CLS 0. SEO 63 only because of the intended `noindex`.
+
+## Known issues / TODO
+- **Part B:** Excel, CSV, copy comma/lines, Copy for Ads (check Google Ads + Meta formats first), KML, GeoJSON, PNG, embed snippet, Street map (MapLibre). Hero/feature texts already mention exports.
+- Ring 2 color (indigo) is the same as PO Box dots (preview palette) – consider a different PO color later.
+- Results table shows 300 rows at a time ("Show more").
+- `MAP_SHAPE_MAX_STATES = 4`: very large radius in center mode draws points.
+
+## How to change common things
+- Limits / defaults: `lib/site.ts` (`MAX_CENTERS`, `MAX_RINGS`, `RADIUS_*`, `BULK_LIMIT`, `DEFAULT_CENTER_QUERY`, `MAP_SHAPE_LIMIT`, `TABLE_PAGE_SIZE`).
+- Home texts and FAQ: `components/home/content.ts`.
+- Map colors: tokens `--c1…--c10`, `--map-*` in `styles/tokens.css`; classes `r0–r2` / `k0–k9` in `styles/radius-tool.css`.

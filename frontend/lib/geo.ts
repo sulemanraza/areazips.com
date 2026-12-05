@@ -1,0 +1,118 @@
+/**
+ * Small geometry helpers for straight-line ZIP distances.
+ * All distances are in miles unless a name says otherwise.
+ */
+
+export type LatLng = { lat: number; lng: number };
+/** [lng, lat] – the order used by GeoJSON / TopoJSON. */
+export type Position = [number, number];
+/** A closed or open list of positions (first point may repeat at the end). */
+export type Ring = Position[];
+/** Outer ring first, then holes. */
+export type Polygon = Ring[];
+
+export type Unit = "mi" | "km";
+
+export const EARTH_RADIUS_MI = 3958.8;
+export const KM_PER_MILE = 1.609344;
+/** Miles per degree of latitude (close enough for maps and local tests). */
+export const MILES_PER_DEG_LAT = 69.0;
+
+const RAD = Math.PI / 180;
+
+/** Great-circle (straight-line) distance in miles between two points. */
+export function distanceMiles(a: LatLng, b: LatLng): number {
+  const dLat = (b.lat - a.lat) * RAD;
+  const dLng = (b.lng - a.lng) * RAD;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLng / 2) ** 2;
+  return 2 * EARTH_RADIUS_MI * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** Convert a distance in the given unit to miles. */
+export function toMiles(value: number, unit: Unit): number {
+  return unit === "km" ? value / KM_PER_MILE : value;
+}
+
+/** Convert miles to the given unit. */
+export function fromMiles(miles: number, unit: Unit): number {
+  return unit === "km" ? miles * KM_PER_MILE : miles;
+}
+
+/**
+ * Flat x/y in miles around an origin (x east, y north).
+ * Accurate to well under 1% inside a few hundred miles, which is enough for
+ * "does this shape touch the circle" tests.
+ */
+export function toLocalMiles(origin: LatLng, p: Position): Position {
+  const x =
+    (p[0] - origin.lng) * MILES_PER_DEG_LAT * Math.cos(origin.lat * RAD);
+  const y = (p[1] - origin.lat) * MILES_PER_DEG_LAT;
+  return [x, y];
+}
+
+/** Shortest distance from point p to the segment a–b (same flat units). */
+export function pointSegmentDistance(
+  p: Position,
+  a: Position,
+  b: Position,
+): number {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len2 = dx * dx + dy * dy;
+  const t =
+    len2 === 0
+      ? 0
+      : Math.max(
+          0,
+          Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2),
+        );
+  return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
+}
+
+/** Even-odd point-in-ring test (flat coordinates). */
+export function pointInRing(p: Position, ring: Ring): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i];
+    const b = ring[j];
+    if (
+      a[1] > p[1] !== b[1] > p[1] &&
+      p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]
+    ) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/** True if p is inside the polygon (inside the outer ring and not in a hole). */
+export function pointInPolygon(p: Position, polygon: Polygon): boolean {
+  if (polygon.length === 0 || !pointInRing(p, polygon[0])) return false;
+  return !polygon.slice(1).some((hole) => pointInRing(p, hole));
+}
+
+/** Bounding box [west, south, east, north] of a circle (degrees). */
+export function circleBounds(
+  center: LatLng,
+  radiusMiles: number,
+): [number, number, number, number] {
+  const dLat = radiusMiles / MILES_PER_DEG_LAT;
+  const cos = Math.max(0.01, Math.cos(center.lat * RAD));
+  const dLng = radiusMiles / (MILES_PER_DEG_LAT * cos);
+  return [
+    center.lng - dLng,
+    center.lat - dLat,
+    center.lng + dLng,
+    center.lat + dLat,
+  ];
+}
+
+/** True if two [W,S,E,N] boxes overlap. */
+export function boundsOverlap(
+  a: readonly number[],
+  b: readonly number[],
+): boolean {
+  return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
+}
