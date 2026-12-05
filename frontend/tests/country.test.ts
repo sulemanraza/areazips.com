@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { COUNTRY, LABELS } from "@/lib/country";
+import {
+  BUILD_DATA_DIR,
+  COUNTRY,
+  LABELS,
+  PUBLIC_DATA_DIR,
+} from "@/lib/country";
 import { DATA_BASE } from "@/lib/data";
 import { exportHeader } from "@/lib/export-rows";
 import { cityPath, statePath } from "@/lib/locations";
@@ -14,7 +19,9 @@ describe("country config (US at root)", () => {
     expect(cityPath({ state: "tx", slug: "houston", name: "Houston" })).toBe(
       "/zip-codes/tx/houston/",
     );
-    expect(DATA_BASE).toBe("/data");
+    expect(DATA_BASE).toBe("/data/us");
+    expect(PUBLIC_DATA_DIR).toBe("public/data/us");
+    expect(BUILD_DATA_DIR).toBe("data/us");
   });
 
   it("keeps US formatting, unit and labels", () => {

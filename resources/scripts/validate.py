@@ -18,7 +18,7 @@ SAMPLE_SEED = 20261205  # fixed, so the spot-check list is repeatable
 
 
 def shape_zips(folder: str = "shapes") -> set[str]:
-    """All ZIPs that have a shape in public/data/{folder}/ (state overview or ZIP3 detail)."""
+    """All ZIPs that have a shape in public/data/{country}/{folder}/ (state overview or ZIP3 detail)."""
     zips = set()
     for path in (PUBLIC_DATA / folder).glob("[0-9a-z][0-9a-z]*.json"):
         if path.stem == "index":
@@ -58,7 +58,8 @@ def run_checks(records: list) -> list[str]:
         errors.append(f"{len(off)} ZIPs have HUD shares not summing to 100%")
     if bad := [r["zip"] for r in records if r["type"] == "area" and not uses_census_point(r)]:
         errors.append(f"{len(bad)} area ZIPs do not use the Census internal point")
-    files = [p for p in PUBLIC_DATA.rglob("*") if p.is_file()]
+    # All countries share one deploy, so count every file under public/data/.
+    files = [p for p in PUBLIC_DATA.parent.rglob("*") if p.is_file()]
     if len(files) > MAX_PUBLIC_FILES:
         errors.append(f"{len(files)} files in public/data (limit {MAX_PUBLIC_FILES})")
     return errors

@@ -2,7 +2,7 @@ import { formatCount, formatPopulation, type Totals } from "@/lib/totals";
 
 type Props = {
   totals: Totals;
-  /** e.g. "ACS 5-year 2020–2024" (from data/sources.json). */
+  /** e.g. "ACS 5-year 2020–2024" (from data/{country}/sources.json). */
   acsLabel: string;
 };
 

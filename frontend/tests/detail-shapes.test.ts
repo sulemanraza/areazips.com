@@ -2,18 +2,20 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import indexFile from "@/public/data/shapes-detail/index.json";
+import { publicDataFile, readJsonFile } from "@/lib/country-files";
 import { detailPrefixesInView, type DetailEntry } from "@/lib/data";
 import type { LngLatBox as Bbox } from "@/lib/geo";
 import { topologyToShapes } from "@/lib/topojson";
 import { makeProjection, svgMapView } from "@/lib/map-view";
 import { DETAIL_MAX_KB } from "@/lib/site";
 
-// JSON arrays are typed number[]; the pipeline writes exactly 5 numbers per prefix.
-const index = indexFile.prefixes as unknown as Record<string, DetailEntry>;
+// The pipeline writes exactly 5 numbers per prefix.
+const index = readJsonFile<{ prefixes: Record<string, DetailEntry> }>(
+  publicDataFile("shapes-detail", "index.json"),
+).prefixes;
 const gzipKb = (prefix: string) =>
-  gzipSync(readFileSync(`public/data/shapes-detail/${prefix}.json`)).length /
-  1024;
+  gzipSync(readFileSync(publicDataFile("shapes-detail", `${prefix}.json`)))
+    .length / 1024;
 
 // Map views about as large as the street map shows at the detail zoom (10) on a wide screen.
 const VIEWS: Record<string, Bbox> = {
@@ -53,7 +55,7 @@ describe("detail shape files per view", () => {
   });
   it("a detail file decodes to ZIP shapes with that prefix", () => {
     const raw = JSON.parse(
-      readFileSync("public/data/shapes-detail/021.json", "utf8"),
+      readFileSync(publicDataFile("shapes-detail", "021.json"), "utf8"),
     );
     const shapes = topologyToShapes(raw);
     expect(shapes.size).toBeGreaterThan(30);

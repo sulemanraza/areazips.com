@@ -3,10 +3,18 @@
  * The numbers end up as text in the HTML; the JSON files are not shipped to the browser this way.
  */
 
-import sources from "@/data/sources.json";
-import states from "@/public/data/states.json";
+import { buildDataFile, publicDataFile, readJsonFile } from "./country-files";
+import type { StateInfo } from "./data";
 
-/** "ACS 5-year 2020–2024" from data/sources.json (en dash between the years). */
+type SourcesFile = { sources: { id: string; version?: string }[] };
+
+// Read once per build; paths come from COUNTRY (data/{country}/, public/data/{country}/).
+const sources = readJsonFile<SourcesFile>(buildDataFile("sources.json"));
+const states = readJsonFile<{ states: StateInfo[] }>(
+  publicDataFile("states.json"),
+);
+
+/** "ACS 5-year 2020–2024" from data/{country}/sources.json (en dash between the years). */
 export function acsLabel(): string {
   const acs = sources.sources.find((s) => s.id === "acs");
   return (acs?.version ?? "ACS 5-year").replace(/(\d{4})-(\d{4})/, "$1–$2");

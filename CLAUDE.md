@@ -30,7 +30,7 @@ areazips.com/          ← repo root
 ```
 - Keep the root clean: only `CLAUDE.md`, `README.md`, `.claude/`, `frontend/`, `backend/`, `resources/` (plus `.gitignore`, `.github/` if needed).
 - **The Next.js app lives in `frontend/`.** Do not run create-next-app again and do not move the app. Run npm commands inside `frontend/` (`cd frontend && npm run build`).
-- Data scripts live in `resources/scripts/` and write to `frontend/public/data/` and `frontend/data/`.
+- Data scripts live in `resources/scripts/` and write to `frontend/public/data/{cc}/` and `frontend/data/{cc}/` (`{cc}` = lowercase country code, `us` today; `frontend/data/launch.json` stays at `frontend/data/`).
 - `backend/` stays empty (the site is fully static, no server). Do not add backend code unless SR asks.
 - Do not delete or rewrite files in `resources/docs/`, `resources/prompts/`, `resources/design/`, `resources/previews/` unless SR asks. At the end of each step add a short note to `resources/docs/HANDOFF.md` (done / next).
 - `frontend/AGENTS.md` (made by create-next-app) has Next.js-specific hints – follow it for Next.js APIs; this `CLAUDE.md` wins for project rules.
@@ -50,6 +50,8 @@ areazips.com/          ← repo root
 - AreaZips may add other countries later as subfolders (`/uk/`, `/ca/`). **The US stays at the root – do not move it**, do not add `/us/` or i18n routing now.
 - Country is a config value, not hard-coded: `frontend/lib/country.ts` (`COUNTRY`: code, locale, URL prefix, data folder, default unit) and `COUNTRY` in `resources/scripts/config.py`.
 - Local words (ZIP code, state, county …) for shared UI labels and export headers live in `LABELS` in `frontend/lib/country.ts`, not spread through components. Page copy (titles, prose) stays with the page.
+- Data by country: `frontend/public/data/{cc}/` (browser) and `frontend/data/{cc}/` (build time). Paths come only from `COUNTRY` (`DATA_URL_BASE`, `PUBLIC_DATA_DIR`, `BUILD_DATA_DIR` in `lib/country.ts`, read on disk via `lib/country-files.ts`) and `COUNTRY_DIR` in `config.py` – never write `"us"` in a path.
+- Components: shared parts (map engine, table, exports, ZIP input) stay in `components/` and must stay country-neutral. **US-only parts (e.g. HUD county split) go in `components/us/` when we build them.** Pipeline: another country → `resources/scripts/{cc}/`, shared helpers stay common.
 - US pages live in the route group `frontend/app/(us)/` (folder name is not in the URL). Shared code stays in `components/` and `lib/`; `layout.tsx`, `not-found.tsx`, icons and (later) sitemap/robots/manifest stay at the `app/` root.
 
 ## 4. Design (approved, keep it)
@@ -68,7 +70,7 @@ areazips.com/          ← repo root
 - No horizontal scroll at 360px width.
 
 ## 6. Data honesty (very important)
-- Never invent data. Every number comes from the pipeline in `resources/docs/DATA.md` and is listed in `data/sources.json`.
+- Never invent data. Every number comes from the pipeline in `resources/docs/DATA.md` and is listed in `data/us/sources.json`.
 - Names on the site: "ZIP code" (USPS 5-digit) · "2020 ZCTA boundary" (Census shape) · "ZCTA population estimate" (ACS) · "ZIP location" (Census 2020 ZCTA internal point for ZIPs with a boundary; GeoNames point for PO Box / unique ZIPs).
 - Always show: *Map shapes are Census ZCTAs, not official USPS delivery areas.* Distances are straight-line.
 - Footer on every page: "AreaZips is an independent ZIP code mapping tool. It is not affiliated with or endorsed by the USPS. ZIP Code™ is a trademark of the USPS." + data credits.

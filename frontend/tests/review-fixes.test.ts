@@ -1,6 +1,6 @@
 /** Tests for the /code-review fixes (2026-12-05), one block per finding. */
 import { describe, expect, it } from "vitest";
-import statesFile from "@/public/data/states.json";
+import { publicDataFile, readJsonFile } from "@/lib/country-files";
 import { statesNear, type StateInfo } from "@/lib/data";
 import type { ZipRecord } from "@/lib/inclusion";
 import { pasteRows } from "@/lib/search-view";
@@ -13,7 +13,9 @@ import {
 import { formatPopulation } from "@/lib/totals";
 import { splitTrailingState } from "@/lib/zip-input";
 
-const states = statesFile.states as StateInfo[];
+const states = readJsonFile<{ states: StateInfo[] }>(
+  publicDataFile("states.json"),
+).states;
 const run = (s: ToolState, ...actions: Parameters<typeof toolReducer>[1][]) =>
   actions.reduce(toolReducer, s);
 

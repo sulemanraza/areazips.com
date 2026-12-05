@@ -1,5 +1,5 @@
 /**
- * The one place that loads ZIP data in the browser (files in public/data/).
+ * The one place that loads ZIP data in the browser (files in public/data/{country}/).
  * Each file is fetched once per page visit and kept (decoded) in memory; pages and
  * components never fetch data files themselves.
  */
@@ -12,10 +12,10 @@ import {
   type Polygon,
 } from "./geo";
 import type { ZipRecord } from "./inclusion";
-import { COUNTRY, LABELS } from "./country";
+import { DATA_URL_BASE, LABELS } from "./country";
 import { topologyToShapes } from "./topojson";
 
-export const DATA_BASE = COUNTRY.dataBase;
+export const DATA_BASE = DATA_URL_BASE;
 
 export type StateInfo = {
   code: string;

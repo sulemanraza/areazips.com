@@ -1,5 +1,5 @@
 /**
- * Minimal TopoJSON reader for our ZCTA shape files (public/data/shapes/{st}.json).
+ * Minimal TopoJSON reader for our ZCTA shape files (public/data/{country}/shapes/{st}.json).
  * Supports quantized, delta-encoded arcs with Polygon / MultiPolygon geometries –
  * exactly what the data pipeline writes – so we need no extra library.
  */

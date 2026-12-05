@@ -1,4 +1,4 @@
-"""Write the browser data files to frontend/public/data/ (small, split by state).
+"""Write the browser data files to frontend/public/data/{country}/ (small, split by state).
 
 - zips/{st}.json    all ZIPs of a state, column list + dictionary-encoded rows
 - county/{st}.json  HUD address shares + Census land shares per ZIP
@@ -10,7 +10,7 @@ Format details: resources/docs/handoff/02-data-pipeline.md.
 from collections import defaultdict
 
 from common import load_merged, records_by_state, type_counts, write_json
-from config import ACS_FIELDS, PUBLIC_DATA, STATE_NOTES
+from config import ACS_FIELDS, PUBLIC_DATA, ROOT, STATE_NOTES
 from load_sources import load_county_names, load_states
 
 FORMAT_VERSION = 1
@@ -83,7 +83,7 @@ def state_summary(code: str, name: str, records: list) -> dict:
 
 
 def main() -> None:
-    print("Writing frontend/public/data")
+    print(f"Writing {PUBLIC_DATA.relative_to(ROOT)}")
     merged = load_merged()
     states, names = load_states(), load_county_names()
     by_state = records_by_state(merged["records"])

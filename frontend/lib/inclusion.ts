@@ -31,7 +31,7 @@ export const INCLUSION_MODE_TITLES: Readonly<Record<InclusionMode, string>> = {
 
 export type ZipType = "area" | "po";
 
-/** One ZIP code as the tools use it (decoded from public/data/zips/{st}.json). */
+/** One ZIP code as the tools use it (decoded from public/data/{country}/zips/{st}.json). */
 export type ZipRecord = {
   zip: string;
   type: ZipType;

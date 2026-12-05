@@ -1,7 +1,7 @@
 """Write ZCTA boundaries in two levels of detail (TopoJSON):
 
-- frontend/public/data/shapes/{st}.json: simplified, one file per state (overview maps).
-- frontend/public/data/shapes-detail/{zip3}.json: full 1:500k detail, one file per 3-digit
+- frontend/public/data/{country}/shapes/{st}.json: simplified, one file per state (overview maps).
+- frontend/public/data/{country}/shapes-detail/{zip3}.json: full 1:500k detail, one file per 3-digit
   ZIP prefix, plus index.json (prefix -> [west, south, east, north, gzip KB]) so the browser loads
   only the files in view (zoomed-in street map, ZIP map page).
 

@@ -116,7 +116,7 @@ export const TOOL_LINKS: { href: string; title: string; text: string }[] = [
   },
 ];
 
-/** FAQ answers; `acs` is the ACS label from data/sources.json. */
+/** FAQ answers; `acs` is the ACS label from data/{country}/sources.json. */
 export function homeFaq(acs: string): FaqItem[] {
   return [
     {

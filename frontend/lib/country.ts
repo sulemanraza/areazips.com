@@ -17,20 +17,30 @@ export type CountryConfig = {
   locale: string;
   /** URL prefix of this country's pages, no trailing slash. "" = site root (US). */
   pathPrefix: string;
-  /** Folder of the browser data files (public/data/ for the US). */
-  dataBase: string;
+  /** Data folder name: public/data/{dataDir}/ (browser) and data/{dataDir}/ (build). */
+  dataDir: string;
   /** Distance unit a new search starts with. */
   defaultUnit: Unit;
 };
 
+const CODE = "US";
+
 export const COUNTRY: CountryConfig = {
-  code: "US",
+  code: CODE,
   name: "United States",
   locale: "en-US",
   pathPrefix: "",
-  dataBase: "/data",
+  // Same rule as COUNTRY_DIR in resources/scripts/config.py: lowercase country code.
+  dataDir: CODE.toLowerCase(),
   defaultUnit: "mi",
 };
+
+/** URL of the browser data folder, no trailing slash: "/data/us". */
+export const DATA_URL_BASE = `/data/${COUNTRY.dataDir}`;
+/** Browser data folder, relative to frontend/: "public/data/us". */
+export const PUBLIC_DATA_DIR = `public${DATA_URL_BASE}`;
+/** Build-time data folder (not shipped), relative to frontend/: "data/us". */
+export const BUILD_DATA_DIR = `data/${COUNTRY.dataDir}`;
 
 /** Local words for shared UI labels and export headers. */
 export const LABELS = {

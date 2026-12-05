@@ -1,4 +1,4 @@
-"""Precompute facts for launch location pages: frontend/data/pages/{st}.json and {st}-{city}.json.
+"""Precompute facts for launch location pages: frontend/data/{country}/pages/{st}.json and {st}-{city}.json.
 
 Only counts, ranges and maxima of real values – no estimates. The population total is the
 sum of ZCTA population estimates (ACS) and must be labelled that way on the page.
@@ -11,7 +11,7 @@ unless the city has a manual center.
 from collections import Counter
 
 from common import load_merged, miles_between, records_by_state, type_counts, write_json
-from config import BUILD_DATA, COUNTY_RULE, MANUAL_CENTER, MIN_CITY_ZIPS, PLACE_NAME_RULE
+from config import BUILD_DATA, COUNTY_RULE, MANUAL_CENTER, MIN_CITY_ZIPS, PLACE_NAME_RULE, ROOT
 from launch import city_counties, load_launch
 from load_sources import load_city_centers, load_county_names, load_states
 
@@ -112,7 +112,7 @@ def city_page(city: dict, records: list, names: dict, centers: dict) -> dict:
 
 
 def main() -> None:
-    print("Writing location page facts to frontend/data/pages")
+    print(f"Writing location page facts to {OUT_DIR.relative_to(ROOT)}")
     by_state = records_by_state(load_merged()["records"])
     names, state_names = load_county_names(), load_states()
     launch = load_launch()

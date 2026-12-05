@@ -38,10 +38,10 @@ Steps (each can also run alone):
 | `fetch_acs.py` | ACS 5-year population, income, age per ZCTA (Census API) → `raw/acs_zcta.json` |
 | `fetch_hud.py` | HUD-USPS ZIP→county crosswalk, latest quarter → `raw/hud_zip_county.json` |
 | `merge_zips.py` | one record per ZIP → `raw/zips_merged.json` |
-| `write_public.py` | `frontend/public/data/zips/`, `county/`, `states.json`, `zip3.json` |
-| `build_shapes.py` | `frontend/public/data/shapes/{st}.json` (simplified 12%, per state) + `shapes-detail/{zip3}.json` (full 1:500k detail, per ZIP3) + `shapes-detail/index.json` (box + gzip KB per file); TopoJSON via mapshaper |
-| `build_pages.py` | `frontend/data/pages/` facts for launch states and cities |
-| `write_sources.py` | `frontend/data/sources.json` |
+| `write_public.py` | `frontend/public/data/us/zips/`, `county/`, `states.json`, `zip3.json` |
+| `build_shapes.py` | `frontend/public/data/us/shapes/{st}.json` (simplified 12%, per state) + `shapes-detail/{zip3}.json` (full 1:500k detail, per ZIP3) + `shapes-detail/index.json` (box + gzip KB per file); TopoJSON via mapshaper |
+| `build_pages.py` | `frontend/data/us/pages/` facts for launch states and cities |
+| `write_sources.py` | `frontend/data/us/sources.json` |
 | `validate.py` | checks + spot-check table of 20 ZIPs (exit 1 on failure) |
 | `make_icons.py` | favicon set (Step 0, not part of the data run) |
 

@@ -1,4 +1,4 @@
-"""Write frontend/data/sources.json (feeds the /data-sources/ page and "Updated" dates).
+"""Write frontend/data/{country}/sources.json (feeds the /data-sources/ page and "Updated" dates).
 
 URL, download date and version come from raw/manifest.json (written by the download steps);
 name, licence and use are described here. Every number on the site must trace to one of these.
@@ -13,6 +13,7 @@ from config import (
     DATA_LIMITS,
     MANUAL_CENTER,
     PLACE_NAME_RULE,
+    ROOT,
     STATE_NOTES,
     ZIP_LOCATION_RULE,
 )
@@ -110,7 +111,7 @@ def rules() -> dict:
 
 
 def main() -> None:
-    print("Writing frontend/data/sources.json")
+    print(f"Writing {(BUILD_DATA / 'sources.json').relative_to(ROOT)}")
     manifest = read_json(MANIFEST)
     missing = [key for key in SOURCES if key not in manifest]
     if missing:
