@@ -47,7 +47,7 @@ Footer "Directory" column = hub + launch states from `lib/locations.ts` (list in
 - Footer adds the line "Map shapes are Census ZCTAs, not official USPS delivery areas. Distances are straight-line." (CLAUDE.md §6).
 - The menu button uses `.icon-btn.menu-btn` selectors, because `.icon-btn` (later file) would otherwise show it on desktop.
 
-- **Smart header (SR 2026-12-05):** still `position: sticky`, but slides up (`data-hidden`, transform, 200 ms, none with reduced motion) when scrolling down and comes back when scrolling up (8px slack). It never appears while a tool box (`[data-tool]`) is on screen and never sits over one; focus inside the header (Tab, open menu) always shows it.
+- **Smart header (SR 2026-12-05):** still `position: sticky`, but slides up (`data-hidden`, transform, 200 ms, none with reduced motion) when scrolling down and comes back when scrolling up (8px slack). It never appears while a tool box (`[data-tool]`) is on screen and never sits over one; focus inside the header (Tab, open menu) always shows it. A header already shown stays until a tool box reaches it (it does not hide just because a tool enters the screen from below) – SR confirmed 2026-12-05.
 - **Back to top (SR 2026-12-05):** round 44px button bottom-right on every page (in `app/layout.tsx`), shown after ~0.9 screen of scrolling, hidden (visibility, so out of the tab order) while it would overlap a `[data-tool]` box (map buttons, street map switch, exports, table). Smooth scroll, instant with reduced motion.
 
 ## Tests and checks
