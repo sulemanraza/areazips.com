@@ -158,3 +158,14 @@ export const COUNTY_OTHER_ZIPS_MAX = 40;
 export const DISTANCE_EXAMPLE_ROWS = 12;
 /** ZIPs listed per county card before "and N more". */
 export const COUNTY_CARD_MAX_ZIPS = 60;
+/**
+ * Counties of the "ZIP codes by county" cards: one per launch state (SR 2026-12-05):
+ * Harris TX, Los Angeles CA, Miami-Dade FL, Kings (Brooklyn) NY, Bergen NJ.
+ */
+export const COUNTY_CARDS: readonly { fips: string; state: string }[] = [
+  { fips: "48201", state: "tx" },
+  { fips: "06037", state: "ca" },
+  { fips: "12086", state: "fl" },
+  { fips: "36047", state: "ny" },
+  { fips: "34003", state: "nj" },
+];

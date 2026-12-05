@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Route / scope | `/county-by-zip-code/` – `frontend/app/(us)/county-by-zip-code/page.tsx` (still the Step 0 stub), `components/county/*`, `components/us/*` (US-only HUD split UI) |
-| Status | **In progress** – logic started, page and UI not built yet (see "What is left") |
-| Last updated | 2026-12-05, step 3 part B (paused before /clear) |
+| Route / scope | `/county-by-zip-code/` – `frontend/app/(us)/county-by-zip-code/page.tsx`, `components/county/*`, `components/us/CountyShareBars.tsx` (US-only HUD split UI) |
+| Status | **Done** 2026-12-05 (not pushed) |
+| Last updated | 2026-12-05, step 3 part B finished |
 
-## What it will do (plain English)
+## What it does (plain English)
 Type a ZIP: its county, county FIPS and state; HUD address shares and Census land shares as **separate**, labelled bars (with source + date); Connecticut note when relevant; other ZIPs in that county; links to the map, radius and distance tools. Bulk tab: up to 1,000 ZIPs → ZIP, city, county, FIPS, share %, other counties; Excel (ZIP and FIPS as text) / CSV / copy. URL `?zip=` and `#bulk`. Map (both maps) of the county's ZIPs with the ZIP outlined.
 
 ## Done (in commit cbb409e)
@@ -19,18 +19,23 @@ Type a ZIP: its county, county FIPS and state; HUD address shares and Census lan
 | `lib/site.ts` | `COUNTY_EXAMPLE_ZIP`, `COUNTY_BULK_EXAMPLE` (77002, 77083, 02108, 06103 CT, 90210, 99999), `COUNTY_OTHER_ZIPS_MAX` (40), `COUNTY_CARD_MAX_ZIPS` (60) |
 | Shared, ready to use | `PanelLayout`, `ZipMap` + `MapScene`, `MapLegend`, `Tabs` (`segs seg-tabs`), `useTableExports` + `TableExportBar` (Excel `textColumns`), `tool-links.ts` (`mapLink`, `radiusLink`, `distanceLink`, `countyLink`), `replaceUrl` |
 
-## What is left (exact list)
-1. **`components/us/CountyShareBars.tsx`** (US-only): two separate lists – "Share of addresses by county" (source: HUD-USPS ZIP–County crosswalk, `splits.hudVersion`, e.g. 2026 Q2) and "Share of land by county" (Census 2020 ZCTA–county relationship file); bars as SVG `<rect width>` (no inline styles); PO Box ZIPs: "no land share (no area)"; ZIP not in the HUD file: say so; **Connecticut note** from `splits.note` (HUD = planning regions, land = old counties).
-2. `components/county/CountyPanel.tsx` (tabs "One ZIP" / "Bulk list", ZIP field `inputmode="numeric"`, bulk textarea with line count), `CountyResult.tsx` (main county big, "Mostly – 61.7% of addresses; the rest is in …" / "whole ZIP in one county", FIPS + state with state FIPS, `CountyShareBars`, other ZIPs in the county as links `?zip=` (max 40 + "and N more"), links map / radius / distance, copy result), `BulkCountyTable.tsx` (ZIP, City, County, FIPS, Share %, Other counties; not-found rows and invalid pieces listed; 300 rows + "Show more"; `TableExportBar`), `CountyTool.tsx` (`PanelLayout` + `ZipMap`).
-3. `lib/exports/county-export.ts`: header ZIP code, City, State, County, County FIPS, Address share %, Other counties; **text columns 0 and 4** (ZIP and FIPS keep leading zeros, e.g. 06037); About notes (HUD version, land source, CT note).
-4. `lib/map/county-scene.ts`: single → ZIPs of the main county + the split's other counties, colored by county (`categoryPaint`), the ZIP outlined yellow, state shapes in idle time, home = main county box; bulk → found ZIPs as points colored by county. Map click on a ZIP = look it up.
-5. Page `app/(us)/county-by-zip-code/page.tsx`: H1 "County by ZIP code: find the county for any ZIP", hero + checks, tool, data note (HUD vs land), ads, **ZIP codes by county** cards at build time (`countyCard`, split ZIPs marked *, link `?zip=`), **why ZIPs are split** (3 cards), FAQ (6, from the preview, checked against our data), CTA, WebApplication JSON-LD + BreadcrumbList. `components/county/content.ts`, `CountySections.tsx`.
-6. Styles (shared file with the distance page).
-7. **Vitest:** `countyAnswer` (split 77083, single-county ZIP, no HUD row), `othersText`, `formatShare`, `zipsInCounty`, `countyCard` (partial *, limit), county export (text columns 0 + 4, leading-zero FIPS), county scene.
-8. **E2E suite `tests/e2e/county.mjs`** (add to `run-all.mjs`): 77083 split (two HUD bars, two land bars, labels + sources), single-county ZIP, **CT ZIP 06103** (planning region + note), leading-zero ZIPs (02108), PO Box ZIP (no land share), errors (4 / 6 digits, not found + hint, text), `?zip=` link + URL update, other-ZIP link, links to map / radius / distance, copy; bulk example, **1,000 ZIPs**, invalid pieces, not found, Excel (ZIP + FIPS text cells), CSV, copy table, `#bulk`; both maps (switch keeps camera, buttons never change the result); panels; 360 px light / dark; no console errors.
-9. `edges.mjs`: add `/county-by-zip-code/`; `devcheck` already lists the page.
-10. Lighthouse mobile ≥ 90 on an idle PC (3 runs, median), together with `/zip-code-distance/`, `/` and `/zip-code-map/`.
-11. Update this file + `HANDOFF.md` status row; commit (do not push).
+## Finished in this session
+| File | Purpose |
+|---|---|
+| `components/us/CountyShareBars.tsx` | **US only.** Two separate lists: "Share of addresses by county" (HUD-USPS ZIP–County crosswalk + quarter) and "Share of land by county" (Census 2020 ZCTA–county relationship file); bars are SVG `<rect width>` (no inline styles, `forced-colors` safe); not in HUD → note; PO Box → "no land area, so there is no land share"; state note (Connecticut planning regions vs former counties) |
+| `components/county/CountyPanel.tsx` | tabs "One ZIP code" / "Bulk list"; ZIP field `inputmode="numeric"` + "Find county", error line; bulk textarea with "N of 1,000 ZIP codes" counter |
+| `components/county/CountyResult.tsx` | "ZIP code X is in" + main county big; "Mostly – 61.7% of addresses. The rest is in …" / "The whole ZIP code is in one county."; County FIPS + state (state FIPS) and ZIP cards; share bars; "Other ZIP codes in {county}" (40 links `?zip=`, looked up in place, + "and N more (main county only)"); links map / radius / distance; copy result |
+| `components/county/BulkCountyTable.tsx` | ZIP, City, County, FIPS, Share, Other counties (HUD only – SR); not-found rows in place; "Not ZIP codes (skipped)" line; 300 rows + "Show more"; `TableExportBar` |
+| `components/county/CountyTool.tsx` | `PanelLayout` (inputs · map · result); `ZipMap` on both maps; map click on a ZIP = look it up; map key = counties (max 6) + "Yellow outline: ZIP …" |
+| `components/county/content.ts`, `CountySections.tsx` | hero + 4 checks, county cards, "Why some ZIP codes have more than one county" (3 cards, real 77083 numbers), 6 FAQ (HUD quarter + CT note in the answer) |
+| `app/(us)/county-by-zip-code/page.tsx` | breadcrumb, hero, tool, data note (address vs land share, HUD quarter), ads, county cards, why-split, FAQ, CTA, WebApplication JSON-LD (+ BreadcrumbList via `Breadcrumbs`) |
+| `lib/exports/county-export.ts` | header ZIP code, City, State, County, County FIPS, Address share %, Other counties; **text columns 0 + 4**; About notes: HUD version(s), land source, state notes (CT), how many not found / not ZIPs |
+| `lib/map/county-scene.ts` | `countySingleScene` (ZIPs whose main county is one of the ZIP's counties, colored by county with `categoryPaint`, fit = main county, refit once when the light state shapes arrive), `countyBulkScene` (points colored by county), `atLeastSpan` (one ZIP never zooms to nothing) |
+| `lib/site.ts` | `COUNTY_CARDS` (SR: Harris TX 48201, Los Angeles CA 06037, Miami-Dade FL 12086, Kings NY 36047, Bergen NJ 34003) |
+| `lib/data/build-examples.ts` | + `hudVersionOf(state)` for page text |
+| `tests/unit/county.test.ts` | 14 tests: `countyAnswer` (split 77083, one county, no HUD row), `formatShare`, `othersText`, `zipsInCounty`, export (rows, text columns 0 + 4, leading-zero FIPS 06037 in CSV, notes, CT note), `countyCard` on real data (partial *, limit, 06037, unknown → null), `hudVersionOf`, scenes, `atLeastSpan` |
+| `tests/e2e/county.mjs` | 82 checks: 77083 (two HUD bars, two land bars, labels + sources), 77002 (one county), 02108, **CT 06103** (Capitol Planning Region, land = Hartford County, note), PO Box 77001 (no land share), errors (4 / 6 digits, text, not found), `?zip=` + URL, other-ZIP link, tool links (map link opens the ZIP card), copy, map click looks up a ZIP, 3-county ZIP 77546; bulk example (99999 not found, CT FIPS 09110), invalid pieces, **1,000 ZIPs**, 1,001 → note, CSV / Excel (ZIP + FIPS text, 06037 kept) / copy TSV, `#bulk`; both maps (same camera, tooltip, buttons never change the result); panels; 360 + 1440 light / dark |
+| `tests/e2e/edges.mjs` | `/county-by-zip-code/` added; `devcheck` already listed it |
 
 ## Decisions and why
 - **Main county = largest HUD address share** (same rule as the pipeline's primary county); the **land share is shown separately**, never mixed in.
@@ -38,9 +43,13 @@ Type a ZIP: its county, county FIPS and state; HUD address shares and Census lan
 - HUD split UI is US-only → `components/us/` (CLAUDE.md §3c).
 - Example on first load (77083) so the tool is never empty; map shapes load in idle time (light first load).
 
-## Open questions for SR
-- Which counties for the "ZIP codes by county" cards? Proposal: one per launch state – Harris County TX (48201), Los Angeles County CA (06037), Miami-Dade County FL (12086), Kings County NY (36047), Bergen County NJ (34003) – max 60 ZIPs each with "and N more" (link to the state page). OK?
-- Bulk: show the Census land share too (extra columns), or HUD address share only (preview)?
+## SR decisions (2026-12-05)
+- County cards: **one per launch state** (Harris, Los Angeles, Miami-Dade, Kings, Bergen), max 60 ZIPs + "and N more – all {state} ZIP codes" (state page link).
+- Bulk: **HUD address share only** (land share stays on the single result).
 
-## Not confirmed yet (from Step 3 Part A)
-- **Lighthouse mobile ≥ 90 for `/` and `/zip-code-map/` is still not confirmed** (last runs median 63 / 62 with benchmark index 290–450 – the PC was busy). Re-run on an idle PC.
+## Notes
+- Card count (e.g. Harris 240) = every ZIP with addresses in the county (incl. partial ones); "Other ZIP codes in …" on the result lists only ZIPs whose **main** county it is – the text says "(main county only)".
+- County card / example table links are plain `<a>` (full load reads `?zip=` on start).
+
+## Lighthouse
+See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).

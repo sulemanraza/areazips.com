@@ -67,6 +67,11 @@ type Props = MapEvents & {
 const transformStyle: TransformStyleFunction = (prev, next) =>
   fixStreetStyle(prev, next as never) as StyleSpecification;
 
+/** Swallow MapLibre's AbortError (a replaced / cancelled update); other errors still surface. */
+function ignoreAbort(e: unknown) {
+  if (!(e instanceof Error && e.name === "AbortError")) throw e;
+}
+
 const duration = () => (prefersReducedMotion() ? 0 : MOVE_MS);
 const themeStyle = () =>
   STREET_MAP_STYLES[
@@ -167,9 +172,12 @@ export default function StreetMap({ ref, ...p }: Props) {
     const map = mapRef.current;
     if (!ready || !map) return;
     for (const id of STREET_SOURCES) {
-      (map.getSource(id) as GeoJSONSource).setData(
-        p.data[id] as GeoJSON.GeoJSON,
-      );
+      // MapLibre 6: setData returns a promise that rejects with an AbortError
+      // when a newer update replaces it or the map closes first. That is
+      // expected, not a failure (it showed up as "Runtime AbortError" in dev).
+      void (map.getSource(id) as GeoJSONSource)
+        .setData(p.data[id] as GeoJSON.GeoJSON)
+        .catch(ignoreAbort);
     }
   }, [p.data, ready]);
 

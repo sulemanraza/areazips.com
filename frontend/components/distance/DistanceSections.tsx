@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import type { DistanceExample } from "@/lib/data/build-examples";
 import { fromMiles } from "@/lib/search/geo";
@@ -84,9 +83,10 @@ export function DistanceExampleTable({ ex }: { ex: DistanceExample }) {
               <tr key={r.to.zip}>
                 <td className="zip">{f.zip}</td>
                 <td className="zip">
-                  <Link href={`${distanceLink(f.zip, r.to.zip)}#dist-tool`}>
+                  {/* Plain link: a full load, so the tool reads ?from=&to= on start. */}
+                  <a href={`${distanceLink(f.zip, r.to.zip)}#dist-tool`}>
                     {r.to.zip}
-                  </Link>
+                  </a>
                 </td>
                 <td>{r.to.city}</td>
                 <td className="num">{formatDecimal(r.miles)}</td>

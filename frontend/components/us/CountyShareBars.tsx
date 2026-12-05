@@ -1,0 +1,107 @@
+import type { CountyShare, CountySplit } from "@/lib/data/loaders";
+import { formatShare } from "@/lib/us/county-shares";
+
+/**
+ * US only: a ZIP's county shares from two different sources, shown as two
+ * separate lists that are never mixed – HUD-USPS address shares and Census
+ * 2020 land shares (CLAUDE.md §3c: US-only UI lives in components/us/).
+ */
+
+type BarListProps = {
+  id: string;
+  title: string;
+  source: string;
+  shares: readonly CountyShare[];
+  /** Bar color class: "hud" (brand) or "land" (indigo). */
+  kind: "hud" | "land";
+};
+
+/** One labelled list of county bars (the bar is an SVG rect, no inline styles). */
+function BarList({ id, title, source, shares, kind }: BarListProps) {
+  return (
+    <div className="shares" data-kind={kind}>
+      <h3 className="shares-title" id={id}>
+        {title} <span>{source}</span>
+      </h3>
+      <ul className="share-list" aria-labelledby={id}>
+        {shares.map((c) => (
+          <li key={c.fips} data-fips={c.fips} data-share={c.share.toFixed(4)}>
+            <span className="share-name">{c.name}</span>
+            <b className="share-pct">{formatShare(c.share)}</b>
+            <svg
+              className={`share-bar ${kind}`}
+              viewBox="0 0 100 8"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect className="share-track" width="100" height="8" rx="4" />
+              <rect
+                className="share-fill"
+                width={Math.max(1, c.share * 100)}
+                height="8"
+                rx="4"
+              />
+            </svg>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+type Props = {
+  zip: string;
+  isPo: boolean;
+  /** Shares of the ZIP (null = not in the HUD / Census files). */
+  split: CountySplit | null;
+  /** HUD file quarter, e.g. "2026 Q2". */
+  hudVersion: string;
+  /** State data note (Connecticut planning regions), or null. */
+  note: string | null;
+};
+
+/** Address shares (HUD) and land shares (Census) of one ZIP, with sources and the CT note. */
+export function CountyShareBars({ zip, isPo, split, hudVersion, note }: Props) {
+  const hud = split?.hud ?? [];
+  const land = split?.land ?? [];
+  return (
+    <div className="share-box">
+      {hud.length ? (
+        <BarList
+          id="hud-shares"
+          title="Share of addresses by county"
+          source={`HUD-USPS ZIP–County crosswalk, ${hudVersion}`}
+          shares={hud}
+          kind="hud"
+        />
+      ) : (
+        <p className="note-box" data-note="no-hud">
+          ZIP {zip} is not in the HUD-USPS ZIP–County file ({hudVersion}), so
+          there is no address share. The county shown is from the ZIP’s
+          location.
+        </p>
+      )}
+      {land.length ? (
+        <BarList
+          id="land-shares"
+          title="Share of land by county"
+          source="Census 2020 ZCTA–county relationship file"
+          shares={land}
+          kind="land"
+        />
+      ) : (
+        <p className="note-box" data-note="no-land">
+          {isPo
+            ? `ZIP ${zip} is a PO Box / unique ZIP. It has no land area, so there is no land share.`
+            : `ZIP ${zip} has no Census 2020 land share.`}
+        </p>
+      )}
+      {note ? (
+        <p className="note-box ct-note" data-note="state">
+          {note}
+        </p>
+      ) : null}
+    </div>
+  );
+}

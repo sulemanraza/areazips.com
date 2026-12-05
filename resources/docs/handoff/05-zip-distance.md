@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Route / scope | `/zip-code-distance/` – `frontend/app/(us)/zip-code-distance/page.tsx`, `components/distance/*`, shared lib modules below |
-| Status | **In progress** – tool + page built and compiling, not yet styled / tested / checked (see "What is left") |
-| Last updated | 2026-12-05, step 3 part B (paused before /clear) |
+| Status | **Done** 2026-12-05 (not pushed) |
+| Last updated | 2026-12-05, step 3 part B finished |
 
 ## What it does (2–4 lines, plain English)
 Straight-line distance between two places (ZIP, "City, ST", or a bare city / county name via the name index) in miles or km, with the other unit, compass direction, both ends with city / county, a link to the radius tool and copy. Bulk tab: one pair per line or single ZIPs with a "From" ZIP, up to 1,000 lines, per-line errors, table + Excel / CSV / copy. Mini map with the line on both maps (shared `ZipMap` + `MapScene`).
@@ -29,14 +29,14 @@ Straight-line distance between two places (ZIP, "City, ST", or a bare city / cou
 | Shared (also used by the ZIP map) | `components/ui/useTableExports.ts` + `TableExportBar.tsx`, `lib/search/tool-links.ts` (radius / map / distance / county links), `lib/exports/export-excel.ts` `textColumns`, `lib/ui/replace-url.ts`, `formatDecimal` in `lib/search/totals.ts` |
 | `lib/site.ts` | `DISTANCE_EXAMPLE`, `DISTANCE_BULK_EXAMPLE`, `DISTANCE_EXAMPLE_ROWS` |
 
-## What is left (exact list)
-1. **CSS** for the page (new file, e.g. `styles/tool-pages.css`, shared with the county page): `.disttool` panel widths / map height, `.pair` (From · swap · To grid), `.swap`, `.field`, `.field-err`, `.wide`, `.resultbox`, `.big` (+ `small`), `.sub`, `.ends` (2 cards, 1 column < 560 px), `.dact`, `.bulk-out`, `.bulk-sum`, `tr.bad`, `.line-err`, `.dtable-wrap`, `.dtable`, `.dist-side`. Port from `resources/previews/03-zip-code-distance.html`.
-2. Check the tool looks right at 360 / 768 / 1280 / 1440 px, light + dark (screenshots).
-3. **Vitest:** `bearingDegrees` / `compassPoint` (N/E/S/W, 77002 → 10001 = northeast), `parseDistanceLines` (comma / space / tab, ZIP+4, 4 digits → "Did you mean 0…", 6 digits, text, >2 ZIPs, single ZIP with / without From, blank lines, 1,001 lines → truncated), `distanceRows` (not found), `distanceExportRows` / `distanceExportTable` (text columns, problems note), `distanceScene` (pins, line, home), `resolvePlace` mocked if needed.
-4. **E2E suite `tests/e2e/distance.mjs`** (add to `run-all.mjs`): single 77002 → 77584 (number, other unit, direction, ends), swap, city "Pearland, TX", bare "Pasadena", errors per field, km switch, `?from=&to=` link and URL update, radius link opens results, copy; bulk example, **1,000-line paste** (+ 1,001 → truncated note), per-line errors, leading-zero ZIPs (02108, 01001) stay text in Excel and CSV, CSV header / rows, copy table, `#bulk` link; both maps (line + pins, same camera when switching, buttons never change the result); panels; 360 px light / dark no sideways scroll; no console errors.
-5. **`edges.mjs`:** add `/zip-code-distance/` to `PAGES`.
-6. Lighthouse mobile ≥ 90 on an idle PC (3 runs, median).
-7. Update this file + `HANDOFF.md` status row; commit (do not push).
+## Finished in this session
+| File | Purpose |
+|---|---|
+| `styles/tool-pages.css` | shared by the distance + county pages: tool grid (`.disttool` / `.countytool`, 312 · map · 400 px, **540 px result panel in bulk** via `.is-bulk`, fixed 680 px height ≥ 1201 px, panels scroll), fields, `.pair` + `.swap`, result card (`.big`, `.sub`, `.ends`), bulk table (`.bulk-out`, `.bulk-sum`, `tr.bad`, `.line-err`), static example table (`.dtable`), county parts (share bars, ZIP lists, county cards, CT note) |
+| `DistanceSections.tsx` | example table links are plain `<a>` (full load, so the tool reads `?from=&to=` on start; a soft navigation would keep the old tool state) |
+| `tests/unit/distance.test.ts` | 17 tests: direction (N/E/S/W, 77002 → 10001 northeast, wrap), `parseDistanceLines` (separators, ZIP+4, blank lines, 4 / 6 digits, text, > 2 ZIPs, single ZIP with / without From, 1,000 / 1,001 lines), `zipsOfLines`, `distanceRows` (not found), export (text columns, problems note, CSV), `distanceScene` (pins, line, fit, bulk), `distanceExample` on real data |
+| `tests/e2e/distance.mjs` (+ shared `tests/e2e/helpers.mjs`) | 73 checks: example, swap + URL, city / bare name, per-field errors, km, copy, radius link opens results, `?from=&to=` with leading zeros, `#bulk`, per-line errors, **1,000 lines** (≈ 2 s) + 1,001 → note, CSV / Excel (ZIP columns text, 01001 kept) / copy TSV, both maps (line, pins, tooltip, same camera both ways, zoom / fit / key / full screen never change the result), panels, 360 + 1440 light / dark |
+| `tests/e2e/edges.mjs` | `/zip-code-distance/` added (360–1920, light / dark) |
 
 ## Decisions and why
 - Ends can be a ZIP or a place name (city / county) – same search as the ZIP map, so "Pasadena" works through `names/`; a name's point = average of its area ZIP locations ("Middle of its N ZIP codes").
@@ -46,9 +46,12 @@ Straight-line distance between two places (ZIP, "City, ST", or a bare city / cou
 - Mini map: detailed shapes of the two ZIP3 prefixes (small files) load in idle time; bulk shows points + lines only (no shapes, light).
 - Example table: nearest 12 area ZIPs with people from `DEFAULT_CENTER_QUERY` (77002), built at build time (static HTML).
 
-## Open questions for SR
-- Example table: keep "nearest 12 ZIPs from 77002", or show distances from 77002 to the 15 launch cities instead?
-- Bulk "Copy table" copies tab-separated text with the header (pastes into Excel / Sheets). OK, or a plain list?
+## SR decisions (2026-12-05)
+- Example table: **nearest 12 ZIPs from 77002** (kept).
+- Bulk "Copy table": **tab-separated with header** (kept).
 
-## Not confirmed yet (from Step 3 Part A)
-- **Lighthouse mobile ≥ 90 for `/` and `/zip-code-map/` is still not confirmed:** the last runs (median 63 / 62) had benchmark index 290–450 because the PC was busy (`Polaris-Win64-Shipping` still using ~7 cores). Re-run on an idle PC together with this page.
+## Lighthouse
+See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
+
+## Also fixed this session
+- "Runtime AbortError: signal is aborted without reason" (seen by SR in dev): MapLibre 6 `GeoJSONSource.setData()` returns a promise that rejects with an AbortError when a newer update replaces it or the street map closes. `StreetMap.tsx` now catches **only** AbortError (`ignoreAbort`); other errors still surface.

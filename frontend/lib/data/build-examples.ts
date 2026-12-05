@@ -92,3 +92,8 @@ export function countyCard(fips: string, state: string, stateName: string, max: 
     total: all.length,
   };
 }
+
+/** HUD file quarter of a state's county file, e.g. "2026 Q2" (for page text). */
+export function hudVersionOf(state: string): string {
+  return stateSplits(state).hudVersion;
+}

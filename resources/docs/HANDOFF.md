@@ -60,8 +60,8 @@
 | 1 | Data pipeline | done 2026-12-05 | `handoff/02-data-pipeline.md` |
 | 2 | Home – radius tool | Part A + Part B done 2026-12-05 (embed view later) | `handoff/03-home-radius-tool.md` |
 | 3 | ZIP code map | Part A done 2026-12-05 (Lighthouse to re-check on idle PC) | `handoff/04-zip-code-map.md` |
-| 3 | ZIP code distance | in progress (tool + page built; CSS, tests, Lighthouse left) | `handoff/05-zip-distance.md` |
-| 3 | County by ZIP | in progress (logic started; UI, page, tests left) | `handoff/06-county-by-zip.md` |
+| 3 | ZIP code distance | done 2026-12-05 (Lighthouse ≥ 95 not reached in every run – see note) | `handoff/05-zip-distance.md` |
+| 3 | County by ZIP | done 2026-12-05 (Lighthouse ≥ 95 not reached in every run – see note) | `handoff/06-county-by-zip.md` |
 | 4 | Hub / state / city pages | not started | `handoff/20-…`, `21-…`, `22-…` |
 | 5 | Text pages, SEO, sitemap, robots, llms.txt | not started | `handoff/30-…`, `40-…` |
 | 6 | Checks + deploy | not started | `handoff/50-deploy.md` |
@@ -82,6 +82,18 @@
 - **2026-12-05 ZIP map fixes (SR):** right panel = tabs "ZIP details" / "ZIPs in view (N)" (full height, select → details, clear / Esc / state change → list); search box always shows the selected ZIP or group, cleared on state change; map key smaller + foldable on every map (radius too, remembered `az-map-key`); tool height 760 px; ZIPs in view use the exact map box. npm run check (210 Vitest), e2e 14 suites 349 checks. Lighthouse 3× (median): home 63, map 62 – benchmark index only 290–450 because `Polaris-Win64-Shipping` was still using ~7 cores; **re-run when it is fully closed**. Not pushed.
 
 - **2026-12-05 Step 3 Part B paused (before /clear).** Done / left / open questions: `handoff/05-zip-distance.md`, `handoff/06-county-by-zip.md`. Also done before the pause: ZIP map bug fixes (Fit button, state fit, map controls, street style warnings, `replaceUrl`), `devcheck` suite; e2e 15 suites 401 checks green. **Lighthouse ≥ 90 for `/` and `/zip-code-map/` still not confirmed** (PC busy). Not pushed.
+
+- **2026-12-05 Step 3 Part B done.** SR answers: distance example = nearest 12 ZIPs from 77002; copy table = tab-separated + header; county cards = one per launch state (Harris, Los Angeles, Miami-Dade, Kings, Bergen); county bulk = HUD address share only. County page built (single + bulk, HUD and Census land shares in separate lists, CT note, US-only `components/us/CountyShareBars.tsx`, map on both maps, click a ZIP = look it up). Shared `styles/tool-pages.css` for both pages (bulk mode widens the result panel to 540 px). Fix: "Runtime AbortError: signal is aborted without reason" in dev = MapLibre 6 `setData()` promise rejected when a newer update or closing the street map cancels it → `StreetMap.tsx` ignores only AbortError. npm run check green (246 Vitest); e2e 17 suites, 576 checks green (new `distance` 73, `county` 82; `edges` + `devcheck` include both pages). Screenshots: `frontend/tests/e2e/output/distance-*.png`, `county-*.png`. Not pushed.
+  Lighthouse mobile, production build, 3 runs each (CPU idle, game closed; benchmark index still 773–2,402, VS Code active):
+
+  | Page | Performance runs | Median | A11y | BP | CLS |
+  |---|---|---|---|---|---|
+  | `/` | 99 / 87 / 81 | **87** | 100 | 100 | 0 |
+  | `/zip-code-map/` | 98 / 84 / 100 | **98** | 100 | 100 | 0 |
+  | `/zip-code-distance/` | 89 / 80 / 98 | **89** | 100 | 100 | 0 |
+  | `/county-by-zip-code/` | 80 / 82 / 90 | **82** | 100 | 100 | 0 |
+
+  SEO 63 everywhere only because of the planned `noindex`. Low runs = high TBT (600–800 ms) in the same minutes on every page. Long-task check (4× CPU slow-down): county blocks 264 ms vs home 475 ms, so the county page is not heavier than home; both decode the Texas shapes (639 KB raw) after load. **Open:** ≥ 95 on every run is not confirmed. Next idea if it stays low on a fully quiet PC: load county map shapes only on demand (ZIP3 detail files, like the distance page) instead of the whole state file.
 
 ## Data rebuild rule (SR 2026-12-05)
 - **Rebuild the data (`run_all.py`) at most once per quarter** (new ACS / HUD release), not for small code changes: `public/data/us/` is in git (shapes-detail alone ~50 MB) and every rebuild adds a full copy to the repo history.

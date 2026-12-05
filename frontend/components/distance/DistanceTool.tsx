@@ -131,7 +131,7 @@ export function DistanceTool() {
   return (
     <PanelLayout
       id="dist-tool"
-      className="card tool disttool"
+      className={`card tool disttool${single ? "" : " is-bulk"}`}
       labelledBy="dist-tool-title"
       heading={
         <h2 id="dist-tool-title" className="sr-only">

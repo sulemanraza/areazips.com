@@ -14,6 +14,8 @@ const PAGES = [
     "zip-code-map/#zip=77002",
     '.side[data-status="ready"][data-state="tx"]',
   ],
+  ["distance", "zip-code-distance/", '.resultbox[data-status="ready"]'],
+  ["county", "county-by-zip-code/", '.countybox[data-status="ready"]'],
 ];
 for (const [pageName, path, readySel] of PAGES)
   for (const theme of ["light", "dark"]) {
