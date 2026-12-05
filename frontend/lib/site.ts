@@ -92,3 +92,14 @@ export const MAP_FALLBACK_CENTER = { lat: 39.8, lng: -98.6 } as const;
 /** Idle loading of map shapes: wait at most this long; fallback delay without requestIdleCallback. */
 export const IDLE_TIMEOUT_MS = 1500;
 export const IDLE_FALLBACK_MS = 200;
+
+/* ---------- Exports and street map ---------- */
+
+/**
+ * Google Ads "Add locations in bulk" takes up to 1,000 lines per paste
+ * (support.google.com/google-ads/answer/1722043, checked 2026-12-05).
+ */
+export const GOOGLE_ADS_PASTE_LIMIT = 1000;
+/** Street map style (OpenFreeMap, free, no key). Change the look or provider here. */
+export const STREET_MAP_STYLE_URL =
+  "https://tiles.openfreemap.org/styles/liberty";

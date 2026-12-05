@@ -137,7 +137,7 @@ export function homeFaq(acs: string): FaqItem[] {
     {
       question: "What are PO Box and unique ZIP codes?",
       answer:
-        "ZIP codes for PO Boxes, one building, a university or a big company. They have no area on the Census map, so AreaZips shows them as points in their own tab.",
+        "ZIP codes for PO Boxes, one building, a university or a big company. They have no area on the Census map, so AreaZips shows them as small squares in their own tab. Their location is approximate (often the post office or city center), so they can appear in many radius searches. “Copy for Ads” leaves them out.",
     },
     {
       question: "Will Excel strip leading zeros from Northeast ZIPs?",

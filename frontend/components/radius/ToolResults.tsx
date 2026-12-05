@@ -1,13 +1,14 @@
 "use client";
 
 import type { Dispatch } from "react";
-import { Icon } from "@/components/Icon";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import type { Unit } from "@/lib/geo";
 import type { ZipType } from "@/lib/inclusion";
 import type { ToolAction } from "@/lib/tool-state";
 import { formatCount } from "@/lib/totals";
+import { ExportBar } from "./ExportBar";
 import { ResultsTable } from "./ResultsTable";
+import type { useExports } from "./useExports";
 import type { ZipSearch } from "./useZipSearch";
 
 type Props = {
@@ -21,7 +22,12 @@ type Props = {
   onShowZip: (zip: string) => void;
   onHover: (zip: string | null) => void;
   onShare: () => void;
+  exports: ReturnType<typeof useExports>;
 };
+
+/** Why PO Box ZIPs show up in so many searches (no area, approximate point). */
+const PO_NOTE =
+  "PO Box and unique ZIPs have no area. Their location is approximate (often the post office or city center), so they can appear in many radius searches.";
 
 function emptyText(p: Props): string {
   const { status, message } = p.search;
@@ -72,6 +78,7 @@ export function ToolResults(p: Props) {
           : ""}
       </p>
       <div {...tabPanelProps("ztype", p.tab)} className="tab-panel">
+        {p.tab === "po" ? <p className="tab-note">{PO_NOTE}</p> : null}
         <ResultsTable
           rows={p.tab === "po" ? po : area}
           tab={p.tab}
@@ -84,13 +91,13 @@ export function ToolResults(p: Props) {
           onHover={p.onHover}
         />
       </div>
-      {/* Part B adds Excel, CSV, copy, Copy for Ads, KML, GeoJSON, PNG and Embed here. */}
-      <div className="exports" role="group" aria-label="Share these results">
-        <button type="button" className="btn" onClick={p.onShare}>
-          <Icon name="share" size={16} />
-          Share link
-        </button>
-      </div>
+      <ExportBar
+        tabLabel={p.tab === "po" ? "PO Box & unique tab" : "Area ZIPs tab"}
+        kind={p.exports.kind}
+        status={p.exports.status}
+        onExport={p.exports.run}
+        onShare={p.onShare}
+      />
     </div>
   );
 }

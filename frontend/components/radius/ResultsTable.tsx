@@ -149,8 +149,8 @@ export function ResultsTable({
                   />
                   {formatDistance(h.miles, unit)}
                 </td>
-                <td>{z.city}</td>
-                <td>{z.county}</td>
+                <td className="wrap">{z.city}</td>
+                <td className="wrap">{z.county}</td>
                 <td>{z.state}</td>
               </tr>
             );

@@ -22,6 +22,13 @@ export const INCLUSION_MODES: readonly InclusionMode[] = [
   "entire",
 ];
 
+/** Plain-English name of each mode (tool options and export notes). */
+export const INCLUSION_MODE_TITLES: Readonly<Record<InclusionMode, string>> = {
+  center: "Center is inside",
+  any: "Any part is inside",
+  entire: "Entire ZIP is inside",
+};
+
 export type ZipType = "area" | "po";
 
 /** One ZIP code as the tools use it (decoded from public/data/zips/{st}.json). */

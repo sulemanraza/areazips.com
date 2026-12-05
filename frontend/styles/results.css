@@ -91,6 +91,30 @@
     text-transform: inherit;
     cursor: pointer;
   }
+  /* Desktop: the results column is narrow, so long city / county names wrap
+     (between words only) and every column, STATE included, fits without
+     sideways scroll. Phones keep one line per row and scroll inside the box. */
+  @media (min-width: 1201px) {
+    .tool .tbl-wrap th,
+    .tool .tbl-wrap td {
+      padding: 8px 5px;
+    }
+    .tool .tbl-wrap td.wrap {
+      min-width: 64px;
+      white-space: normal;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+  }
+  .tab-note {
+    margin: 0;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 19px;
+  }
   .tool td.num,
   .tool th.num {
     font-family: var(--mono);
@@ -143,13 +167,29 @@
     display: flex;
     margin: 10px auto;
   }
+  .exports-box {
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-sunken);
+  }
+  .exports-note {
+    margin: 0 0 8px;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    line-height: 18px;
+  }
   .exports {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    padding: 12px 14px;
-    border-top: 1px solid var(--line);
-    background: var(--surface-sunken);
+  }
+  .exports .btn.btn-amber {
+    border-color: var(--amber);
+    background: var(--amber);
+  }
+  .exports .btn.btn-amber:hover {
+    border-color: var(--amber-hover);
+    background: var(--amber-hover);
   }
   .exports .btn {
     min-height: 36px;

@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Route / scope | `/` – `frontend/app/page.tsx`, `components/radius/*`, `components/home/*`, `lib/` tool modules |
-| Status | Part A done · Part B (exports, embed, street map) not started |
-| Last updated | 2026-12-05, step 2 part A (+ SR review fixes, /simplify cleanup, /code-review fixes) |
+| Status | Part A done · Part B done (exports, street map, 3 fixes) · Embed view left for later |
+| Last updated | 2026-12-05, step 2 part B (exports, street map, label collisions, table width, PO Box note) |
 
 ## What it does (2–4 lines, plain English)
-The home page radius tool with real data: type a ZIP, "City, ST", use your location or click the map (up to 10 centers), set 1–3 rings in miles or km, choose how ZIPs count (center / any part / entire), filter by state, and remove single ZIPs. Totals, a sortable results table (Area / PO Box & unique tabs), an interactive SVG map, a paste-list distance check and a share link. Plus all other home sections from the preview.
+The home page radius tool with real data: type a ZIP, "City, ST", use your location or click the map (up to 10 centers), set 1–3 rings in miles or km, choose how ZIPs count (center / any part / entire), filter by state, and remove single ZIPs. Totals, a sortable results table (Area / PO Box & unique tabs), an interactive SVG map (optional street map), a paste-list distance check, exports (Excel, CSV, copy lists, Google Ads / Meta Ads lists, KML, GeoJSON, map PNG) and a share link. Plus all other home sections from the preview.
 
 ## Files
 | File | Purpose |
@@ -17,7 +17,9 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 | `components/radius/useZipSearch.ts` | computes hits (split Area/PO), rings, colors, nearby ZIPs, status + message |
 | `components/radius/useSearchData.ts`, `useAsyncValue.ts` | loading steps: `useStatesNear` (sync from states.json), `useZipList`, `useShapes`; each value tied to its key, failed loads retried on the next input |
 | `components/radius/ToolPanel.tsx`, `CenterFields.tsx`, `RingControls.tsx`, `SearchOptions.tsx`, `PastePanel.tsx` | left panel |
-| `components/radius/ResultTotals.tsx`, `ToolResults.tsx`, `ResultsTable.tsx` | totals, tabs, table, share button |
+| `components/radius/ResultTotals.tsx`, `ToolResults.tsx`, `ResultsTable.tsx` | totals, tabs (PO tab note), table |
+| `components/radius/ExportBar.tsx`, `useExports.ts` | export + share buttons; one small handler per export (`ACTIONS`), `data-status` / `data-kind` on `.exports-box` |
+| `components/radius/StreetToggle.tsx`, `StreetMapLayer.tsx`, `StreetMap.tsx` | "Street map" switch; data + `React.lazy`; MapLibre map (loaded on click only) |
 | `components/radius/ZipMap.tsx`, `MapLayers.tsx`, `MapControls.tsx`, `MapLegend.tsx`, `MapTooltip.tsx`, `useMapView.ts` | SVG map, layers, buttons, key, tooltip, zoom/pan/pinch |
 | `components/ui/Tabs.tsx`, `Toast.tsx`, `Segmented.tsx` | reusable tabs (arrow keys), toast (`role="status"`), pill radio group (rings, units) |
 | `components/home/HomeHero.tsx`, `HomeSections.tsx`, `NearMe.tsx`, `content.ts` | hero, features, use cases, tool links + city pills, near-me buttons, texts |
@@ -33,9 +35,16 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 | `lib/map-view.ts`, `lib/totals.ts`, `lib/sort-hits.ts` | projection/viewBox math, totals + formats (count, population, distance), table sort |
 | `lib/search-view.ts` | pure helpers on hits: state filter + options, Area/PO split, nearby ZIPs, color classes |
 | `lib/build-data.ts` | build-time facts (ACS label, ZIP count, state names) |
+| `lib/export-rows.ts` | rows for every export (included ZIPs of the current tab, nearest first), header, notes, file names |
+| `lib/export-text.ts` | CSV (BOM, formula-injection guard `safeCell`), comma / line lists, Google Ads + Meta Ads lists, KML, GeoJSON |
+| `lib/export-excel.ts` | .xlsx sheets (ZIP column = text cells, format `@`) + `makeExcelBlob` (write-excel-file loaded on click) |
+| `lib/download.ts`, `lib/map-png.ts` | save a Blob; SVG map → PNG with footer (A icon, "Map by AreaZips", summary, credits) |
+| `lib/map-labels.ts` | `pickLabels`: hides colliding ZIP labels (bigger, then closer ZIP wins) |
+| `lib/street-map-data.ts` | GeoJSON for the street map (shapes, points, rings, centers) |
+| `scripts/copy-vendor.mjs` | copies the MapLibre worker to `public/vendor/` (git-ignored) before dev/build |
 | `lib/clipboard.ts`, `lib/geolocation.ts`, `lib/events.ts` | small browser helpers |
 | `styles/radius-tool.css`, `zip-map.css`, `results.css`, `home.css` | ported preview styles (brand tokens) |
-| `tests/geo, inclusion, zip-input, url-state, topojson, map-totals, tool-state .test.ts` | Vitest |
+| `tests/geo, inclusion, zip-input, url-state, topojson, map-totals, tool-state, exports, map-labels-street .test.ts` | Vitest |
 
 ## Data it uses
 - Browser: `public/data/states.json` (bbox → which state chunks), `zip3.json` (ZIP → state chunk), `zips/{st}.json` (zip, type, place, county, lat, lng, land, pop), `shapes/{st}.json` (TopoJSON).
@@ -55,6 +64,16 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - Paste list keeps only the looked-up records; distances and nearest center are recomputed from the current centers (`pasteRows`).
 - Share link: `#c=77002|Austin%2C%20TX&r=5,10&u=mi&m=center&s=tx&x=77003&t=po`; `#tool` and other hashes are ignored. A share link **always overrides** the 77002 example (`startQueries` in `lib/tool-state.ts`); a link without valid centers gives one empty field.
 - PO Box / unique ZIPs: **small squares** in their own neutral color `--map-pobox` (light `#334155`, dark `#CBD5E1`), square in the legend too – not a ring/center color, clear without color.
+- **ZIP labels (Part B):** shown only when zoomed in; `pickLabels` keeps a label only if its 40×15 px box is free (greedy, bigger land area first, then closer to a center; grid buckets keep it fast). Zooming in shrinks the boxes in map units, so hidden labels come back.
+- **Results table width:** above 1200 px the results column is 390 px, so City / County wrap between words (`td.wrap`) and padding is 5 px – no sideways scroll, STATE always visible. At ≤1200 px (results full width) and on phones rows stay one line; on phones the table scrolls inside its box.
+- **PO Box tab note:** "PO Box and unique ZIPs have no area. Their location is approximate…" above the PO table; same idea in the FAQ answer.
+- **Exports (Part B):** all made in the browser from `buildExportRows` = included ZIPs of the **current tab** after the state filter, nearest first. Ad lists always use the included **area** ZIPs (never PO Box). Columns: ZIP, Type, City, State, County, County FIPS, Distance (unit), Nearest center, ZCTA population estimate. File names `areazips-{zip|city-st|area}-{largest ring}{unit}[-po-box].{ext}`.
+  - Excel: write-excel-file 4.1.1 (`write-excel-file/universal`, MIT, only dependency fflate), `import()` on click. ZIP cells are `type: String` + format `@` → stored as shared strings (`t="s"`), so 01001 stays 01001. Second sheet "About" (search, ZCTA note, straight-line, ACS label, sources, USPS disclaimer).
+  - CSV: UTF-8 BOM, CRLF, RFC 4180 quoting; `safeCell` puts `'` before text starting with = + - @ tab CR (also used for Excel text cells).
+  - Copy for Google Ads: one `ZIP, State name` per line (Google's own example "94103, California"), toast warns above 1,000 lines (Google limit per paste). Copy for Meta Ads: plain ZIP per line (choose United States) – Meta's bulk-paste format could not be read on Meta's help page (see Decisions).
+  - KML (Polygon / MultiGeometry with holes, Point for PO Box or missing shape) and GeoJSON (RFC 7946). In center mode shapes come from the idle map load; if not loaded yet, ZIPs are points.
+  - Map PNG: copies the SVG as the user sees it (computed colors written on the elements), 1600 px wide, footer with the A icon (`/icon.svg`), "Map by AreaZips", areazips.com, "N ZIP codes within X mi of …" and the data credits. Always the SVG map (also when the street map is on).
+- **Street map:** "Street map" switch (bottom right, `aria-pressed`). First click loads `StreetMap.tsx` with `React.lazy` → MapLibre GL 6.21 + its CSS (own chunks, not in the first load). Style URL `STREET_MAP_STYLE_URL` in `lib/site.ts` (OpenFreeMap "liberty", no key). MapLibre 6 needs its worker as a separate file: `scripts/copy-vendor.mjs` copies it to `public/vendor/maplibre-gl-worker-{version}.mjs` (prebuild/predev) and `setWorkerUrl` points to it (same origin). Attribution control always open, bottom left: "OpenFreeMap © OpenMapTiles Data from OpenStreetMap". Same ZIPs, colors, rings and centers as the SVG map; click a ZIP = include/exclude. SVG zoom buttons and note are hidden while it is on; legend stays.
 
 ## Decisions and why
 - **Shapes in center mode** load in idle time for the map look only (SR approved 2026-12-05). Counting never waits for them.
@@ -64,16 +83,26 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - Comparison table hidden, code kept in `Comparison.tsx` with TODO.
 - Default example search on first visit: 77002, rings 5 + 10 mi.
 - Tooltip position is set with `element.style.transform` at runtime (allowed by CLAUDE.md §9 exception for dynamic positions).
+- **Excel library: write-excel-file 4.1.1** (not SheetJS `xlsx` 0.18.x – known vulnerabilities, npm version no longer updated). Small (writer only, ~25 KB gzip incl. fflate), MIT, maintained (release June 2026), typed cells (String → text, so ZIPs keep leading zeros), browser + Node (tests open the real file). `npm audit`: 0 vulnerabilities.
+- **Ad formats checked 2026-12-05 (official pages):** Google Ads bulk locations – one per line, up to 1,000 per paste, ZIP with state name e.g. "94103, California" ([answer/1722043](https://support.google.com/google-ads/answer/1722043)); limit 10,000 locations + 500 radius targets per campaign incl. exclusions ([answer/6372658](https://support.google.com/google-ads/answer/6372658)). Meta: Marketing API ZIP key `US:94304`, up to 50,000 ZIPs per ad set ([basic targeting](https://developers.facebook.com/docs/marketing-api/audiences/reference/basic-targeting), [targeting restrictions](https://developers.facebook.com/documentation/ads-commerce/marketing-api/audiences/reference/targeting-restrictions.md)); the Ads Manager help page ([365561350785642](https://www.facebook.com/business/help/365561350785642)) did not load as text, so the Ads Manager paste format is **not verified** – we copy plain ZIPs one per line. **SR: please test once in Ads Manager.**
+- **Embed view not built (left for later, SR asked to decide by size):** the root layout always renders header + footer, so `/embed/` needs a route-group split of `app/` (moves every page), its own noindex rules and an exception to `X-Frame-Options: DENY` / a CSP `frame-ancestors` rule. No Embed button is shown until then (a snippet to a page that does not exist would be broken).
+- Exports use the current tab (SR request); a hint above the buttons says so.
 
 ## Tests and checks
 - `npm run check`: Prettier, ESLint, typecheck, 89 Vitest tests (incl. `tests/review-fixes.test.ts`), build – pass.
 - Playwright (scratch scripts e2e / extra / pinch / review, waits on `data-status` of `.results` and the map, no fixed sleeps): 84 checks × 3 runs green, incl. one test per /code-review fix (ocean point, error cleared on retry, no false "0 found" 77002 → 10001, duplicate ring keeps 3 rings, panel colors = map, paste distances follow center, Esc only in map, "Austin TX" / "Austin Texas").
 - Playwright (Chrome, scratch script): 77002 + 10 mi → 135 ZIPs (any part 153, entire 120), exclude via table and map, zoom + Esc, all validation messages (4/6 digits, not found, HTML as text, ZIP+4, City/ST), 2 centers, share link restore, paste list, PO tab; pinch zoom + one-finger pan via touch events; no horizontal scroll at 320/360/375/414/768/1024/1366/1920 in light and dark; 0 console errors. Review fixes: share link (Austin) overrides the example, `#c=` gives an empty field, PO Box squares + legend in light/dark, hero/meta/near-me numbers from data/constants.
 - Lighthouse mobile (local static server): Performance 93–100, Accessibility 100 (light + dark), Best Practices 100, CLS 0. SEO 63 only because of the intended `noindex`.
+- **Part B (2026-12-05):** `npm run check` pass (format, lint, typecheck, **120 Vitest tests** incl. `tests/exports.test.ts` – every format, MA/CT/NJ leading zeros, formula injection, real .xlsx unzipped: ZIP cells `t="s"` – and `tests/map-labels-street.test.ts`), build pass.
+- Playwright (scratch `partb.mjs`, waits on `.results[data-status]`, `.exports-box[data-status="done"][data-kind=…]`, `.street-map[data-status="ready"]`, no fixed sleeps): **36/36**. Table fits at 1280/1366/1440/1920 for 77002, 10001, 02108, 90012, 60601, 94103 (STATE visible, no sideways scroll); 375 px no page scroll; labels never overlap (zoom 2× and 6×); PO note + FAQ; Boston 02108 with one ZIP excluded: Excel (text ZIPs, excluded ZIP not in column A, About sheet, library only requested on click), CSV, copy comma, copy lines, Google Ads, Meta Ads, PO tab (ads never contain PO ZIPs, CSV = PO rows), KML, GeoJSON, PNG 1600 px, share link; MapLibre/tiles not requested before the click, street map ready with OpenFreeMap + OSM credit, worker from our domain; 0 console errors. 320–1024 px: map note and "Street map" button do not overlap.
+- Lighthouse mobile Part B: first load has no MapLibre, no write-excel-file, no PNG code (own chunks); home JS +12 KB. The PC was busy during the runs (benchmark index 900–2,300 instead of ~2,500): new build 66–87, **old build (commit 8a35e04) at the same time 67–100**, same spread; observed FCP 0.37–1.0 s; Accessibility 100, Best Practices 100, CLS 0 in every run. **TODO: re-run on an idle PC to confirm ≥ 90.**
 
 ## Known issues / TODO
 - Long functions left for later (SR 2026-12-05): `useZipSearch`, `toolReducer`, `useMapView`.
-- **Part B:** Excel, CSV, copy comma/lines, Copy for Ads (check Google Ads + Meta formats first), KML, GeoJSON, PNG, embed snippet, Street map (MapLibre). Hero/feature texts already mention exports.
+- **Embed** (`/embed/` view + snippet with "Map by AreaZips" link): not built, see Decisions.
+- **Step 6 CSP** must allow for the street map: `connect-src https://tiles.openfreemap.org`, `img-src blob: data:`, `worker-src 'self' blob:` (MapLibre makes a blob worker that imports `/vendor/…mjs`). PNG export uses `data:` images.
+- Meta Ads paste format not verified (see Decisions).
+- PNG labels use the browser's monospace font (an SVG drawn into a canvas cannot use the page's web fonts).
 - Results table shows 300 rows at a time ("Show more").
 - `MAP_SHAPE_MAX_STATES = 4`: very large radius in center mode draws points.
 

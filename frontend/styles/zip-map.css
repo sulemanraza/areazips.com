@@ -106,8 +106,36 @@
   .ov-bl {
     bottom: 14px;
     left: 14px;
-    right: 14px;
     width: fit-content;
+    /* Leave room for the "Street map" button bottom right. */
+    max-width: calc(100% - 170px);
+  }
+  .ov-br {
+    right: 14px;
+    bottom: 14px;
+  }
+  /* Street map (MapLibre) covers the SVG map; the SVG stays for the PNG export. */
+  .street-map {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--map-land);
+  }
+  /* MapLibre's container: its own (unlayered) CSS sets position, we set the size. */
+  .street-canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .street-loading {
+    margin: 0;
+    padding: 24px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    text-align: center;
+  }
+  .street-map .maplibregl-ctrl-attrib {
+    max-width: calc(100% - 150px);
+    font-size: 12px;
   }
   .ov .btn {
     border-color: var(--line);

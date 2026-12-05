@@ -4,7 +4,7 @@ import type { Dispatch } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
 import type { Unit } from "@/lib/geo";
-import type { InclusionMode } from "@/lib/inclusion";
+import { INCLUSION_MODE_TITLES, type InclusionMode } from "@/lib/inclusion";
 import type { ToolAction } from "@/lib/tool-state";
 
 const UNITS: SegmentedOption<Unit>[] = [
@@ -21,19 +21,19 @@ const MODES: {
   {
     value: "center",
     icon: "mode-center",
-    title: "Center is inside",
+    title: INCLUSION_MODE_TITLES.center,
     note: "Default, fastest",
   },
   {
     value: "any",
     icon: "mode-any",
-    title: "Any part is inside",
+    title: INCLUSION_MODE_TITLES.any,
     note: "Also ZIPs that touch the edge",
   },
   {
     value: "entire",
     icon: "mode-entire",
-    title: "Entire ZIP is inside",
+    title: INCLUSION_MODE_TITLES.entire,
     note: "Strictest",
   },
 ];

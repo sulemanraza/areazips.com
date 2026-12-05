@@ -1,8 +1,9 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import type { LatLng } from "@/lib/geo";
 import type { ZipHit, ZipRecord } from "@/lib/inclusion";
+import { pickLabels, type LabelCandidate } from "@/lib/map-labels";
 import type { Projection } from "@/lib/map-view";
 import { centerColorClass, hitColorClass } from "@/lib/search-view";
 import type { RingInfo } from "./useZipSearch";
@@ -113,7 +114,10 @@ export const ZipPoints = memo(function ZipPoints({
   );
 });
 
-/** ZIP code labels on area hits, only when zoomed in. */
+/**
+ * ZIP code labels on area hits, only when zoomed in. Labels that would overlap
+ * are hidden (bigger, then closer ZIPs win); zooming in brings them back.
+ */
 export const ZipLabels = memo(function ZipLabels({
   area,
   proj,
@@ -123,21 +127,39 @@ export const ZipLabels = memo(function ZipLabels({
   proj: Projection;
   scale: number;
 }) {
-  if (scale >= LABEL_MAX_SCALE) return null;
+  const candidates = useMemo<LabelCandidate[]>(
+    () =>
+      area.map((h) => {
+        const [x, y] = proj.project([h.zip.lng, h.zip.lat]);
+        return {
+          zip: h.zip.zip,
+          x,
+          y,
+          landSqMi: h.zip.landSqMi,
+          miles: h.miles,
+        };
+      }),
+    [area, proj],
+  );
+  const show = scale < LABEL_MAX_SCALE;
+  const labels = useMemo(
+    () => (show ? pickLabels(candidates, scale) : []),
+    [show, candidates, scale],
+  );
+  if (!show) return null;
   return (
     <g className="lbls">
-      {area.map((h) => {
-        const [x, y] = proj.project([h.zip.lng, h.zip.lat]);
+      {labels.map(({ zip, x, y }) => {
         return (
           <text
-            key={h.zip.zip}
+            key={zip}
             x={x}
             y={y + 4 * scale}
             fontSize={11 * scale}
             strokeWidth={3 * scale}
             className="lbl"
           >
-            {h.zip.zip}
+            {zip}
           </text>
         );
       })}

@@ -21,6 +21,7 @@ import { decodeShareState, encodeShareState } from "@/lib/url-state";
 import { ResultTotals } from "./ResultTotals";
 import { ToolPanel } from "./ToolPanel";
 import { ToolResults } from "./ToolResults";
+import { useExports } from "./useExports";
 import { useZipSearch } from "./useZipSearch";
 import { ZipMap, type ZipMapHandle } from "./ZipMap";
 
@@ -120,6 +121,33 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
     [search.hits, s.excluded],
   );
   const totals = useMemo(() => computeTotals(included), [included]);
+  const exportCtx = useMemo(
+    () => ({
+      centers: search.centers.map((c) => c.label),
+      rings: search.rings.map((r) => r.value),
+      unit: s.unit,
+      mode: s.mode,
+      acsLabel,
+    }),
+    [search.centers, search.rings, s.unit, s.mode, acsLabel],
+  );
+  const makePng = useCallback(async (summary: string) => {
+    const svg = mapRef.current?.getSvg();
+    if (!svg) throw new Error("map not ready");
+    const { mapToPng } = await import("@/lib/map-png");
+    return mapToPng(svg, summary);
+  }, []);
+  const exports = useExports({
+    area: search.area,
+    po: search.po,
+    tab: s.tab,
+    excluded: s.excluded,
+    shapes: search.shapes,
+    ctx: exportCtx,
+    stateName: (code) => stateNames[code.toLowerCase()] ?? code,
+    makePng,
+    toast: showToast,
+  });
   const stateOptions = useMemo(
     () => stateFilterOptions(search.allHits, s.stateFilter, stateNames),
     [search.allHits, s.stateFilter, stateNames],
@@ -160,6 +188,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
         onShowZip={(zip) => mapRef.current?.showZip(zip)}
         onHover={setHoverZip}
         onShare={share}
+        exports={exports}
       />
       <Toast message={toastMessage} />
     </section>

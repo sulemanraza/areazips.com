@@ -26,6 +26,8 @@ import { MapControls } from "./MapControls";
 import { MapLegend } from "./MapLegend";
 import { MapTooltip, type MapTooltipHandle } from "./MapTooltip";
 import { RingsAndPins, ZipLabels, ZipPoints, ZipShapes } from "./MapLayers";
+import { StreetMapLayer } from "./StreetMapLayer";
+import { StreetToggle } from "./StreetToggle";
 import { useMapView, zipOf, type Pt } from "./useMapView";
 import type { ZipSearch } from "./useZipSearch";
 import type { ZipRecord } from "@/lib/inclusion";
@@ -35,7 +37,11 @@ const FOCUS_MARGIN_MI = 1.5;
 const NO_NEARBY: ZipRecord[] = [];
 
 /** What the results table may ask the map to do. */
-export type ZipMapHandle = { showZip: (zip: string) => void };
+export type ZipMapHandle = {
+  showZip: (zip: string) => void;
+  /** The SVG as drawn now (for the PNG export). */
+  getSvg: () => SVGSVGElement | null;
+};
 
 type Props = {
   ref?: Ref<ZipMapHandle>;
@@ -57,6 +63,8 @@ export function ZipMap({ ref, ...p }: Props) {
   const tipRef = useRef<MapTooltipHandle>(null);
   // Last ZIP the table asked to show: keeps its outline after the zoom.
   const [shownZip, setShownZip] = useState<string | null>(null);
+  // Street map (MapLibre) is off until the user asks for it.
+  const [street, setStreet] = useState(false);
   const origin = points[0] ?? MAP_FALLBACK_CENTER;
   const proj = useMemo(() => makeProjection(origin), [origin]);
   const byZip = useMemo(
@@ -131,6 +139,7 @@ export function ZipMap({ ref, ...p }: Props) {
         }
         fit(b);
       },
+      getSvg: () => svgRef.current,
     }),
     [byZip, proj, shapes, fit],
   );
@@ -203,20 +212,37 @@ export function ZipMap({ ref, ...p }: Props) {
         />
         <ZipLabels area={area} proj={proj} scale={map.scale} />
       </svg>
-      <MapControls
-        picking={p.picking}
-        onZoom={(f) => map.zoomBy(f)}
-        onFit={resetView}
-        onPickMode={p.onPickMode}
-      />
+      {street ? (
+        <StreetMapLayer
+          search={p.search}
+          excluded={p.excluded}
+          onToggleZip={p.onToggleZip}
+        />
+      ) : (
+        <>
+          <MapControls
+            picking={p.picking}
+            onZoom={(f) => map.zoomBy(f)}
+            onFit={resetView}
+            onPickMode={p.onPickMode}
+          />
+          <p className="ov ov-bl mapnote">
+            {p.picking
+              ? "Click the map to place the center"
+              : pointsOnly && shapes
+                ? "Many ZIPs: shown as points"
+                : "Click a ZIP to remove it or add it back"}
+          </p>
+        </>
+      )}
       <MapLegend colors={colors} rings={rings} />
-      <p className="ov ov-bl mapnote">
-        {p.picking
-          ? "Click the map to place the center"
-          : pointsOnly && shapes
-            ? "Many ZIPs: shown as points"
-            : "Click a ZIP to remove it or add it back"}
-      </p>
+      <StreetToggle
+        on={street}
+        onChange={(on) => {
+          setStreet(on);
+          if (on) p.onPickMode(false);
+        }}
+      />
       <MapTooltip ref={tipRef} unit={p.unit} excluded={p.excluded} />
     </div>
   );
