@@ -4,19 +4,17 @@ import type { Dispatch } from "react";
 import { Icon } from "@/components/Icon";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import type { Unit } from "@/lib/geo";
-import type { ZipHit, ZipType } from "@/lib/inclusion";
+import type { ZipType } from "@/lib/inclusion";
 import type { ToolAction } from "@/lib/tool-state";
+import { formatCount } from "@/lib/totals";
 import { ResultsTable } from "./ResultsTable";
-import type { SearchStatus } from "./useZipSearch";
+import type { ZipSearch } from "./useZipSearch";
 
 type Props = {
-  hits: readonly ZipHit[];
+  search: ZipSearch;
   tab: ZipType;
   excluded: ReadonlySet<string>;
   unit: Unit;
-  colors: readonly number[] | null;
-  status: SearchStatus;
-  message: string | null;
   loadingShapes: boolean;
   includedCount: number;
   dispatch: Dispatch<ToolAction>;
@@ -26,9 +24,10 @@ type Props = {
 };
 
 function emptyText(p: Props): string {
-  if (p.status === "error") return p.message ?? "Something went wrong.";
-  if (p.status === "idle") return "Enter a ZIP code or city to start.";
-  if (p.status === "loading")
+  const { status, message } = p.search;
+  if (status === "error") return message ?? "Something went wrong.";
+  if (status === "idle") return "Enter a ZIP code or city to start.";
+  if (status === "loading")
     return p.loadingShapes ? "Loading ZIP shapes…" : "Loading ZIP data…";
   return p.tab === "po"
     ? "No PO Box or unique ZIP codes in this area."
@@ -37,15 +36,13 @@ function emptyText(p: Props): string {
 
 /** Right column: Area / PO Box tabs, the results table and the share button. */
 export function ToolResults(p: Props) {
-  const area = p.hits.filter((h) => h.zip.type === "area");
-  const po = p.hits.filter((h) => h.zip.type === "po");
+  const { area, po } = p.search;
   const tabs = [
     {
       id: "area" as const,
       label: (
         <>
-          Area ZIPs{" "}
-          <span className="count">{area.length.toLocaleString("en-US")}</span>
+          Area ZIPs <span className="count">{formatCount(area.length)}</span>
         </>
       ),
     },
@@ -54,7 +51,7 @@ export function ToolResults(p: Props) {
       label: (
         <>
           PO Box &amp; unique{" "}
-          <span className="count">{po.length.toLocaleString("en-US")}</span>
+          <span className="count">{formatCount(po.length)}</span>
         </>
       ),
     },
@@ -70,7 +67,9 @@ export function ToolResults(p: Props) {
         className="tabs"
       />
       <p className="sr-only" aria-live="polite">
-        {p.status === "ready" ? `${p.includedCount} ZIP codes found` : ""}
+        {p.search.status === "ready"
+          ? `${p.includedCount} ZIP codes found`
+          : ""}
       </p>
       <div {...tabPanelProps("ztype", p.tab)} className="tab-panel">
         <ResultsTable
@@ -78,7 +77,7 @@ export function ToolResults(p: Props) {
           tab={p.tab}
           excluded={p.excluded}
           unit={p.unit}
-          colors={p.colors}
+          colors={p.search.colors}
           emptyText={emptyText(p)}
           dispatch={p.dispatch}
           onShowZip={p.onShowZip}

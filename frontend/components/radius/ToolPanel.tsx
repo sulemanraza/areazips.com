@@ -2,12 +2,12 @@
 
 import { useState, type Dispatch } from "react";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
-import type { LatLng } from "@/lib/geo";
 import type { ToolAction, ToolState } from "@/lib/tool-state";
 import { CenterFields } from "./CenterFields";
 import { PastePanel } from "./PastePanel";
 import { RingControls } from "./RingControls";
 import { SearchOptions } from "./SearchOptions";
+import type { ZipSearch } from "./useZipSearch";
 
 type Pane = "radius" | "paste";
 const PANES = [
@@ -18,9 +18,8 @@ const PANES = [
 type Props = {
   s: ToolState;
   dispatch: Dispatch<ToolAction>;
-  points: readonly LatLng[];
+  search: ZipSearch;
   stateOptions: readonly [string, string][];
-  onCommit: (id: number, query: string, submit?: boolean) => void;
   onMyLocation: () => void;
 };
 
@@ -28,13 +27,11 @@ type Props = {
 export function ToolPanel({
   s,
   dispatch,
-  points,
+  search,
   stateOptions,
-  onCommit,
   onMyLocation,
 }: Props) {
   const [pane, setPane] = useState<Pane>("radius");
-  const labels = s.centers.filter((c) => c.point).map((c) => c.query.trim());
   return (
     <div className="panel">
       <Tabs
@@ -51,13 +48,12 @@ export function ToolPanel({
           className="pane-form"
           onSubmit={(e) => {
             e.preventDefault();
-            s.centers.forEach((c) => onCommit(c.id, c.query, true));
+            dispatch({ type: "submit" });
           }}
         >
           <CenterFields
             centers={s.centers}
             dispatch={dispatch}
-            onCommit={onCommit}
             onMyLocation={onMyLocation}
           />
           <RingControls
@@ -79,7 +75,7 @@ export function ToolPanel({
         </form>
       </div>
       <div {...tabPanelProps("pane", "paste")} hidden={pane !== "paste"}>
-        <PastePanel points={points} pointLabels={labels} unit={s.unit} />
+        <PastePanel centers={search.centers} unit={s.unit} />
       </div>
       <p className="panel-foot">
         Results update right away. Your searches stay in your browser.

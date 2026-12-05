@@ -1,7 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import type { LatLng, Unit } from "@/lib/geo";
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
+import { roundPoint, type LatLng, type Unit } from "@/lib/geo";
 import {
   emptyBounds,
   extendBounds,
@@ -9,110 +17,129 @@ import {
   polygonsToPath,
   type Bounds,
 } from "@/lib/map-view";
-import { MAP_SHAPE_LIMIT } from "@/lib/site";
+import {
+  MAP_FALLBACK_CENTER,
+  MAP_FIT_PADDING,
+  MAP_SHAPE_LIMIT,
+} from "@/lib/site";
 import { MapControls } from "./MapControls";
 import { MapLegend } from "./MapLegend";
 import { MapTooltip, type MapTooltipHandle } from "./MapTooltip";
 import { RingsAndPins, ZipLabels, ZipPoints, ZipShapes } from "./MapLayers";
-import { useMapView, type Pt } from "./useMapView";
+import { useMapView, zipOf, type Pt } from "./useMapView";
 import type { ZipSearch } from "./useZipSearch";
+import type { ZipRecord } from "@/lib/inclusion";
 
 /** Extra miles around a single ZIP when the table asks the map to show it. */
 const FOCUS_MARGIN_MI = 1.5;
+const NO_NEARBY: ZipRecord[] = [];
+
+/** What the results table may ask the map to do. */
+export type ZipMapHandle = { showZip: (zip: string) => void };
 
 type Props = {
+  ref?: Ref<ZipMapHandle>;
   search: ZipSearch;
   excluded: ReadonlySet<string>;
   unit: Unit;
-  rings: readonly number[];
   picking: boolean;
-  /** ZIP to show (from the table), with a counter so the same ZIP can be asked twice. */
-  focus: { zip: string; n: number } | null;
   hoverZip: string | null;
-  onToggleZip: (zip: string) => void;
+  onToggleZip: (zip: string, excluded: boolean) => void;
   onPick: (point: LatLng) => void;
   onPickMode: (on: boolean) => void;
 };
 
 /** Interactive SVG map of the radius search. The results table is its accessible equivalent. */
-export function ZipMap(p: Props) {
-  const { points, ringsMiles, hits, nearby, shapes } = p.search;
+export function ZipMap({ ref, ...p }: Props) {
+  const { points, rings, colors, area, po, nearby, shapes } = p.search;
   const svgRef = useRef<SVGSVGElement>(null);
   const tipRef = useRef<MapTooltipHandle>(null);
-  const multi = points.length > 1;
-  const colors = multi ? p.search.centerColors : null;
-  const origin = points[0] ?? { lat: 39.8, lng: -98.6 };
-  const proj = useMemo(() => makeProjection(origin), [origin.lat, origin.lng]); // eslint-disable-line react-hooks/exhaustive-deps
-  const byZip = useMemo(() => new Map(hits.map((h) => [h.zip.zip, h])), [hits]);
-
-  const areaCount = hits.filter((h) => h.zip.type === "area").length;
-  const pointsOnly = !shapes || areaCount > MAP_SHAPE_LIMIT;
-  const shownNearby =
-    !pointsOnly && areaCount + nearby.length <= MAP_SHAPE_LIMIT ? nearby : [];
-  const areaDots = useMemo(
-    () =>
-      new Set(
-        hits
-          .filter(
-            (h) =>
-              h.zip.type === "area" && (pointsOnly || !shapes?.has(h.zip.zip)),
-          )
-          .map((h) => h.zip.zip),
-      ),
-    [hits, pointsOnly, shapes],
+  // Last ZIP the table asked to show: keeps its outline after the zoom.
+  const [shownZip, setShownZip] = useState<string | null>(null);
+  const origin = points[0] ?? MAP_FALLBACK_CENTER;
+  const proj = useMemo(() => makeProjection(origin), [origin]);
+  const byZip = useMemo(
+    () => new Map(p.search.hits.map((h) => [h.zip.zip, h])),
+    [p.search.hits],
   );
 
+  const pointsOnly = !shapes || area.length > MAP_SHAPE_LIMIT;
+  const showNearby =
+    !pointsOnly && area.length + nearby.length <= MAP_SHAPE_LIMIT;
+  const shownNearby = showNearby ? nearby : NO_NEARBY;
+  // One SVG path per drawn ZIP, built once per projection and result set
+  // (panning only changes the viewBox, excluding only changes classes).
+  const pathOf = useMemo(() => {
+    const paths = new Map<string, string>();
+    if (!pointsOnly) {
+      const zips = [
+        ...area.map((h) => h.zip.zip),
+        ...shownNearby.map((z) => z.zip),
+      ];
+      for (const zip of zips) {
+        const polys = shapes?.get(zip);
+        if (polys) paths.set(zip, polygonsToPath(polys, proj));
+      }
+    }
+    return (zip: string) => paths.get(zip) ?? null;
+  }, [area, shownNearby, shapes, proj, pointsOnly]);
+  const dots = useMemo(
+    () => (pointsOnly ? area : area.filter((h) => !pathOf(h.zip.zip))),
+    [area, pointsOnly, pathOf],
+  );
   const home = useMemo((): Bounds => {
-    const outer = ringsMiles[ringsMiles.length - 1] ?? 0;
+    const outer = rings[rings.length - 1]?.miles ?? 0;
     let b = emptyBounds();
     for (const c of points) {
       const [x, y] = proj.project([c.lng, c.lat]);
-      b = extendBounds(b, x, y, proj.miles(outer) * 1.04);
+      b = extendBounds(b, x, y, proj.miles(outer) * MAP_FIT_PADDING);
     }
     return b;
-  }, [points, ringsMiles, proj]);
+  }, [points, rings, proj]);
 
   const onTap = (zip: string | null, at: Pt) => {
     if (p.picking) {
-      const ll = proj.unproject(at.x, at.y);
-      p.onPick({
-        lat: Math.round(ll.lat * 1e4) / 1e4,
-        lng: Math.round(ll.lng * 1e4) / 1e4,
-      });
+      p.onPick(roundPoint(proj.unproject(at.x, at.y)));
       p.onPickMode(false);
       return;
     }
-    if (zip && byZip.has(zip)) p.onToggleZip(zip);
+    if (zip && byZip.has(zip)) p.onToggleZip(zip, !p.excluded.has(zip));
   };
   const map = useMapView(svgRef, onTap);
   const { fit } = map;
 
   // Fit when the centers or rings change (not when ZIPs are excluded).
-  const fitKey = `${points.map((c) => `${c.lat},${c.lng}`).join("|")}#${ringsMiles.join(",")}`;
   useEffect(() => {
     if (points.length) fit(home, false);
-  }, [fitKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [home, points.length, fit]);
 
-  // Zoom to one ZIP when the table asks for it.
-  useEffect(() => {
-    const hit = p.focus && byZip.get(p.focus.zip);
-    if (!hit) return;
-    const [x, y] = proj.project([hit.zip.lng, hit.zip.lat]);
-    let b = extendBounds(emptyBounds(), x, y, proj.miles(FOCUS_MARGIN_MI));
-    for (const poly of shapes?.get(hit.zip.zip) ?? []) {
-      for (const [lng, lat] of poly[0]) {
-        const q = proj.project([lng, lat]);
-        b = extendBounds(b, q[0], q[1]);
-      }
-    }
-    fit(b);
-  }, [p.focus]); // eslint-disable-line react-hooks/exhaustive-deps
+  useImperativeHandle(
+    ref,
+    () => ({
+      showZip(zip) {
+        const hit = byZip.get(zip);
+        if (!hit) return;
+        setShownZip(zip);
+        const [x, y] = proj.project([hit.zip.lng, hit.zip.lat]);
+        let b = extendBounds(emptyBounds(), x, y, proj.miles(FOCUS_MARGIN_MI));
+        for (const poly of shapes?.get(zip) ?? []) {
+          for (const [lng, lat] of poly[0]) {
+            const q = proj.project([lng, lat]);
+            b = extendBounds(b, q[0], q[1]);
+          }
+        }
+        fit(b);
+      },
+    }),
+    [byZip, proj, shapes, fit],
+  );
 
+  const { onPickMode } = p;
   const resetView = useCallback(() => {
-    p.onPickMode(false);
+    onPickMode(false);
     tipRef.current?.hide();
     if (points.length) fit(home);
-  }, [p, points.length, fit, home]);
+  }, [onPickMode, points.length, fit, home]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && resetView();
@@ -123,24 +150,20 @@ export function ZipMap(p: Props) {
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (map.handlers.onPointerMove(e)) return tipRef.current?.hide();
     if (e.pointerType !== "mouse") return;
-    const zip =
-      e.target instanceof Element ? e.target.getAttribute("data-z") : null;
+    const zip = zipOf(e.target);
     const hit = zip ? byZip.get(zip) : undefined;
     if (hit) tipRef.current?.show(hit, e.clientX, e.clientY);
     else tipRef.current?.hide();
   };
 
-  const hl = p.hoverZip ?? p.focus?.zip ?? null;
-  const hlHit = hl ? byZip.get(hl) : undefined;
-  const hlShape = hlHit && !pointsOnly ? shapes?.get(hlHit.zip.zip) : undefined;
-  const ringLabels = p.rings.map((r) => `${r} ${p.unit}`);
-  const svgClass = `zmap${p.picking ? " pick" : ""}`;
+  const hl = p.hoverZip ?? shownZip;
+  const hlPath = hl && byZip.has(hl) ? pathOf(hl) : null;
 
   return (
     <div className="mapbox">
       <svg
         ref={svgRef}
-        className={svgClass}
+        className={`zmap${p.picking ? " pick" : ""}`}
         viewBox={map.view.map((n) => n.toFixed(1)).join(" ")}
         role="img"
         aria-label="Map of the ZIP codes in the search radius. Use the results table to include or exclude ZIP codes."
@@ -149,34 +172,29 @@ export function ZipMap(p: Props) {
         onPointerLeave={() => tipRef.current?.hide()}
       >
         <ZipShapes
-          hits={hits}
+          area={area}
           nearby={shownNearby}
-          shapes={shapes}
+          pathOf={pathOf}
           excluded={p.excluded}
           colors={colors}
-          proj={proj}
-          pointsOnly={pointsOnly}
         />
-        {hlShape ? (
-          <path d={polygonsToPath(hlShape, proj)} className="zp-hl" />
-        ) : null}
+        {hlPath ? <path d={hlPath} className="zp-hl" /> : null}
         <RingsAndPins
           points={points}
-          ringsMiles={ringsMiles}
-          ringLabels={ringLabels}
+          rings={rings}
           colors={colors}
           proj={proj}
           scale={map.scale}
         />
         <ZipPoints
-          hits={hits}
+          po={po}
+          dots={dots}
           excluded={p.excluded}
           colors={colors}
           proj={proj}
           scale={map.scale}
-          areaDots={areaDots}
         />
-        <ZipLabels hits={hits} proj={proj} scale={map.scale} />
+        <ZipLabels area={area} proj={proj} scale={map.scale} />
       </svg>
       <MapControls
         picking={p.picking}
@@ -184,7 +202,7 @@ export function ZipMap(p: Props) {
         onFit={resetView}
         onPickMode={p.onPickMode}
       />
-      <MapLegend colors={colors} ringLabels={ringLabels} />
+      <MapLegend colors={colors} rings={rings} />
       <p className="ov ov-bl mapnote">
         {p.picking
           ? "Click the map to place the center"

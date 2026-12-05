@@ -1,56 +1,41 @@
 "use client";
 
 import { memo } from "react";
-import type { LatLng, Polygon } from "@/lib/geo";
+import type { LatLng } from "@/lib/geo";
 import type { ZipHit, ZipRecord } from "@/lib/inclusion";
-import { polygonsToPath, type Projection } from "@/lib/map-view";
+import type { Projection } from "@/lib/map-view";
+import { centerColorClass, hitColorClass } from "@/lib/search-view";
+import type { RingInfo } from "./useZipSearch";
 
 /** Below this many SVG units per pixel, ZIP labels are shown (zoomed in enough). */
 export const LABEL_MAX_SCALE = 0.75;
 
-/**
- * CSS class for a hit's color: ring color with one center, center color with several.
- * `colors` maps a resolved center to its field index (so colors match the panel dots).
- */
-export function hitColorClass(
-  hit: ZipHit,
-  colors: readonly number[] | null,
-): string {
-  return colors
-    ? `k${colors[hit.centerIndex] ?? hit.centerIndex}`
-    : `r${hit.ringIndex}`;
-}
+/** SVG path "d" of a ZIP shape, or null if none is drawn (cached per shapes + projection in ZipMap). */
+export type PathOf = (zip: string) => string | null;
 
 type ShapeProps = {
-  hits: readonly ZipHit[];
+  /** Area ZIP hits. */
+  area: readonly ZipHit[];
   nearby: readonly ZipRecord[];
-  shapes: Map<string, Polygon[]> | null;
+  pathOf: PathOf;
   excluded: ReadonlySet<string>;
   /** Center colors when there are several centers, else null (ring colors). */
   colors: readonly number[] | null;
-  proj: Projection;
-  /** Draw area ZIPs as points (too many shapes, or shapes not loaded yet). */
-  pointsOnly: boolean;
 };
 
 /**
- * ZIP shapes (or points) for hits and grey neighbors. Memoized: panning and zooming
- * only change the viewBox, so these thousands of paths are not re-rendered.
+ * ZIP shapes for area hits and grey neighbors. Memoized, and path strings come
+ * from a cache: panning only changes the viewBox, and excluding a ZIP only changes classes.
  */
 export const ZipShapes = memo(function ZipShapes(p: ShapeProps) {
-  const path = (z: ZipRecord) => {
-    const poly = p.pointsOnly ? undefined : p.shapes?.get(z.zip);
-    return poly ? polygonsToPath(poly, p.proj) : null;
-  };
   return (
     <g>
       {p.nearby.map((z) => {
-        const d = path(z);
+        const d = p.pathOf(z.zip);
         return d ? <path key={z.zip} d={d} className="zp" /> : null;
       })}
-      {p.hits.map((h) => {
-        if (h.zip.type !== "area") return null;
-        const d = path(h.zip);
+      {p.area.map((h) => {
+        const d = p.pathOf(h.zip.zip);
         if (!d) return null;
         const off = p.excluded.has(h.zip.zip) ? " off" : "";
         return (
@@ -67,32 +52,32 @@ export const ZipShapes = memo(function ZipShapes(p: ShapeProps) {
 });
 
 type PointProps = {
-  hits: readonly ZipHit[];
+  /** PO Box / unique hits (squares). */
+  po: readonly ZipHit[];
+  /** Area hits without a drawn shape (dots). */
+  dots: readonly ZipHit[];
   excluded: ReadonlySet<string>;
   colors: readonly number[] | null;
   proj: Projection;
   scale: number;
-  /** Area ZIPs without a drawn shape also get a dot. */
-  areaDots: ReadonlySet<string>;
 };
 
 /** Half the side of a PO Box square, in screen pixels. */
 const PO_HALF_SIZE = 4.5;
 
 /** PO Box / unique ZIPs as squares, plus area ZIPs that have no shape drawn (dots). */
-export function ZipPoints({
-  hits,
+export const ZipPoints = memo(function ZipPoints({
+  po,
+  dots,
   excluded,
   colors,
   proj,
   scale,
-  areaDots,
 }: PointProps) {
   return (
     <g>
-      {hits.map((h) => {
+      {[...dots, ...po].map((h) => {
         const isPo = h.zip.type === "po";
-        if (!isPo && !areaDots.has(h.zip.zip)) return null;
         const [x, y] = proj.project([h.zip.lng, h.zip.lat]);
         const off = excluded.has(h.zip.zip) ? " off" : "";
         if (isPo) {
@@ -126,23 +111,22 @@ export function ZipPoints({
       })}
     </g>
   );
-}
+});
 
 /** ZIP code labels on area hits, only when zoomed in. */
-export function ZipLabels({
-  hits,
+export const ZipLabels = memo(function ZipLabels({
+  area,
   proj,
   scale,
 }: {
-  hits: readonly ZipHit[];
+  area: readonly ZipHit[];
   proj: Projection;
   scale: number;
 }) {
   if (scale >= LABEL_MAX_SCALE) return null;
   return (
     <g className="lbls">
-      {hits.map((h) => {
-        if (h.zip.type !== "area") return null;
+      {area.map((h) => {
         const [x, y] = proj.project([h.zip.lng, h.zip.lat]);
         return (
           <text
@@ -159,22 +143,20 @@ export function ZipLabels({
       })}
     </g>
   );
-}
+});
 
 type RingProps = {
   points: readonly LatLng[];
-  ringsMiles: readonly number[];
-  ringLabels: readonly string[];
+  rings: readonly RingInfo[];
   colors: readonly number[] | null;
   proj: Projection;
   scale: number;
 };
 
 /** Ring circles with their distance label, and a pin at every center. */
-export function RingsAndPins({
+export const RingsAndPins = memo(function RingsAndPins({
   points,
-  ringsMiles,
-  ringLabels,
+  rings,
   colors,
   proj,
   scale,
@@ -184,14 +166,13 @@ export function RingsAndPins({
       {points.map((c, ci) => {
         const [x, y] = proj.project([c.lng, c.lat]);
         const multi = colors !== null;
-        const k = `k${colors?.[ci] ?? ci}`;
+        const k = colors ? centerColorClass(colors, ci) : "";
         return (
           <g key={`${c.lat},${c.lng},${ci}`}>
-            {ringsMiles.map((mi, ri) => {
-              const r = proj.miles(mi);
+            {rings.map((ring, ri) => {
+              const r = proj.miles(ring.miles);
               const cls = multi ? k : `r${ri}`;
-              const dashed =
-                multi && ri < ringsMiles.length - 1 ? " dashed" : "";
+              const dashed = multi && ri < rings.length - 1 ? " dashed" : "";
               return (
                 <g key={ri} className={cls}>
                   <circle cx={x} cy={y} r={r} className={`ring${dashed}`} />
@@ -202,7 +183,7 @@ export function RingsAndPins({
                     strokeWidth={3 * scale}
                     className="lbl ring-lbl"
                   >
-                    {ringLabels[ri]}
+                    {ring.label}
                   </text>
                 </g>
               );
@@ -223,4 +204,4 @@ export function RingsAndPins({
       })}
     </g>
   );
-}
+});

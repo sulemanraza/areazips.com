@@ -1,9 +1,10 @@
 "use client";
 
+import { formatCount, formatDistance } from "@/lib/totals";
+
 import { useImperativeHandle, useRef, useState, type Ref } from "react";
-import { fromMiles, type Unit } from "@/lib/geo";
+import type { Unit } from "@/lib/geo";
 import type { ZipHit } from "@/lib/inclusion";
-import { formatDistance } from "@/lib/totals";
 
 export type MapTooltipHandle = {
   show: (hit: ZipHit, clientX: number, clientY: number) => void;
@@ -64,9 +65,9 @@ function TipText({
         ? "PO Box / unique ZIP (point only)"
         : z.pop === null
           ? "No population estimate"
-          : `Pop. est. ${z.pop.toLocaleString("en-US")}`}
+          : `Pop. est. ${formatCount(z.pop)}`}
       <br />
-      {formatDistance(fromMiles(hit.miles, unit))} {unit} from center
+      {formatDistance(hit.miles, unit)} {unit} from center
       {off ? " · excluded" : ""}
     </>
   );

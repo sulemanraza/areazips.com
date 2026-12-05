@@ -18,7 +18,6 @@ export type ViewBox = [number, number, number, number];
 export type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
 
 export type Projection = {
-  origin: LatLng;
   project: (p: Position) => Position;
   unproject: (x: number, y: number) => LatLng;
   /** SVG units for a distance in miles. */
@@ -30,7 +29,6 @@ export function makeProjection(origin: LatLng): Projection {
   const cos = Math.cos((origin.lat * Math.PI) / 180);
   const k = UNITS_PER_DEG;
   return {
-    origin,
     project: ([lng, lat]) => [
       (lng - origin.lng) * cos * k,
       -(lat - origin.lat) * k,

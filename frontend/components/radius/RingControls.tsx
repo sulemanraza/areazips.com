@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type Dispatch } from "react";
+import { Segmented } from "@/components/ui/Segmented";
 import type { Unit } from "@/lib/geo";
 import {
   MAX_RINGS,
@@ -19,7 +20,10 @@ type Props = {
   dispatch: Dispatch<ToolAction>;
 };
 
-const COUNTS = Array.from({ length: MAX_RINGS }, (_, i) => i + 1);
+const COUNT_OPTIONS = Array.from({ length: MAX_RINGS }, (_, i) => ({
+  value: i + 1,
+  label: `${i + 1} ring${i ? "s" : ""}`,
+}));
 
 /** 1–3 rings, each with a slider and a number box kept in sync; sorted when a value is committed. */
 export function RingControls({ rings, unit, multi, dispatch }: Props) {
@@ -33,22 +37,12 @@ export function RingControls({ rings, unit, multi, dispatch }: Props) {
   return (
     <fieldset className="fs">
       <legend className="cap">Rings</legend>
-      <div className="segs">
-        {COUNTS.map((n) => (
-          <label key={n} className="seg">
-            <input
-              type="radio"
-              name="ring-count"
-              value={n}
-              checked={rings.length === n}
-              onChange={() => dispatch({ type: "setRingCount", count: n })}
-            />
-            <span>
-              {n} ring{n > 1 ? "s" : ""}
-            </span>
-          </label>
-        ))}
-      </div>
+      <Segmented
+        name="ring-count"
+        options={COUNT_OPTIONS}
+        value={rings.length}
+        onChange={(count) => dispatch({ type: "setRingCount", count })}
+      />
       {rings.map((r, i) => (
         <div className="ring-row" key={i}>
           <span

@@ -14,7 +14,7 @@ import {
   RADIUS_MAX,
   RADIUS_MIN,
 } from "./site";
-import { cleanRings, type ShareState } from "./url-state";
+import { cleanRings, snapRadius, type ShareState } from "./url-state";
 
 export type CenterField = {
   /** Stable key for React lists. */
@@ -22,6 +22,10 @@ export type CenterField = {
   query: string;
   point: LatLng | null;
   error: string | null;
+  /** Text waiting for a lookup (Enter, leaving the field, submit, share link); null = none. */
+  pending: string | null;
+  /** Text that `point` / `error` belong to; repeats of it are not looked up again. */
+  resolvedFor: string | null;
 };
 
 export type ToolState = {
@@ -37,7 +41,15 @@ export type ToolState = {
 
 export type ToolAction =
   | { type: "setQuery"; id: number; query: string }
-  | { type: "resolved"; id: number; point: LatLng | null; error: string | null }
+  | { type: "commit"; id: number }
+  | { type: "submit" }
+  | {
+      type: "resolved";
+      id: number;
+      query: string;
+      point: LatLng | null;
+      error: string | null;
+    }
   | { type: "placeCenter"; point: LatLng; query: string }
   | { type: "addCenter" }
   | { type: "removeCenter"; id: number }
@@ -53,13 +65,36 @@ export type ToolAction =
   | { type: "restore"; share: Partial<ShareState> };
 
 function field(id: number, query: string): CenterField {
-  return { id, query, point: null, error: null };
+  const q = query.trim();
+  return {
+    id,
+    query,
+    point: null,
+    error: null,
+    pending: q || null,
+    resolvedFor: null,
+  };
+}
+
+/**
+ * Mark a field's text for lookup. Unchanged text is skipped; an empty field is
+ * cleared quietly, except on submit (then it gets "Enter a ZIP code or city.").
+ */
+function commitField(c: CenterField, submit: boolean): CenterField {
+  const q = c.query.trim();
+  if (q === c.resolvedFor && (q !== "" || !submit))
+    return { ...c, pending: null };
+  if (q === "" && !submit) {
+    return { ...c, point: null, error: null, pending: null, resolvedFor: "" };
+  }
+  return { ...c, pending: q };
 }
 
 /** Starting settings: one example center, 2 rings (5 and 10 miles). */
 export function initialToolState(): ToolState {
   return {
-    centers: [field(0, DEFAULT_CENTER_QUERY)],
+    // Not looked up yet: the page first checks for a share link (it wins over the example).
+    centers: [{ ...field(0, DEFAULT_CENTER_QUERY), pending: null }],
     rings: [DEFAULT_RINGS.mi[0], DEFAULT_RINGS.mi[1]],
     unit: "mi",
     mode: "center",
@@ -72,8 +107,7 @@ export function initialToolState(): ToolState {
 
 /** Clamp a ring value to the allowed range, in 0.5 steps. */
 export function clampRadius(value: number): number {
-  const v = Math.round(value * 2) / 2;
-  return Math.min(RADIUS_MAX, Math.max(RADIUS_MIN, v));
+  return Math.min(RADIUS_MAX, Math.max(RADIUS_MIN, snapRadius(value)));
 }
 
 /** Index of the center a map click / "My location" should fill: first empty, else the last. */
@@ -139,14 +173,34 @@ export function toolReducer(s: ToolState, a: ToolAction): ToolState {
   switch (a.type) {
     case "setQuery":
       return updateCenter(s, a.id, { query: a.query });
-    case "resolved":
-      return updateCenter(s, a.id, { point: a.point, error: a.error });
+    case "commit":
+      return {
+        ...s,
+        centers: s.centers.map((c) =>
+          c.id === a.id ? commitField(c, false) : c,
+        ),
+      };
+    case "submit":
+      return { ...s, centers: s.centers.map((c) => commitField(c, true)) };
+    case "resolved": {
+      // Ignore answers for text the user has changed since.
+      const c = s.centers.find((f) => f.id === a.id);
+      if (!c || c.pending !== a.query) return s;
+      return updateCenter(s, a.id, {
+        point: a.point,
+        error: a.error,
+        pending: null,
+        resolvedFor: a.query,
+      });
+    }
     case "placeCenter": {
       const c = s.centers[targetCenterIndex(s.centers)];
       return updateCenter(s, c.id, {
         query: a.query,
         point: a.point,
         error: null,
+        pending: null,
+        resolvedFor: a.query,
       });
     }
     case "addCenter":

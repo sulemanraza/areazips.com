@@ -3,23 +3,17 @@
 import type { Dispatch } from "react";
 import { Icon } from "@/components/Icon";
 import { MAX_CENTERS } from "@/lib/site";
+import { MAX_QUERY_LENGTH } from "@/lib/zip-input";
 import type { CenterField, ToolAction } from "@/lib/tool-state";
 
 type Props = {
   centers: readonly CenterField[];
   dispatch: Dispatch<ToolAction>;
-  /** Look up the field (Enter / leaving the field). */
-  onCommit: (id: number, query: string) => void;
   onMyLocation: () => void;
 };
 
 /** Center inputs (ZIP, "City, ST" or a point), up to MAX_CENTERS, with errors under each field. */
-export function CenterFields({
-  centers,
-  dispatch,
-  onCommit,
-  onMyLocation,
-}: Props) {
+export function CenterFields({ centers, dispatch, onMyLocation }: Props) {
   const multi = centers.length > 1;
   return (
     <fieldset className="fs">
@@ -46,7 +40,7 @@ export function CenterFields({
                 autoComplete="off"
                 spellCheck={false}
                 enterKeyHint="search"
-                maxLength={80}
+                maxLength={MAX_QUERY_LENGTH}
                 aria-invalid={c.error ? true : undefined}
                 aria-describedby={c.error ? errId : undefined}
                 onChange={(e) =>
@@ -56,11 +50,11 @@ export function CenterFields({
                     query: e.target.value,
                   })
                 }
-                onBlur={(e) => onCommit(c.id, e.target.value)}
+                onBlur={() => dispatch({ type: "commit", id: c.id })}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    onCommit(c.id, e.currentTarget.value);
+                    dispatch({ type: "commit", id: c.id });
                   }
                 }}
               />

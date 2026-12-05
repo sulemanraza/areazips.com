@@ -36,7 +36,8 @@ function reducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function zipOf(target: EventTarget | null): string | null {
+/** The ZIP code of the map shape under a pointer (data-z attribute), if any. */
+export function zipOf(target: EventTarget | null): string | null {
   return target instanceof Element ? target.getAttribute("data-z") : null;
 }
 
@@ -217,8 +218,6 @@ export function useMapView(
     scale,
     fit,
     zoomBy,
-    toSvg,
-    dragging: () => gesture.current?.moved ?? false,
     handlers: {
       onPointerDown,
       onPointerMove,

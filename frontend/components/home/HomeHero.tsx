@@ -1,5 +1,6 @@
 import { Icon } from "@/components/Icon";
 import { MAX_CENTERS, MAX_RINGS } from "@/lib/site";
+import { formatCount } from "@/lib/totals";
 
 type Props = { zipCount: number };
 
@@ -7,7 +8,7 @@ type Props = { zipCount: number };
 export function HomeHero({ zipCount }: Props) {
   const checks = [
     <>
-      <b>{zipCount.toLocaleString("en-US")}</b> US ZIP codes
+      <b>{formatCount(zipCount)}</b> US ZIP codes
     </>,
     <>
       Leading zeros kept in <b>.xlsx</b>

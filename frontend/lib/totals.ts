@@ -2,6 +2,7 @@
  * Result totals and number formats for the radius tool.
  */
 
+import { fromMiles, type Unit } from "./geo";
 import type { ZipHit } from "./inclusion";
 
 export type Totals = {
@@ -40,14 +41,24 @@ export function computeTotals(hits: readonly ZipHit[]): Totals {
   };
 }
 
+/** Whole number with US thousands separators: 40,977. */
+export function formatCount(n: number): string {
+  return n.toLocaleString("en-US");
+}
+
 /** Short population text: 36,531 · 512K · 2.41M. */
 export function formatPopulation(n: number): string {
   if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
   if (n >= 1e4) return `${Math.round(n / 1e3)}K`;
-  return n.toLocaleString("en-US");
+  return formatCount(n);
 }
 
-/** Distance with one decimal, e.g. "4.2". */
-export function formatDistance(value: number): string {
-  return value.toFixed(1);
+/** Distance in the chosen unit with one decimal, e.g. "4.2". */
+export function formatDistance(miles: number, unit: Unit): string {
+  return fromMiles(miles, unit).toFixed(1);
+}
+
+/** Column header for distances: "Miles" or "Km". */
+export function distanceHeader(unit: Unit): string {
+  return unit === "mi" ? "Miles" : "Km";
 }

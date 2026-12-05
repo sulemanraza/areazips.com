@@ -2,11 +2,12 @@
 
 import type { Dispatch } from "react";
 import { Icon, type IconName } from "@/components/Icon";
+import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
 import type { Unit } from "@/lib/geo";
 import type { InclusionMode } from "@/lib/inclusion";
 import type { ToolAction } from "@/lib/tool-state";
 
-const UNITS: { value: Unit; label: string }[] = [
+const UNITS: SegmentedOption<Unit>[] = [
   { value: "mi", label: "Miles (mi)" },
   { value: "km", label: "Kilometers (km)" },
 ];
@@ -58,20 +59,12 @@ export function SearchOptions({
     <>
       <fieldset className="fs">
         <legend className="cap">Distance units</legend>
-        <div className="segs">
-          {UNITS.map((u) => (
-            <label key={u.value} className="seg">
-              <input
-                type="radio"
-                name="unit"
-                value={u.value}
-                checked={unit === u.value}
-                onChange={() => dispatch({ type: "setUnit", unit: u.value })}
-              />
-              <span>{u.label}</span>
-            </label>
-          ))}
-        </div>
+        <Segmented
+          name="unit"
+          options={UNITS}
+          value={unit}
+          onChange={(u) => dispatch({ type: "setUnit", unit: u })}
+        />
       </fieldset>
       <fieldset className="fs">
         <legend className="cap">Include a ZIP when</legend>

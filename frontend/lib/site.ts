@@ -83,3 +83,12 @@ export const MAP_SHAPE_MAX_STATES = 4;
 export const MAP_CONTEXT_FACTOR = 1.5;
 /** Rows shown at once in the results table ("Show more" adds the next batch). */
 export const TABLE_PAGE_SIZE = 300;
+/** Extra miles of grey context ZIPs around the largest ring. */
+export const MAP_CONTEXT_EXTRA_MI = 2;
+/** Room around the largest ring when the map fits the search (4%). */
+export const MAP_FIT_PADDING = 1.04;
+/** Map center before any search point exists (middle of the 48 states). */
+export const MAP_FALLBACK_CENTER = { lat: 39.8, lng: -98.6 } as const;
+/** Idle loading of map shapes: wait at most this long; fallback delay without requestIdleCallback. */
+export const IDLE_TIMEOUT_MS = 1500;
+export const IDLE_FALLBACK_MS = 200;

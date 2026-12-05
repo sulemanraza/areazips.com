@@ -13,6 +13,7 @@ import {
   MAX_RINGS,
   RADIUS_MAX,
   RADIUS_MIN,
+  RADIUS_STEP,
 } from "./site";
 
 export type ShareState = {
@@ -28,11 +29,16 @@ export type ShareState = {
   tab: ZipType;
 };
 
+/** Round a radius to the RADIUS_STEP grid (0.5 → 7.3 becomes 7.5). */
+export function snapRadius(value: number): number {
+  return Math.round(value / RADIUS_STEP) * RADIUS_STEP;
+}
+
 /** Ring values: in range, at most MAX_RINGS, ascending, no duplicates. */
 export function cleanRings(values: readonly number[]): number[] {
   const ok = values
     .filter((n) => Number.isFinite(n) && n >= RADIUS_MIN && n <= RADIUS_MAX)
-    .map((n) => Math.round(n * 2) / 2);
+    .map(snapRadius);
   return [...new Set(ok)].sort((a, b) => a - b).slice(0, MAX_RINGS);
 }
 

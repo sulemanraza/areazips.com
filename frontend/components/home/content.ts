@@ -1,3 +1,4 @@
+import { formatCount } from "@/lib/totals";
 /**
  * Text for the home page sections (ported from resources/previews/01-home.html).
  * Wording checked against CLAUDE.md §6: no claims about other tools, no unverifiable numbers.
@@ -33,7 +34,7 @@ export const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "paste",
     title: "Paste a ZIP list",
-    text: `Paste up to ${BULK_LIMIT.toLocaleString("en-US")} customer or store ZIP codes and see how far each one is from your nearest center.`,
+    text: `Paste up to ${formatCount(BULK_LIMIT)} customer or store ZIP codes and see how far each one is from your nearest center.`,
   },
   {
     icon: "download",

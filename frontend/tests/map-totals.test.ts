@@ -9,6 +9,13 @@ import {
   zoomView,
 } from "@/lib/map-view";
 import { computeTotals, formatPopulation } from "@/lib/totals";
+import {
+  filterByState,
+  hitColorClass,
+  nearbyZips,
+  splitByType,
+  stateFilterOptions,
+} from "@/lib/search-view";
 
 describe("map view math", () => {
   const proj = makeProjection({ lat: 30, lng: -95 });
@@ -70,5 +77,40 @@ describe("computeTotals", () => {
     expect(formatPopulation(36531)).toBe("37K");
     expect(formatPopulation(2412345)).toBe("2.41M");
     expect(formatPopulation(950)).toBe("950");
+  });
+});
+
+describe("search view helpers", () => {
+  const hits = [
+    hit({}),
+    hit({ zip: "77005", type: "po" }),
+    hit({ zip: "73301", state: "OK" }),
+  ];
+  it("filters by state and lists filter options", () => {
+    expect(filterByState(hits, "ok").map((h) => h.zip.zip)).toEqual(["73301"]);
+    expect(filterByState(hits, null)).toBe(hits);
+    expect(stateFilterOptions(hits, "ca", { tx: "Texas" })).toEqual([
+      ["ca", "CA"],
+      ["ok", "OK"],
+      ["tx", "Texas"],
+    ]);
+  });
+  it("splits area and PO Box ZIPs", () => {
+    const { area, po } = splitByType(hits);
+    expect([area.length, po.length]).toEqual([2, 1]);
+  });
+  it("nearby = area ZIPs near a center that are not hits", () => {
+    const zips = [
+      hits[0].zip,
+      { ...hits[0].zip, zip: "77010" },
+      { ...hits[0].zip, zip: "99999", lat: 10 },
+    ];
+    expect(
+      nearbyZips(zips, hits, [{ lat: 0, lng: 0 }], 5).map((z) => z.zip),
+    ).toEqual(["77010"]);
+  });
+  it("color class: ring with one center, field color with several", () => {
+    expect(hitColorClass({ ...hits[0], ringIndex: 2 }, null)).toBe("r2");
+    expect(hitColorClass({ ...hits[0], centerIndex: 1 }, [0, 3])).toBe("k3");
   });
 });

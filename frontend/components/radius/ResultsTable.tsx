@@ -1,14 +1,15 @@
 "use client";
 
+import { formatCount, formatDistance } from "@/lib/totals";
+
 import { useMemo, useState, type Dispatch } from "react";
 import { Icon } from "@/components/Icon";
-import { fromMiles, type Unit } from "@/lib/geo";
+import type { Unit } from "@/lib/geo";
 import type { ZipHit, ZipType } from "@/lib/inclusion";
 import { TABLE_PAGE_SIZE } from "@/lib/site";
 import { sortHits, type SortDir, type SortKey } from "@/lib/sort-hits";
 import type { ToolAction } from "@/lib/tool-state";
-import { formatDistance } from "@/lib/totals";
-import { hitColorClass } from "./MapLayers";
+import { hitColorClass } from "@/lib/search-view";
 
 type Props = {
   /** Hits of the current tab. */
@@ -146,7 +147,7 @@ export function ResultsTable({
                     className={`cdot ${hitColorClass(h, colors)}`}
                     aria-hidden="true"
                   />
-                  {formatDistance(fromMiles(h.miles, unit))}
+                  {formatDistance(h.miles, unit)}
                 </td>
                 <td>{z.city}</td>
                 <td>{z.county}</td>
@@ -169,7 +170,7 @@ export function ResultsTable({
           className="btn sm more-btn"
           onClick={() => setLimit(limit + TABLE_PAGE_SIZE)}
         >
-          Show more ({(rows.length - limit).toLocaleString("en-US")} left)
+          Show more ({formatCount(rows.length - limit)} left)
         </button>
       ) : null}
     </div>

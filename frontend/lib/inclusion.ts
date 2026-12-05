@@ -7,11 +7,12 @@ import {
   boundsOverlap,
   circleBounds,
   distanceMiles,
+  localMilesProjector,
   pointInPolygon,
   pointSegmentDistance,
-  toLocalMiles,
   type LatLng,
   type Polygon,
+  type Position,
 } from "./geo";
 
 export type InclusionMode = "center" | "any" | "entire";
@@ -59,60 +60,59 @@ export type SearchInput = {
   shapes?: ReadonlyMap<string, readonly Polygon[]>;
 };
 
+/** Miles from the center to the nearest part of the shape (0 if the center is inside it). */
+export function shapeNearMiles(
+  center: LatLng,
+  polygons: readonly Polygon[],
+): number {
+  const project = localMilesProjector(center);
+  const origin: Position = [0, 0];
+  let best = Infinity;
+  for (const polygon of polygons) {
+    const local = polygon.map((ring) => ring.map(project));
+    if (pointInPolygon(origin, local)) return 0;
+    for (const ring of local) {
+      for (let i = 0; i < ring.length; i++) {
+        best = Math.min(
+          best,
+          pointSegmentDistance(origin, ring[i], ring[(i + 1) % ring.length]),
+        );
+      }
+    }
+  }
+  return best;
+}
+
+/** Miles from the center to the farthest corner of the shape (a circle is convex, so this decides "entire"). */
+export function shapeFarMiles(
+  center: LatLng,
+  polygons: readonly Polygon[],
+): number {
+  const project = localMilesProjector(center);
+  let far = 0;
+  for (const polygon of polygons) {
+    for (const p of polygon[0] ?? [])
+      far = Math.max(far, Math.hypot(...project(p)));
+  }
+  return far;
+}
+
 /** True if any part of the shape is within `radius` miles of the center. */
 export function shapeTouchesCircle(
   center: LatLng,
   polygons: readonly Polygon[],
   radius: number,
 ): boolean {
-  const origin: [number, number] = [0, 0];
-  return polygons.some((polygon) => {
-    const local = polygon.map((ring) =>
-      ring.map((p) => toLocalMiles(center, p)),
-    );
-    if (pointInPolygon(origin, local)) return true;
-    return local.some((ring) =>
-      ring.some(
-        (p, i) =>
-          pointSegmentDistance(origin, p, ring[(i + 1) % ring.length]) <=
-          radius,
-      ),
-    );
-  });
+  return shapeNearMiles(center, polygons) <= radius;
 }
 
-/** True if the whole shape fits inside the circle (a circle is convex, so all corners inside is enough). */
+/** True if the whole shape fits inside the circle. */
 export function shapeInsideCircle(
   center: LatLng,
   polygons: readonly Polygon[],
   radius: number,
 ): boolean {
-  return polygons.every((polygon) =>
-    polygon[0].every((p) => Math.hypot(...toLocalMiles(center, p)) <= radius),
-  );
-}
-
-/** Does one ZIP count for one center and one ring under the chosen mode? */
-export function zipInCircle(
-  zip: ZipRecord,
-  center: LatLng,
-  radius: number,
-  mode: InclusionMode,
-  polygons: readonly Polygon[] | undefined,
-  pointMiles = distanceMiles(center, zip),
-): boolean {
-  if (mode === "center" || !polygons || polygons.length === 0) {
-    return pointMiles <= radius;
-  }
-  if (mode === "entire") {
-    // The ZIP location lies inside its shape, so a shape fully inside the circle has its point inside too.
-    return pointMiles <= radius && shapeInsideCircle(center, polygons, radius);
-  }
-  // Cheap box test first: most ZIPs are far away.
-  if (!boundsOverlap(circleBounds(center, radius), shapeBounds(polygons))) {
-    return false;
-  }
-  return shapeTouchesCircle(center, polygons, radius);
+  return shapeFarMiles(center, polygons) <= radius;
 }
 
 const boundsCache = new WeakMap<readonly Polygon[], number[]>();
@@ -121,20 +121,44 @@ const boundsCache = new WeakMap<readonly Polygon[], number[]>();
 export function shapeBounds(polygons: readonly Polygon[]): number[] {
   let b = boundsCache.get(polygons);
   if (!b) {
-    b = [Infinity, Infinity, -Infinity, -Infinity];
+    let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const polygon of polygons) {
       for (const [lng, lat] of polygon[0] ?? []) {
-        b = [
-          Math.min(b[0], lng),
-          Math.min(b[1], lat),
-          Math.max(b[2], lng),
-          Math.max(b[3], lat),
-        ];
+        w = Math.min(w, lng);
+        s = Math.min(s, lat);
+        e = Math.max(e, lng);
+        n = Math.max(n, lat);
       }
     }
+    b = [w, s, e, n];
     boundsCache.set(polygons, b);
   }
   return b;
+}
+
+/**
+ * The distance that decides inclusion for one ZIP and one center: the ZIP location
+ * ("center" mode, and always for ZIPs without a shape), the nearest part of the shape
+ * ("any") or its farthest corner ("entire"). A ZIP is inside ring r when this is ≤ r,
+ * so each ZIP needs one shape pass per center, not one per ring.
+ * Returns Infinity when the shape cannot reach `maxRadius` (cheap box test).
+ */
+export function inclusionMiles(
+  center: LatLng,
+  mode: InclusionMode,
+  polygons: readonly Polygon[] | undefined,
+  pointMiles: number,
+  maxRadius: number,
+): number {
+  if (mode === "center" || !polygons || polygons.length === 0)
+    return pointMiles;
+  if (mode === "entire") {
+    // The ZIP location is inside its shape, so a shape fully inside the circle has its point inside too.
+    return pointMiles > maxRadius ? Infinity : shapeFarMiles(center, polygons);
+  }
+  if (!boundsOverlap(circleBounds(center, maxRadius), shapeBounds(polygons)))
+    return Infinity;
+  return shapeNearMiles(center, polygons);
 }
 
 /**
@@ -157,12 +181,14 @@ export function findZipsInRadius(input: SearchInput): ZipHit[] {
       const center = input.centers[centerIndex];
       const miles = distanceMiles(center, zip);
       if (best && miles >= best.miles) continue;
-      if (!zipInCircle(zip, center, outer, input.mode, polygons, miles))
-        continue;
-      const ringIndex = rings.findIndex((r) =>
-        zipInCircle(zip, center, r, input.mode, polygons, miles),
-      );
-      best = { zip, miles, centerIndex, ringIndex };
+      const d = inclusionMiles(center, input.mode, polygons, miles, outer);
+      if (d > outer) continue;
+      best = {
+        zip,
+        miles,
+        centerIndex,
+        ringIndex: rings.findIndex((r) => d <= r),
+      };
     }
     if (best) hits.push(best);
   }

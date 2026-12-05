@@ -1,4 +1,4 @@
-import { formatPopulation, type Totals } from "@/lib/totals";
+import { formatCount, formatPopulation, type Totals } from "@/lib/totals";
 
 type Props = {
   totals: Totals;
@@ -13,15 +13,15 @@ export function ResultTotals({ totals, acsLabel }: Props) {
     <dl className="totals">
       <div>
         <dt>ZIP codes</dt>
-        <dd>{totals.zips.toLocaleString("en-US")}</dd>
+        <dd>{formatCount(totals.zips)}</dd>
       </div>
       <div>
         <dt>Cities</dt>
-        <dd>{totals.cities.toLocaleString("en-US")}</dd>
+        <dd>{formatCount(totals.cities)}</dd>
       </div>
       <div>
         <dt>Counties</dt>
-        <dd>{totals.counties.toLocaleString("en-US")}</dd>
+        <dd>{formatCount(totals.counties)}</dd>
       </div>
       <div>
         <dt>States</dt>

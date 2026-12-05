@@ -12,32 +12,24 @@ type Props = {
 
 /** Zoom in / out, fit and "move center" buttons over the map. */
 export function MapControls({ picking, onZoom, onFit, onPickMode }: Props) {
+  const zoomButtons = [
+    { label: "Zoom in", icon: "zoom-in", onClick: () => onZoom(1 / ZOOM_STEP) },
+    { label: "Zoom out", icon: "zoom-out", onClick: () => onZoom(ZOOM_STEP) },
+    { label: "Fit map to results", icon: "fit", onClick: onFit },
+  ] as const;
   return (
     <div className="ov ov-tl">
-      <button
-        type="button"
-        className="btn zbtn"
-        aria-label="Zoom in"
-        onClick={() => onZoom(1 / ZOOM_STEP)}
-      >
-        <Icon name="zoom-in" size={16} />
-      </button>
-      <button
-        type="button"
-        className="btn zbtn"
-        aria-label="Zoom out"
-        onClick={() => onZoom(ZOOM_STEP)}
-      >
-        <Icon name="zoom-out" size={16} />
-      </button>
-      <button
-        type="button"
-        className="btn zbtn"
-        aria-label="Fit map to results"
-        onClick={onFit}
-      >
-        <Icon name="fit" size={16} />
-      </button>
+      {zoomButtons.map((b) => (
+        <button
+          key={b.label}
+          type="button"
+          className="btn zbtn"
+          aria-label={b.label}
+          onClick={b.onClick}
+        >
+          <Icon name={b.icon} size={16} />
+        </button>
+      ))}
       <button
         type="button"
         className="btn zbtn"

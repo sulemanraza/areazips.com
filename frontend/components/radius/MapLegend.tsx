@@ -1,16 +1,18 @@
+import type { RingInfo } from "./useZipSearch";
+
 type Props = {
   /** Field index of each center when there are several, else null. */
   colors: readonly number[] | null;
-  ringLabels: readonly string[];
+  rings: readonly RingInfo[];
 };
 
-/** Always-visible map key: rings (one center) or centers (several), plus PO Box dots. */
-export function MapLegend({ colors, ringLabels }: Props) {
+/** Always-visible map key: rings (one center) or centers (several), plus PO Box squares. */
+export function MapLegend({ colors, rings }: Props) {
   const items = colors
     ? colors.map((c) => ({ cls: `k${c}`, label: `Center ${c + 1}` }))
-    : ringLabels.map((label, i) => ({
+    : rings.map((ring, i) => ({
         cls: `r${i}`,
-        label: `Ring ${i + 1} · ${label}`,
+        label: `Ring ${i + 1} · ${ring.label}`,
       }));
   return (
     <ul className="ov ov-tr key" aria-label="Map key">

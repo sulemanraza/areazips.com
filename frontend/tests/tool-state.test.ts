@@ -114,3 +114,67 @@ describe("startQueries", () => {
     expect(s.centers.map((c) => c.query)).toEqual([""]);
   });
 });
+
+describe("center lookups", () => {
+  const first = (s: ToolState) => s.centers[0];
+  it("starts with the example pending, then stores the answer", () => {
+    let s = initialToolState();
+    expect(first(s).pending).toBeNull(); // waits for the share-link check
+    s = toolReducer(s, { type: "commit", id: 0 });
+    expect(first(s).pending).toBe("77002");
+    s = toolReducer(s, {
+      type: "resolved",
+      id: 0,
+      query: "77002",
+      point: { lat: 1, lng: 2 },
+      error: null,
+    });
+    expect(first(s)).toMatchObject({
+      pending: null,
+      resolvedFor: "77002",
+      point: { lat: 1, lng: 2 },
+    });
+  });
+  it("drops answers for old text and skips unchanged text", () => {
+    let s = run(
+      initialToolState(),
+      { type: "setQuery", id: 0, query: "Austin, TX" },
+      { type: "commit", id: 0 },
+    );
+    s = toolReducer(s, {
+      type: "resolved",
+      id: 0,
+      query: "77002",
+      point: { lat: 1, lng: 2 },
+      error: null,
+    });
+    expect(first(s).point).toBeNull();
+    s = toolReducer(s, {
+      type: "resolved",
+      id: 0,
+      query: "Austin, TX",
+      point: { lat: 3, lng: 4 },
+      error: null,
+    });
+    expect(
+      toolReducer(s, { type: "commit", id: 0 }).centers[0].pending,
+    ).toBeNull();
+  });
+  it("empty field: quiet on commit, error lookup on submit", () => {
+    const s = run(
+      initialToolState(),
+      { type: "setQuery", id: 0, query: " " },
+      { type: "commit", id: 0 },
+    );
+    expect(first(s)).toMatchObject({ pending: null, error: null, point: null });
+    expect(toolReducer(s, { type: "submit" }).centers[0].pending).toBe("");
+  });
+  it("a placed point needs no lookup", () => {
+    const s = toolReducer(initialToolState(), {
+      type: "placeCenter",
+      point: { lat: 1, lng: 2 },
+      query: "1, 2",
+    });
+    expect(first(s)).toMatchObject({ pending: null, resolvedFor: "1, 2" });
+  });
+});

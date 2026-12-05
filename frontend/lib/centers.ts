@@ -4,7 +4,7 @@
  */
 
 import { DATA_ERROR, loadStateZips, loadStates, lookupZip } from "./data";
-import type { LatLng } from "./geo";
+import { roundPoint, type LatLng } from "./geo";
 import type { ZipRecord } from "./inclusion";
 import { LAUNCH_CITIES } from "./locations";
 import {
@@ -15,7 +15,7 @@ import {
 } from "./zip-input";
 
 export type ResolvedCenter =
-  { ok: true; point: LatLng; label: string } | { ok: false; message: string };
+  { ok: true; point: LatLng } | { ok: false; message: string };
 
 /**
  * City point = average of the ZIP locations with that city name
@@ -27,7 +27,7 @@ export function cityPoint(zips: readonly ZipRecord[]): LatLng | null {
   if (!use.length) return null;
   const lat = use.reduce((s, z) => s + z.lat, 0) / use.length;
   const lng = use.reduce((s, z) => s + z.lng, 0) / use.length;
-  return { lat: Math.round(lat * 1e4) / 1e4, lng: Math.round(lng * 1e4) / 1e4 };
+  return roundPoint({ lat, lng });
 }
 
 /** Lowercase state code for "TX", "tx" or "Texas"; null if unknown. */
@@ -42,7 +42,7 @@ export async function stateCodeFor(text: string): Promise<string | null> {
 
 async function resolveZip(zip: string): Promise<ResolvedCenter> {
   const { record, samePrefix } = await lookupZip(zip);
-  if (record) return { ok: true, point: record, label: zip };
+  if (record) return { ok: true, point: record };
   const near = closestZipNumber(zip, samePrefix);
   return {
     ok: false,
@@ -68,7 +68,7 @@ async function resolveCity(
   const zips = await loadStateZips(code);
   const point = cityPoint(zips.filter((z) => normalizeName(z.city) === key));
   if (!point) return { ok: false, message: ZIP_MESSAGES.textNotFound };
-  return { ok: true, point, label: `${city}, ${code.toUpperCase()}` };
+  return { ok: true, point };
 }
 
 /** Resolve one center field. Never throws: data errors become a message. */
@@ -84,7 +84,6 @@ export async function resolveCenter(raw: string): Promise<ResolvedCenter> {
         return {
           ok: true,
           point: { lat: q.lat, lng: q.lng },
-          label: raw.trim(),
         };
       case "zip":
         return await resolveZip(q.zip);

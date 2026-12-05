@@ -11,23 +11,18 @@ import {
 import { Toast, useToast } from "@/components/ui/Toast";
 import { resolveCenter } from "@/lib/centers";
 import { copyText } from "@/lib/clipboard";
-import { getCurrentPoint } from "@/lib/geolocation";
+import { NEAR_ME_EVENT, type NearMeDetail } from "@/lib/events";
 import type { LatLng } from "@/lib/geo";
-import {
-  initialToolState,
-  startQueries,
-  toShareState,
-  toolReducer,
-  type ToolState,
-} from "@/lib/tool-state";
+import { getCurrentPoint } from "@/lib/geolocation";
+import { stateFilterOptions } from "@/lib/search-view";
+import { initialToolState, toShareState, toolReducer } from "@/lib/tool-state";
 import { computeTotals } from "@/lib/totals";
 import { decodeShareState, encodeShareState } from "@/lib/url-state";
-import { NEAR_ME_EVENT, type NearMeDetail } from "@/lib/events";
 import { ResultTotals } from "./ResultTotals";
 import { ToolPanel } from "./ToolPanel";
 import { ToolResults } from "./ToolResults";
 import { useZipSearch } from "./useZipSearch";
-import { ZipMap } from "./ZipMap";
+import { ZipMap, type ZipMapHandle } from "./ZipMap";
 
 type Props = {
   /** e.g. "ACS 5-year 2020–2024". */
@@ -42,64 +37,54 @@ const pointQuery = (p: LatLng) => `${p.lat}, ${p.lng}`;
 export function RadiusTool({ acsLabel, stateNames }: Props) {
   const [s, dispatch] = useReducer(toolReducer, undefined, initialToolState);
   const [picking, setPicking] = useState(false);
-  const [focus, setFocus] = useState<{ zip: string; n: number } | null>(null);
   const [hoverZip, setHoverZip] = useState<string | null>(null);
   const { message: toastMessage, show: showToast } = useToast();
   const search = useZipSearch(s);
-  const lastQuery = useRef(new Map<number, string>());
+  const mapRef = useRef<ZipMapHandle>(null);
 
-  /** Look up a center field once per new text; empty fields only error on submit. */
-  const commit = useCallback(
-    async (id: number, raw: string, submit = false) => {
-      const q = raw.trim();
-      if (lastQuery.current.get(id) === q && !submit) return;
-      lastQuery.current.set(id, q);
-      if (q === "" && !submit)
-        return dispatch({ type: "resolved", id, point: null, error: null });
-      const r = await resolveCenter(q);
-      if (lastQuery.current.get(id) !== q) return; // the user typed something newer
-      dispatch({
-        type: "resolved",
-        id,
-        point: r.ok ? r.point : null,
-        error: r.ok ? null : r.message,
-      });
-    },
-    [],
-  );
-
-  const restoreFromHash = useCallback(() => {
-    const share = decodeShareState(window.location.hash);
-    const queries = startQueries(share);
-    if (share) dispatch({ type: "restore", share });
-    lastQuery.current.clear();
-    queries.forEach((q, id) => commit(id, q));
-  }, [commit]);
-
+  // Look up every field whose text is waiting, once per text (the reducer drops stale answers).
+  const inFlight = useRef(new Set<string>());
   useEffect(() => {
-    restoreFromHash();
-    const onHash = () =>
-      decodeShareState(window.location.hash) && restoreFromHash();
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, [restoreFromHash]);
+    for (const c of s.centers) {
+      if (c.pending === null) continue;
+      const query = c.pending;
+      const key = `${c.id}|${query}`;
+      if (inFlight.current.has(key)) continue;
+      inFlight.current.add(key);
+      resolveCenter(query).then((r) => {
+        inFlight.current.delete(key);
+        dispatch({
+          type: "resolved",
+          id: c.id,
+          query,
+          point: r.ok ? r.point : null,
+          error: r.ok ? null : r.message,
+        });
+      });
+    }
+  }, [s.centers]);
 
-  const place = useCallback((point: LatLng, state: ToolState) => {
-    const target =
-      state.centers.find((c) => c.query.trim() === "") ??
-      state.centers[state.centers.length - 1];
-    lastQuery.current.set(target.id, pointQuery(point));
+  // A share link in the URL (on load and when the hash changes) replaces the settings;
+  // without one, the example center is looked up.
+  useEffect(() => {
+    const share = decodeShareState(window.location.hash);
+    if (share) dispatch({ type: "restore", share });
+    else dispatch({ type: "commit", id: 0 });
+    const restore = () => {
+      const next = decodeShareState(window.location.hash);
+      if (next) dispatch({ type: "restore", share: next });
+    };
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, []);
+
+  const place = useCallback((point: LatLng) => {
     dispatch({ type: "placeCenter", point, query: pointQuery(point) });
   }, []);
 
-  const stateRef = useRef(s);
-  useEffect(() => {
-    stateRef.current = s;
-  }, [s]);
-
   const locateMe = useCallback(async () => {
     try {
-      place(await getCurrentPoint(), stateRef.current);
+      place(await getCurrentPoint());
       showToast("Using your location (it stays in your browser)");
     } catch (e) {
       showToast((e as Error).message);
@@ -125,22 +110,20 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
     showToast(ok ? "Share link copied" : "Copy the link from the address bar");
   };
 
+  const toggleZip = useCallback(
+    (zip: string, excluded: boolean) =>
+      dispatch({ type: "setExcluded", zips: [zip], excluded }),
+    [],
+  );
   const included = useMemo(
     () => search.hits.filter((h) => !s.excluded.has(h.zip.zip)),
     [search.hits, s.excluded],
   );
   const totals = useMemo(() => computeTotals(included), [included]);
-  const stateOptions = useMemo(() => {
-    const codes = [
-      ...new Set(search.allHits.map((h) => h.zip.state.toLowerCase())),
-    ];
-    if (s.stateFilter && !codes.includes(s.stateFilter))
-      codes.push(s.stateFilter);
-    return codes
-      .sort()
-      .map((c): [string, string] => [c, stateNames[c] ?? c.toUpperCase()]);
-  }, [search.allHits, s.stateFilter, stateNames]);
-  const colors = search.points.length > 1 ? search.centerColors : null;
+  const stateOptions = useMemo(
+    () => stateFilterOptions(search.allHits, s.stateFilter, stateNames),
+    [search.allHits, s.stateFilter, stateNames],
+  );
 
   return (
     <section className="card tool" id="tool" aria-labelledby="tool-title">
@@ -150,42 +133,31 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
       <ToolPanel
         s={s}
         dispatch={dispatch}
-        points={search.points}
+        search={search}
         stateOptions={stateOptions}
-        onCommit={commit}
         onMyLocation={locateMe}
       />
       <ResultTotals totals={totals} acsLabel={acsLabel} />
       <ZipMap
+        ref={mapRef}
         search={search}
         excluded={s.excluded}
         unit={s.unit}
-        rings={[...s.rings].sort((a, b) => a - b)}
         picking={picking}
-        focus={focus}
         hoverZip={hoverZip}
-        onToggleZip={(zip) =>
-          dispatch({
-            type: "setExcluded",
-            zips: [zip],
-            excluded: !s.excluded.has(zip),
-          })
-        }
-        onPick={(point) => place(point, s)}
+        onToggleZip={toggleZip}
+        onPick={place}
         onPickMode={setPicking}
       />
       <ToolResults
-        hits={search.hits}
+        search={search}
         tab={s.tab}
         excluded={s.excluded}
         unit={s.unit}
-        colors={colors}
-        status={search.status}
-        message={search.message}
         loadingShapes={s.mode !== "center"}
         includedCount={included.length}
         dispatch={dispatch}
-        onShowZip={(zip) => setFocus((f) => ({ zip, n: (f?.n ?? 0) + 1 }))}
+        onShowZip={(zip) => mapRef.current?.showZip(zip)}
         onHover={setHoverZip}
         onShare={share}
       />

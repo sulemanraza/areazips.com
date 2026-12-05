@@ -3,16 +3,16 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DATA_ERROR, lookupZips } from "@/lib/data";
-import { fromMiles, type LatLng, type Unit } from "@/lib/geo";
+import type { Unit } from "@/lib/geo";
 import { nearestCenter, type ZipRecord } from "@/lib/inclusion";
 import { BULK_LIMIT } from "@/lib/site";
-import { formatDistance } from "@/lib/totals";
+import { distanceHeader, formatCount, formatDistance } from "@/lib/totals";
 import { parseZipList } from "@/lib/zip-input";
+import type { ResolvedCenter } from "./useZipSearch";
 
 type Props = {
-  points: readonly LatLng[];
-  /** Label of each point (its center field text). */
-  pointLabels: readonly string[];
+  /** Centers of the radius search (point + field text). */
+  centers: readonly ResolvedCenter[];
   unit: Unit;
 };
 
@@ -30,7 +30,7 @@ type Result = {
 };
 
 /** Paste a ZIP list → distance from each ZIP to the nearest center of the radius search. */
-export function PastePanel({ points, pointLabels, unit }: Props) {
+export function PastePanel({ centers, unit }: Props) {
   const [text, setText] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,11 +46,16 @@ export function PastePanel({ points, pointLabels, unit }: Props) {
       const found = await lookupZips(list.zips);
       const rows = list.zips.map((zip): Row => {
         const record = found.get(zip) ?? null;
-        const near = record ? nearestCenter(record, points) : null;
+        const near = record
+          ? nearestCenter(
+              record,
+              centers.map((c) => c.point),
+            )
+          : null;
         return {
           zip,
           record,
-          center: near ? pointLabels[near.centerIndex] : "–",
+          center: near ? centers[near.centerIndex].label : "–",
           miles: near?.miles ?? null,
         };
       });
@@ -69,7 +74,7 @@ export function PastePanel({ points, pointLabels, unit }: Props) {
   return (
     <div className="paste-pane">
       <label className="cap" htmlFor="paste-in">
-        ZIP codes (any separator, up to {BULK_LIMIT.toLocaleString("en-US")})
+        ZIP codes (any separator, up to {formatCount(BULK_LIMIT)})
       </label>
       <textarea
         id="paste-in"
@@ -100,7 +105,7 @@ export function PastePanel({ points, pointLabels, unit }: Props) {
 function PasteResult({ result, unit }: { result: Result; unit: Unit }) {
   const notes = [
     result.truncated
-      ? `Only the first ${BULK_LIMIT.toLocaleString("en-US")} were used.`
+      ? `Only the first ${formatCount(BULK_LIMIT)} were used.`
       : "",
     result.missing ? `${result.missing} not found.` : "",
     result.invalid ? `Not a ZIP code: ${result.invalid}.` : "",
@@ -117,7 +122,7 @@ function PasteResult({ result, unit }: { result: Result; unit: Unit }) {
             <th scope="col">City</th>
             <th scope="col">Nearest center</th>
             <th scope="col" className="num">
-              {unit === "mi" ? "Miles" : "Km"}
+              {distanceHeader(unit)}
             </th>
           </tr>
         </thead>
@@ -132,9 +137,7 @@ function PasteResult({ result, unit }: { result: Result; unit: Unit }) {
                   </td>
                   <td>{r.center}</td>
                   <td className="num">
-                    {r.miles === null
-                      ? "–"
-                      : formatDistance(fromMiles(r.miles, unit))}
+                    {r.miles === null ? "–" : formatDistance(r.miles, unit)}
                   </td>
                 </>
               ) : (

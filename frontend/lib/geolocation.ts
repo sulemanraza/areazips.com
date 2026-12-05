@@ -1,4 +1,4 @@
-import type { LatLng } from "./geo";
+import { roundPoint, type LatLng } from "./geo";
 
 /** Decimals kept from the browser location (~100 m): enough for a ZIP search, less exact in share links. */
 const LOCATION_DECIMALS = 3;
@@ -18,13 +18,14 @@ export function getCurrentPoint(): Promise<LatLng> {
       reject(new Error(LOCATION_MESSAGES.unsupported));
       return;
     }
-    const k = 10 ** LOCATION_DECIMALS;
     navigator.geolocation.getCurrentPosition(
       (p) =>
-        resolve({
-          lat: Math.round(p.coords.latitude * k) / k,
-          lng: Math.round(p.coords.longitude * k) / k,
-        }),
+        resolve(
+          roundPoint(
+            { lat: p.coords.latitude, lng: p.coords.longitude },
+            LOCATION_DECIMALS,
+          ),
+        ),
       () => reject(new Error(LOCATION_MESSAGES.denied)),
       { maximumAge: 600_000, timeout: 15_000 },
     );

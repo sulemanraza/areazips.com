@@ -41,15 +41,16 @@ export function fromMiles(miles: number, unit: Unit): number {
 }
 
 /**
- * Flat x/y in miles around an origin (x east, y north).
+ * Flat x/y in miles around an origin (x east, y north); cos(lat) is computed once.
  * Accurate to well under 1% inside a few hundred miles, which is enough for
  * "does this shape touch the circle" tests.
  */
-export function toLocalMiles(origin: LatLng, p: Position): Position {
-  const x =
-    (p[0] - origin.lng) * MILES_PER_DEG_LAT * Math.cos(origin.lat * RAD);
-  const y = (p[1] - origin.lat) * MILES_PER_DEG_LAT;
-  return [x, y];
+export function localMilesProjector(origin: LatLng): (p: Position) => Position {
+  const kx = MILES_PER_DEG_LAT * Math.cos(origin.lat * RAD);
+  return ([lng, lat]) => [
+    (lng - origin.lng) * kx,
+    (lat - origin.lat) * MILES_PER_DEG_LAT,
+  ];
 }
 
 /** Shortest distance from point p to the segment a–b (same flat units). */
@@ -115,4 +116,13 @@ export function boundsOverlap(
   b: readonly number[],
 ): boolean {
   return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
+}
+
+/** Decimals kept for center points (~10 m): short in share links, exact enough for ZIP searches. */
+export const POINT_DECIMALS = 4;
+
+/** Round a point to `decimals` places (default POINT_DECIMALS). */
+export function roundPoint(p: LatLng, decimals = POINT_DECIMALS): LatLng {
+  const k = 10 ** decimals;
+  return { lat: Math.round(p.lat * k) / k, lng: Math.round(p.lng * k) / k };
 }

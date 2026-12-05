@@ -4,7 +4,7 @@
 |---|---|
 | Route / scope | `/` – `frontend/app/page.tsx`, `components/radius/*`, `components/home/*`, `lib/` tool modules |
 | Status | Part A done · Part B (exports, embed, street map) not started |
-| Last updated | 2026-12-05, step 2 part A (+ SR review fixes) |
+| Last updated | 2026-12-05, step 2 part A (+ SR review fixes, /simplify cleanup) |
 
 ## What it does (2–4 lines, plain English)
 The home page radius tool with real data: type a ZIP, "City, ST", use your location or click the map (up to 10 centers), set 1–3 rings in miles or km, choose how ZIPs count (center / any part / entire), filter by state, and remove single ZIPs. Totals, a sortable results table (Area / PO Box & unique tabs), an interactive SVG map, a paste-list distance check and a share link. Plus all other home sections from the preview.
@@ -14,11 +14,11 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 |---|---|
 | `app/page.tsx` | composes hero, tool, data note, ads, sections, FAQ (+ FAQPage JSON-LD), CTA, WebApplication JSON-LD |
 | `components/radius/RadiusTool.tsx` | client root: reducer state, center lookup, share link, "my location", near-me event |
-| `components/radius/useZipSearch.ts` | loads state chunks (+ shapes) and computes hits, nearby ZIPs, status |
+| `components/radius/useZipSearch.ts` | loads state chunks (+ shapes) and computes hits (split Area/PO), rings, colors, nearby ZIPs, status |
 | `components/radius/ToolPanel.tsx`, `CenterFields.tsx`, `RingControls.tsx`, `SearchOptions.tsx`, `PastePanel.tsx` | left panel |
 | `components/radius/ResultTotals.tsx`, `ToolResults.tsx`, `ResultsTable.tsx` | totals, tabs, table, share button |
 | `components/radius/ZipMap.tsx`, `MapLayers.tsx`, `MapControls.tsx`, `MapLegend.tsx`, `MapTooltip.tsx`, `useMapView.ts` | SVG map, layers, buttons, key, tooltip, zoom/pan/pinch |
-| `components/ui/Tabs.tsx`, `components/ui/Toast.tsx` | reusable tabs (arrow keys) and toast (`role="status"`) |
+| `components/ui/Tabs.tsx`, `Toast.tsx`, `Segmented.tsx` | reusable tabs (arrow keys), toast (`role="status"`), pill radio group (rings, units) |
 | `components/home/HomeHero.tsx`, `HomeSections.tsx`, `NearMe.tsx`, `content.ts` | hero, features, use cases, tool links + city pills, near-me buttons, texts |
 | `components/home/Comparison.tsx` | **not rendered** (TODO: competitor claims unverified) |
 | `lib/geo.ts` | distance (haversine), units, flat geometry, bounds |
@@ -29,7 +29,8 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 | `lib/topojson.ts` | small TopoJSON → polygons reader (no library) |
 | `lib/centers.ts` | text → map point (ZIP, City/ST, lat/lng) |
 | `lib/tool-state.ts` | reducer with every user action |
-| `lib/map-view.ts`, `lib/totals.ts`, `lib/sort-hits.ts` | projection/viewBox math, totals + formats, table sort |
+| `lib/map-view.ts`, `lib/totals.ts`, `lib/sort-hits.ts` | projection/viewBox math, totals + formats (count, population, distance), table sort |
+| `lib/search-view.ts` | pure helpers on hits: state filter + options, Area/PO split, nearby ZIPs, color classes |
 | `lib/build-data.ts` | build-time facts (ACS label, ZIP count, state names) |
 | `lib/clipboard.ts`, `lib/geolocation.ts`, `lib/events.ts` | small browser helpers |
 | `styles/radius-tool.css`, `zip-map.css`, `results.css`, `home.css` | ported preview styles (brand tokens) |
@@ -45,7 +46,7 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - A ZIP inside several circles is listed once under its nearest matching center; `ringIndex` = smallest ring that includes it.
 - Shapes: loaded **immediately** for any part / entire (needed to count); in center mode they load **in idle time only to draw the map** (and only if ≤ 4 states). Above 2,500 area ZIPs the map draws points.
 - "City, ST": average of that city's area ZIP locations in the state. A bare city name works only for launch cities ("Houston"); else "Add the state".
-- Map: memoized paths, viewBox changes only on pan/zoom; wheel, drag, two-finger pinch, one-finger pan, buttons (250 ms ease, jump with reduced motion), Esc = fit + cancel move-center. Click a ZIP = exclude/include. Table: checkbox, click ZIP = zoom map to it, hover = outline on map.
+- Map: one path string per drawn ZIP (cached per projection + result set), viewBox changes only on pan/zoom; wheel, drag, two-finger pinch, one-finger pan, buttons (250 ms ease, jump with reduced motion), Esc = fit + cancel move-center. Click a ZIP = exclude/include. Table: checkbox, click ZIP = zoom map to it (`ZipMapHandle.showZip` via ref), hover = outline on map.
 - Share link: `#c=77002|Austin%2C%20TX&r=5,10&u=mi&m=center&s=tx&x=77003&t=po`; `#tool` and other hashes are ignored. A share link **always overrides** the 77002 example (`startQueries` in `lib/tool-state.ts`); a link without valid centers gives one empty field.
 - PO Box / unique ZIPs: **small squares** in their own neutral color `--map-pobox` (light `#334155`, dark `#CBD5E1`), square in the legend too – not a ring/center color, clear without color.
 
@@ -59,7 +60,7 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - Tooltip position is set with `element.style.transform` at runtime (no inline style in the HTML).
 
 ## Tests and checks
-- `npm run check`: Prettier, ESLint, typecheck, 72 Vitest tests, build – pass.
+- `npm run check`: Prettier, ESLint, typecheck, 80 Vitest tests, build – pass (also after /simplify cleanup; Playwright rerun green).
 - Playwright (Chrome, scratch script): 77002 + 10 mi → 135 ZIPs (any part 153, entire 120), exclude via table and map, zoom + Esc, all validation messages (4/6 digits, not found, HTML as text, ZIP+4, City/ST), 2 centers, share link restore, paste list, PO tab; pinch zoom + one-finger pan via touch events; no horizontal scroll at 320/360/375/414/768/1024/1366/1920 in light and dark; 0 console errors. Review fixes: share link (Austin) overrides the example, `#c=` gives an empty field, PO Box squares + legend in light/dark, hero/meta/near-me numbers from data/constants.
 - Lighthouse mobile (local static server): Performance 93–100, Accessibility 100 (light + dark), Best Practices 100, CLS 0. SEO 63 only because of the intended `noindex`.
 

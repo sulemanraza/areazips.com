@@ -1,12 +1,12 @@
 /**
  * The one place that loads ZIP data in the browser (files in public/data/).
- * Each file is fetched once per page visit and kept in memory; pages and
+ * Each file is fetched once per page visit and kept (decoded) in memory; pages and
  * components never fetch data files themselves.
  */
 
 import { boundsOverlap, circleBounds, type LatLng, type Polygon } from "./geo";
 import type { ZipRecord } from "./inclusion";
-import { topologyToShapes, type Topology } from "./topojson";
+import { topologyToShapes } from "./topojson";
 
 export const DATA_BASE = "/data";
 
@@ -32,14 +32,19 @@ export type RawStateZips = {
 
 const cache = new Map<string, Promise<unknown>>();
 
-function loadJson<T>(path: string): Promise<T> {
-  let p = cache.get(path) as Promise<T> | undefined;
+/**
+ * Fetch a data file once and keep only the decoded result in memory
+ * (not the raw JSON next to it). Failed loads are forgotten so a retry fetches again.
+ */
+function loadDecoded<T, R>(path: string, decode: (raw: T) => R): Promise<R> {
+  let p = cache.get(path) as Promise<R> | undefined;
   if (!p) {
-    p = fetch(`${DATA_BASE}/${path}`).then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json() as Promise<T>;
-    });
-    // Forget failed loads so the next try fetches again.
+    p = fetch(`${DATA_BASE}/${path}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<T>;
+      })
+      .then(decode);
     p.catch(() => cache.delete(path));
     cache.set(path, p);
   }
@@ -51,14 +56,19 @@ export const DATA_ERROR =
   "Could not load ZIP data. Check your connection and try again.";
 
 /** All 50 states + DC with ZIP counts and bounding boxes. */
-export async function loadStates(): Promise<StateInfo[]> {
-  return (await loadJson<{ states: StateInfo[] }>("states.json")).states;
+export function loadStates(): Promise<StateInfo[]> {
+  return loadDecoded(
+    "states.json",
+    (raw: { states: StateInfo[] }) => raw.states,
+  );
 }
 
 /** 3-digit ZIP prefix → state codes that use it (tells us which state file holds a ZIP). */
-export async function loadZip3(): Promise<Record<string, string[]>> {
-  return (await loadJson<{ prefixes: Record<string, string[]> }>("zip3.json"))
-    .prefixes;
+export function loadZip3(): Promise<Record<string, string[]>> {
+  return loadDecoded(
+    "zip3.json",
+    (raw: { prefixes: Record<string, string[]> }) => raw.prefixes,
+  );
 }
 
 /** Turn a raw state file into ZipRecords (names looked up, ZIP kept as text). */
@@ -92,30 +102,37 @@ export function decodeStateZips(raw: RawStateZips): ZipRecord[] {
   });
 }
 
-const zipCache = new Map<string, Promise<ZipRecord[]>>();
-
 /** All ZIP codes of one state (lowercase code, e.g. "tx"). */
 export function loadStateZips(code: string): Promise<ZipRecord[]> {
-  let p = zipCache.get(code);
-  if (!p) {
-    p = loadJson<RawStateZips>(`zips/${code}.json`).then(decodeStateZips);
-    p.catch(() => zipCache.delete(code));
-    zipCache.set(code, p);
-  }
-  return p;
+  return loadDecoded(`zips/${code}.json`, decodeStateZips);
 }
-
-const shapeCache = new Map<string, Promise<Map<string, Polygon[]>>>();
 
 /** Simplified 2020 ZCTA shapes of one state: ZIP → polygons ([lng, lat]). */
 export function loadStateShapes(code: string): Promise<Map<string, Polygon[]>> {
-  let p = shapeCache.get(code);
-  if (!p) {
-    p = loadJson<Topology>(`shapes/${code}.json`).then(topologyToShapes);
-    p.catch(() => shapeCache.delete(code));
-    shapeCache.set(code, p);
-  }
-  return p;
+  return loadDecoded(`shapes/${code}.json`, topologyToShapes);
+}
+
+/** ZIP lists of several states, as one list. */
+export async function loadZipsForStates(
+  codes: readonly string[],
+): Promise<ZipRecord[]> {
+  return (await Promise.all(codes.map(loadStateZips))).flat();
+}
+
+/** Shapes of several states, merged into one ZIP → polygons map. */
+export async function loadShapesForStates(
+  codes: readonly string[],
+): Promise<Map<string, Polygon[]>> {
+  const maps = await Promise.all(codes.map(loadStateShapes));
+  return new Map(maps.flatMap((m) => [...m]));
+}
+
+/** State files that can hold these ZIPs (by 3-digit prefix, see zip3.json). */
+export async function statesForZips(
+  zips: readonly string[],
+): Promise<string[]> {
+  const prefixes = await loadZip3();
+  return [...new Set(zips.flatMap((z) => prefixes[z.slice(0, 3)] ?? []))];
 }
 
 /** Codes of the states whose box overlaps any circle (center + radius in miles). */
@@ -138,10 +155,7 @@ export type ZipLookup = {
 
 /** Find one ZIP code, loading only the state file(s) its prefix points to. */
 export async function lookupZip(zip: string): Promise<ZipLookup> {
-  const prefixes = await loadZip3();
-  const codes = prefixes[zip.slice(0, 3)] ?? [];
-  const lists = await Promise.all(codes.map(loadStateZips));
-  const all = lists.flat();
+  const all = await loadZipsForStates(await statesForZips([zip]));
   const record = all.find((z) => z.zip === zip) ?? null;
   const samePrefix = all
     .filter((z) => z.zip.startsWith(zip.slice(0, 3)))
@@ -153,11 +167,9 @@ export async function lookupZip(zip: string): Promise<ZipLookup> {
 export async function lookupZips(
   zips: readonly string[],
 ): Promise<Map<string, ZipRecord>> {
-  const prefixes = await loadZip3();
-  const codes = new Set(zips.flatMap((z) => prefixes[z.slice(0, 3)] ?? []));
-  const lists = await Promise.all([...codes].map(loadStateZips));
+  const all = await loadZipsForStates(await statesForZips(zips));
   const wanted = new Set(zips);
   const found = new Map<string, ZipRecord>();
-  for (const z of lists.flat()) if (wanted.has(z.zip)) found.set(z.zip, z);
+  for (const z of all) if (wanted.has(z.zip)) found.set(z.zip, z);
   return found;
 }
