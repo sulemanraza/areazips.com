@@ -110,10 +110,17 @@ function changeUnit(s: ToolState, unit: Unit): ToolState {
   return { ...s, unit, rings: s.rings.map((r) => clampRadius(r * k)) };
 }
 
+/**
+ * Center fields to start with. A share link always wins over the 77002 example:
+ * a link without valid centers gives one empty field, never the example.
+ */
+export function startQueries(share: Partial<ShareState> | null): string[] {
+  if (!share) return [DEFAULT_CENTER_QUERY];
+  return share.centers?.length ? share.centers : [""];
+}
+
 function restore(s: ToolState, share: Partial<ShareState>): ToolState {
-  const queries = share.centers?.length
-    ? share.centers
-    : [DEFAULT_CENTER_QUERY];
+  const queries = startQueries(share);
   return {
     ...s,
     centers: queries.map((q, i) => field(i, q)),

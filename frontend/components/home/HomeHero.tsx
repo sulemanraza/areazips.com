@@ -1,4 +1,5 @@
 import { Icon } from "@/components/Icon";
+import { MAX_CENTERS, MAX_RINGS } from "@/lib/site";
 
 type Props = { zipCount: number };
 
@@ -26,9 +27,9 @@ export function HomeHero({ zipCount }: Props) {
           Every ZIP code inside any radius, <em>mapped in one click.</em>
         </h1>
         <p className="lead">
-          Draw up to 3 rings, add up to 10 center points, or paste a list of ZIP
-          codes. See the city, county, population and distance for each ZIP,
-          then export to Excel, CSV, KML or GeoJSON.
+          Draw up to {MAX_RINGS} rings, add up to {MAX_CENTERS} center points,
+          or paste a list of ZIP codes. See the city, county, population and
+          distance for each ZIP, then export to Excel, CSV, KML or GeoJSON.
         </p>
       </div>
       <div className="hero-meta">

@@ -5,12 +5,14 @@
  * app/page.tsx – or delete this file.
  */
 
+import { MAX_CENTERS, MAX_RINGS } from "@/lib/site";
+
 type Mark = "yes" | "no" | string;
 type Row = [feature: string, us: Mark, toolA: Mark, toolB: Mark];
 
 const ROWS: Row[] = [
-  ["Up to 3 rings in one search", "yes", "no", "no"],
-  ["Up to 10 center points", "yes", "no", "no"],
+  [`Up to ${MAX_RINGS} rings in one search`, "yes", "no", "no"],
+  [`Up to ${MAX_CENTERS} center points`, "yes", "no", "no"],
   ["Center / any part / entire ZIP modes", "yes", "2 of 3", "no"],
   ["Paste a ZIP list for distances", "yes", "no", "no"],
   ["Remove single ZIPs from the map or list", "yes", "no", "no"],

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { OG_IMAGE_PATH, SITE_NAME, SITE_URL } from "./site";
+import { INCLUSION_MODES } from "./inclusion";
+import { MAX_CENTERS, OG_IMAGE_PATH, SITE_NAME, SITE_URL } from "./site";
 import type { City, State } from "./locations";
 import { stateAbbr } from "./locations";
 
@@ -38,8 +39,7 @@ export const PAGE_META = {
   home: {
     path: "/",
     title: "ZIP Codes Within a Radius – Free Map, List & Excel | AreaZips",
-    description:
-      "Find every ZIP code within a radius of any ZIP or city. Free map, up to 10 centers, 3 inclusion modes, and export to Excel, CSV, KML or Google Ads.",
+    description: `Find every ZIP code within a radius of any ZIP or city. Free map, up to ${MAX_CENTERS} centers, ${INCLUSION_MODES.length} inclusion modes, and export to Excel, CSV, KML or Google Ads.`,
   },
   zipMap: {
     path: "/zip-code-map/",

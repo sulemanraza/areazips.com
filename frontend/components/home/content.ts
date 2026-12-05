@@ -5,13 +5,20 @@
 
 import type { IconName } from "@/components/Icon";
 import type { FaqItem } from "@/lib/json-ld";
-import { BULK_LIMIT, MAX_CENTERS } from "@/lib/site";
+import { INCLUSION_MODES } from "@/lib/inclusion";
+import { BULK_LIMIT, DEFAULT_RINGS, MAX_CENTERS, MAX_RINGS } from "@/lib/site";
+
+const [R1, R2, R3] = DEFAULT_RINGS.mi;
+const MODE_COUNT = INCLUSION_MODES.length;
+
+/** "5, 10, or 20" – the default ring sizes, so example numbers follow lib/site.ts. */
+export const EXAMPLE_MILES = `${R1}, ${R2}, or ${R3}`;
 
 export const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "radius",
-    title: "Up to 3 rings in one search",
-    text: "Compare 5, 10 and 20 miles side by side. Each ZIP is tagged with its ring, so you can price delivery zones or plan ads by distance.",
+    title: `Up to ${MAX_RINGS} rings in one search`,
+    text: `Compare ${R1}, ${R2} and ${R3} miles side by side. Each ZIP is tagged with its ring, so you can price delivery zones or plan ads by distance.`,
   },
   {
     icon: "multi-center",
@@ -20,7 +27,7 @@ export const FEATURES: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: "zip-area",
-    title: "3 ways to count a ZIP",
+    title: `${MODE_COUNT} ways to count a ZIP`,
     text: "Count a ZIP when its center point is inside, when any part touches the circle, or only when the whole ZIP fits.",
   },
   {
@@ -49,7 +56,7 @@ export const USE_CASES: { title: string; text: string }[] = [
   },
   {
     title: "Delivery zones",
-    text: "Set fees by ring: 0 to 5 miles free, 5 to 10 miles a flat fee.",
+    text: `Set fees by ring: 0 to ${R1} miles free, ${R1} to ${R2} miles a flat fee.`,
   },
   {
     title: "Sales territories",
@@ -122,7 +129,7 @@ export function homeFaq(acs: string): FaqItem[] {
         "Straight-line (as the crow flies), from your center to each ZIP code’s location point. It is not driving distance.",
     },
     {
-      question: "How do the 3 inclusion modes differ?",
+      question: `How do the ${MODE_COUNT} inclusion modes differ?`,
       answer:
         "“Center is inside” counts a ZIP when its location point is in the circle. “Any part is inside” also counts ZIPs that only touch the edge. “Entire ZIP is inside” needs the whole ZIP area inside the circle.",
     },

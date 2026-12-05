@@ -27,7 +27,7 @@ Rules:
 - Controls: zoom in/out, fit/reset, drag, mouse wheel, **pinch-zoom and one-finger pan on touch** (pointer events; previews only have buttons + wheel – add pinch in the build), Esc resets.
 - Click ZIP → select (yellow outline) + detail/table row highlight; click again or Esc to clear. Hover tooltip (desktop) / tap shows detail (mobile).
 - Smooth zoom 250 ms; jump with `prefers-reduced-motion`.
-- Labels only when zoomed in enough; PO Box ZIPs as purple dots.
+- Labels only when zoomed in enough; PO Box ZIPs as small squares in their own neutral color `--map-pobox` (not a ring or center color; shape makes them clear without color – SR decision 2026-12-05).
 - **Keyboard / screen reader:** the map has `role="img"` + label; the results table is the accessible equivalent (every map action is possible from the table: select, include/exclude, zoom to ZIP). Map buttons are real `<button>`s with labels.
 - Colors from tokens; recolor on theme change. Legend always visible.
 - Large states: load simplified boundary chunk for the state; never block the main thread > 100 ms (use `requestIdleCallback` / chunked rendering for 2,000+ paths).

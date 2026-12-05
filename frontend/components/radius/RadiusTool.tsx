@@ -13,9 +13,9 @@ import { resolveCenter } from "@/lib/centers";
 import { copyText } from "@/lib/clipboard";
 import { getCurrentPoint } from "@/lib/geolocation";
 import type { LatLng } from "@/lib/geo";
-import { DEFAULT_CENTER_QUERY } from "@/lib/site";
 import {
   initialToolState,
+  startQueries,
   toShareState,
   toolReducer,
   type ToolState,
@@ -70,9 +70,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
 
   const restoreFromHash = useCallback(() => {
     const share = decodeShareState(window.location.hash);
-    const queries = share?.centers?.length
-      ? share.centers
-      : [DEFAULT_CENTER_QUERY];
+    const queries = startQueries(share);
     if (share) dispatch({ type: "restore", share });
     lastQuery.current.clear();
     queries.forEach((q, id) => commit(id, q));

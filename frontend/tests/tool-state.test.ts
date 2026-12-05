@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   initialToolState,
+  startQueries,
   toShareState,
   toolReducer,
   type ToolState,
@@ -98,5 +99,18 @@ describe("sortHits", () => {
       "77003",
       "77004",
     ]);
+  });
+});
+
+describe("startQueries", () => {
+  it("a share link always overrides the 77002 example", () => {
+    expect(startQueries(null)).toEqual(["77002"]);
+    expect(startQueries({ centers: ["Austin, TX"] })).toEqual(["Austin, TX"]);
+    expect(startQueries({ centers: [] })).toEqual([""]);
+    const s = toolReducer(initialToolState(), {
+      type: "restore",
+      share: { centers: [] },
+    });
+    expect(s.centers.map((c) => c.query)).toEqual([""]);
   });
 });

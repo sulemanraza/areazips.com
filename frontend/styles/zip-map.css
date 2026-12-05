@@ -153,6 +153,7 @@
   }
   .key-dot.po {
     --dot: var(--map-pobox);
+    border-radius: 1px;
   }
   .mapnote {
     padding: 5px 11px;

@@ -76,7 +76,10 @@ type PointProps = {
   areaDots: ReadonlySet<string>;
 };
 
-/** PO Box / unique ZIPs as purple dots, plus area ZIPs that have no shape drawn. */
+/** Half the side of a PO Box square, in screen pixels. */
+const PO_HALF_SIZE = 4.5;
+
+/** PO Box / unique ZIPs as squares, plus area ZIPs that have no shape drawn (dots). */
 export function ZipPoints({
   hits,
   excluded,
@@ -91,14 +94,30 @@ export function ZipPoints({
         const isPo = h.zip.type === "po";
         if (!isPo && !areaDots.has(h.zip.zip)) return null;
         const [x, y] = proj.project([h.zip.lng, h.zip.lat]);
-        const cls = isPo ? "po" : `pt ${hitColorClass(h, colors)}`;
         const off = excluded.has(h.zip.zip) ? " off" : "";
+        if (isPo) {
+          // Square, not a dot: PO Box ZIPs must be clear without relying on color.
+          const half = PO_HALF_SIZE * scale;
+          return (
+            <rect
+              key={h.zip.zip}
+              x={x - half}
+              y={y - half}
+              width={2 * half}
+              height={2 * half}
+              strokeWidth={1.5 * scale}
+              data-z={h.zip.zip}
+              className={`on po${off}`}
+            />
+          );
+        }
+        const cls = `pt ${hitColorClass(h, colors)}`;
         return (
           <circle
             key={h.zip.zip}
             cx={x}
             cy={y}
-            r={(isPo ? 4.5 : 4) * scale}
+            r={4 * scale}
             strokeWidth={1.5 * scale}
             data-z={h.zip.zip}
             className={`on ${cls}${off}`}
