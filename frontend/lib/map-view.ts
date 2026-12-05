@@ -118,6 +118,33 @@ export function panView(
   return [v[0] - dx * s, v[1] - dy * s, v[2], v[3]];
 }
 
+/**
+ * Map units per screen pixel for a viewBox drawn in a w × h box with the default
+ * "meet" fit (the tighter side decides). Labels and pins multiply by this to keep
+ * a fixed pixel size, also while the box and the viewBox briefly disagree on shape.
+ */
+export function unitsPerPx(v: ViewBox, w: number, h: number): number {
+  if (!(w > 0 && h > 0)) return 1;
+  return Math.max(v[2] / w, v[3] / h);
+}
+
+/**
+ * New viewBox after the map box changes size: same center, same units per pixel,
+ * the box's new shape. The map shows more or less area instead of stretching,
+ * so text and pins keep their pixel size (like the street map).
+ */
+export function resizeView(
+  v: ViewBox,
+  from: { w: number; h: number },
+  to: { w: number; h: number },
+): ViewBox {
+  if (!(to.w > 0 && to.h > 0)) return v;
+  const u = unitsPerPx(v, from.w, from.h);
+  const cx = v[0] + v[2] / 2;
+  const cy = v[1] + v[3] / 2;
+  return [cx - (to.w * u) / 2, cy - (to.h * u) / 2, to.w * u, to.h * u];
+}
+
 /** Point in between two views (t = 0..1), for the 250 ms zoom animation. */
 export function lerpView(a: ViewBox, b: ViewBox, t: number): ViewBox {
   return a.map((n, i) => n + (b[i] - n) * t) as ViewBox;

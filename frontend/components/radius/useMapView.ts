@@ -11,6 +11,8 @@ import {
   fitView,
   lerpView,
   panView,
+  resizeView,
+  unitsPerPx,
   zoomView,
   type Bounds,
   type ViewBox,
@@ -51,7 +53,7 @@ export function useMapView(
   onTap: (zip: string | null, at: Pt) => void,
 ) {
   const [view, setView] = useState<ViewBox>([-500, -500, 1000, 1000]);
-  const [width, setWidth] = useState(0);
+  const [size, setSize] = useState({ w: 0, h: 0 });
   const viewRef = useRef(view);
   const anim = useRef(0);
   const gesture = useRef<Gesture | null>(null);
@@ -109,14 +111,23 @@ export function useMapView(
     [animateTo],
   );
 
-  // Track the map width (labels and pins keep a fixed screen size).
+  // Track the map size (labels and pins keep a fixed screen size). When the box
+  // changes (panels, full screen) keep the zoom and center and show more or less
+  // area, like the street map; the owner refits once the size has settled.
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    const ro = new ResizeObserver(() => setWidth(svg.clientWidth));
+    let last = { w: 0, h: 0 };
+    const ro = new ResizeObserver(() => {
+      const next = { w: svg.clientWidth, h: svg.clientHeight };
+      if (next.w === last.w && next.h === last.h) return;
+      if (last.w && last.h) apply(resizeView(viewRef.current, last, next));
+      last = next;
+      setSize(next);
+    });
     ro.observe(svg);
     return () => ro.disconnect();
-  }, [svgRef]);
+  }, [svgRef, apply]);
 
   // Wheel zoom needs a non-passive listener to stop the page from scrolling.
   useEffect(() => {
@@ -212,7 +223,7 @@ export function useMapView(
       onTap(g.zip, toSvg(e.clientX, e.clientY));
   };
 
-  const scale = width ? view[2] / width : 1;
+  const scale = size.w ? unitsPerPx(view, size.w, size.h) : 1;
   return {
     view,
     scale,
