@@ -1,5 +1,6 @@
 "use client";
 
+import { useInView } from "@/components/ui/useInView";
 import { replaceUrl } from "@/lib/ui/replace-url";
 import {
   useCallback,
@@ -50,7 +51,10 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
   const [picking, setPicking] = useState(false);
   const [hoverZip, setHoverZip] = useState<string | null>(null);
   const { message: toastMessage, show: showToast } = useToast();
-  const search = useZipSearch(s);
+  const toolRef = useRef<HTMLElement>(null);
+  // Map shapes (≈ 200 KB gzip per state) only once the map is near the screen.
+  const mapInView = useInView(toolRef, ".mapbox");
+  const search = useZipSearch(s, mapInView);
   const mapRef = useRef<ZipMapHandle>(null);
   const showZip = useCallback(
     (zip: string) => mapRef.current?.showZip(zip),
@@ -97,7 +101,6 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
     dispatch({ type: "placeCenter", point, query: pointQuery(point) });
   }, []);
 
-  const toolRef = useRef<HTMLElement>(null);
   const panelsRef = useRef<PanelLayoutHandle>(null);
   /**
    * Use the browser location as the center (only after a click). With `miles`

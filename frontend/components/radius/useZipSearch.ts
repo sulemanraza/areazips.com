@@ -62,7 +62,11 @@ export type ZipSearch = {
  * (JSON keys), so typing in a field never restarts the search; ring changes
  * are deferred so the slider stays smooth.
  */
-export function useZipSearch(s: ToolState): ZipSearch {
+/**
+ * `mapInView`: the map is (near) on screen. Until then shapes are not loaded
+ * unless the search mode needs them to count ZIPs.
+ */
+export function useZipSearch(s: ToolState, mapInView = true): ZipSearch {
   const centersKey = JSON.stringify(
     s.centers.flatMap((c, fieldIndex) =>
       c.point ? [{ point: c.point, fieldIndex, label: c.query.trim() }] : [],
@@ -97,7 +101,7 @@ export function useZipSearch(s: ToolState): ZipSearch {
   const needShapes = s.mode !== "center";
   const near = useStatesNear(points, contextMiles, retry);
   const zips = useZipList(near.codes, retry);
-  const shapes = useShapes(near.codes, needShapes, retry);
+  const shapes = useShapes(near.codes, needShapes, retry, mapInView);
   const zipList = zips.value;
   const shapeMap = shapes.value;
   const outside = points.length > 0 && near.codes?.length === 0;

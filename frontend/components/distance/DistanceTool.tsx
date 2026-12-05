@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { MapLegend, type LegendItem } from "@/components/map/MapLegend";
 import { ZipMap } from "@/components/map/ZipMap";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
+import { useInView } from "@/components/ui/useInView";
 import { useTableExports } from "@/components/ui/useTableExports";
 import { loadDetailForPrefixes } from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
@@ -45,6 +46,8 @@ export function DistanceTool() {
   const [hoverZip, setHoverZip] = useState<string | null>(null);
   const { message, show: toast } = useToast();
   const single = t.mode === "single";
+  const toolRef = useRef<HTMLElement>(null);
+  const mapInView = useInView(toolRef, ".mapbox");
 
   const pairs = useMemo<DistancePair[]>(() => {
     if (single) {
@@ -82,7 +85,9 @@ export function DistanceTool() {
         ),
       ]
     : [];
-  const shapeKey = prefixes.length ? prefixes.sort().join(",") : null;
+  // Only once the map is near the screen (phones: below the result).
+  const shapeKey =
+    mapInView && prefixes.length ? prefixes.sort().join(",") : null;
   const shapes = useAsyncValue(
     shapeKey,
     () => loadDetailForPrefixes(prefixes),
@@ -131,6 +136,7 @@ export function DistanceTool() {
   return (
     <PanelLayout
       id="dist-tool"
+      sectionRef={toolRef}
       className={`card tool disttool${single ? "" : " is-bulk"}`}
       labelledBy="dist-tool-title"
       heading={

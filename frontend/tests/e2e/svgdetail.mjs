@@ -18,9 +18,24 @@ for (const w of [1440, 390]) {
         (await r.body().catch(() => Buffer.alloc(0))).length,
       ]);
   });
+  const shapeReq = [];
+  p.on(
+    "request",
+    (r) => /\/data\/us\/shapes\//.test(r.url()) && shapeReq.push(r.url()),
+  );
   await p.goto(BASE);
   await p.waitForSelector('.results[data-status="ready"]');
-  await p.waitForSelector(".zmap path.zp.on"); // light shapes drawn (idle load)
+  if (w < 1024) {
+    // Phones: the map is below the first screen, so no shapes yet.
+    await p.waitForTimeout(1500);
+    check(
+      `${w}px: no map shapes before the map is in view`,
+      shapeReq.length === 0,
+      shapeReq.join(" "),
+    );
+  }
+  await p.evaluate(() => document.querySelector(".mapbox").scrollIntoView());
+  await p.waitForSelector(".zmap path.zp.on"); // light shapes drawn (idle load, map in view)
   const zoomOf = () =>
     p.evaluate(() => {
       const svg = document.querySelector(".zmap");

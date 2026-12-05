@@ -1,16 +1,22 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { MapLegend, type LegendItem } from "@/components/map/MapLegend";
 import { ZipMap } from "@/components/map/ZipMap";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
+import { useInView } from "@/components/ui/useInView";
 import { useTableExports } from "@/components/ui/useTableExports";
-import { loadStateShapes } from "@/lib/data/loaders";
+import { loadDetailForPrefixes, loadDetailIndex } from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
 import { countyExportTable } from "@/lib/exports/county-export";
-import { countyBulkScene, countySingleScene } from "@/lib/map/county-scene";
+import {
+  countyBulkScene,
+  countySingleScene,
+  shapePrefixes,
+} from "@/lib/map/county-scene";
+import { DETAIL_MAX_KB } from "@/lib/site";
 import type { SceneZip } from "@/lib/map/map-scene";
 import { formatCount } from "@/lib/search/totals";
 import { countyAnswer } from "@/lib/us/county-shares";
@@ -33,22 +39,52 @@ function tooltip({ zip: z }: SceneZip) {
   );
 }
 
+/** Counties shown for a looked-up ZIP: main county first, then the others it reaches. */
+function countiesOf(r: NonNullable<Tool["result"]>) {
+  const a = countyAnswer(r.record, r.splits.zips.get(r.record.zip) ?? null);
+  return [a.county, ...a.others];
+}
+
+/**
+ * Detailed shapes of only the ZIP3 chunks the shown counties need (index +
+ * a few ~30 KB files, within DETAIL_MAX_KB), loaded in idle time once the map
+ * is near the screen. Until then the map shows the ZIPs as dots.
+ */
+async function loadCountyShapes(r: NonNullable<Tool["result"]>) {
+  const index = await loadDetailIndex();
+  const sizes = Object.fromEntries(
+    Object.entries(index).map(([p, e]) => [p, e[4]]),
+  );
+  const zips = countySingleScene(
+    r.record,
+    countiesOf(r),
+    r.stateZips,
+    null,
+  ).scene.area.map((s) => s.zip);
+  return loadDetailForPrefixes(
+    shapePrefixes(zips, r.record.zip, sizes, DETAIL_MAX_KB),
+  );
+}
+
 /** Scene of the current mode: the looked-up ZIP's counties, or the bulk points. */
-function useCountyScene(t: Tool) {
+function useCountyScene(t: Tool, mapInView: boolean) {
   const single = t.mode === "single";
   const r = t.result;
-  const code = single && r ? r.record.state.toLowerCase() : null;
-  // Light state shapes (the same file the radius tool uses), in idle time.
-  const shapes = useAsyncValue(code, () => loadStateShapes(code!), {
+  const key =
+    single && r && mapInView
+      ? `${r.record.zip}|${countiesOf(r)
+          .map((c) => c.fips)
+          .join(",")}`
+      : null;
+  const shapes = useAsyncValue(key, () => loadCountyShapes(r!), {
     idle: true,
   });
   return useMemo(() => {
     if (single) {
       if (!r) return countyBulkScene([], "");
-      const a = countyAnswer(r.record, r.splits.zips.get(r.record.zip) ?? null);
       return countySingleScene(
         r.record,
-        [a.county, ...a.others],
+        countiesOf(r),
         r.stateZips,
         shapes.value,
       );
@@ -81,7 +117,9 @@ export function CountyTool({ stateNames }: Props) {
   const [hoverZip, setHoverZip] = useState<string | null>(null);
   const { message, show: toast } = useToast();
   const single = t.mode === "single";
-  const { scene, counties } = useCountyScene(t);
+  const toolRef = useRef<HTMLElement>(null);
+  const mapInView = useInView(toolRef, ".mapbox");
+  const { scene, counties } = useCountyScene(t, mapInView);
 
   const legend = useMemo<LegendItem[]>(
     () =>
@@ -131,6 +169,7 @@ export function CountyTool({ stateNames }: Props) {
   return (
     <PanelLayout
       id="county-tool"
+      sectionRef={toolRef}
       className={`card tool countytool${single ? "" : " is-bulk"}`}
       labelledBy="county-tool-title"
       heading={

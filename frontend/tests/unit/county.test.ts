@@ -16,6 +16,7 @@ import {
 import { cellsToCsv } from "@/lib/exports/export-text";
 import { countyCard, hudVersionOf } from "@/lib/data/build-examples";
 import {
+  shapePrefixes,
   atLeastSpan,
   countyBulkScene,
   countySingleScene,
@@ -243,5 +244,23 @@ describe("county scene", () => {
     expect(e - w).toBeCloseTo(0.08);
     expect(n - s).toBeCloseTo(0.08);
     expect(atLeastSpan([-96, 28, -94, 30])).toEqual([-96, 28, -94, 30]);
+  });
+});
+
+describe("shapePrefixes", () => {
+  const z = (zip: string, type: "area" | "po" = "area") =>
+    rec(zip, HARRIS.fips, HARRIS.name, type);
+  const sizes = { "770": 28, "773": 31, "774": 41, "775": 32, "772": 0.4 };
+  it("only the chunks of the shown ZIPs (PO Box ZIPs need none)", () => {
+    const zips = [z("77083"), z("77002"), z("77301"), z("77201", "po")];
+    expect(shapePrefixes(zips, "77083", sizes, 300)).toEqual(["770", "773"]);
+  });
+  it("keeps the looked-up ZIP's chunk first, then the biggest groups, within the budget", () => {
+    const zips = [z("77401"), z("77501"), z("77502"), z("77503"), z("77001")];
+    expect(shapePrefixes(zips, "77401", sizes, 75)).toEqual(["774", "775"]);
+    expect(shapePrefixes(zips, "77401", sizes, 10)).toEqual(["774"]);
+  });
+  it("prefixes missing from the index are skipped", () => {
+    expect(shapePrefixes([z("99950")], "99950", sizes, 300)).toEqual([]);
   });
 });

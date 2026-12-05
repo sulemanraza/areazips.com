@@ -52,14 +52,15 @@ export function useZipList(
 /**
  * Boundary shapes of these state files. Needed right away to count ZIPs in
  * "any part" / "entire" mode; otherwise loaded in idle time, only to draw the
- * map, and skipped when too many states are involved.
+ * map once the map is (near) on screen, and skipped when too many states are involved.
  */
 export function useShapes(
   codes: readonly string[] | null,
   needed: boolean,
   retryToken: string,
+  mapInView = true,
 ) {
-  const draw = !!codes && codes.length <= MAP_SHAPE_MAX_STATES;
+  const draw = mapInView && !!codes && codes.length <= MAP_SHAPE_MAX_STATES;
   const key = codes?.length && (needed || draw) ? codes.join(",") : null;
   return useAsyncValue<Map<string, Polygon[]>>(
     key,

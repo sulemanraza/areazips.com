@@ -147,3 +147,37 @@ export function countyBulkScene(
     },
   };
 }
+
+/**
+ * ZIP3 detail files to load for these ZIPs: the looked-up ZIP's prefix first,
+ * then the prefixes with the most ZIPs, while the total stays within `maxKb`
+ * (gzip KB from shapes-detail/index.json). ZIPs outside them stay dots.
+ */
+export function shapePrefixes(
+  zips: readonly ZipRecord[],
+  first: string,
+  sizeKb: Readonly<Record<string, number>>,
+  maxKb: number,
+): string[] {
+  const count = new Map<string, number>();
+  for (const z of zips)
+    if (z.type === "area") {
+      const p = z.zip.slice(0, 3);
+      if (p in sizeKb) count.set(p, (count.get(p) ?? 0) + 1);
+    }
+  const start = first.slice(0, 3);
+  const order = [...count.keys()].sort(
+    (a, b) =>
+      Number(b === start) - Number(a === start) ||
+      count.get(b)! - count.get(a)! ||
+      a.localeCompare(b),
+  );
+  const out: string[] = [];
+  let total = 0;
+  for (const p of order) {
+    if (out.length && total + sizeKb[p] > maxKb) continue;
+    out.push(p);
+    total += sizeKb[p];
+  }
+  return out.sort();
+}
