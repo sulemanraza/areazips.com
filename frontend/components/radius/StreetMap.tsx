@@ -2,6 +2,7 @@
 
 // Loaded only when the user clicks "Street map" (React.lazy in StreetMapLayer.tsx),
 // so MapLibre (~300 KB gzip) and its CSS are never part of the first page load.
+import { prefersReducedMotion } from "@/lib/browser-prefs";
 import {
   AttributionControl,
   Map as MapLibreMap,
@@ -52,8 +53,7 @@ type Props = MapEvents & {
   view: MapView | null;
 };
 
-const duration = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : MOVE_MS;
+const duration = () => (prefersReducedMotion() ? 0 : MOVE_MS);
 const themeStyle = () =>
   STREET_MAP_STYLES[
     document.documentElement.dataset.theme === "dark" ? "dark" : "light"

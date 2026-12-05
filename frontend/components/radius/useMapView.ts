@@ -17,6 +17,7 @@ import {
   type Bounds,
   type ViewBox,
 } from "@/lib/map-view";
+import { prefersReducedMotion } from "@/lib/browser-prefs";
 
 /** Pixels a pointer may move before a tap becomes a drag. */
 const DRAG_THRESHOLD_PX = 4;
@@ -33,10 +34,6 @@ type Gesture = {
   zip: string | null;
   pinch: { dist: number; mid: Pt; view: ViewBox } | null;
 };
-
-function reducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /** The ZIP code of the map shape under a pointer (data-z attribute), if any. */
 export function zipOf(target: EventTarget | null): string | null {
@@ -66,7 +63,7 @@ export function useMapView(
   const animateTo = useCallback(
     (target: ViewBox) => {
       cancelAnimationFrame(anim.current);
-      if (reducedMotion()) return apply(target);
+      if (prefersReducedMotion()) return apply(target);
       const from = viewRef.current;
       const t0 = performance.now();
       const step = (now: number) => {

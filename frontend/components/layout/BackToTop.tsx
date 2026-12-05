@@ -2,12 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { Icon } from "@/components/Icon";
+import { prefersReducedMotion } from "@/lib/browser-prefs";
 import { backToTopVisible } from "@/lib/scroll-ui";
-import { onScrollFrame, toolBoxes } from "./onScrollFrame";
-
-function reducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+import { onScrollFrame } from "./onScrollFrame";
 
 /**
  * Round "Back to top" button, bottom right. Shown after about one screen of
@@ -21,12 +18,12 @@ export function BackToTop() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    return onScrollFrame(() => {
+    return onScrollFrame((tools) => {
       const show = backToTopVisible(
         window.scrollY,
         window.innerHeight,
         el.getBoundingClientRect(),
-        toolBoxes(),
+        tools,
       );
       el.toggleAttribute("data-shown", show);
     });
@@ -42,7 +39,7 @@ export function BackToTop() {
       onClick={() =>
         window.scrollTo({
           top: 0,
-          behavior: reducedMotion() ? "instant" : "smooth",
+          behavior: prefersReducedMotion() ? "instant" : "smooth",
         })
       }
     >

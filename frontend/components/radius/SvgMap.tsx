@@ -13,9 +13,11 @@ import {
   extendBounds,
   makeProjection,
   polygonsToPath,
+  zipBox,
   type Bounds,
 } from "@/lib/map-view";
 import {
+  FOCUS_MARGIN_MI,
   MAP_FALLBACK_CENTER,
   MAP_FIT_PADDING,
   MAP_SHAPE_LIMIT,
@@ -26,8 +28,6 @@ import { useMapView, zipOf, type Pt } from "./useMapView";
 import { useSvgDetail } from "./useSvgDetail";
 import type { ZipSearch } from "./useZipSearch";
 
-/** Extra miles around a single ZIP when the table asks the map to show it. */
-const FOCUS_MARGIN_MI = 1.5;
 const NO_NEARBY: ZipRecord[] = [];
 
 /** The SVG map's handle: the shared MapHandle plus the SVG for the PNG export. */
@@ -108,15 +108,15 @@ export function SvgMap({ ref, ...p }: Props) {
       showZip(zip) {
         const hit = p.search.hits.find((h) => h.zip.zip === zip);
         if (!hit) return;
-        const [x, y] = proj.project([hit.zip.lng, hit.zip.lat]);
-        let b = extendBounds(emptyBounds(), x, y, proj.miles(FOCUS_MARGIN_MI));
-        for (const poly of drawShapes?.get(zip) ?? []) {
-          for (const [lng, lat] of poly[0]) {
-            const q = proj.project([lng, lat]);
-            b = extendBounds(b, q[0], q[1]);
-          }
-        }
-        fit(b);
+        // Same focus box as the street map, projected to SVG units.
+        const [w, so, e, n] = zipBox(
+          hit.zip,
+          drawShapes?.get(zip),
+          FOCUS_MARGIN_MI,
+        );
+        const [x0, y0] = proj.project([w, n]);
+        const [x1, y1] = proj.project([e, so]);
+        fit(extendBounds(extendBounds(emptyBounds(), x0, y0), x1, y1));
       },
       getSvg: () => svgRef.current,
     }),
@@ -172,6 +172,7 @@ export function SvgMap({ ref, ...p }: Props) {
         rings={rings}
         proj={proj}
         scale={map.scale}
+        zoom={detail.zoom}
       />
     </svg>
   );

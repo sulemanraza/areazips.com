@@ -17,9 +17,8 @@ import csv
 import shutil
 import subprocess
 
-from common import load_merged
+from common import load_merged, read_json, write_json
 import gzip
-import json
 
 from config import (
     DETAIL_QUANTIZATION,
@@ -79,7 +78,7 @@ def mapshaper_command(detail: bool = False) -> list[str]:
 
 def topo_bbox(path) -> list[float]:
     """[west, south, east, north] of a quantized TopoJSON file (decodes the delta arcs)."""
-    topo = json.loads(path.read_text(encoding="utf-8"))
+    topo = read_json(path)
     (kx, ky), (tx, ty) = topo["transform"]["scale"], topo["transform"]["translate"]
     xs, ys = [], []
     for arc in topo["arcs"]:
@@ -102,9 +101,7 @@ def write_detail_index() -> int:
     loads only the files in view and can keep one view under a size budget."""
     files = sorted(DETAIL_DIR.glob("[0-9][0-9][0-9].json"))
     index = {p.stem: [*topo_bbox(p), gzip_kb(p)] for p in files}
-    (DETAIL_DIR / "index.json").write_text(
-        json.dumps({"v": 1, "prefixes": index}, separators=(",", ":")), encoding="utf-8"
-    )
+    write_json(DETAIL_DIR / "index.json", {"v": 1, "prefixes": index})
     return len(index)
 
 

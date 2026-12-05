@@ -3,6 +3,8 @@
  * so the rule is easy to test: bigger ZIPs win, then the ones closer to a center.
  */
 
+import { RING_LABEL_GAP_PX, RING_LABEL_PX } from "./map-style";
+
 /** One label candidate, already projected to map units. */
 export type LabelCandidate = {
   zip: string;
@@ -20,13 +22,12 @@ export const LABEL_BOX_PX = { width: 40, height: 15 } as const;
 /** A box (map units, centered on x/y) that ZIP labels must not cover, e.g. a ring label. */
 export type Obstacle = { x: number; y: number; width: number; height: number };
 
-/** Ring label text size in px (MapLayers draws it at 12px mono, ~0.62em per character). */
-const RING_FONT_PX = 12;
+/** Mono font: about 0.62em per character. */
 const MONO_CHAR_EM = 0.62;
 
 /**
  * Boxes of the ring labels ("10 mi"), drawn centered above each ring at
- * (cx, cy - r - 4px) with the baseline there; same math as RingsAndPins.
+ * (cx, cy - r - gap) with the baseline there (sizes from map-style.ts).
  */
 export function ringLabelObstacles(
   centers: readonly [number, number][],
@@ -36,9 +37,9 @@ export function ringLabelObstacles(
   return centers.flatMap(([cx, cy]) =>
     rings.map(({ r, label }) => ({
       x: cx,
-      y: cy - r - 4 * scale - (RING_FONT_PX / 2 - 2) * scale,
-      width: (label.length * RING_FONT_PX * MONO_CHAR_EM + 6) * scale,
-      height: (RING_FONT_PX + 4) * scale,
+      y: cy - r - RING_LABEL_GAP_PX * scale - (RING_LABEL_PX / 2 - 2) * scale,
+      width: (label.length * RING_LABEL_PX * MONO_CHAR_EM + 6) * scale,
+      height: (RING_LABEL_PX + 4) * scale,
     })),
   );
 }
@@ -60,6 +61,18 @@ function priority(a: LabelCandidate, b: LabelCandidate): number {
   return (b.landSqMi ?? 0) - (a.landSqMi ?? 0) || a.miles - b.miles;
 }
 
+// The order does not depend on zoom: sort each candidate list once, not every
+// animation frame (pickLabels runs per frame while zooming).
+const sortedCache = new WeakMap<readonly LabelCandidate[], LabelCandidate[]>();
+function byPriority(items: readonly LabelCandidate[]): LabelCandidate[] {
+  let sorted = sortedCache.get(items);
+  if (!sorted) {
+    sorted = [...items].sort(priority);
+    sortedCache.set(items, sorted);
+  }
+  return sorted;
+}
+
 /**
  * Labels that do not collide at this zoom (`scale` = map units per screen pixel).
  * Greedy: walk from most to least important and keep a label if its box is free.
@@ -76,7 +89,7 @@ export function pickLabels(
   const h = LABEL_BOX_PX.height * scale;
   const grid = new Map<string, LabelCandidate[]>();
   const kept: LabelCandidate[] = [];
-  for (const item of [...items].sort(priority)) {
+  for (const item of byPriority(items)) {
     if (hitsObstacle(item, w, h, obstacles)) continue;
     const cx = Math.floor(item.x / w);
     const cy = Math.floor(item.y / h);
@@ -94,7 +107,9 @@ export function pickLabels(
     if (!free) continue;
     kept.push(item);
     const key = `${cx},${cy}`;
-    grid.set(key, [...(grid.get(key) ?? []), item]);
+    const cell = grid.get(key);
+    if (cell) cell.push(item);
+    else grid.set(key, [item]);
   }
   return kept;
 }

@@ -35,13 +35,6 @@ export function useSvgDetail(
     const [zoom, bbox] = JSON.parse(key) as [number, MapView["bbox"]];
     return Number.isFinite(zoom) ? { zoom, bbox } : null;
   }, [key]);
-  const detail = useDetailShapes(shapes ? mapView : null);
-  const drawShapes = useMemo(
-    () =>
-      shapes && detail.shapes?.size
-        ? new Map([...shapes, ...detail.shapes])
-        : shapes,
-    [shapes, detail.shapes],
-  );
-  return { drawShapes, files: detail.files, zoom: raw.zoom };
+  const detail = useDetailShapes(shapes ? mapView : null, shapes);
+  return { drawShapes: detail.shapes, files: detail.files, zoom: raw.zoom };
 }

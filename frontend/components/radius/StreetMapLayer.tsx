@@ -10,6 +10,7 @@ import {
   type Ref,
 } from "react";
 import { homeBox, zipBox, type MapView } from "@/lib/map-view";
+import { FOCUS_MARGIN_MI } from "@/lib/site";
 import { streetMapData } from "@/lib/street-map-data";
 import type { MapEvents, MapHandle } from "./mapHandle";
 import type { StreetHandle } from "./StreetMap";
@@ -18,9 +19,6 @@ import type { ZipSearch } from "./useZipSearch";
 
 // MapLibre is only downloaded the first time this component renders.
 const StreetMap = lazy(() => import("./StreetMap"));
-
-/** Extra miles around a single ZIP when the table asks the map to show it (same as the SVG map). */
-const FOCUS_MARGIN_MI = 1.5;
 
 type Props = MapEvents & {
   ref?: Ref<MapHandle>;
@@ -37,16 +35,10 @@ type Props = MapEvents & {
 export function StreetMapLayer({ ref, search, excluded, ...p }: Props) {
   const { area, po, shapes, colors, points, rings, hits } = search;
   const [view, setView] = useState<MapView | null>(null);
-  const detail = useDetailShapes(view);
-  const street = useRef<StreetHandle>(null);
   // Zoomed in: detailed shapes where loaded, light shapes for the rest.
-  const shapesInUse = useMemo(
-    () =>
-      detail.shapes?.size
-        ? new Map([...(shapes ?? []), ...detail.shapes])
-        : shapes,
-    [shapes, detail.shapes],
-  );
+  const detail = useDetailShapes(view, shapes);
+  const shapesInUse = detail.shapes;
+  const street = useRef<StreetHandle>(null);
   const data = useMemo(
     () =>
       streetMapData({

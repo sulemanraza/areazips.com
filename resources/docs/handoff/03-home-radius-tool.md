@@ -25,6 +25,9 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 | `components/radius/SvgMap.tsx`, `MapLayers.tsx`, `useMapView.ts`, `useSvgDetail.ts` | SVG map (default): drawing, zoom/pan/pinch, detail shapes |
 | `components/radius/StreetMapLayer.tsx`, `StreetMap.tsx`, `streetLayers.ts` | street map: data + MapHandle, MapLibre lifecycle/events, layers styled like the SVG map |
 | `components/radius/MapControls.tsx`, `MapLegend.tsx`, `MapTooltip.tsx` | buttons (incl. full screen), key, tooltip |
+| `lib/map-style.ts` | pin path, PO square size, label sizes, `LABEL_MIN_ZOOM` – shared by both maps and the label collision math |
+| `lib/browser-prefs.ts` | `prefersReducedMotion()`, `cssVars()` (theme tokens) |
+| `components/radius/ResultRow.tsx` | one memoized table row (hover re-renders only the rows that change) |
 | `components/ui/PanelLayout.tsx`, `usePanels.ts`, `useFullscreen.ts`, `styles/split-layout.css` | reusable collapsible 3-area layout (for the ZIP map page too), full screen + "size settled" helper |
 | `components/ui/Tabs.tsx`, `Toast.tsx`, `Segmented.tsx` | reusable tabs (arrow keys), toast (`role="status"`), pill radio group (rings, units) |
 | `components/home/HomeHero.tsx`, `HomeSections.tsx`, `NearMe.tsx`, `content.ts` | hero, features, use cases, tool links + city pills, near-me buttons, texts |

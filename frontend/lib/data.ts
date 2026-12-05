@@ -4,7 +4,13 @@
  * components never fetch data files themselves.
  */
 
-import { boundsOverlap, circleBounds, type LatLng, type Polygon } from "./geo";
+import {
+  boundsOverlap,
+  circleBounds,
+  type LatLng,
+  type LngLatBox,
+  type Polygon,
+} from "./geo";
 import type { ZipRecord } from "./inclusion";
 import { topologyToShapes } from "./topojson";
 
@@ -112,9 +118,6 @@ export function loadStateShapes(code: string): Promise<Map<string, Polygon[]>> {
   return loadDecoded(`shapes/${code}.json`, topologyToShapes);
 }
 
-/** [west, south, east, north] in degrees. */
-export type Bbox = [number, number, number, number];
-
 /** One detailed shape file: [west, south, east, north, gzip KB]. */
 export type DetailEntry = [number, number, number, number, number];
 
@@ -139,7 +142,7 @@ export function loadDetailShapes(
  */
 export function detailPrefixesInView(
   index: Readonly<Record<string, DetailEntry>>,
-  view: Bbox,
+  view: LngLatBox,
   maxKb: number,
 ): string[] | null {
   const hits = Object.keys(index).filter((p) => boundsOverlap(index[p], view));

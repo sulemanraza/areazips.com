@@ -4,28 +4,27 @@
  * Only imported by StreetMap.tsx, so MapLibre stays out of the first load.
  */
 
+import { cssVars } from "@/lib/browser-prefs";
 import type { ExpressionSpecification, Map as MapLibreMap } from "maplibre-gl";
+import {
+  LABEL_MIN_ZOOM,
+  PIN_PATH,
+  PO_HALF_PX,
+  RING_LABEL_PX,
+  ZIP_LABEL_PX,
+} from "@/lib/map-style";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/street-map-data";
 
-/** Same sizes as MapLayers.tsx (PO square half size 4.5 px, pin path). */
-const PO_HALF_PX = 4.5;
-const PIN_PATH = "M0 0 L-9 -14 A11 11 0 1 1 9 -14 Z";
 /** Icons are drawn at 2× for sharp edges on high-DPI screens. */
 const ICON_RATIO = 2;
 /** Fonts on the OpenFreeMap glyph server (both styles). */
 const LABEL_FONT = ["Noto Sans Bold"];
-/**
- * ZIP labels appear from this zoom on – about where the SVG map starts showing
- * them (LABEL_MAX_SCALE 0.75 map units per px ≈ MapLibre zoom 9.7 at 30° N).
- */
-const LABEL_MIN_ZOOM = 9.5;
 
 type Palette = ReturnType<typeof palette>;
 
 /** Colors from the design tokens of the current theme. */
 export function palette() {
-  const css = getComputedStyle(document.documentElement);
-  const v = (name: string) => css.getPropertyValue(name).trim();
+  const v = cssVars();
   return {
     slots: Array.from({ length: 10 }, (_, i) => v(`--c${i + 1}`)),
     excluded: v("--map-excluded"),
@@ -222,7 +221,7 @@ function addLabels(
     layout: {
       "text-field": ["get", "zip"],
       "text-font": LABEL_FONT,
-      "text-size": 11,
+      "text-size": ZIP_LABEL_PX,
       "symbol-sort-key": ["get", "sort"],
       "text-padding": 2,
     },
@@ -235,7 +234,7 @@ function addLabels(
     layout: {
       "text-field": ["get", "label"],
       "text-font": LABEL_FONT,
-      "text-size": 12,
+      "text-size": RING_LABEL_PX,
       "text-anchor": "bottom",
       "text-offset": [0, -0.3],
       "text-allow-overlap": true,

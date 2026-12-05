@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { Icon } from "@/components/Icon";
+import { TOOL_BOX_ATTR } from "@/lib/scroll-ui";
 import { usePanels, type PanelSide } from "./usePanels";
 
 type Props = {
@@ -36,7 +37,9 @@ let holdTimer = 0;
 /**
  * Opening or closing a panel must never move the page. The browser's scroll
  * anchoring would shift it while the grid animates (the section changes
- * height), so it is off until the layout has settled.
+ * height), so it is off on the whole page until the layout has settled.
+ * (Turning it off only for .split is not enough: the browser then anchors to
+ * content below the tool and moves the page by the height change.)
  */
 function holdScroll() {
   const root = document.documentElement;
@@ -118,7 +121,7 @@ export function PanelLayout({ sectionRef, ...p }: Props) {
       ref={sectionRef}
       id={p.id}
       className={`split ${p.className ?? ""}`}
-      data-tool=""
+      {...{ [TOOL_BOX_ATTR]: "" }}
       data-left={open.left ? "open" : "closed"}
       data-right={open.right ? "open" : "closed"}
       aria-labelledby={p.labelledBy}

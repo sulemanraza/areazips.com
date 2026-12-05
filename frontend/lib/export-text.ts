@@ -11,6 +11,7 @@ import {
   type ShapeLookup,
 } from "./export-rows";
 import type { Unit } from "./geo";
+import { DATA_CREDITS, ZCTA_NOTE } from "./site";
 
 /** Characters that make a spreadsheet read a cell as a formula (OWASP CSV injection). */
 const FORMULA_START = /^[=+\-@\t\r]/;
@@ -139,7 +140,7 @@ export function toKml(
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>',
     `<name>${xml(title)}</name>`,
-    "<description>Map shapes are Census 2020 ZCTAs, not official USPS delivery areas. Data: US Census Bureau, HUD, GeoNames (CC BY 4.0). Made with AreaZips (areazips.com).</description>",
+    `<description>${xml(`${ZCTA_NOTE} ${DATA_CREDITS} Made with AreaZips (areazips.com).`)}</description>`,
     ...marks,
     "</Document></kml>",
     "",

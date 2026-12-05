@@ -1,7 +1,5 @@
 "use client";
 
-import { formatCount, formatDistance } from "@/lib/totals";
-
 import {
   useEffect,
   useMemo,
@@ -16,8 +14,8 @@ import type { ZipHit, ZipType } from "@/lib/inclusion";
 import { TABLE_PAGE_SIZE } from "@/lib/site";
 import { sortHits, type SortDir, type SortKey } from "@/lib/sort-hits";
 import type { ToolAction } from "@/lib/tool-state";
-import { hitColorClass } from "@/lib/search-view";
-import { splitCountyName } from "@/lib/county-name";
+import { distanceHeader, formatCount } from "@/lib/totals";
+import { ResultRow } from "./ResultRow";
 
 type Props = {
   /** Hits of the current tab. */
@@ -46,20 +44,10 @@ const COLUMNS: { key: SortKey; label: string; short?: string }[] = [
 
 function columnLabels(key: SortKey, label: string, unit: Unit) {
   if (key !== "miles") return { full: label, short: undefined };
-  return unit === "mi"
-    ? { full: "Miles", short: "Mi" }
-    : { full: "Km", short: undefined };
-}
-
-/** "Harris" + " County"; the ending is hidden on desktop (CSS .cty-end) to keep rows on one line. */
-function CountyName({ name }: { name: string }) {
-  const [base, end] = splitCountyName(name);
-  return (
-    <>
-      {base}
-      {end ? <span className="cty-end">{end}</span> : null}
-    </>
-  );
+  return {
+    full: distanceHeader(unit),
+    short: unit === "mi" ? "Mi" : undefined,
+  };
 }
 
 /**
@@ -173,68 +161,19 @@ export function ResultsTable({
           </tr>
         </thead>
         <tbody>
-          {shown.map((h) => {
-            const z = h.zip;
-            const off = excluded.has(z.zip);
-            return (
-              <tr
-                key={z.zip}
-                data-zip={z.zip}
-                className={
-                  [off ? "off" : "", hoverZip === z.zip ? "hl" : ""]
-                    .filter(Boolean)
-                    .join(" ") || undefined
-                }
-                onMouseEnter={() => onHover(z.zip)}
-                onMouseLeave={() => onHover(null)}
-              >
-                <td>
-                  <label className="cb-hit">
-                    <input
-                      type="checkbox"
-                      checked={!off}
-                      aria-label={`Include ${z.zip}`}
-                      onChange={(e) =>
-                        dispatch({
-                          type: "setExcluded",
-                          zips: [z.zip],
-                          excluded: !e.target.checked,
-                        })
-                      }
-                    />
-                  </label>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    className="zip zip-btn"
-                    aria-label={`Show ${z.zip} on the map`}
-                    onClick={() => onShowZip(z.zip)}
-                  >
-                    {z.zip}
-                  </button>
-                </td>
-                <td className="num">
-                  <span
-                    className={`cdot ${hitColorClass(h, colors)}`}
-                    aria-hidden="true"
-                  />
-                  {formatDistance(h.miles, unit)}
-                </td>
-                <td>
-                  <span className="clip" title={z.city}>
-                    {z.city}
-                  </span>
-                </td>
-                <td>
-                  <span className="clip" title={z.county}>
-                    <CountyName name={z.county} />
-                  </span>
-                </td>
-                <td>{z.state}</td>
-              </tr>
-            );
-          })}
+          {shown.map((h) => (
+            <ResultRow
+              key={h.zip.zip}
+              hit={h}
+              off={excluded.has(h.zip.zip)}
+              hl={hoverZip === h.zip.zip}
+              unit={unit}
+              colors={colors}
+              dispatch={dispatch}
+              onShowZip={onShowZip}
+              onHover={onHover}
+            />
+          ))}
           {rows.length === 0 ? (
             <tr>
               <td colSpan={6} className="empty">

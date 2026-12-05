@@ -89,6 +89,14 @@ export const TABLE_PAGE_SIZE = 300;
 export const MAP_CONTEXT_EXTRA_MI = 2;
 /** Room around the largest ring when the map fits the search (4%). */
 export const MAP_FIT_PADDING = 1.04;
+/** Extra miles around a single ZIP when the table asks a map to show it. */
+export const FOCUS_MARGIN_MI = 1.5;
+
+/** Must-show notes (CLAUDE.md §6), one wording for exports, KML and the map PNG. */
+export const ZCTA_NOTE =
+  "Map shapes are Census 2020 ZCTAs, not official USPS delivery areas.";
+export const DATA_CREDITS =
+  "Data: US Census Bureau (2020 ZCTA, ACS), HUD, GeoNames (CC BY 4.0).";
 /** Map center before any search point exists (middle of the 48 states). */
 export const MAP_FALLBACK_CENTER = { lat: 39.8, lng: -98.6 } as const;
 /** Idle loading of map shapes: wait at most this long; fallback delay without requestIdleCallback. */

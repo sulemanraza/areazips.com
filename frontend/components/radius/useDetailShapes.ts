@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   detailPrefixesInView,
   loadDetailForPrefixes,
@@ -13,12 +13,15 @@ import type { MapView } from "@/lib/map-view";
 type Detail = { shapes: Map<string, Polygon[]>; prefixes: Set<string> };
 
 /**
- * Full-detail ZIP shapes for the street map view, once zoomed in to
- * DETAIL_MIN_ZOOM. Only the ZIP3 files in view are loaded (each file once);
- * a view whose files add up to more than DETAIL_MAX_KB keeps the light shapes.
- * Returns null while zoomed out, so the overview stays light and fast.
+ * Shapes to draw for a map view (both maps): the light shapes, with full-detail
+ * ZIP3 shapes on top once zoomed in to DETAIL_MIN_ZOOM. Only the files in view
+ * are loaded (each once); a view whose files add up to more than DETAIL_MAX_KB
+ * keeps the light shapes. Zoomed out, the light shapes are returned unchanged.
  */
-export function useDetailShapes(view: MapView | null) {
+export function useDetailShapes(
+  view: MapView | null,
+  base: ReadonlyMap<string, Polygon[]> | null,
+) {
   const [detail, setDetail] = useState<Detail>(() => ({
     shapes: new Map(),
     prefixes: new Set(),
@@ -47,8 +50,12 @@ export function useDetailShapes(view: MapView | null) {
     };
   }, [view, detail.prefixes]);
 
-  return {
-    shapes: zoomedIn ? detail.shapes : null,
-    files: zoomedIn ? detail.prefixes.size : 0,
-  };
+  const merged = useMemo(
+    () =>
+      zoomedIn && detail.shapes.size
+        ? new Map([...(base ?? []), ...detail.shapes])
+        : base,
+    [zoomedIn, base, detail.shapes],
+  );
+  return { shapes: merged, files: zoomedIn ? detail.prefixes.size : 0 };
 }

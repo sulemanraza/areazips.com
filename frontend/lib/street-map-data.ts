@@ -65,9 +65,7 @@ export function colorSlot(
   hit: ZipHit,
   colors: readonly number[] | null,
 ): number {
-  return (
-    1 + (colors ? (colors[hit.centerIndex] ?? hit.centerIndex) : hit.ringIndex)
-  );
+  return ringSlot(colors, hit.centerIndex, hit.ringIndex);
 }
 
 function feature<G>(

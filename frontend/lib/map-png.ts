@@ -4,6 +4,9 @@
  * Browser only (canvas); runs on click.
  */
 
+import { cssVars } from "./browser-prefs";
+import { DATA_CREDITS, ZCTA_NOTE } from "./site";
+
 /** Width of the picture in pixels; the height follows the map's shape. */
 const PNG_WIDTH = 1600;
 const FOOTER_HEIGHT = 96;
@@ -30,8 +33,7 @@ const PAINT_PROPS = [
   "display",
 ] as const;
 
-export const PNG_CREDITS =
-  "Shapes: Census 2020 ZCTAs, not official USPS delivery areas. Data: US Census Bureau, HUD, GeoNames (CC BY 4.0).";
+export const PNG_CREDITS = `${ZCTA_NOTE} ${DATA_CREDITS}`;
 
 /** Copy of the SVG with every color written on the elements (the image has no CSS). */
 function standaloneSvg(
@@ -76,8 +78,7 @@ function drawFooter(
   summary: string,
   icon: HTMLImageElement | null,
 ) {
-  const css = getComputedStyle(document.documentElement);
-  const color = (name: string) => css.getPropertyValue(name).trim();
+  const color = cssVars();
   const font = getComputedStyle(document.body).fontFamily;
   ctx.fillStyle = color("--surface-raised");
   ctx.fillRect(0, top, PNG_WIDTH, FOOTER_HEIGHT);

@@ -9,11 +9,16 @@ import {
   type LabelCandidate,
 } from "@/lib/map-labels";
 import type { Projection } from "@/lib/map-view";
+import {
+  LABEL_MIN_ZOOM,
+  PIN_PATH,
+  PO_HALF_PX,
+  RING_LABEL_GAP_PX,
+  RING_LABEL_PX,
+  ZIP_LABEL_PX,
+} from "@/lib/map-style";
 import { centerColorClass, hitColorClass } from "@/lib/search-view";
 import type { RingInfo } from "./useZipSearch";
-
-/** Below this many SVG units per pixel, ZIP labels are shown (zoomed in enough). */
-export const LABEL_MAX_SCALE = 0.75;
 
 /** SVG path "d" of a ZIP shape, or null if none is drawn (cached per shapes + projection in ZipMap). */
 export type PathOf = (zip: string) => string | null;
@@ -68,7 +73,6 @@ type PointProps = {
 };
 
 /** Half the side of a PO Box square, in screen pixels. */
-const PO_HALF_SIZE = 4.5;
 
 /** PO Box / unique ZIPs as squares, plus area ZIPs that have no shape drawn (dots). */
 export const ZipPoints = memo(function ZipPoints({
@@ -87,7 +91,7 @@ export const ZipPoints = memo(function ZipPoints({
         const off = excluded.has(h.zip.zip) ? " off" : "";
         if (isPo) {
           // Square, not a dot: PO Box ZIPs must be clear without relying on color.
-          const half = PO_HALF_SIZE * scale;
+          const half = PO_HALF_PX * scale;
           return (
             <rect
               key={h.zip.zip}
@@ -128,6 +132,7 @@ export const ZipLabels = memo(function ZipLabels({
   rings,
   proj,
   scale,
+  zoom,
 }: {
   area: readonly ZipHit[];
   /** Centers and rings: ZIP labels never sit under a ring label ("10 mi"). */
@@ -135,6 +140,8 @@ export const ZipLabels = memo(function ZipLabels({
   rings: readonly RingInfo[];
   proj: Projection;
   scale: number;
+  /** Web-map zoom of the view (same scale as the street map). */
+  zoom: number;
 }) {
   const candidates = useMemo<LabelCandidate[]>(
     () =>
@@ -150,7 +157,7 @@ export const ZipLabels = memo(function ZipLabels({
       }),
     [area, proj],
   );
-  const show = scale < LABEL_MAX_SCALE;
+  const show = zoom >= LABEL_MIN_ZOOM;
   const labels = useMemo(() => {
     if (!show) return [];
     const centers = points.map((c) => proj.project([c.lng, c.lat]));
@@ -170,7 +177,7 @@ export const ZipLabels = memo(function ZipLabels({
             key={zip}
             x={x}
             y={y + 4 * scale}
-            fontSize={11 * scale}
+            fontSize={ZIP_LABEL_PX * scale}
             strokeWidth={3 * scale}
             className="lbl"
           >
@@ -215,8 +222,8 @@ export const RingsAndPins = memo(function RingsAndPins({
                   <circle cx={x} cy={y} r={r} className={`ring${dashed}`} />
                   <text
                     x={x}
-                    y={y - r - 4 * scale}
-                    fontSize={12 * scale}
+                    y={y - r - RING_LABEL_GAP_PX * scale}
+                    fontSize={RING_LABEL_PX * scale}
                     strokeWidth={3 * scale}
                     className="lbl ring-lbl"
                   >
@@ -229,10 +236,7 @@ export const RingsAndPins = memo(function RingsAndPins({
               transform={`translate(${x} ${y}) scale(${scale})`}
               className={multi ? `pin ${k}` : "pin"}
             >
-              <path
-                d="M0 0 L-9 -14 A11 11 0 1 1 9 -14 Z"
-                className="pin-body"
-              />
+              <path d={PIN_PATH} className="pin-body" />
               <circle cx={0} cy={-20} r={6.5} className="pin-ring" />
               <circle cx={0} cy={-20} r={3.5} className="pin-dot" />
             </g>

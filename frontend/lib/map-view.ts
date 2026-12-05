@@ -7,9 +7,11 @@ import {
   circleBounds,
   MILES_PER_DEG_LAT,
   type LatLng,
+  type LngLatBox,
   type Polygon,
   type Position,
 } from "./geo";
+import { shapeBounds } from "./inclusion";
 
 /** SVG units per degree of latitude. Big enough for 1-decimal path coordinates. */
 export const UNITS_PER_DEG = 1000;
@@ -151,7 +153,7 @@ export function lerpView(a: ViewBox, b: ViewBox, t: number): ViewBox {
 }
 
 /** What a map shows: web-map zoom level and the visible box [west, south, east, north]. */
-export type MapView = { zoom: number; bbox: [number, number, number, number] };
+export type MapView = { zoom: number; bbox: LngLatBox };
 
 /** World width in px at zoom 0 in MapLibre (512 px tiles), so both maps share zoom numbers. */
 const TILE_PX = 512;
@@ -175,8 +177,7 @@ export function svgMapView(
   };
 }
 
-/** [west, south, east, north] in degrees. */
-export type LngLatBox = [number, number, number, number];
+export type { LngLatBox };
 
 /** The 48 states, when there is no search yet. */
 const US_BOX: LngLatBox = [-125, 24, -66, 50];
@@ -200,13 +201,12 @@ export function zipBox(
   marginMiles: number,
 ): LngLatBox {
   const b = circleBounds(point, marginMiles);
-  for (const poly of polys ?? []) {
-    for (const [lng, lat] of poly[0]) {
-      b[0] = Math.min(b[0], lng);
-      b[1] = Math.min(b[1], lat);
-      b[2] = Math.max(b[2], lng);
-      b[3] = Math.max(b[3], lat);
-    }
-  }
-  return b;
+  if (!polys?.length) return b;
+  const s = shapeBounds(polys);
+  return [
+    Math.min(b[0], s[0]),
+    Math.min(b[1], s[1]),
+    Math.max(b[2], s[2]),
+    Math.max(b[3], s[3]),
+  ];
 }

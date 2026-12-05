@@ -43,6 +43,10 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
   const { message: toastMessage, show: showToast } = useToast();
   const search = useZipSearch(s);
   const mapRef = useRef<ZipMapHandle>(null);
+  const showZip = useCallback(
+    (zip: string) => mapRef.current?.showZip(zip),
+    [],
+  );
 
   // Look up every field whose text is waiting, once per text (the reducer drops stale answers).
   const inFlight = useRef(new Set<string>());
@@ -221,7 +225,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
           loadingShapes={s.mode !== "center"}
           includedCount={included.length}
           dispatch={dispatch}
-          onShowZip={(zip) => mapRef.current?.showZip(zip)}
+          onShowZip={showZip}
           hoverZip={hoverZip}
           onHover={setHoverZip}
           onShare={share}

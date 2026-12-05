@@ -10,6 +10,7 @@ import {
   type InclusionMode,
   type ZipHit,
 } from "./inclusion";
+import { DATA_CREDITS, ZCTA_NOTE } from "./site";
 
 export type ExportRow = {
   zip: string;
@@ -103,11 +104,11 @@ export function exportNotes(ctx: ExportContext, date: Date): string[] {
   return [
     `Made with AreaZips (areazips.com) on ${date.toISOString().slice(0, 10)}.`,
     `Centers: ${ctx.centers.join("; ")}. Rings: ${rings}. Mode: ${INCLUSION_MODE_TITLES[ctx.mode]}.`,
-    "Map shapes are Census 2020 ZCTAs, not official USPS delivery areas.",
+    ZCTA_NOTE,
     "Distances are straight-line from the nearest center to each ZIP location.",
     `Population is the ${ctx.acsLabel} ZCTA estimate (area ZIPs only).`,
     "PO Box and unique ZIPs have no area; their location is approximate.",
-    "Data: US Census Bureau (2020 ZCTA, ACS), HUD, GeoNames (CC BY 4.0).",
+    DATA_CREDITS,
     "AreaZips is not affiliated with or endorsed by the USPS. ZIP Code is a trademark of the USPS.",
   ];
 }

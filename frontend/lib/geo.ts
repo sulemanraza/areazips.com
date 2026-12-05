@@ -94,11 +94,11 @@ export function pointInPolygon(p: Position, polygon: Polygon): boolean {
   return !polygon.slice(1).some((hole) => pointInRing(p, hole));
 }
 
+/** [west, south, east, north] in degrees. */
+export type LngLatBox = [number, number, number, number];
+
 /** Bounding box [west, south, east, north] of a circle (degrees). */
-export function circleBounds(
-  center: LatLng,
-  radiusMiles: number,
-): [number, number, number, number] {
+export function circleBounds(center: LatLng, radiusMiles: number): LngLatBox {
   const dLat = radiusMiles / MILES_PER_DEG_LAT;
   const cos = Math.max(0.01, Math.cos(center.lat * RAD));
   const dLng = radiusMiles / (MILES_PER_DEG_LAT * cos);

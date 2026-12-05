@@ -3,7 +3,6 @@ export const MIME = {
   csv: "text/csv;charset=utf-8",
   kml: "application/vnd.google-earth.kml+xml",
   geojson: "application/geo+json",
-  png: "image/png",
 } as const;
 
 /** How long the temporary blob: URL lives after the click (the browser has copied it by then). */

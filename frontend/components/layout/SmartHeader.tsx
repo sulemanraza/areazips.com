@@ -5,8 +5,9 @@ import {
   HEADER_SCROLL_SLACK_PX,
   headerVisible,
   inViewport,
+  type Box,
 } from "@/lib/scroll-ui";
-import { onScrollFrame, toolBoxes } from "./onScrollFrame";
+import { onScrollFrame, queueScrollFrame } from "./onScrollFrame";
 
 /**
  * The site <header>, sticky but out of the way: it scrolls away going down,
@@ -23,14 +24,13 @@ export function SmartHeader({ children }: { children: ReactNode }) {
     let anchorY = window.scrollY;
     let dir: -1 | 0 | 1 = 0;
 
-    const update = () => {
+    const update = (tools: readonly Box[]) => {
       const y = window.scrollY;
       if (Math.abs(y - anchorY) >= HEADER_SCROLL_SLACK_PX) {
         dir = y > anchorY ? 1 : -1;
         anchorY = y;
       }
       const headerH = el.offsetHeight;
-      const tools = toolBoxes();
       visible = headerVisible({
         visible,
         y,
@@ -44,14 +44,13 @@ export function SmartHeader({ children }: { children: ReactNode }) {
     };
 
     const stop = onScrollFrame(update);
-    el.addEventListener("focusin", update);
-    // focusout fires before focus lands elsewhere: check on the next frame.
-    const onFocusOut = () => requestAnimationFrame(update);
-    el.addEventListener("focusout", onFocusOut);
+    // Focus in / out: check on the next frame (focusout fires before focus lands).
+    el.addEventListener("focusin", queueScrollFrame);
+    el.addEventListener("focusout", queueScrollFrame);
     return () => {
       stop();
-      el.removeEventListener("focusin", update);
-      el.removeEventListener("focusout", onFocusOut);
+      el.removeEventListener("focusin", queueScrollFrame);
+      el.removeEventListener("focusout", queueScrollFrame);
     };
   }, []);
 

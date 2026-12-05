@@ -101,6 +101,9 @@
     vertical-align: middle;
     cursor: pointer;
   }
+  .th-short {
+    display: none;
+  }
   /* Desktop: compact rows so every row fits on one line in the narrow results
      column (no sideways scroll). County shows "Harris" (exports keep the full
      name). Phones keep the roomier rows and touch sizes above. */
@@ -118,6 +121,7 @@
       padding: 3px 2px 3px 6px;
     }
     .tool .tbl-wrap thead th {
+      font-size: 13px;
       letter-spacing: 0.03em;
     }
     .tool .tbl-wrap .num {
@@ -129,9 +133,6 @@
     }
     .tool .tbl-wrap .cdot {
       margin-right: 4px;
-    }
-    .tool .tbl-wrap thead th {
-      font-size: 13px;
     }
     .tool .tbl-wrap .zip {
       font-size: 14px;
@@ -152,11 +153,6 @@
     .th-full {
       display: none;
     }
-  }
-  .th-short {
-    display: none;
-  }
-  @media (min-width: 1024px) {
     .th-short {
       display: inline;
     }

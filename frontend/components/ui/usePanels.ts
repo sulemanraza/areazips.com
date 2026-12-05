@@ -60,5 +60,5 @@ export function usePanels(id: string) {
   );
 
   const open = wide ? saved : ALL_OPEN;
-  return { open, wide, toggle };
+  return { open, toggle };
 }
