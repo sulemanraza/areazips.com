@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, type Ref } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { flushSync } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { TOOL_BOX_ATTR } from "@/lib/scroll-ui";
 import { usePanels, type PanelSide } from "./usePanels";
@@ -11,6 +18,8 @@ type Props = {
   /** Extra classes for the outer <section> (e.g. "card tool"). */
   className?: string;
   sectionRef?: Ref<HTMLElement>;
+  /** Lets the owner open a panel from code (e.g. to focus a field in it). */
+  panelsRef?: Ref<PanelLayoutHandle>;
   labelledBy: string;
   /** Content before the grid areas (e.g. a hidden heading). */
   heading?: ReactNode;
@@ -29,6 +38,11 @@ type Props = {
 };
 
 const SIDES: PanelSide[] = ["left", "right"];
+
+export type PanelLayoutHandle = {
+  /** Open a side panel (no-op when open, and on phones where both are open). */
+  show: (side: PanelSide) => void;
+};
 
 /** Panel animation (250 ms, split-layout.css) plus the map's refit. */
 const HOLD_SCROLL_MS = 600;
@@ -58,8 +72,19 @@ function holdScroll() {
  * closed panel leaves a strip with a "show" button. Phones keep the stacked
  * layout. Reusable: radius tool (home) and the ZIP code map page.
  */
-export function PanelLayout({ sectionRef, ...p }: Props) {
-  const { open, toggle } = usePanels(p.id);
+export function PanelLayout({ sectionRef, panelsRef, ...p }: Props) {
+  const { open, toggle, show } = usePanels(p.id);
+  useImperativeHandle(
+    panelsRef,
+    () => ({
+      show(side) {
+        holdScroll();
+        // Drawn at once, so the caller can focus a field in the panel next.
+        flushSync(() => show(side));
+      },
+    }),
+    [show],
+  );
   const layoutKey = `${open.left ? 1 : 0}${open.right ? 1 : 0}`;
   const hideRefs = useRef<Record<PanelSide, HTMLButtonElement | null>>({
     left: null,

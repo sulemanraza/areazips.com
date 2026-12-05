@@ -19,7 +19,7 @@ import {
   useState,
   type Ref,
 } from "react";
-import type { LngLatBox, MapView } from "@/lib/map-view";
+import type { Camera, LngLatBox, MapView } from "@/lib/map-view";
 import { STREET_MAP_STYLES } from "@/lib/site";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/street-map-data";
 import type { MapEvents } from "./mapHandle";
@@ -34,6 +34,8 @@ const MOVE_MS = 250;
 export type StreetHandle = {
   zoomBy: (factor: number) => void;
   fit: (box: LngLatBox, smooth: boolean) => void;
+  getCamera: () => Camera | null;
+  setCamera: (cam: Camera) => void;
 };
 
 type Props = MapEvents & {
@@ -41,6 +43,8 @@ type Props = MapEvents & {
   data: StreetMapData;
   /** Box to show when the search changes. */
   home: LngLatBox;
+  /** Where to open (the SVG map's camera when switching), else the home box. */
+  camera: Camera | null;
   /** ZIP with the dark outline (table hover or "show on map"), or null. */
   hl: string | null;
   /** "Move center" mode: a click places the center. */
@@ -72,11 +76,16 @@ export default function StreetMap({ ref, ...p }: Props) {
   useEffect(() => {
     if (!boxRef.current) return;
     setWorkerUrl(WORKER_URL);
+    const cam = latest.current.camera;
     const map = new MapLibreMap({
       container: boxRef.current,
       style: themeStyle(),
-      bounds: latest.current.home,
-      fitBoundsOptions: { padding: FIT_PADDING_PX },
+      ...(cam
+        ? { center: [cam.center.lng, cam.center.lat], zoom: cam.zoom }
+        : {
+            bounds: latest.current.home,
+            fitBoundsOptions: { padding: FIT_PADDING_PX },
+          }),
       attributionControl: false,
     });
     mapRef.current = map;
@@ -121,6 +130,18 @@ export default function StreetMap({ ref, ...p }: Props) {
         duration: smooth ? duration() : 0,
       });
     },
+    getCamera() {
+      const map = mapRef.current;
+      if (!map) return null;
+      const { lat, lng } = map.getCenter();
+      return { center: { lat, lng }, zoom: map.getZoom() };
+    },
+    setCamera(cam) {
+      mapRef.current?.jumpTo({
+        center: [cam.center.lng, cam.center.lat],
+        zoom: cam.zoom,
+      });
+    },
   }));
 
   useEffect(() => {
@@ -135,8 +156,15 @@ export default function StreetMap({ ref, ...p }: Props) {
 
   useHighlight(mapRef, ready, p.hl);
 
+  // A new search shows its home box. Not on the first run: the map was just
+  // created at the home box or at the camera it was opened with.
   const homeKey = p.home.join(",");
+  const firstHome = useRef(true);
   useEffect(() => {
+    if (firstHome.current) {
+      firstHome.current = false;
+      return;
+    }
     mapRef.current?.fitBounds(latest.current.home, {
       padding: FIT_PADDING_PX,
       duration: 0,

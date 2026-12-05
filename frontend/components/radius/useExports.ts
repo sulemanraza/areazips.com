@@ -173,8 +173,12 @@ export function useExports(p: ExportInput) {
       };
       setState({ kind, status: "working" });
       try {
-        p.toast(await ACTIONS[kind](job));
-        if (google) setBatchState({ of: ads, next: (next + 1) % total });
+        const message = await ACTIONS[kind](job);
+        p.toast(message);
+        // Move to the next batch only when this one really reached the clipboard.
+        if (google && message !== COPY_FAILED) {
+          setBatchState({ of: ads, next: (next + 1) % total });
+        }
         setState({ kind, status: "done" });
       } catch {
         setState({ kind, status: "error" });

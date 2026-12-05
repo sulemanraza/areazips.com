@@ -226,6 +226,11 @@ export function useMapView(
     scale,
     fit,
     zoomBy,
+    /** Show a view at once (no animation), e.g. the other map's camera. */
+    jump: (v: ViewBox) => {
+      cancelAnimationFrame(anim.current);
+      apply(v);
+    },
     handlers: {
       onPointerDown,
       onPointerMove,

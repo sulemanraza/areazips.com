@@ -1,4 +1,5 @@
 import type { LatLng } from "@/lib/geo";
+import type { Camera } from "@/lib/map-view";
 
 /**
  * What every map view (SVG map, street map) can do. ZipMap's buttons, Esc, the
@@ -12,6 +13,10 @@ export type MapHandle = {
   fitHome: (smooth?: boolean) => void;
   /** Zoom to one ZIP (from the results table). */
   showZip: (zip: string) => void;
+  /** Center and zoom now (null before the map has a size). */
+  getCamera: () => Camera | null;
+  /** Look at a camera at once: switching maps keeps the same place and zoom. */
+  setCamera: (cam: Camera) => void;
 };
 
 /** What a map view reports back; ZipMap handles it the same way for both maps. */

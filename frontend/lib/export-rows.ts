@@ -101,8 +101,11 @@ export function exportCells(r: ExportRow): (string | number)[] {
 /** Lines for the "About" sheet / file notes: what was searched and where the data is from. */
 export function exportNotes(ctx: ExportContext, date: Date): string[] {
   const rings = ctx.rings.map((r) => `${r} ${ctx.unit}`).join(", ");
+  // The user's own calendar day (toISOString would give the UTC day).
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   return [
-    `Made with AreaZips (areazips.com) on ${date.toISOString().slice(0, 10)}.`,
+    `Made with AreaZips (areazips.com) on ${day}.`,
     `Centers: ${ctx.centers.join("; ")}. Rings: ${rings}. Mode: ${INCLUSION_MODE_TITLES[ctx.mode]}.`,
     ZCTA_NOTE,
     "Distances are straight-line from the nearest center to each ZIP location.",

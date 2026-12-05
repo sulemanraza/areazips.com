@@ -179,6 +179,35 @@ export function svgMapView(
 
 export type { LngLatBox };
 
+/** Where a map looks: center and web-map zoom (same numbers on both maps). */
+export type Camera = { center: LatLng; zoom: number };
+
+/** The camera of an SVG view `pxWidth` screen pixels wide. */
+export function cameraOfView(
+  v: ViewBox,
+  pxWidth: number,
+  proj: Projection,
+): Camera {
+  return {
+    center: proj.unproject(v[0] + v[2] / 2, v[1] + v[3] / 2),
+    zoom: svgMapView(v, pxWidth, proj).zoom,
+  };
+}
+
+/** The SVG view that shows a camera in a box of w × h screen pixels (inverse of cameraOfView). */
+export function viewOfCamera(
+  cam: Camera,
+  px: { w: number; h: number },
+  proj: Projection,
+): ViewBox {
+  const lngSpan = (360 * Math.max(1, px.w)) / (TILE_PX * 2 ** cam.zoom);
+  const { lat, lng } = cam.center;
+  const [cx, cy] = proj.project([lng, lat]);
+  const w = proj.project([lng + lngSpan, lat])[0] - cx;
+  const h = (w * Math.max(1, px.h)) / Math.max(1, px.w);
+  return [cx - w / 2, cy - h / 2, w, h];
+}
+
 /** The 48 states, when there is no search yet. */
 const US_BOX: LngLatBox = [-125, 24, -66, 50];
 

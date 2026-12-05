@@ -59,6 +59,17 @@ export function usePanels(id: string) {
     [id],
   );
 
+  const show = useCallback(
+    (side: PanelSide) =>
+      setSaved((s) => {
+        if (s[side]) return s;
+        const next = { ...s, [side]: true };
+        save(id, next);
+        return next;
+      }),
+    [id],
+  );
+
   const open = wide ? saved : ALL_OPEN;
-  return { open, toggle };
+  return { open, toggle, show };
 }

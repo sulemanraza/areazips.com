@@ -238,7 +238,7 @@ describe("file names and notes", () => {
     );
   });
   it("notes say ZCTA, straight-line and the sources", () => {
-    const text = exportNotes(ctx, new Date("2026-12-05T00:00:00Z")).join("\n");
+    const text = exportNotes(ctx, new Date(2026, 11, 5, 23, 30)).join("\n");
     expect(text).toContain("2026-12-05");
     expect(text).toContain("not official USPS delivery areas");
     expect(text).toContain("straight-line");

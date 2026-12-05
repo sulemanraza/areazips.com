@@ -12,7 +12,9 @@ import {
   emptyBounds,
   extendBounds,
   makeProjection,
+  cameraOfView,
   polygonsToPath,
+  viewOfCamera,
   zipBox,
   type Bounds,
 } from "@/lib/map-view";
@@ -118,6 +120,16 @@ export function SvgMap({ ref, ...p }: Props) {
         const [x1, y1] = proj.project([e, so]);
         fit(extendBounds(extendBounds(emptyBounds(), x0, y0), x1, y1));
       },
+      getCamera() {
+        const w = svgRef.current?.clientWidth;
+        return w ? cameraOfView(map.view, w, proj) : null;
+      },
+      setCamera(cam) {
+        const el = svgRef.current;
+        if (!el?.clientWidth) return;
+        const px = { w: el.clientWidth, h: el.clientHeight };
+        map.jump(viewOfCamera(cam, px, proj));
+      },
       getSvg: () => svgRef.current,
     }),
     [map, points.length, fit, home, p.search.hits, proj, drawShapes],
@@ -136,6 +148,7 @@ export function SvgMap({ ref, ...p }: Props) {
       className={`zmap${p.picking ? " pick" : ""}`}
       data-detail={detail.files}
       data-zoom={detail.zoom.toFixed(2)}
+      data-bbox={detail.bbox.map((n) => n.toFixed(5)).join(",")}
       viewBox={map.view.map((n) => n.toFixed(1)).join(" ")}
       role="img"
       aria-label="Map of the ZIP codes in the search radius. Use the results table to include or exclude ZIP codes."

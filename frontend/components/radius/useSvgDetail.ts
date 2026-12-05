@@ -36,5 +36,10 @@ export function useSvgDetail(
     return Number.isFinite(zoom) ? { zoom, bbox } : null;
   }, [key]);
   const detail = useDetailShapes(shapes ? mapView : null, shapes);
-  return { drawShapes: detail.shapes, files: detail.files, zoom: raw.zoom };
+  return {
+    drawShapes: detail.shapes,
+    files: detail.files,
+    zoom: raw.zoom,
+    bbox: raw.bbox,
+  };
 }

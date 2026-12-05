@@ -72,8 +72,6 @@ type PointProps = {
   scale: number;
 };
 
-/** Half the side of a PO Box square, in screen pixels. */
-
 /** PO Box / unique ZIPs as squares, plus area ZIPs that have no shape drawn (dots). */
 export const ZipPoints = memo(function ZipPoints({
   po,

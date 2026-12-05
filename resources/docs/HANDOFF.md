@@ -20,7 +20,8 @@
 | Fonts | Plus Jakarta Sans + JetBrains Mono (self-host with next/font). |
 | Icon / favicon | "A" monogram, **variant 1 Classic dot** (`resources/design/favicon-a.svg` = `a-variants/a1-classic.svg`) – SR decision 2026-12-05. Same mark in favicon, header, footer, social. |
 | Logo text | Plus Jakarta Sans 800, "AreaZips" in ink. |
-| Map | Interactive SVG by default; street map (MapLibre + OpenFreeMap) only on click. |
+| Map | Interactive SVG by default; street map (MapLibre + OpenFreeMap) only on click. Switching maps keeps center + zoom; Map PNG shows the area on screen – SR 2026-12-05. |
+| Excel library | **write-excel-file** (loaded on click), not SheetJS `xlsx` 0.18.x (known vulnerabilities) – SR approved 2026-12-05, CLAUDE.md §3b updated. |
 | Pages for launch | 12 templates → ~26 URLs (5 states, 15 cities). See `resources/docs/PAGES.md`. |
 
 ## What the previews are (and are not)

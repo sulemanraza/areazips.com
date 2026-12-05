@@ -8,7 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { PanelLayout } from "@/components/ui/PanelLayout";
+import {
+  PanelLayout,
+  type PanelLayoutHandle,
+} from "@/components/ui/PanelLayout";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { resolveCenter } from "@/lib/centers";
 import { copyText } from "@/lib/clipboard";
@@ -89,6 +92,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
   }, []);
 
   const toolRef = useRef<HTMLElement>(null);
+  const panelsRef = useRef<PanelLayoutHandle>(null);
   /**
    * Use the browser location as the center (only after a click). With `miles`
    * (near-me buttons) the radius is set and the page scrolls to the results;
@@ -96,26 +100,31 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
    */
   const locateMe = useCallback(
     async (miles?: number) => {
+      let point: LatLng;
       try {
-        const point = await getCurrentPoint();
-        if (miles !== undefined) dispatch({ type: "setRadius", miles });
-        place(point);
-        showToast("Using your location (it stays in your browser)");
-        if (miles !== undefined) {
-          // The results, or the tool if the results panel is closed.
-          const results = toolRef.current?.querySelector(".results");
-          (results?.checkVisibility()
-            ? results
-            : toolRef.current
-          )?.scrollIntoView({
-            block: "start",
-          });
-        }
+        point = await getCurrentPoint();
       } catch (e) {
         showToast((e as Error).message);
+        // The center field may sit in a closed controls panel: open it first.
+        panelsRef.current?.show("left");
         toolRef.current
           ?.querySelector<HTMLInputElement>(".panel input.input")
-          ?.focus();
+          ?.focus({ preventScroll: true });
+        return;
+      }
+      if (miles !== undefined) dispatch({ type: "setRadius", miles });
+      place(point);
+      showToast("Using your location (it stays in your browser)");
+      if (miles !== undefined) {
+        // The results, or the tool if the results panel is closed (hidden =
+        // no layout boxes; works in browsers without checkVisibility()).
+        const results = toolRef.current?.querySelector(".results");
+        (results?.getClientRects().length
+          ? results
+          : toolRef.current
+        )?.scrollIntoView({
+          block: "start",
+        });
       }
     },
     [place, showToast],
@@ -157,7 +166,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
     [search.centers, search.rings, s.unit, s.mode, acsLabel],
   );
   const makePng = useCallback(async (summary: string) => {
-    const svg = mapRef.current?.getSvg();
+    const svg = await mapRef.current?.getPictureSvg();
     if (!svg) throw new Error("map not ready");
     const { mapToPng } = await import("@/lib/map-png");
     return mapToPng(svg, summary);
@@ -183,6 +192,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
       id="tool"
       className="card tool"
       sectionRef={toolRef}
+      panelsRef={panelsRef}
       labelledBy="tool-title"
       heading={
         <h2 id="tool-title" className="sr-only">

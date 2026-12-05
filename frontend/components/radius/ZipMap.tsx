@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useFullscreen, whenSizeSettles } from "@/components/ui/useFullscreen";
 import { roundPoint, type LatLng, type Unit } from "@/lib/geo";
+import type { Camera } from "@/lib/map-view";
 import { MAP_SHAPE_LIMIT } from "@/lib/site";
 import type { MapEvents, MapHandle } from "./mapHandle";
 import { MapControls } from "./MapControls";
@@ -24,9 +25,18 @@ import type { ZipSearch } from "./useZipSearch";
 /** What the results table may ask the map to do. */
 export type ZipMapHandle = {
   showZip: (zip: string) => void;
-  /** The SVG as drawn now (for the PNG export). */
-  getSvg: () => SVGSVGElement | null;
+  /**
+   * The SVG for the PNG export, showing what the user sees now: with the
+   * street map on, the SVG map first moves to the street map's camera.
+   */
+  getPictureSvg: () => Promise<SVGSVGElement | null>;
 };
+
+/** Wait for React to draw a state change (two animation frames). */
+const nextPaint = () =>
+  new Promise<void>((done) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => done())),
+  );
 
 type Props = {
   ref?: Ref<ZipMapHandle>;
@@ -54,19 +64,24 @@ export function ZipMap({ ref, ...p }: Props) {
   const tipRef = useRef<MapTooltipHandle>(null);
   const svgMap = useRef<SvgMapHandle>(null);
   const streetMap = useRef<MapHandle>(null);
-  // Last ZIP the table asked to show: keeps its outline after the zoom.
-  const [shownZip, setShownZip] = useState<string | null>(null);
-  // Street map (MapLibre) is off until the user asks for it.
+  // Last ZIP the table asked to show: keeps its outline after the zoom, until
+  // the view is reset or the results change (a new search starts clean).
+  const [shown, setShown] = useState<{
+    zip: string;
+    of: ZipSearch["hits"];
+  } | null>(null);
+  const shownZip = shown?.of === p.search.hits ? shown.zip : null;
+  // Street map (MapLibre) is off until the user asks for it. It opens at the
+  // SVG map's camera, and the SVG map takes the street map's camera back.
   const [street, setStreet] = useState(false);
+  const [streetStart, setStreetStart] = useState<Camera | null>(null);
   const full = useFullscreen(boxRef);
   const active = useCallback(
     () => (street ? streetMap.current : svgMap.current),
     [street],
   );
-  const byZip = useMemo(
-    () => new Map(p.search.hits.map((h) => [h.zip.zip, h])),
-    [p.search.hits],
-  );
+  const hits = p.search.hits;
+  const byZip = useMemo(() => new Map(hits.map((h) => [h.zip.zip, h])), [hits]);
 
   const { onHoverZip, onToggleZip, onPick, onPickMode, excluded } = p;
   const events = useMemo<MapEvents>(
@@ -92,26 +107,50 @@ export function ZipMap({ ref, ...p }: Props) {
     ref,
     () => ({
       showZip(zip) {
-        setShownZip(zip);
+        setShown({ zip, of: hits });
         active()?.showZip(zip);
       },
-      getSvg: () => svgMap.current?.getSvg() ?? null,
+      async getPictureSvg() {
+        const cam = street ? streetMap.current?.getCamera() : null;
+        if (cam) {
+          svgMap.current?.setCamera(cam);
+          await nextPaint();
+        }
+        return svgMap.current?.getSvg() ?? null;
+      },
     }),
-    [active],
+    [active, hits, street],
   );
 
+  const switchMap = (on: boolean) => {
+    tipRef.current?.hide();
+    if (on) {
+      setStreetStart(svgMap.current?.getCamera() ?? null);
+    } else {
+      const cam = streetMap.current?.getCamera();
+      if (cam) svgMap.current?.setCamera(cam);
+    }
+    setStreet(on);
+  };
+
   const resetView = useCallback(() => {
+    setShown(null);
     onPickMode(false);
     tipRef.current?.hide();
     active()?.fitHome();
   }, [onPickMode, active]);
 
   // Panels opened / closed or full screen changed: refit once the size settles.
+  // Not when switching maps (the new map keeps the camera): `active` via a ref.
+  const activeRef = useRef(active);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
-    return whenSizeSettles(el, () => active()?.fitHome(false));
-  }, [p.layoutKey, full.on, active]);
+    return whenSizeSettles(el, () => activeRef.current()?.fitHome(false));
+  }, [p.layoutKey, full.on]);
 
   useMapEscape(boxRef, p.picking, resetView);
 
@@ -134,7 +173,9 @@ export function ZipMap({ ref, ...p }: Props) {
       data-map={street ? "street" : "svg"}
     >
       <SvgMap ref={svgMap} {...shared} />
-      {street ? <StreetMapLayer ref={streetMap} {...shared} /> : null}
+      {street ? (
+        <StreetMapLayer ref={streetMap} camera={streetStart} {...shared} />
+      ) : null}
       <MapControls
         picking={p.picking}
         onZoom={(f) => active()?.zoomBy(f)}
@@ -150,13 +191,7 @@ export function ZipMap({ ref, ...p }: Props) {
             : "Click a ZIP to remove it or add it back"}
       </p>
       <MapLegend colors={colors} rings={rings} />
-      <StreetToggle
-        on={street}
-        onChange={(on) => {
-          setStreet(on);
-          tipRef.current?.hide();
-        }}
-      />
+      <StreetToggle on={street} onChange={switchMap} />
       <MapTooltip ref={tipRef} unit={p.unit} excluded={excluded} />
     </div>
   );

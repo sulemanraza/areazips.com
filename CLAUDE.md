@@ -43,7 +43,7 @@ areazips.com/          ← repo root
 - All radius / distance / export work runs **in the browser**.
 - Fonts with `next/font`, self-hosted: **Plus Jakarta Sans** (UI/text) + **JetBrains Mono** (ZIP codes, numbers). No Google Fonts `<link>`.
 - Analytics: Cloudflare Web Analytics (cookie-free).
-- Excel export: `xlsx` (SheetJS) loaded **only on click** (dynamic import). Street map: MapLibre GL + OpenFreeMap, loaded **only on click** (tile URL in one config value).
+- Excel export: `write-excel-file` loaded **only on click** (dynamic import). Not SheetJS `xlsx` 0.18.x: known vulnerabilities (SR approved 2026-12-05). Street map: MapLibre GL + OpenFreeMap, loaded **only on click** (tile URL in one config value).
 - No UI library. Small own components. Icons from `components/Icon.tsx` (SVG, `currentColor`).
 
 ## 4. Design (approved, keep it)

@@ -9,7 +9,7 @@ import {
   useState,
   type Ref,
 } from "react";
-import { homeBox, zipBox, type MapView } from "@/lib/map-view";
+import { homeBox, zipBox, type Camera, type MapView } from "@/lib/map-view";
 import { FOCUS_MARGIN_MI } from "@/lib/site";
 import { streetMapData } from "@/lib/street-map-data";
 import type { MapEvents, MapHandle } from "./mapHandle";
@@ -26,6 +26,8 @@ type Props = MapEvents & {
   excluded: ReadonlySet<string>;
   hl: string | null;
   picking: boolean;
+  /** Camera to open at (the SVG map's view when switching). */
+  camera: Camera | null;
 };
 
 /**
@@ -36,7 +38,8 @@ export function StreetMapLayer({ ref, search, excluded, ...p }: Props) {
   const { area, po, shapes, colors, points, rings, hits } = search;
   const [view, setView] = useState<MapView | null>(null);
   // Zoomed in: detailed shapes where loaded, light shapes for the rest.
-  const detail = useDetailShapes(view, shapes);
+  // Same rule as the SVG map: no base shapes (too many states) → no detail either.
+  const detail = useDetailShapes(shapes ? view : null, shapes);
   const shapesInUse = detail.shapes;
   const street = useRef<StreetHandle>(null);
   const data = useMemo(
@@ -68,6 +71,8 @@ export function StreetMapLayer({ ref, search, excluded, ...p }: Props) {
         const box = zipBox(hit.zip, shapesInUse?.get(zip), FOCUS_MARGIN_MI);
         street.current?.fit(box, true);
       },
+      getCamera: () => street.current?.getCamera() ?? null,
+      setCamera: (cam) => street.current?.setCamera(cam),
     }),
     [home, hits, shapesInUse],
   );
