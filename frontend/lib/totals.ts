@@ -2,6 +2,7 @@
  * Result totals and number formats for the radius tool.
  */
 
+import { COUNTRY } from "./country";
 import { fromMiles, type Unit } from "./geo";
 import type { ZipHit } from "./inclusion";
 
@@ -41,9 +42,9 @@ export function computeTotals(hits: readonly ZipHit[]): Totals {
   };
 }
 
-/** Whole number with US thousands separators: 40,977. */
+/** Whole number with the country's thousands separators: 40,977. */
 export function formatCount(n: number): string {
-  return n.toLocaleString("en-US");
+  return n.toLocaleString(COUNTRY.locale);
 }
 
 /** Short population text: 36,531 · 512K · 2.41M. */

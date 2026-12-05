@@ -12,13 +12,17 @@ FRONTEND = ROOT / "frontend"
 PUBLIC_DATA = FRONTEND / "public" / "data"  # loaded by the browser
 BUILD_DATA = FRONTEND / "data"  # used at build time only
 
+# Country of this dataset (ISO 3166-1 alpha-2). AreaZips may add other countries later
+# (as /uk/, /ca/ subfolders); keep country-specific values keyed on this, not hard-coded.
+COUNTRY = "US"
+
 # Secret names in .env.local (values are never printed).
 CENSUS_KEY_NAME = "CENSUS_API_KEY"
 HUD_TOKEN_NAME = "HUD_API_TOKEN"
 
 # Public downloads: key -> (URL, file name in raw/, folder to unzip into or None).
 PUBLIC_SOURCES = {
-    "geonames": ("https://download.geonames.org/export/zip/US.zip", "geonames_US.zip", "geonames"),
+    "geonames": (f"https://download.geonames.org/export/zip/{COUNTRY}.zip", f"geonames_{COUNTRY}.zip", "geonames"),
     # 2025 edition = 2020 ZCTAs (the "2020 Gazetteer" ZCTA file still had 2010 ZCTAs).
     "gazetteer": (
         "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_zcta_national.zip",

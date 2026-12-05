@@ -4,6 +4,7 @@
  * Pure logic so all export formats share one source and can be tested.
  */
 
+import { LABELS } from "./country";
 import { fromMiles, type Polygon, type Unit } from "./geo";
 import {
   INCLUSION_MODE_TITLES,
@@ -71,12 +72,12 @@ export function buildExportRows(
 /** Column titles shared by CSV and Excel. */
 export function exportHeader(unit: Unit): string[] {
   return [
-    "ZIP code",
+    LABELS.postalCode,
     "Type",
-    "City",
-    "State",
-    "County",
-    "County FIPS",
+    LABELS.place,
+    LABELS.region,
+    LABELS.subregion,
+    LABELS.subregionCode,
     `Distance (${unit})`,
     "Nearest center",
     "ZCTA population estimate",

@@ -3,6 +3,7 @@
  * A plain reducer (no React import) so the rules are easy to test.
  */
 
+import { COUNTRY } from "./country";
 import type { LatLng, Unit } from "./geo";
 import { KM_PER_MILE } from "./geo";
 import type { InclusionMode, ZipType } from "./inclusion";
@@ -95,8 +96,11 @@ export function initialToolState(): ToolState {
   return {
     // Not looked up yet: the page first checks for a share link (it wins over the example).
     centers: [{ ...field(0, DEFAULT_CENTER_QUERY), pending: null }],
-    rings: [DEFAULT_RINGS.mi[0], DEFAULT_RINGS.mi[1]],
-    unit: "mi",
+    rings: [
+      DEFAULT_RINGS[COUNTRY.defaultUnit][0],
+      DEFAULT_RINGS[COUNTRY.defaultUnit][1],
+    ],
+    unit: COUNTRY.defaultUnit,
     mode: "center",
     stateFilter: null,
     excluded: new Set(),

@@ -5,6 +5,7 @@
  */
 
 import launch from "@/data/launch.json";
+import { COUNTRY } from "./country";
 
 export type State = { code: string; name: string };
 export type City = { slug: string; name: string; state: string };
@@ -52,10 +53,10 @@ export function stateAbbr(code: string): string {
 
 /** URL path of a state page, with trailing slash. */
 export function statePath(code: string): string {
-  return `/zip-codes/${code}/`;
+  return `${COUNTRY.pathPrefix}/zip-codes/${code}/`;
 }
 
 /** URL path of a city page, with trailing slash. */
 export function cityPath(city: City): string {
-  return `/zip-codes/${city.state}/${city.slug}/`;
+  return `${COUNTRY.pathPrefix}/zip-codes/${city.state}/${city.slug}/`;
 }

@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { Icon } from "@/components/Icon";
+import { LABELS } from "@/lib/country";
 import type { Unit } from "@/lib/geo";
 import type { ZipHit, ZipType } from "@/lib/inclusion";
 import { TABLE_PAGE_SIZE } from "@/lib/site";
@@ -35,11 +36,11 @@ type Props = {
 
 /** `short` is shown on desktop (narrow column); the button's name stays the full label. */
 const COLUMNS: { key: SortKey; label: string; short?: string }[] = [
-  { key: "zip", label: "ZIP" },
+  { key: "zip", label: LABELS.postalCodeShort },
   { key: "miles", label: "" },
-  { key: "city", label: "City" },
-  { key: "county", label: "County" },
-  { key: "state", label: "State", short: "St" },
+  { key: "city", label: LABELS.place },
+  { key: "county", label: LABELS.subregion },
+  { key: "state", label: LABELS.region, short: LABELS.regionShort },
 ];
 
 function columnLabels(key: SortKey, label: string, unit: Unit) {

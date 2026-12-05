@@ -29,5 +29,9 @@ Home, ZIP map, distance, county, hub, 5 states (CA, TX, FL, NY, NJ), 15 cities, 
 - Embed snippet for local businesses and agencies.
 - Faceless YouTube shorts / how-to videos (SR style: AI voice, screen recordings) – optional.
 
+## Other countries (later, not planned yet)
+- Possible subfolders `/uk/`, `/ca/` with their own postal-code data. **US stays at the root** (no `/us/`, no redirects).
+- Ready for it (2026-12-05): US pages in `app/(us)/` route group; country values in `frontend/lib/country.ts` + `resources/scripts/config.py` (`COUNTRY = "US"`); local terms in `LABELS`. A new country = new route group + data folder + labels, after SR decides; hreflang/i18n only then.
+
 ## Decision rules
 M1 accuracy/indexing · M2 impressions/queries · M3 >80% indexed → next batch, else pause pages and build tools · M6 < ~1,000 visits → find cause (SEO / product / promotion) before stopping · M12 long-term decision.

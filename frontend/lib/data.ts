@@ -12,9 +12,10 @@ import {
   type Polygon,
 } from "./geo";
 import type { ZipRecord } from "./inclusion";
+import { COUNTRY, LABELS } from "./country";
 import { topologyToShapes } from "./topojson";
 
-export const DATA_BASE = "/data";
+export const DATA_BASE = COUNTRY.dataBase;
 
 export type StateInfo = {
   code: string;
@@ -182,7 +183,7 @@ export async function statesForZips(
 }
 
 /** Plain-English message when no state file is near the centers (e.g. a point in the ocean). */
-export const OUTSIDE_DATA = "This point is outside the US ZIP data.";
+export const OUTSIDE_DATA = LABELS.outsideData;
 
 /**
  * Codes of the states whose box overlaps any circle (center + radius in miles).

@@ -46,6 +46,12 @@ areazips.com/          ← repo root
 - Excel export: `write-excel-file` loaded **only on click** (dynamic import). Not SheetJS `xlsx` 0.18.x: known vulnerabilities (SR approved 2026-12-05). Street map: MapLibre GL + OpenFreeMap, loaded **only on click** (tile URL in one config value).
 - No UI library. Small own components. Icons from `components/Icon.tsx` (SVG, `currentColor`).
 
+## 3c. Other countries later (SR 2026-12-05)
+- AreaZips may add other countries later as subfolders (`/uk/`, `/ca/`). **The US stays at the root – do not move it**, do not add `/us/` or i18n routing now.
+- Country is a config value, not hard-coded: `frontend/lib/country.ts` (`COUNTRY`: code, locale, URL prefix, data folder, default unit) and `COUNTRY` in `resources/scripts/config.py`.
+- Local words (ZIP code, state, county …) for shared UI labels and export headers live in `LABELS` in `frontend/lib/country.ts`, not spread through components. Page copy (titles, prose) stays with the page.
+- US pages live in the route group `frontend/app/(us)/` (folder name is not in the URL). Shared code stays in `components/` and `lib/`; `layout.tsx`, `not-found.tsx`, icons and (later) sitemap/robots/manifest stay at the `app/` root.
+
 ## 4. Design (approved, keep it)
 - The approved look is in `resources/previews/` (green "emerald" design). Port it; do not redesign.
 - Tokens: `resources/design/tokens-green.json` → CSS variables (light + `[data-theme=dark]`, default from `prefers-color-scheme`, saved in localStorage key `az-theme`).

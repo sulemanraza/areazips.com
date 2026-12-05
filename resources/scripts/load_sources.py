@@ -8,6 +8,7 @@ from common import clean_zip, num_or_none, read_json
 from config import (
     AREA_DECIMALS,
     COORD_DECIMALS,
+    COUNTRY,
     PUBLIC_SOURCES,
     RAW,
     SHARE_DECIMALS,
@@ -113,12 +114,12 @@ def load_hud() -> tuple[dict[str, list[dict]], str]:
 
 
 def load_city_centers() -> dict[tuple[str, str], dict]:
-    """GeoNames cities15000, US only: (STATE, name) -> {lat, lng, geonameid}; biggest city wins."""
+    """GeoNames cities15000, COUNTRY only: (STATE, name) -> {lat, lng, geonameid}; biggest city wins."""
     centers = {}
     with open(RAW / "cities" / "cities15000.txt", encoding="utf-8") as handle:
         for line in handle:
             cols = line.rstrip("\n").split("\t")
-            if cols[8] != "US":
+            if cols[8] != COUNTRY:
                 continue
             key, population = (cols[10], cols[1]), int(cols[14] or 0)
             if key not in centers or population > centers[key]["population"]:
