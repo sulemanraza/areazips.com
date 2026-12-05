@@ -7,7 +7,15 @@ name, licence and use are described here. Every number on the site must trace to
 from datetime import date
 
 from common import read_json, write_json
-from config import BUILD_DATA, RAW
+from config import (
+    BUILD_DATA,
+    CITY_COUNTY_RULES,
+    COUNTY_RULE,
+    DATA_LIMITS,
+    PLACE_NAME_RULE,
+    RAW,
+    STATE_NOTES,
+)
 
 PUBLIC_DOMAIN = "Public domain (U.S. Government work)"
 
@@ -62,6 +70,14 @@ SOURCES = {
         "version": "2025",
         "used_for": "Current county names (incl. Connecticut planning regions)",
     },
+    "cities": {
+        "name": "GeoNames cities with population over 15,000 (cities15000)",
+        "publisher": "GeoNames",
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "version": "Continuously updated; version = download date",
+        "used_for": "City center point of launch city pages (miles from city center)",
+    },
     "states": {
         "name": "State FIPS codes reference",
         "publisher": "U.S. Census Bureau",
@@ -70,6 +86,24 @@ SOURCES = {
         "used_for": "State names and FIPS codes",
     },
 }
+
+
+def rules() -> dict:
+    """How ZIP fields and city lists are decided (for /data-sources/)."""
+    return {
+        "zip_location": (
+            "ZIPs with a ZCTA boundary: Census internal point of the 2020 ZCTA (inside the shape). "
+            "PO Box and unique ZIPs: GeoNames point."
+        ),
+        "zip_type": "Area ZIP = has a 2020 ZCTA boundary; PO Box / unique = GeoNames ZIP without a ZCTA.",
+        "primary_county": "County with the largest HUD total address share; else GeoNames county; else largest land part.",
+        "city_default": PLACE_NAME_RULE,
+        "city_exceptions": {
+            slug: {"rule": COUNTY_RULE, "counties": counties}
+            for slug, counties in CITY_COUNTY_RULES.items()
+        },
+        "city_center": "GeoNames cities15000 point of the city",
+    }
 
 
 def main() -> None:
@@ -84,7 +118,13 @@ def main() -> None:
         version = entry.get("version") or info.get("version")
         sources.append({"id": key, **info, "version": version, "url": entry["url"],
                         "downloaded_at": entry["downloaded_at"]})  # fmt: skip
-    doc = {"generated_at": date.today().isoformat(), "sources": sources}
+    doc = {
+        "generated_at": date.today().isoformat(),
+        "sources": sources,
+        "rules": rules(),
+        "limits": DATA_LIMITS,
+        "state_notes": STATE_NOTES,
+    }
     write_json(BUILD_DATA / "sources.json", doc, compact=False)
     print(f"  {len(sources)} sources")
 

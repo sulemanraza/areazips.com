@@ -2,7 +2,19 @@
   "state": "fl",
   "slug": "miami",
   "name": "Miami",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 25.77427,
+    "lng": -80.19366,
+    "source": "GeoNames 4164138"
+  },
+  "nearest_zip_to_center": {
+    "zip": "33101",
+    "type": "area",
+    "place": "Miami",
+    "miles": 0.49
+  },
   "noindex": false,
   "zips": 95,
   "area_zips": 56,

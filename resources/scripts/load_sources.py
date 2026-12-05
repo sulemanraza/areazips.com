@@ -93,6 +93,21 @@ def load_hud() -> tuple[dict[str, list[dict]], str]:
     return dict(grouped), f"{data['year']} Q{data['quarter']}"
 
 
+def load_city_centers() -> dict[tuple[str, str], dict]:
+    """GeoNames cities15000, US only: (STATE, name) -> {lat, lng, geonameid}; biggest city wins."""
+    centers = {}
+    with open(RAW / "cities" / "cities15000.txt", encoding="utf-8") as handle:
+        for line in handle:
+            cols = line.rstrip("\n").split("\t")
+            if cols[8] != "US":
+                continue
+            key, population = (cols[10], cols[1]), int(cols[14] or 0)
+            if key not in centers or population > centers[key]["population"]:
+                centers[key] = {"lat": float(cols[4]), "lng": float(cols[5]),
+                                "geonameid": cols[0], "population": population}  # fmt: skip
+    return centers
+
+
 def load_acs() -> dict[str, dict]:
     """ACS 5-year values per ZCTA (see fetch_acs.py)."""
     return read_json(RAW / "acs_zcta.json")

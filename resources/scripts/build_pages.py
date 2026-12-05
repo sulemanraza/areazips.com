@@ -2,14 +2,24 @@
 
 Only counts, ranges and maxima of real values – no estimates. The population total is the
 sum of ZCTA population estimates (ACS) and must be labelled that way on the page.
-City membership = ZIPs whose GeoNames place name equals the city name (same state).
+City membership: GeoNames place name = city name (same state), except cities in
+CITY_COUNTY_RULES (New York City = five borough counties). City center = GeoNames cities15000.
 """
 
 from collections import Counter
 
-from common import read_json, write_json
-from config import BUILD_DATA, LAUNCH_CITIES, LAUNCH_STATES, MIN_CITY_ZIPS, RAW
-from load_sources import load_county_names, load_states
+from common import miles_between, read_json, write_json
+from config import (
+    BUILD_DATA,
+    CITY_COUNTY_RULES,
+    COUNTY_RULE,
+    LAUNCH_CITIES,
+    LAUNCH_STATES,
+    MIN_CITY_ZIPS,
+    PLACE_NAME_RULE,
+    RAW,
+)
+from load_sources import load_city_centers, load_county_names, load_states
 
 OUT_DIR = BUILD_DATA / "pages"
 
@@ -61,14 +71,40 @@ def state_page(code: str, records: list, names: dict, state_names: dict) -> dict
     }
 
 
-def city_page(code: str, slug: str, name: str, records: list, names: dict) -> dict:
+def city_members(slug: str, name: str, records: list) -> tuple[list, str, list | None]:
+    """(member records, rule text, county filter list or None) for one launch city."""
+    counties = CITY_COUNTY_RULES.get(slug)
+    if counties:
+        members = [r for r in records if r["county"] in counties]
+        groups = [{"fips": f, "label": label, "zips": sum(1 for r in members if r["county"] == f)}
+                  for f, label in counties.items()]  # fmt: skip
+        return members, COUNTY_RULE, groups
+    return [r for r in records if r["city"] == name], PLACE_NAME_RULE, None
+
+
+def nearest_zip(center: dict, records: list) -> dict:
+    """Area ZIP whose Census point is closest to the city center (to check it is downtown).
+    PO Box ZIPs are skipped: GeoNames often places them exactly on the city point."""
+    records = [r for r in records if r["type"] == "area"] or records
+    best = min(records, key=lambda r: miles_between(center["lat"], center["lng"], r["lat"], r["lng"]))
+    miles = miles_between(center["lat"], center["lng"], best["lat"], best["lng"])
+    return {"zip": best["zip"], "type": best["type"], "place": best["city"], "miles": round(miles, 2)}
+
+
+def city_page(city: tuple, records: list, names: dict, centers: dict) -> dict:
     """Facts for /zip-codes/{st}/{city}/; noindex when there are too few ZIPs."""
-    members = [r for r in records if r["city"] == name]
+    code, slug, name = city
+    members, rule, boroughs = city_members(slug, name, records)
+    geo = centers.get((code.upper(), name))
+    center = {"lat": geo["lat"], "lng": geo["lng"], "source": f"GeoNames {geo['geonameid']}"} if geo else None
     return {
         "state": code,
         "slug": slug,
         "name": name,
-        "rule": "GeoNames place name equals the city name",
+        "rule": rule,
+        "boroughs": boroughs,
+        "center": center,
+        "nearest_zip_to_center": nearest_zip(center, members) if center and members else None,
         "noindex": len(members) < MIN_CITY_ZIPS,
         **area_facts(members, names),
     }
@@ -83,11 +119,16 @@ def main() -> None:
         by_state.setdefault(rec["state"].lower(), []).append(rec)
     for code in LAUNCH_STATES:
         write_json(OUT_DIR / f"{code}.json", state_page(code, by_state[code], names, state_names), False)
-    for code, slug, name in LAUNCH_CITIES:
-        page = city_page(code, slug, name, by_state[code], names)
+    centers = load_city_centers()
+    for city in LAUNCH_CITIES:
+        code, slug, name = city
+        page = city_page(city, by_state[code], names, centers)
         write_json(OUT_DIR / f"{code}-{slug}.json", page, False)
+        near, center = page["nearest_zip_to_center"] or {}, page["center"] or {}
         flag = "  NOINDEX" if page["noindex"] else ""
-        print(f"  {name}, {code.upper()}: {page['zips']} ZIPs{flag}")
+        print(f"  {name}, {code.upper()}: {page['zips']} ZIPs | center {center.get('lat')}, "
+              f"{center.get('lng')} | nearest {near.get('zip')} {near.get('place')} "
+              f"({near.get('type')}, {near.get('miles')} mi){flag}")
 
 
 if __name__ == "__main__":

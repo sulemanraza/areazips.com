@@ -74,6 +74,17 @@
       "downloaded_at": "2026-12-05"
     },
     {
+      "id": "cities",
+      "name": "GeoNames cities with population over 15,000 (cities15000)",
+      "publisher": "GeoNames",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "version": "Continuously updated; version = download date",
+      "used_for": "City center point of launch city pages (miles from city center)",
+      "url": "https://download.geonames.org/export/dump/cities15000.zip",
+      "downloaded_at": "2026-12-05"
+    },
+    {
       "id": "states",
       "name": "State FIPS codes reference",
       "publisher": "U.S. Census Bureau",
@@ -83,5 +94,34 @@
       "url": "https://www2.census.gov/geo/docs/reference/state.txt",
       "downloaded_at": "2026-12-05"
     }
-  ]
+  ],
+  "rules": {
+    "zip_location": "ZIPs with a ZCTA boundary: Census internal point of the 2020 ZCTA (inside the shape). PO Box and unique ZIPs: GeoNames point.",
+    "zip_type": "Area ZIP = has a 2020 ZCTA boundary; PO Box / unique = GeoNames ZIP without a ZCTA.",
+    "primary_county": "County with the largest HUD total address share; else GeoNames county; else largest land part.",
+    "city_default": "ZIPs whose GeoNames place name equals the city name, in the same state",
+    "city_exceptions": {
+      "new-york": {
+        "rule": "ZIPs whose primary county (largest HUD address share) is one of the listed counties",
+        "counties": {
+          "36061": "Manhattan (New York County)",
+          "36047": "Brooklyn (Kings County)",
+          "36081": "Queens (Queens County)",
+          "36005": "The Bronx (Bronx County)",
+          "36085": "Staten Island (Richmond County)"
+        }
+      }
+    },
+    "city_center": "GeoNames cities15000 point of the city"
+  },
+  "limits": [
+    "Map shapes are Census ZCTAs (2020), not official USPS delivery areas.",
+    "Distances are straight-line, not driving distances.",
+    "Population, income and age are ACS 5-year estimates for ZCTAs, with margins of error.",
+    "PO Box and unique ZIPs have no shape; they are shown as points.",
+    "Not included: APO/FPO military ZIPs and US territories (Puerto Rico, Guam, US Virgin Islands, American Samoa, Northern Mariana Islands)."
+  ],
+  "state_notes": {
+    "ct": "Connecticut: the HUD address shares use the 9 planning regions that replaced counties in 2022; the Census land shares use the 8 former counties of 2020."
+  }
 }

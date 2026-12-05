@@ -54,7 +54,7 @@
 |---|---|---|---|
 | 0 | Setup (Next.js, tokens, fonts, favicon, empty pages) | done 2026-12-05 | `handoff/00-setup.md` |
 | 0 | Layout, header, footer, shared blocks | done 2026-12-05 | `handoff/01-layout-header-footer.md` |
-| 1 | Data pipeline | done 2026-12-05 (point-source decision open) | `handoff/02-data-pipeline.md` |
+| 1 | Data pipeline | done 2026-12-05 | `handoff/02-data-pipeline.md` |
 | 2 | Home – radius tool | not started | `handoff/10-home-radius-tool.md` |
 | 3 | ZIP code map | not started | `handoff/11-zip-code-map.md` |
 | 3 | ZIP code distance | not started | `handoff/12-zip-code-distance.md` |
@@ -65,4 +65,4 @@
 
 ## Step notes
 - **2026-12-05 Step 0 done.** Repo root is the git repo (`main`, origin GitHub). Static export works (35 pages), Lighthouse mobile 99–100 / A11y 100 / BP 100 / CLS 0 (SEO low only because `noindex` is on until launch). Windows-only Next.js 16.5 export bug worked around by `frontend/scripts/fix-export-paths.mjs`. **Next:** Step 1 data pipeline (needs Census + HUD keys).
-- **2026-12-05 Step 1 done.** 40,977 ZIPs (33,642 area + 7,335 PO Box/unique) for 50 states + DC; ACS 2020–2024, HUD 2026 Q2; 156 files in `public/data`; validation passes. Open: point source (GeoNames vs Census) and the "New York" = Manhattan-only question – see `handoff/02-data-pipeline.md`. **Next:** Step 2 radius tool.
+- **2026-12-05 Step 1 done.** 40,977 ZIPs (33,642 area + 7,335 PO Box/unique) for 50 states + DC; ACS 2020–2024, HUD 2026 Q2; 156 files in `public/data`; validation passes. SR decisions applied: Census points for area ZIPs, New York City = 5 boroughs, city centers from GeoNames cities15000, CT note, data limits. Open: Chicago center point (Pilsen, not the Loop). **Next:** Step 2 radius tool.

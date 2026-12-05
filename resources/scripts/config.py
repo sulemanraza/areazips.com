@@ -27,6 +27,8 @@ ZCTA_COUNTY_URL = (
     "tab20_zcta520_county20_natl.txt"
 )
 STATES_URL = "https://www2.census.gov/geo/docs/reference/state.txt"
+# City center points (GeoNames cities with population > 15,000), for "miles from city center".
+CITIES_URL = "https://download.geonames.org/export/dump/cities15000.zip"
 # Current county names (incl. Connecticut planning regions used by HUD since 2022).
 COUNTIES_URL = (
     "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/"
@@ -64,15 +66,16 @@ MAPSHAPER = "mapshaper@0.8.18"  # run with npx, pinned for repeatable output
 
 # Point used as "ZIP location" for area ZIPs (those with a ZCTA):
 #   "geonames" = GeoNames point (CLAUDE.md naming), "census" = Census ZCTA internal point
-#   (always inside the shape). PO Box / unique ZIPs always use GeoNames. SR to decide.
-AREA_POINT_SOURCE = "geonames"
+#   (always inside the shape). PO Box / unique ZIPs always use GeoNames.
+#   SR decision 2026-12-05: "census".
+AREA_POINT_SOURCE = "census"
 
 SQ_METERS_PER_SQ_MILE = 2_589_988.110336
 
 # Launch cities for build-time page facts (must match frontend/lib/locations.ts).
 LAUNCH_STATES = ["ca", "tx", "fl", "ny", "nj"]
 LAUNCH_CITIES = [
-    ("ny", "new-york", "New York"),
+    ("ny", "new-york", "New York City"),
     ("il", "chicago", "Chicago"),
     ("tx", "dallas", "Dallas"),
     ("ga", "atlanta", "Atlanta"),
@@ -88,4 +91,36 @@ LAUNCH_CITIES = [
     ("tx", "austin", "Austin"),
     ("tx", "san-antonio", "San Antonio"),
 ]
+# City membership rules (shown on /data-sources/). Default: GeoNames place name = city name.
+# New York City = the five boroughs, by the ZIP's primary county (SR decision 2026-12-05).
+CITY_COUNTY_RULES = {
+    "new-york": {
+        "36061": "Manhattan (New York County)",
+        "36047": "Brooklyn (Kings County)",
+        "36081": "Queens (Queens County)",
+        "36005": "The Bronx (Bronx County)",
+        "36085": "Staten Island (Richmond County)",
+    },
+}
+PLACE_NAME_RULE = "ZIPs whose GeoNames place name equals the city name, in the same state"
+COUNTY_RULE = "ZIPs whose primary county (largest HUD address share) is one of the listed counties"
+
+# Data notes shown on pages of a state (and in sources.json).
+STATE_NOTES = {
+    "ct": (
+        "Connecticut: the HUD address shares use the 9 planning regions that replaced counties "
+        "in 2022; the Census land shares use the 8 former counties of 2020."
+    ),
+}
+
+# Shown on /data-sources/ under "limits".
+DATA_LIMITS = [
+    "Map shapes are Census ZCTAs (2020), not official USPS delivery areas.",
+    "Distances are straight-line, not driving distances.",
+    "Population, income and age are ACS 5-year estimates for ZCTAs, with margins of error.",
+    "PO Box and unique ZIPs have no shape; they are shown as points.",
+    "Not included: APO/FPO military ZIPs and US territories (Puerto Rico, Guam, "
+    "US Virgin Islands, American Samoa, Northern Mariana Islands).",
+]
+
 MIN_CITY_ZIPS = 5  # fewer ZIPs than this -> page gets noindex (PAGES.md)

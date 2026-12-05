@@ -2,7 +2,19 @@
   "state": "tx",
   "slug": "san-antonio",
   "name": "San Antonio",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 29.42412,
+    "lng": -98.49363,
+    "source": "GeoNames 4726206"
+  },
+  "nearest_zip_to_center": {
+    "zip": "78205",
+    "type": "area",
+    "place": "San Antonio",
+    "miles": 0.43
+  },
   "noindex": false,
   "zips": 83,
   "area_zips": 59,

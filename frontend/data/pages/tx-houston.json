@@ -2,7 +2,19 @@
   "state": "tx",
   "slug": "houston",
   "name": "Houston",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 29.76328,
+    "lng": -95.36327,
+    "source": "GeoNames 4699066"
+  },
+  "nearest_zip_to_center": {
+    "zip": "77002",
+    "type": "area",
+    "place": "Houston",
+    "miles": 0.47
+  },
   "noindex": false,
   "zips": 178,
   "area_zips": 97,

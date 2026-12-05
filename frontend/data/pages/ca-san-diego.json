@@ -2,7 +2,19 @@
   "state": "ca",
   "slug": "san-diego",
   "name": "San Diego",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 32.71571,
+    "lng": -117.16472,
+    "source": "GeoNames 5391811"
+  },
+  "nearest_zip_to_center": {
+    "zip": "92132",
+    "type": "area",
+    "place": "San Diego",
+    "miles": 0.45
+  },
   "noindex": false,
   "zips": 76,
   "area_zips": 41,

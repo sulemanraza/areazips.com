@@ -26,7 +26,7 @@ export const LAUNCH_STATE_CODES = ["ca", "tx", "fl", "ny", "nj"] as const;
 
 /** Cities that get their own page at launch, in display order. */
 export const LAUNCH_CITIES: readonly City[] = [
-  { slug: "new-york", name: "New York", state: "ny" },
+  { slug: "new-york", name: "New York City", state: "ny" },
   { slug: "chicago", name: "Chicago", state: "il" },
   { slug: "dallas", name: "Dallas", state: "tx" },
   { slug: "atlanta", name: "Atlanta", state: "ga" },

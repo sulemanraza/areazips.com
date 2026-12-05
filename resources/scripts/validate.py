@@ -10,9 +10,9 @@ import json
 import random
 import sys
 
-from common import ZIP_RE, read_json
-from config import PUBLIC_DATA, RAW
-from load_sources import load_county_names
+from common import ZIP_RE, miles_between, read_json
+from config import AREA_POINT_SOURCE, PUBLIC_DATA, RAW
+from load_sources import load_county_names, load_gazetteer, load_geonames
 
 MAX_FILES = 2000  # DATA.md target (Cloudflare hard limit is 20,000 per deploy)
 SHARE_TOLERANCE = 0.02
@@ -42,6 +42,8 @@ def run_checks(records: list) -> list[str]:
     off = [r["zip"] for r in records if r["hud"] and abs(sum(t for _, t, _ in r["hud"]) - 1) > SHARE_TOLERANCE]
     if off:
         errors.append(f"{len(off)} ZIPs have HUD shares not summing to 100%")
+    if bad := [r["zip"] for r in records if r["type"] == "area" and r["point_src"] != AREA_POINT_SOURCE]:
+        errors.append(f"{len(bad)} area ZIPs do not use the {AREA_POINT_SOURCE} point")
     files = [p for p in PUBLIC_DATA.rglob("*") if p.is_file()]
     if len(files) > MAX_FILES:
         errors.append(f"{len(files)} files in public/data (limit {MAX_FILES})")
@@ -73,6 +75,20 @@ def format_row(rec: dict, names: dict) -> str:
     return "| " + " | ".join(str(c) for c in cells) + " |"
 
 
+def print_point_check(sample: list) -> None:
+    """For the spot-check ZIPs: point used vs Census gazetteer point and GeoNames point."""
+    gazetteer, geonames = load_gazetteer(), load_geonames()
+    print("\n| ZIP | Point used (lat, lng) | Source | = Census point? | GeoNames point | Moved (mi) |")
+    print("|---|---|---|---|---|---|")
+    for rec in sample:
+        gaz, geo = gazetteer.get(rec["zip"]), geonames.get(rec["zip"])
+        same = "yes" if gaz and (gaz["lat"], gaz["lng"]) == (rec["lat"], rec["lng"]) else "–"
+        moved = miles_between(rec["lat"], rec["lng"], geo["lat"], geo["lng"]) if geo else None
+        geo_txt = f"{geo['lat']}, {geo['lng']}" if geo else "–"
+        moved_txt = "–" if moved is None else f"{moved:.1f}"
+        print(f"| {rec['zip']} | {rec['lat']}, {rec['lng']} | {rec['point_src']} | {same} | {geo_txt} | {moved_txt} |")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # Windows console: print "–" correctly
     records = read_json(RAW / "zips_merged.json")["records"]
@@ -84,8 +100,10 @@ def main() -> None:
     names = load_county_names()
     print("\n| ZIP | Type | City | County | State | Population (ACS) | Land sq mi | HUD address share |")
     print("|---|---|---|---|---|---|---|---|")
-    for rec in pick_sample(records):
+    sample = pick_sample(records)
+    for rec in sample:
         print(format_row(rec, names))
+    print_point_check(sample)
     sys.exit(1 if errors else 0)
 
 

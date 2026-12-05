@@ -63,7 +63,7 @@ areazips.com/          ← repo root
 
 ## 6. Data honesty (very important)
 - Never invent data. Every number comes from the pipeline in `resources/docs/DATA.md` and is listed in `data/sources.json`.
-- Names on the site: "ZIP code" (USPS 5-digit) · "2020 ZCTA boundary" (Census shape) · "ZCTA population estimate" (ACS) · "ZIP location" (GeoNames point).
+- Names on the site: "ZIP code" (USPS 5-digit) · "2020 ZCTA boundary" (Census shape) · "ZCTA population estimate" (ACS) · "ZIP location" (Census 2020 ZCTA internal point for ZIPs with a boundary; GeoNames point for PO Box / unique ZIPs).
 - Always show: *Map shapes are Census ZCTAs, not official USPS delivery areas.* Distances are straight-line.
 - Footer on every page: "AreaZips is an independent ZIP code mapping tool. It is not affiliated with or endorsed by the USPS. ZIP Code™ is a trademark of the USPS." + data credits.
 - No unverifiable marketing claims (no "verified", "industry-standard", "EDDM", made-up competitor facts). The comparison table on home must be checked against real competitor sites before launch, or removed.

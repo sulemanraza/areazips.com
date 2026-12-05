@@ -2,7 +2,19 @@
   "state": "ca",
   "slug": "los-angeles",
   "name": "Los Angeles",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 34.05223,
+    "lng": -118.24368,
+    "source": "GeoNames 5368361"
+  },
+  "nearest_zip_to_center": {
+    "zip": "90013",
+    "type": "area",
+    "place": "Los Angeles",
+    "miles": 0.56
+  },
   "noindex": false,
   "zips": 94,
   "area_zips": 66,

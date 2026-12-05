@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Route / scope | `resources/scripts/` → `frontend/public/data/` (browser) and `frontend/data/` (build time) |
-| Status | done (one open decision: point source, see Decisions) |
-| Last updated | 2026-12-05, step 1 |
+| Status | done |
+| Last updated | 2026-12-05, step 1 (+ SR decisions: Census points, NYC boroughs, city centers) |
 
 ## What it does (2–4 lines, plain English)
 Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one record per ZIP for the 50 states + DC (40,977 ZIPs: 33,642 with a 2020 ZCTA boundary, 7,335 PO Box / unique), and writes small per-state files for the browser, simplified map shapes per state, facts for the 20 launch location pages, and `sources.json`. Nothing is estimated: missing values stay `null`.
@@ -31,7 +31,7 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 | `public/data/states.json` | code, name, counts, bbox [W,S,E,N] | 5.5 / 2.1 KB |
 | `public/data/zip3.json` | 3-digit prefix → state codes (which chunk to load) | 11.9 / 1.8 KB |
 | `data/pages/{st}.json`, `{st}-{city}.json` ×20 | facts for launch states/cities | 497 KB total (build only) |
-| `data/sources.json` | 8 sources: name, publisher, licence, version, URL, download date, use | 3.7 KB |
+| `data/sources.json` | 9 sources (name, publisher, licence, version, URL, date, use) + `rules`, `limits`, `state_notes` | ~6 KB |
 
 156 files in `public/data` (limit target 2,000; Cloudflare max 20,000).
 
@@ -43,8 +43,10 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 - `type`: has a 2020 ZCTA → `area`; else `po` (PO Box / unique combined – no free licence-clean source splits them).
 - State: HUD (USPS) state > GeoNames > largest county part. County: HUD largest address share > GeoNames > largest land part.
 - City (place): GeoNames place name (all 40,977 had one; HUD city is a fallback only).
+- ZIP location: Census 2020 ZCTA internal point for area ZIPs (`AREA_POINT_SOURCE = "census"`), GeoNames point for PO Box / unique ZIPs.
 - Shapes: whole country simplified once (`-simplify 12% keep-shapes`, mapshaper repaired 847 intersections) so borders stay shared, then split by state; quantization 1e5.
-- City page membership = GeoNames place name equals the city name in that state (`build_pages.city_page`).
+- City page membership (`build_pages.city_members`): GeoNames place name = city name in that state; **New York City** = ZIPs whose primary county is one of the five borough counties (`CITY_COUNTY_RULES` in `config.py`), with a `boroughs` list for the page's borough filter: Manhattan 146, Brooklyn 47, Queens 79, Bronx 25, Staten Island 14 = 311 ZIPs (211 area + 100 PO Box/unique).
+- City center = GeoNames cities15000 point (`center` in each city page file) + `nearest_zip_to_center` (nearest area ZIP, for checking).
 
 ## Decisions and why
 - **Gazetteer 2025 edition** for ZCTAs: the "2020 Gazetteer" ZCTA file still uses 2010 ZCTAs (33,144) – it did not match the 2020 shapes/ACS. 2025 edition = 2020 ZCTAs (33,791).
@@ -52,17 +54,21 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 - **County names from 2025 county gazetteer**: HUD 2026 uses Connecticut planning regions (091xx), which are not in 2020 files. Census land shares stay on 2020 counties (CT old counties) – show them separately from HUD, as planned.
 - **ACS 2024 5-year (2020–2024)** is the latest on the API (2025 → 404 on 2026-12-05). Negative Census codes (e.g. −666666666) → `null`.
 - Per-state files instead of one national `zips.json` + `dict.json` (DATA.md allowed this): each page loads only its state; names are dictionary-encoded inside each file.
-- **Open decision – point source ("ZIP location")**: `AREA_POINT_SOURCE = "geonames"` in `config.py` (CLAUDE.md naming). GeoNames points are on average 1.2 mi from the Census internal point, but 2,750 area ZIPs are > 5 mi away and 150 > 20 mi (mostly GeoNames accuracy 1 = "estimated", worst in Alaska). Switching to `"census"` puts every area ZIP's point inside its own shape; PO Box ZIPs keep GeoNames. SR decides; then re-run with `--skip-api`.
+- **ZIP location = Census internal point for area ZIPs** (SR decision 2026-12-05). GeoNames points were on average 1.2 mi away, but 2,750 area ZIPs > 5 mi and 150 > 20 mi (GeoNames accuracy 1 = "estimated", worst in Alaska). PO Box ZIPs keep GeoNames (no Census point exists). CLAUDE.md and DATA.md updated.
+- **New York City = five boroughs by county** (SR decision): GeoNames calls only Manhattan ZIPs "New York". Page title/H1 "New York City, NY ZIP Codes"; URL stays `/zip-codes/ny/new-york/`.
+- **City centers from GeoNames cities15000** (SR decision), matched by name + state (largest population wins).
+- **Connecticut note** (`STATE_NOTES` in `config.py`): written to `county/ct.json` (`note`) and `sources.json` (`state_notes.ct`) – show it on Connecticut pages and in the county tool.
+- **Data limits** (`DATA_LIMITS` in `config.py` → `sources.json.limits`), incl. "Not included: APO/FPO military ZIPs and US territories".
 
 ## Tests and checks
-`validate.py` (all pass): ZIPs are 5-digit strings; every ZIP has a state; all 33,642 area ZIPs have a shape; HUD shares sum to 100% ±2%; file count. Spot-check of 20 ZIPs (fixed seed, 20 states, incl. 01096/05489 leading zero and 78932/24141 split) printed by `validate.py`. Population, land area and HUD split of 5 of them re-checked by a separate Census API query, the raw gazetteer and HUD single-ZIP API: all equal. Frontend `npm run check` still passes.
+`validate.py` (all pass): ZIPs are 5-digit strings; every ZIP has a state; all 33,642 area ZIPs have a shape; HUD shares sum to 100% ±2%; file count. Spot-check of 20 ZIPs (fixed seed, 20 states, incl. 01096/05489 leading zero and 78932/24141 split) printed by `validate.py`. After the switch to Census points, `validate.py` also prints a point table for the 20 ZIPs: all 19 area ZIPs use exactly the Census gazetteer point (moved 0.2–4.2 mi from GeoNames); the PO Box ZIP (87594) keeps GeoNames. A check fails if any area ZIP does not use the Census point. Population, land area and HUD split of 5 of them re-checked by a separate Census API query, the raw gazetteer and HUD single-ZIP API: all equal. Frontend `npm run check` still passes.
 
 ## Known issues / TODO
 - 2 area ZIPs have no ACS row (11717, 11798) → population null. 597 ZCTAs have population 0 (real ACS value). Income null for 3,221 and median age null for 953 area ZIPs (ACS does not publish them for small areas).
 - 1,625 PO Box / unique and 69 area ZIPs are not in the current HUD file (likely retired or special ZIPs): no HUD split; county comes from GeoNames.
 - 49 HUD ZIPs have no GeoNames/ZCTA location → not included. 509 GeoNames military APO/FPO ZIPs, Puerto Rico and other territories (149 ZCTAs) are left out at launch.
-- **"New York" city page = 146 ZIPs whose GeoNames place is "New York" – that is Manhattan only.** Brooklyn, Bronx, Staten Island and Queens neighborhoods have their own place names. Needs a decision before Step 4 (rename page, or add a borough rule).
-- City center point for "miles from city center" is not in any current source (add a source in Step 4 or leave out).
+- **Chicago center**: the GeoNames point (41.85003, −87.65005) is in Pilsen, ~3 mi south-west of the Loop; nearest area ZIP 60608, 1.1 mi. SR to confirm or give another point. Other 14 centers are downtown (nearest area ZIP ≤ 0.84 mi: 10007, 75270, 30334, 90013, 32801, 33101, 37219, 89101, 77002, 85003, 98164, 92132, 78701, 78205).
+- NYC primary county comes from HUD (largest address share); a ZIP split across a borough line counts in one borough only.
 - Shapes for big states are 130–214 KB gzipped; if Step 4 needs lighter maps, lower `SIMPLIFY_PERCENT`.
 - `frontend/data/` is excluded from Prettier (generated).
 

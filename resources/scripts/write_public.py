@@ -10,7 +10,7 @@ Format details: resources/docs/handoff/02-data-pipeline.md.
 from collections import defaultdict
 
 from common import read_json, write_json
-from config import PUBLIC_DATA, RAW
+from config import PUBLIC_DATA, RAW, STATE_NOTES
 from load_sources import load_county_names, load_states
 
 FORMAT_VERSION = 1
@@ -70,7 +70,8 @@ def write_state(code: str, records: list, names: dict, versions: dict) -> dict:
     zips_doc = {"v": FORMAT_VERSION, "state": code, "fields": ZIP_FIELDS, "places": places.items,
                 "counties": county_table(counties, names), "rows": rows}  # fmt: skip
     county_doc = {"v": FORMAT_VERSION, "state": code, "hud": versions["hud"], "land": "2020",
-                  "counties": county_table(counties, names), "zips": shares}  # fmt: skip
+                  "note": STATE_NOTES.get(code), "counties": county_table(counties, names),
+                  "zips": shares}  # fmt: skip
     return {
         f"zips/{code}.json": write_json(PUBLIC_DATA / "zips" / f"{code}.json", zips_doc),
         f"county/{code}.json": write_json(PUBLIC_DATA / "county" / f"{code}.json", county_doc),

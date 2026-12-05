@@ -1,6 +1,7 @@
 """Shared helpers: downloads with a manifest, JSON read/write, ZIP code cleaning."""
 
 import json
+import math
 import re
 from datetime import date
 from pathlib import Path
@@ -61,6 +62,17 @@ def clean_zip(value: str) -> str | None:
     if len(text) < 5 and text.isdigit():
         text = text.zfill(5)  # some sources drop leading zeros
     return text if ZIP_RE.match(text) else None
+
+
+EARTH_RADIUS_MILES = 3958.8
+
+
+def miles_between(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Straight-line (great-circle) distance in miles (haversine)."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lng2 - lng1)
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * EARTH_RADIUS_MILES * math.asin(math.sqrt(h))
 
 
 def num_or_none(value, decimals: int | None = None):

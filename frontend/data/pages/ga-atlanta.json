@@ -2,7 +2,19 @@
   "state": "ga",
   "slug": "atlanta",
   "name": "Atlanta",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 33.749,
+    "lng": -84.38798,
+    "source": "GeoNames 4180439"
+  },
+  "nearest_zip_to_center": {
+    "zip": "30334",
+    "type": "area",
+    "place": "Atlanta",
+    "miles": 0.02
+  },
   "noindex": false,
   "zips": 92,
   "area_zips": 40,

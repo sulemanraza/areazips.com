@@ -2,7 +2,19 @@
   "state": "fl",
   "slug": "orlando",
   "name": "Orlando",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 28.53834,
+    "lng": -81.37924,
+    "source": "GeoNames 4167147"
+  },
+  "nearest_zip_to_center": {
+    "zip": "32801",
+    "type": "area",
+    "place": "Orlando",
+    "miles": 0.38
+  },
   "noindex": false,
   "zips": 59,
   "area_zips": 34,

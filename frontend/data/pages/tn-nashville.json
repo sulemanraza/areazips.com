@@ -2,7 +2,19 @@
   "state": "tn",
   "slug": "nashville",
   "name": "Nashville",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 36.16589,
+    "lng": -86.78444,
+    "source": "GeoNames 4644585"
+  },
+  "nearest_zip_to_center": {
+    "zip": "37219",
+    "type": "area",
+    "place": "Nashville",
+    "miles": 0.09
+  },
   "noindex": false,
   "zips": 39,
   "area_zips": 23,

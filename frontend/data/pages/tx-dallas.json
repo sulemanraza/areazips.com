@@ -2,7 +2,19 @@
   "state": "tx",
   "slug": "dallas",
   "name": "Dallas",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 32.78306,
+    "lng": -96.80667,
+    "source": "GeoNames 4684888"
+  },
+  "nearest_zip_to_center": {
+    "zip": "75270",
+    "type": "area",
+    "place": "Dallas",
+    "miles": 0.3
+  },
   "noindex": false,
   "zips": 105,
   "area_zips": 51,

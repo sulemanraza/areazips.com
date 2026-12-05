@@ -7,6 +7,7 @@ from config import (
     GAZETTEER_URL,
     GEONAMES_URL,
     RAW,
+    CITIES_URL,
     COUNTIES_URL,
     STATES_URL,
     ZCTA_COUNTY_URL,
@@ -20,6 +21,7 @@ SOURCES = [
     ("zcta_county", ZCTA_COUNTY_URL, "tab20_zcta520_county20_natl.txt"),
     ("states", STATES_URL, "state.txt"),
     ("counties", COUNTIES_URL, "2025_Gaz_counties_national.zip"),
+    ("cities", CITIES_URL, "cities15000.zip"),
 ]
 
 
@@ -40,6 +42,7 @@ def main() -> None:
     unzip("2025_Gaz_zcta_national.zip", "gazetteer")
     unzip("cb_2020_us_zcta520_500k.zip", "zcta_shapes")
     unzip("2025_Gaz_counties_national.zip", "counties")
+    unzip("cities15000.zip", "cities")
 
 
 if __name__ == "__main__":

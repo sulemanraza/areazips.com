@@ -2,7 +2,19 @@
   "state": "az",
   "slug": "phoenix",
   "name": "Phoenix",
-  "rule": "GeoNames place name equals the city name",
+  "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
+  "boroughs": null,
+  "center": {
+    "lat": 33.44838,
+    "lng": -112.07404,
+    "source": "GeoNames 5308655"
+  },
+  "nearest_zip_to_center": {
+    "zip": "85003",
+    "type": "area",
+    "place": "Phoenix",
+    "miles": 0.29
+  },
   "noindex": false,
   "zips": 77,
   "area_zips": 43,
