@@ -100,6 +100,7 @@ areazips.com/          ← repo root
 
 **Security**
 - Follow `.claude/claude-security-guidance.md` (input handling, no secrets in frontend, CSP headers, allowed third-party scripts).
+- Never read, print or log secrets. Scripts load keys with python-dotenv from `resources/scripts/.env.local`. To check a key, only test whether it is set (True/False), never show it. Key names are exactly `CENSUS_API_KEY` and `HUD_API_TOKEN` (template: `resources/scripts/.env.example`). Never open any `.env` file.
 - The `security-guidance` plugin is enabled in `.claude/settings.json`; fix its findings in the same session.
 
 **Tests**

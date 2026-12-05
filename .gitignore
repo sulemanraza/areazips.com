@@ -9,11 +9,14 @@ build/
 next-env.d.ts
 coverage/
 
-# Secrets (Census API key, HUD token, etc.)
-.env*
-frontend/.env*
-resources/scripts/.env*
+# Secrets (Census API key, HUD token, etc.) – .env and .env.* in every folder,
+# except the empty template .env.example.
+.env
+.env.*
+**/.env
+**/.env.*
 !.env.example
+!**/.env.example
 *.pem
 
 # Data pipeline downloads (large, re-downloadable)
