@@ -3,26 +3,7 @@
 import zipfile
 
 from common import download
-from config import (
-    GAZETTEER_URL,
-    GEONAMES_URL,
-    RAW,
-    CITIES_URL,
-    COUNTIES_URL,
-    STATES_URL,
-    ZCTA_COUNTY_URL,
-    ZCTA_SHAPES_URL,
-)
-
-SOURCES = [
-    ("geonames", GEONAMES_URL, "geonames_US.zip"),
-    ("gazetteer", GAZETTEER_URL, "2025_Gaz_zcta_national.zip"),
-    ("zcta_shapes", ZCTA_SHAPES_URL, "cb_2020_us_zcta520_500k.zip"),
-    ("zcta_county", ZCTA_COUNTY_URL, "tab20_zcta520_county20_natl.txt"),
-    ("states", STATES_URL, "state.txt"),
-    ("counties", COUNTIES_URL, "2025_Gaz_counties_national.zip"),
-    ("cities", CITIES_URL, "cities15000.zip"),
-]
+from config import PUBLIC_SOURCES, RAW
 
 
 def unzip(name: str, folder: str) -> None:
@@ -36,13 +17,10 @@ def unzip(name: str, folder: str) -> None:
 
 def main() -> None:
     print("Downloading public sources")
-    for key, url, filename in SOURCES:
+    for key, (url, filename, folder) in PUBLIC_SOURCES.items():
         download(key, url, filename)
-    unzip("geonames_US.zip", "geonames")
-    unzip("2025_Gaz_zcta_national.zip", "gazetteer")
-    unzip("cb_2020_us_zcta520_500k.zip", "zcta_shapes")
-    unzip("2025_Gaz_counties_national.zip", "counties")
-    unzip("cities15000.zip", "cities")
+        if folder:
+            unzip(filename, folder)
 
 
 if __name__ == "__main__":

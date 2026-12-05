@@ -3,7 +3,7 @@
   "slug": "miami",
   "name": "Miami",
   "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
-  "boroughs": null,
+  "county_groups": null,
   "center": {
     "lat": 25.77427,
     "lng": -80.19366,
@@ -32,7 +32,7 @@
   ],
   "largest_land": {
     "zip": "33194",
-    "value": 114,
+    "value": 114.0,
     "place": "Miami"
   },
   "most_people": {

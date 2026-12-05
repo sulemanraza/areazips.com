@@ -4,14 +4,14 @@ Rules (documented in resources/docs/handoff/02-data-pipeline.md):
 - ZIP universe = GeoNames ZIPs + 2020 ZCTAs, in the 50 states + DC.
 - type "area" = has a 2020 ZCTA shape; "po" = GeoNames ZIP without a ZCTA (PO Box / unique).
 - state: HUD (USPS) state > GeoNames state > state of the ZCTA's largest county part.
-- city: GeoNames place name; if missing, HUD's USPS preferred city (flag city_src = "hud").
-- point ("ZIP location"): see AREA_POINT_SOURCE in config.py; PO Box ZIPs use GeoNames.
+- city: GeoNames place name; if missing, HUD's USPS preferred city (title case).
+- point ("ZIP location"): Census ZCTA internal point for area ZIPs, GeoNames for PO Box ZIPs.
 - county: HUD county with the largest address share > GeoNames county > largest land part.
 Nothing is estimated: a value that no source has stays null.
 """
 
 from common import write_json
-from config import AREA_POINT_SOURCE, INCLUDED_STATES, RAW
+from config import ACS_FIELDS, INCLUDED_STATES, MERGED_FILE
 from load_sources import (
     load_acs,
     load_gazetteer,
@@ -21,8 +21,6 @@ from load_sources import (
     load_states,
 )
 
-OUT_FILE = RAW / "zips_merged.json"
-ACS_FIELDS = ["pop", "pop_moe", "income", "income_moe", "age", "age_moe"]
 
 
 def pick_state(geo, hud_rows, land, fips_to_state) -> str | None:
@@ -45,24 +43,22 @@ def pick_county(geo, hud_rows, land, state_fips) -> str | None:
     return land[0][0] if land else None
 
 
-def pick_city(geo, hud_rows) -> tuple[str | None, str | None]:
-    """(city name, source). HUD names are upper case, so they are title-cased."""
+def pick_city(geo, hud_rows) -> str | None:
+    """GeoNames place name, else HUD city (HUD names are upper case, so they are title-cased)."""
     if geo and geo["place"]:
-        return geo["place"], "geonames"
+        return geo["place"]
     if hud_rows:
-        return hud_rows[0]["city"].title(), "hud"
-    return None, None
+        return hud_rows[0]["city"].title()
+    return None
 
 
-def pick_point(geo, gaz) -> tuple[float | None, float | None, str | None]:
-    """(lat, lng, source). Area ZIPs follow AREA_POINT_SOURCE; otherwise GeoNames, else Census."""
-    if gaz and AREA_POINT_SOURCE == "census":
-        return gaz["lat"], gaz["lng"], "census"
-    if geo and geo["lat"] is not None and geo["lng"] is not None:
-        return geo["lat"], geo["lng"], "geonames"
+def pick_point(geo, gaz) -> tuple[float | None, float | None]:
+    """(lat, lng): Census internal point if the ZIP has a ZCTA, else the GeoNames point."""
     if gaz:
-        return gaz["lat"], gaz["lng"], "census"
-    return None, None, None
+        return gaz["lat"], gaz["lng"]
+    if geo:
+        return geo["lat"], geo["lng"]
+    return None, None
 
 
 def build_record(zip_code: str, src: dict) -> dict | None:
@@ -72,21 +68,18 @@ def build_record(zip_code: str, src: dict) -> dict | None:
     state = pick_state(geo, hud_rows, land, src["fips_to_state"])
     if state not in INCLUDED_STATES:
         return None
-    lat, lng, point_src = pick_point(geo, gaz)
-    if lat is None:
+    lat, lng = pick_point(geo, gaz)
+    if lat is None or lng is None:
         return None
-    city, city_src = pick_city(geo, hud_rows)
     acs = src["acs"].get(zip_code, {}) if gaz else {}
     return {
         "zip": zip_code,
         "type": "area" if gaz else "po",
         "state": state,
-        "city": city,
-        "city_src": city_src,
+        "city": pick_city(geo, hud_rows),
         "county": pick_county(geo, hud_rows, land, src["states"][state]["fips"]),
         "lat": lat,
         "lng": lng,
-        "point_src": point_src,
         "land_sqmi": gaz["land_sqmi"] if gaz else None,
         **{field: acs.get(field) for field in ACS_FIELDS},
         "hud": [[r["county"], r["tot"], r["res"]] for r in hud_rows],
@@ -116,7 +109,7 @@ def main() -> None:
     universe = sorted(set(src["geonames"]) | set(src["gazetteer"]))
     records = [r for z in universe if (r := build_record(z, src))]
     hud_only = set(src["hud"]) - set(universe)
-    write_json(OUT_FILE, {"hud_version": src["hud_version"], "records": records})
+    write_json(MERGED_FILE, {"hud_version": src["hud_version"], "records": records})
     print(f"  {len(records)} ZIPs kept of {len(universe)} (GeoNames + ZCTA)")
     print(f"  {len(hud_only)} HUD ZIPs have no GeoNames/ZCTA location and are not included")
 

@@ -1,47 +1,28 @@
 /**
  * Launch states and cities (see resources/docs/PAGES.md).
- * Adding a state or city = adding a row here (plus its data), no new code.
+ * The list lives in data/launch.json, shared with the data pipeline (resources/scripts):
+ * adding a state or city = adding a row there (plus its data), no new code.
  */
+
+import launch from "@/data/launch.json";
 
 export type State = { code: string; name: string };
 export type City = { slug: string; name: string; state: string };
 
 /** All states that appear in launch URLs, by lowercase USPS code. */
-const STATE_NAMES: Readonly<Record<string, string>> = {
-  az: "Arizona",
-  ca: "California",
-  fl: "Florida",
-  ga: "Georgia",
-  il: "Illinois",
-  nj: "New Jersey",
-  nv: "Nevada",
-  ny: "New York",
-  tn: "Tennessee",
-  tx: "Texas",
-  wa: "Washington",
-};
+const STATE_NAMES: Readonly<Record<string, string>> = launch.stateNames;
 
 /** States that get their own page at launch, in display order. */
-export const LAUNCH_STATE_CODES = ["ca", "tx", "fl", "ny", "nj"] as const;
+export const LAUNCH_STATE_CODES: readonly string[] = launch.states;
 
 /** Cities that get their own page at launch, in display order. */
-export const LAUNCH_CITIES: readonly City[] = [
-  { slug: "new-york", name: "New York City", state: "ny" },
-  { slug: "chicago", name: "Chicago", state: "il" },
-  { slug: "dallas", name: "Dallas", state: "tx" },
-  { slug: "atlanta", name: "Atlanta", state: "ga" },
-  { slug: "los-angeles", name: "Los Angeles", state: "ca" },
-  { slug: "orlando", name: "Orlando", state: "fl" },
-  { slug: "miami", name: "Miami", state: "fl" },
-  { slug: "nashville", name: "Nashville", state: "tn" },
-  { slug: "las-vegas", name: "Las Vegas", state: "nv" },
-  { slug: "houston", name: "Houston", state: "tx" },
-  { slug: "phoenix", name: "Phoenix", state: "az" },
-  { slug: "seattle", name: "Seattle", state: "wa" },
-  { slug: "san-diego", name: "San Diego", state: "ca" },
-  { slug: "austin", name: "Austin", state: "tx" },
-  { slug: "san-antonio", name: "San Antonio", state: "tx" },
-];
+export const LAUNCH_CITIES: readonly City[] = launch.cities.map(
+  ({ slug, name, state }) => ({
+    slug,
+    name,
+    state,
+  }),
+);
 
 /** Full state record for a lowercase code, or undefined if unknown. */
 export function getState(code: string): State | undefined {
@@ -56,7 +37,7 @@ export function getLaunchStates(): State[] {
 
 /** True if the state has its own page (so links to it are safe). */
 export function hasStatePage(code: string): boolean {
-  return (LAUNCH_STATE_CODES as readonly string[]).includes(code);
+  return LAUNCH_STATE_CODES.includes(code);
 }
 
 /** Launch city by state code + slug, or undefined. */

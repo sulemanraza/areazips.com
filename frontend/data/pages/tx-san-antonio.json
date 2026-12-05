@@ -3,7 +3,7 @@
   "slug": "san-antonio",
   "name": "San Antonio",
   "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
-  "boroughs": null,
+  "county_groups": null,
   "center": {
     "lat": 29.42412,
     "lng": -98.49363,

@@ -1,19 +1,21 @@
-"""Shared helpers: downloads with a manifest, JSON read/write, ZIP code cleaning."""
+"""Shared helpers: downloads with a manifest, JSON read/write, ZIP cleaning, merged records."""
 
 import json
 import math
 import re
+from collections import Counter, defaultdict
 from datetime import date
+from functools import cache
 from pathlib import Path
 
 import requests
 
-from config import RAW
+from config import DOWNLOAD_TIMEOUT, MERGED_FILE, RAW
 
 MANIFEST = RAW / "manifest.json"  # what was downloaded, from where, when
-TIMEOUT_SECONDS = 120
 CHUNK_BYTES = 1 << 20
 ZIP_RE = re.compile(r"^\d{5}$")
+EARTH_RADIUS_MILES = 3958.8
 
 
 def read_json(path: Path):
@@ -21,21 +23,20 @@ def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def write_json(path: Path, data, compact: bool = True) -> int:
-    """Write JSON (compact for the website, indented for humans). Returns bytes written."""
+def write_json(path: Path, data, compact: bool = True) -> None:
+    """Write JSON (compact for the website, indented for humans)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if compact:
         text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     else:
         text = json.dumps(data, ensure_ascii=False, indent=2)
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
-    return path.stat().st_size
 
 
-def record_download(key: str, url: str, file: Path, **extra) -> None:
+def record_download(key: str, url: str, **extra) -> None:
     """Remember source URL + date (+ version notes) for data/sources.json. Never store secrets."""
     manifest = read_json(MANIFEST) if MANIFEST.exists() else {}
-    manifest[key] = {"url": url, "file": file.name, "downloaded_at": date.today().isoformat(), **extra}
+    manifest[key] = {"url": url, "downloaded_at": date.today().isoformat(), **extra}
     write_json(MANIFEST, manifest, compact=False)
 
 
@@ -47,12 +48,12 @@ def download(key: str, url: str, filename: str, force: bool = False) -> Path:
         return target
     print(f"  downloading {url}")
     RAW.mkdir(parents=True, exist_ok=True)
-    with requests.get(url, stream=True, timeout=TIMEOUT_SECONDS) as response:
+    with requests.get(url, stream=True, timeout=DOWNLOAD_TIMEOUT) as response:
         response.raise_for_status()
         with open(target, "wb") as out:
             for chunk in response.iter_content(CHUNK_BYTES):
                 out.write(chunk)
-    record_download(key, url, target)
+    record_download(key, url)
     return target
 
 
@@ -62,9 +63,6 @@ def clean_zip(value: str) -> str | None:
     if len(text) < 5 and text.isdigit():
         text = text.zfill(5)  # some sources drop leading zeros
     return text if ZIP_RE.match(text) else None
-
-
-EARTH_RADIUS_MILES = 3958.8
 
 
 def miles_between(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -81,3 +79,22 @@ def num_or_none(value, decimals: int | None = None):
         return None
     number = float(value)
     return round(number, decimals) if decimals is not None else number
+
+
+@cache
+def load_merged() -> dict:
+    """raw/zips_merged.json ({hud_version, records}), read once per run."""
+    return read_json(MERGED_FILE)
+
+
+def records_by_state(records: list) -> dict[str, list]:
+    """Lowercase state code -> its records (input order kept)."""
+    grouped = defaultdict(list)
+    for rec in records:
+        grouped[rec["state"].lower()].append(rec)
+    return dict(grouped)
+
+
+def type_counts(records: list) -> Counter:
+    """Counter of record types ("area" / "po")."""
+    return Counter(r["type"] for r in records)

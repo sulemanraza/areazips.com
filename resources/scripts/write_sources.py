@@ -6,16 +6,16 @@ name, licence and use are described here. Every number on the site must trace to
 
 from datetime import date
 
-from common import read_json, write_json
+from common import MANIFEST, read_json, write_json
 from config import (
     BUILD_DATA,
-    CITY_CENTER_OVERRIDES,
-    CITY_COUNTY_RULES,
     COUNTY_RULE,
     DATA_LIMITS,
+    LAUNCH,
+    MANUAL_CENTER,
     PLACE_NAME_RULE,
-    RAW,
     STATE_NOTES,
+    ZIP_LOCATION_RULE,
 )
 
 PUBLIC_DOMAIN = "Public domain (U.S. Government work)"
@@ -92,27 +92,25 @@ SOURCES = {
 def rules() -> dict:
     """How ZIP fields and city lists are decided (for /data-sources/)."""
     return {
-        "zip_location": (
-            "ZIPs with a ZCTA boundary: Census internal point of the 2020 ZCTA (inside the shape). "
-            "PO Box and unique ZIPs: GeoNames point."
-        ),
+        "zip_location": ZIP_LOCATION_RULE,
         "zip_type": "Area ZIP = has a 2020 ZCTA boundary; PO Box / unique = GeoNames ZIP without a ZCTA.",
         "primary_county": "County with the largest HUD total address share; else GeoNames county; else largest land part.",
         "city_default": PLACE_NAME_RULE,
         "city_exceptions": {
-            slug: {"rule": COUNTY_RULE, "counties": counties}
-            for slug, counties in CITY_COUNTY_RULES.items()
+            city["slug"]: {"rule": COUNTY_RULE, "counties": city["match"]["counties"]}
+            for city in LAUNCH["cities"]
+            if "counties" in city.get("match", {})
         },
         "city_center": "GeoNames cities15000 point of the city, unless listed as a manual override",
         "city_center_overrides": {
-            slug: {**point, "type": "manual override"} for slug, point in CITY_CENTER_OVERRIDES.items()
+            city["slug"]: {**city["center"], "type": MANUAL_CENTER} for city in LAUNCH["cities"] if "center" in city
         },
     }
 
 
 def main() -> None:
     print("Writing frontend/data/sources.json")
-    manifest = read_json(RAW / "manifest.json")
+    manifest = read_json(MANIFEST)
     missing = [key for key in SOURCES if key not in manifest]
     if missing:
         raise SystemExit(f"Not downloaded yet: {', '.join(missing)}")

@@ -1,0 +1,56 @@
+{
+  "_comment": "Launch states and cities – the one list for the website (frontend/lib/locations.ts) and the data pipeline (resources/scripts). City 'match': default = GeoNames place name equals 'name'; 'counties' = ZIPs whose primary county is listed. 'center': manual city center (else GeoNames cities15000).",
+  "stateNames": {
+    "az": "Arizona",
+    "ca": "California",
+    "fl": "Florida",
+    "ga": "Georgia",
+    "il": "Illinois",
+    "nj": "New Jersey",
+    "nv": "Nevada",
+    "ny": "New York",
+    "tn": "Tennessee",
+    "tx": "Texas",
+    "wa": "Washington"
+  },
+  "states": ["ca", "tx", "fl", "ny", "nj"],
+  "cities": [
+    {
+      "state": "ny",
+      "slug": "new-york",
+      "name": "New York City",
+      "match": {
+        "counties": {
+          "36061": "Manhattan (New York County)",
+          "36047": "Brooklyn (Kings County)",
+          "36081": "Queens (Queens County)",
+          "36005": "The Bronx (Bronx County)",
+          "36085": "Staten Island (Richmond County)"
+        }
+      }
+    },
+    {
+      "state": "il",
+      "slug": "chicago",
+      "name": "Chicago",
+      "center": {
+        "lat": 41.8819,
+        "lng": -87.6278,
+        "reason": "GeoNames point is in Pilsen, ~3 mi from the Loop; State & Madison is Chicago's street-numbering zero point downtown (SR decision 2026-12-05)."
+      }
+    },
+    { "state": "tx", "slug": "dallas", "name": "Dallas" },
+    { "state": "ga", "slug": "atlanta", "name": "Atlanta" },
+    { "state": "ca", "slug": "los-angeles", "name": "Los Angeles" },
+    { "state": "fl", "slug": "orlando", "name": "Orlando" },
+    { "state": "fl", "slug": "miami", "name": "Miami" },
+    { "state": "tn", "slug": "nashville", "name": "Nashville" },
+    { "state": "nv", "slug": "las-vegas", "name": "Las Vegas" },
+    { "state": "tx", "slug": "houston", "name": "Houston" },
+    { "state": "az", "slug": "phoenix", "name": "Phoenix" },
+    { "state": "wa", "slug": "seattle", "name": "Seattle" },
+    { "state": "ca", "slug": "san-diego", "name": "San Diego" },
+    { "state": "tx", "slug": "austin", "name": "Austin" },
+    { "state": "tx", "slug": "san-antonio", "name": "San Antonio" }
+  ]
+}

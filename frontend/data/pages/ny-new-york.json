@@ -3,7 +3,7 @@
   "slug": "new-york",
   "name": "New York City",
   "rule": "ZIPs whose primary county (largest HUD address share) is one of the listed counties",
-  "boroughs": [
+  "county_groups": [
     {
       "fips": "36061",
       "label": "Manhattan (New York County)",
@@ -78,7 +78,7 @@
   ],
   "largest_land": {
     "zip": "10314",
-    "value": 13,
+    "value": 13.0,
     "place": "Staten Island"
   },
   "most_people": {

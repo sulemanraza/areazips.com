@@ -10,17 +10,16 @@ import csv
 import shutil
 import subprocess
 
-from common import read_json
-from config import MAPSHAPER, PUBLIC_DATA, RAW, SIMPLIFY_PERCENT, TOPO_QUANTIZATION
+from common import load_merged
+from config import MAPSHAPER, PUBLIC_DATA, RAW, SHAPEFILE, SIMPLIFY_PERCENT, TOPO_QUANTIZATION
 
-SHAPEFILE = RAW / "zcta_shapes" / "cb_2020_us_zcta520_500k.shp"
 JOIN_CSV = RAW / "zcta_state.csv"
 OUT_DIR = PUBLIC_DATA / "shapes"
 
 
 def write_join_table() -> int:
     """CSV of area ZIP -> lowercase state code, for mapshaper -join."""
-    records = read_json(RAW / "zips_merged.json")["records"]
+    records = load_merged()["records"]
     rows = [(r["zip"], r["state"].lower()) for r in records if r["type"] == "area"]
     with open(JOIN_CSV, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)

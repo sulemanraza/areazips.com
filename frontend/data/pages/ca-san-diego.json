@@ -3,7 +3,7 @@
   "slug": "san-diego",
   "name": "San Diego",
   "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
-  "boroughs": null,
+  "county_groups": null,
   "center": {
     "lat": 32.71571,
     "lng": -117.16472,

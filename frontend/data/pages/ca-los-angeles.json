@@ -3,7 +3,7 @@
   "slug": "los-angeles",
   "name": "Los Angeles",
   "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
-  "boroughs": null,
+  "county_groups": null,
   "center": {
     "lat": 34.05223,
     "lng": -118.24368,
@@ -32,7 +32,7 @@
   ],
   "largest_land": {
     "zip": "90049",
-    "value": 15,
+    "value": 15.0,
     "place": "Los Angeles"
   },
   "most_people": {

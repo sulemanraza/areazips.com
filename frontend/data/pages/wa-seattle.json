@@ -3,7 +3,7 @@
   "slug": "seattle",
   "name": "Seattle",
   "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
-  "boroughs": null,
+  "county_groups": null,
   "center": {
     "lat": 47.60621,
     "lng": -122.33207,

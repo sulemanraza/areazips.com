@@ -30,7 +30,7 @@ The frame of every page, ported from `resources/previews/`: skip link, sticky he
 | `lib/site.ts` | `MAIN_NAV`, `FOOTER_TOOLS`, `FOOTER_SITE` link lists |
 
 ## Data it uses
-Footer "Directory" column = hub + launch states from `lib/locations.ts`.
+Footer "Directory" column = hub + launch states from `lib/locations.ts` (list in `data/launch.json`).
 
 ## How it works (key logic only)
 - Header buttons are passed into `MainNav` as `actions` so the order matches the design (nav · buttons · menu) while the buttons stay server-rendered.

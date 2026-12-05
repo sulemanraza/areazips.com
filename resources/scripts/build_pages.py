@@ -2,24 +2,16 @@
 
 Only counts, ranges and maxima of real values – no estimates. The population total is the
 sum of ZCTA population estimates (ACS) and must be labelled that way on the page.
-City membership: GeoNames place name = city name (same state), except cities in
-CITY_COUNTY_RULES (New York City = five borough counties). City center = GeoNames cities15000.
+Launch states/cities and their rules come from frontend/data/launch.json (config.LAUNCH):
+city membership = GeoNames place name = city name (same state), unless the city has
+match.counties (New York City = five borough counties). City center = GeoNames cities15000,
+unless the city has a manual center.
 """
 
 from collections import Counter
 
-from common import miles_between, read_json, write_json
-from config import (
-    BUILD_DATA,
-    CITY_CENTER_OVERRIDES,
-    CITY_COUNTY_RULES,
-    COUNTY_RULE,
-    LAUNCH_CITIES,
-    LAUNCH_STATES,
-    MIN_CITY_ZIPS,
-    PLACE_NAME_RULE,
-    RAW,
-)
+from common import load_merged, miles_between, records_by_state, type_counts, write_json
+from config import BUILD_DATA, COUNTY_RULE, LAUNCH, MANUAL_CENTER, MIN_CITY_ZIPS, PLACE_NAME_RULE
 from load_sources import load_city_centers, load_county_names, load_states
 
 OUT_DIR = BUILD_DATA / "pages"
@@ -31,10 +23,7 @@ def top_by(records: list, field: str) -> dict | None:
     if not known:
         return None
     best = max(known, key=lambda r: r[field])
-    value = best[field]
-    if isinstance(value, float) and value.is_integer():
-        value = int(value)  # counts are whole numbers
-    return {"zip": best["zip"], "value": value, "place": best["city"]}
+    return {"zip": best["zip"], "value": best[field], "place": best["city"]}
 
 
 def county_counts(records: list, names: dict) -> list:
@@ -47,15 +36,16 @@ def area_facts(records: list, names: dict) -> dict:
     """Shared facts for a state or a city."""
     zips = sorted(r["zip"] for r in records)
     pops = [r["pop"] for r in records if r["type"] == "area" and r["pop"] is not None]
+    types = type_counts(records)
     return {
         "zips": len(records),
-        "area_zips": sum(1 for r in records if r["type"] == "area"),
-        "po_zips": sum(1 for r in records if r["type"] == "po"),
+        "area_zips": types["area"],
+        "po_zips": types["po"],
         "zip_range": [zips[0], zips[-1]] if zips else None,
         "counties": county_counts(records, names),
         "largest_land": top_by(records, "land_sqmi"),
         "most_people": top_by(records, "pop"),
-        "zcta_population_sum": int(sum(pops)) if pops else None,
+        "zcta_population_sum": sum(pops) if pops else None,
         "zcta_population_missing": sum(1 for r in records if r["type"] == "area" and r["pop"] is None),
         "zip_list": zips,
     }
@@ -72,47 +62,48 @@ def state_page(code: str, records: list, names: dict, state_names: dict) -> dict
     }
 
 
-def city_members(slug: str, name: str, records: list) -> tuple[list, str, list | None]:
-    """(member records, rule text, county filter list or None) for one launch city."""
-    counties = CITY_COUNTY_RULES.get(slug)
-    if counties:
-        members = [r for r in records if r["county"] in counties]
-        groups = [{"fips": f, "label": label, "zips": sum(1 for r in members if r["county"] == f)}
-                  for f, label in counties.items()]  # fmt: skip
-        return members, COUNTY_RULE, groups
-    return [r for r in records if r["city"] == name], PLACE_NAME_RULE, None
+def city_members(city: dict, records: list) -> tuple[list, str, list | None]:
+    """(member records, rule text, county groups for the page filter or None) for one city."""
+    counties = city.get("match", {}).get("counties")
+    if not counties:
+        return [r for r in records if r["city"] == city["name"]], PLACE_NAME_RULE, None
+    members = [r for r in records if r["county"] in counties]
+    per_county = Counter(r["county"] for r in members)
+    groups = [{"fips": f, "label": label, "zips": per_county[f]} for f, label in counties.items()]
+    return members, COUNTY_RULE, groups
 
 
-def nearest_zip(center: dict, records: list) -> dict:
+def nearest_zip(center: dict, records: list) -> dict | None:
     """Area ZIP whose Census point is closest to the city center (to check it is downtown).
     PO Box ZIPs are skipped: GeoNames often places them exactly on the city point."""
-    records = [r for r in records if r["type"] == "area"] or records
-    best = min(records, key=lambda r: miles_between(center["lat"], center["lng"], r["lat"], r["lng"]))
-    miles = miles_between(center["lat"], center["lng"], best["lat"], best["lng"])
+    distances = [(miles_between(center["lat"], center["lng"], r["lat"], r["lng"]), r)
+                 for r in records if r["type"] == "area"]  # fmt: skip
+    if not distances:
+        return None
+    miles, best = min(distances, key=lambda d: d[0])
     return {"zip": best["zip"], "type": best["type"], "place": best["city"], "miles": round(miles, 2)}
 
 
-def city_center(code: str, slug: str, name: str, centers: dict) -> dict | None:
-    """Manual override if set (CITY_CENTER_OVERRIDES), else the GeoNames cities15000 point."""
-    if override := CITY_CENTER_OVERRIDES.get(slug):
-        return {"lat": override["lat"], "lng": override["lng"], "source": "manual override"}
-    geo = centers.get((code.upper(), name))
+def city_center(city: dict, centers: dict) -> dict | None:
+    """Manual center if set in launch.json, else the GeoNames cities15000 point."""
+    if manual := city.get("center"):
+        return {"lat": manual["lat"], "lng": manual["lng"], "source": MANUAL_CENTER}
+    geo = centers.get((city["state"].upper(), city["name"]))
     return {"lat": geo["lat"], "lng": geo["lng"], "source": f"GeoNames {geo['geonameid']}"} if geo else None
 
 
-def city_page(city: tuple, records: list, names: dict, centers: dict) -> dict:
+def city_page(city: dict, records: list, names: dict, centers: dict) -> dict:
     """Facts for /zip-codes/{st}/{city}/; noindex when there are too few ZIPs."""
-    code, slug, name = city
-    members, rule, boroughs = city_members(slug, name, records)
-    center = city_center(code, slug, name, centers)
+    members, rule, county_groups = city_members(city, records)
+    center = city_center(city, centers)
     return {
-        "state": code,
-        "slug": slug,
-        "name": name,
+        "state": city["state"],
+        "slug": city["slug"],
+        "name": city["name"],
         "rule": rule,
-        "boroughs": boroughs,
+        "county_groups": county_groups,
         "center": center,
-        "nearest_zip_to_center": nearest_zip(center, members) if center and members else None,
+        "nearest_zip_to_center": nearest_zip(center, members) if center else None,
         "noindex": len(members) < MIN_CITY_ZIPS,
         **area_facts(members, names),
     }
@@ -120,18 +111,15 @@ def city_page(city: tuple, records: list, names: dict, centers: dict) -> dict:
 
 def main() -> None:
     print("Writing location page facts to frontend/data/pages")
-    records = read_json(RAW / "zips_merged.json")["records"]
+    by_state = records_by_state(load_merged()["records"])
     names, state_names = load_county_names(), load_states()
-    by_state = {}
-    for rec in records:
-        by_state.setdefault(rec["state"].lower(), []).append(rec)
-    for code in LAUNCH_STATES:
+    for code in LAUNCH["states"]:
         write_json(OUT_DIR / f"{code}.json", state_page(code, by_state[code], names, state_names), False)
     centers = load_city_centers()
-    for city in LAUNCH_CITIES:
-        code, slug, name = city
+    for city in LAUNCH["cities"]:
+        code, name = city["state"], city["name"]
         page = city_page(city, by_state[code], names, centers)
-        write_json(OUT_DIR / f"{code}-{slug}.json", page, False)
+        write_json(OUT_DIR / f"{code}-{city['slug']}.json", page, False)
         near, center = page["nearest_zip_to_center"] or {}, page["center"] or {}
         flag = "  NOINDEX" if page["noindex"] else ""
         print(f"  {name}, {code.upper()}: {page['zips']} ZIPs | center {center.get('lat')}, "

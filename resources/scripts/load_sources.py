@@ -2,9 +2,18 @@
 
 import csv
 from collections import defaultdict
+from functools import cache
 
 from common import clean_zip, num_or_none, read_json
-from config import AREA_DECIMALS, COORD_DECIMALS, RAW, SHARE_DECIMALS, SQ_METERS_PER_SQ_MILE
+from config import (
+    AREA_DECIMALS,
+    COORD_DECIMALS,
+    PUBLIC_SOURCES,
+    RAW,
+    SHARE_DECIMALS,
+    SQ_METERS_PER_SQ_MILE,
+    ZCTA_COUNTY_FILE,
+)
 
 
 def read_table(path, delimiter: str) -> list[dict]:
@@ -15,22 +24,31 @@ def read_table(path, delimiter: str) -> list[dict]:
         return [dict(zip(header, (v.strip() for v in row))) for row in reader if row]
 
 
+@cache
+def zcta_county_rows() -> list[dict]:
+    """Census 2020 ZCTA-county relationship rows (read once; used for names and land shares)."""
+    return read_table(ZCTA_COUNTY_FILE, "|")
+
+
+@cache
 def load_states() -> dict[str, dict]:
     """USPS code -> {fips, name} from the Census state reference file."""
-    rows = read_table(RAW / "state.txt", "|")
+    rows = read_table(RAW / PUBLIC_SOURCES["states"][1], "|")
     return {r["STUSAB"]: {"fips": r["STATE"], "name": r["STATE_NAME"]} for r in rows}
 
 
+@cache
 def load_county_names() -> dict[str, str]:
     """County FIPS -> name. 2020 names first, then current names (CT planning regions) on top."""
     names = {}
-    for row in read_table(RAW / "tab20_zcta520_county20_natl.txt", "|"):
+    for row in zcta_county_rows():
         names[row["GEOID_COUNTY_20"]] = row["NAMELSAD_COUNTY_20"]
     for row in read_table(next((RAW / "counties").glob("*.txt")), "|"):
         names[row["GEOID"]] = row["NAME"]
     return names
 
 
+@cache
 def load_geonames() -> dict[str, dict]:
     """GeoNames US postal codes: ZIP -> {place, state, county_code, lat, lng}."""
     columns = ["country", "zip", "place", "state_name", "state", "county_name", "county_code",
@@ -52,6 +70,7 @@ def load_geonames() -> dict[str, dict]:
     return result
 
 
+@cache
 def load_gazetteer() -> dict[str, dict]:
     """ZCTA gazetteer (2025 edition = 2020 ZCTAs): ZCTA -> {land_sqmi, lat, lng} (internal point)."""
     path = next((RAW / "gazetteer").glob("*.txt"))
@@ -69,7 +88,7 @@ def load_gazetteer() -> dict[str, dict]:
 def load_land_shares() -> dict[str, list[list]]:
     """Census 2020 ZCTA-county relationship: ZCTA -> [[county, land share 0..1], ...] (largest first)."""
     parts = defaultdict(list)
-    for row in read_table(RAW / "tab20_zcta520_county20_natl.txt", "|"):
+    for row in zcta_county_rows():
         zcta = clean_zip(row["GEOID_ZCTA5_20"]) if row["GEOID_ZCTA5_20"] else None
         if not zcta:
             continue  # county pieces outside any ZCTA

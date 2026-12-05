@@ -3,7 +3,7 @@
   "slug": "chicago",
   "name": "Chicago",
   "rule": "ZIPs whose GeoNames place name equals the city name, in the same state",
-  "boroughs": null,
+  "county_groups": null,
   "center": {
     "lat": 41.8819,
     "lng": -87.6278,

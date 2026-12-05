@@ -6,11 +6,10 @@ Writes raw/hud_zip_county.json: {"year", "quarter", "rows": [{zip, county, tot, 
 
 import requests
 
-from common import RAW, clean_zip, num_or_none, record_download, write_json
-from config import HUD_TOKEN_NAME, HUD_URL, HUD_ZIP_COUNTY_TYPE, SHARE_DECIMALS
+from common import clean_zip, num_or_none, record_download, write_json
+from config import HUD_TIMEOUT, HUD_TOKEN_NAME, HUD_URL, HUD_ZIP_COUNTY_TYPE, RAW, SHARE_DECIMALS
 from secrets_env import get_secret
 
-TIMEOUT_SECONDS = 600
 OUT_FILE = RAW / "hud_zip_county.json"
 
 
@@ -18,7 +17,7 @@ def request_crosswalk() -> dict:
     """Download all ZIP->county rows. The token goes in a header and is never printed."""
     headers = {"Authorization": f"Bearer {get_secret(HUD_TOKEN_NAME)}"}
     params = {"type": HUD_ZIP_COUNTY_TYPE, "query": "All"}
-    response = requests.get(HUD_URL, params=params, headers=headers, timeout=TIMEOUT_SECONDS)
+    response = requests.get(HUD_URL, params=params, headers=headers, timeout=HUD_TIMEOUT)
     if response.status_code == 403:
         raise SystemExit("HUD API 403: blocked network. Turn on a US VPN and run again.")
     if response.status_code != 200:
@@ -49,7 +48,7 @@ def main() -> None:
     out = {"year": data.get("year"), "quarter": data.get("quarter"), "rows": rows}
     write_json(OUT_FILE, out)
     version = f"{out['year']} Q{out['quarter']}"
-    record_download("hud", HUD_URL, OUT_FILE, version=version)
+    record_download("hud", HUD_URL, version=version)
     print(f"  {version}: {len(rows)} ZIP-county rows")
 
 
