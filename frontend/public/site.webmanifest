@@ -1,0 +1,15 @@
+{
+  "name": "AreaZips – US ZIP code maps and tools",
+  "short_name": "AreaZips",
+  "description": "Free US ZIP code maps and tools: radius search, ZIP code map, distance and county lookup.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#F8FAFC",
+  "theme_color": "#047857",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

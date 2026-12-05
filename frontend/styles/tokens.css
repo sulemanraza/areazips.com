@@ -1,0 +1,138 @@
+/*
+ * Design tokens from resources/design/tokens-green.json.
+ * "teal" in the JSON is renamed to "brand" here (same values).
+ * Theme: <html data-theme="light|dark"> is set before paint by public/theme-init.js
+ * (saved choice in localStorage "az-theme", else prefers-color-scheme).
+ */
+
+:root {
+  --surface: #f8fafc;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1f5f9;
+  --ink: #090d16;
+  --ink-muted: #475569;
+  --ink-subtle: #5b6b80;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --brand: #047857;
+  --brand-hover: #065f46;
+  --brand-soft: #ecfdf5;
+  --brand-ink: #065f46;
+  --on-brand: #ffffff;
+  --amber: #f59e0b;
+  --amber-hover: #d97706;
+  --amber-soft: #fef3c7;
+  --amber-ink: #92400e;
+  --on-amber: #451a03;
+  --indigo: #6366f1;
+  --success: #047857;
+  --danger: #dc2626;
+  --focus-ring: #047857;
+
+  --map-land: #eef2f6;
+  --map-water: #dbeafe;
+  --map-zip: #ffffff;
+  --map-zip-line: #cbd5e1;
+  --map-selected: #a7f3d0;
+  --map-selected-line: #059669;
+  --map-hover: #6ee7b7;
+  --map-excluded: #e2e8f0;
+  --map-ring: #059669;
+  --map-pobox: #6366f1;
+  --map-label: #090d16;
+
+  --c1: #059669;
+  --c2: #6366f1;
+  --c3: #f59e0b;
+  --c4: #ec4899;
+  --c5: #0284c7;
+  --c6: #84cc16;
+  --c7: #8b5cf6;
+  --c8: #ea580c;
+  --c9: #0d9488;
+  --c10: #e11d48;
+
+  --logo-ink: #090d16;
+  --logo-brand: #047857;
+  --brand-mark: #047857;
+  --pin-dot: #fbbf24;
+  --cta-em: #34d399;
+
+  --shadow-card:
+    0 1px 3px rgba(9, 13, 22, 0.05), 0 1px 2px rgba(9, 13, 22, 0.03);
+  --shadow-tool:
+    0 4px 6px -1px rgba(9, 13, 22, 0.05), 0 20px 40px -12px rgba(9, 13, 22, 0.1);
+  --shadow-pop: 0 10px 28px rgba(9, 13, 22, 0.16);
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-pill: 999px;
+  --pad: clamp(16px, 4vw, 32px);
+  --max: 1340px;
+  --header-h: 68px;
+
+  --sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --surface: #090d16;
+  --surface-raised: #111827;
+  --surface-sunken: #060910;
+  --ink: #f8fafc;
+  --ink-muted: #94a3b8;
+  --ink-subtle: #8a97ad;
+  --line: #1e293b;
+  --line-strong: #334155;
+  --brand: #10b981;
+  --brand-hover: #34d399;
+  --brand-soft: #064e3b;
+  --brand-ink: #6ee7b7;
+  --on-brand: #022c22;
+  --amber: #fbbf24;
+  --amber-hover: #fcd34d;
+  --amber-soft: #451a03;
+  --amber-ink: #fde68a;
+  --on-amber: #451a03;
+  --indigo: #818cf8;
+  --success: #34d399;
+  --danger: #f87171;
+  --focus-ring: #34d399;
+
+  --map-land: #0b111e;
+  --map-water: #0f172a;
+  --map-zip: #151f32;
+  --map-zip-line: #28354d;
+  --map-selected: #065f46;
+  --map-selected-line: #10b981;
+  --map-hover: #047857;
+  --map-excluded: #1e293b;
+  --map-ring: #10b981;
+  --map-pobox: #818cf8;
+  --map-label: #f8fafc;
+
+  --c1: #10b981;
+  --c2: #818cf8;
+  --c3: #fbbf24;
+  --c4: #f472b6;
+  --c5: #38bdf8;
+  --c6: #a3e635;
+  --c7: #c084fc;
+  --c8: #fb923c;
+  --c9: #2dd4bf;
+  --c10: #fb7185;
+
+  --logo-ink: #f8fafc;
+  --logo-brand: #10b981;
+  --brand-mark: #059669;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-tool: 0 20px 44px -10px rgba(0, 0, 0, 0.65);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}

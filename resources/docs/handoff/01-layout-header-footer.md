@@ -1,0 +1,60 @@
+# Handoff – Layout, header, footer and shared page blocks
+
+| | |
+|---|---|
+| Route / scope | `frontend/app/layout.tsx`, `frontend/components/layout/*`, `frontend/components/Icon.tsx`, `frontend/components/JsonLd.tsx` |
+| Status | done |
+| Last updated | 2026-12-05, step 0 |
+
+## What it does (2–4 lines, plain English)
+The frame of every page, ported from `resources/previews/`: skip link, sticky header (logo, nav, "ZIP distance" + "Radius tool" buttons, mobile menu, theme toggle), `<main>`, and footer (link columns, USPS disclaimer, ZCTA note, data credits). Plus the blocks pages reuse: page intro (H1), breadcrumbs, FAQ, CTA band and ad slot.
+
+## Files
+| File | Purpose |
+|---|---|
+| `frontend/app/layout.tsx` | `<html lang="en">`, fonts, theme script, WebSite + Organization JSON-LD, SkipLink/Header/main/Footer |
+| `components/layout/SkipLink.tsx` | "Skip to content" → `#main` |
+| `components/layout/Header.tsx` | server component: Logo + MainNav + buttons + ThemeToggle |
+| `components/layout/MainNav.tsx` | client: nav links with `aria-current`, mobile menu (≤1060px), Esc closes and returns focus |
+| `components/layout/ThemeToggle.tsx` | client: switches `data-theme`, saves `az-theme` |
+| `components/layout/Logo.tsx` | `LogoMark` (A variant 1) + wordmark "AreaZips" |
+| `components/layout/Footer.tsx` | 4 columns + legal block (required text on every page) |
+| `components/layout/PageIntro.tsx` | the page's one `<h1>` (+ gradient highlight) and lead |
+| `components/layout/Breadcrumbs.tsx` | visible trail + BreadcrumbList JSON-LD |
+| `components/layout/Faq.tsx` | `<details>` cards, optional FAQPage JSON-LD |
+| `components/layout/Cta.tsx` | dark CTA band with one link |
+| `components/layout/AdSlot.tsx` | fixed-height `<aside aria-label="Advertisement N">`, hidden while `ADS_ENABLED=false` |
+| `components/JsonLd.tsx` | the only `dangerouslySetInnerHTML` (JSON-LD, `<` escaped) |
+| `components/Icon.tsx` + `LICENSE-lucide.txt` | 92 SVG icons (`currentColor`), Lucide ISC licence |
+| `lib/nav.ts` | `isCurrentPath()` for `aria-current` |
+| `lib/site.ts` | `MAIN_NAV`, `FOOTER_TOOLS`, `FOOTER_SITE` link lists |
+
+## Data it uses
+Footer "Directory" column = hub + launch states from `lib/locations.ts`.
+
+## How it works (key logic only)
+- Header buttons are passed into `MainNav` as `actions` so the order matches the design (nav · buttons · menu) while the buttons stay server-rendered.
+- Theme icons: both sun and moon are rendered; CSS shows one based on `data-theme` → no hydration mismatch.
+- Breadcrumb crumbs without `path` are plain text (e.g. "Georgia" on the Atlanta page: GA has no state page at launch).
+- Ad slot heights: `content` 280px, `banner` 100px (reserved → CLS 0 when ads load).
+
+## Decisions and why
+- Wordmark is **"AreaZips"** (no ".com") and icon is **variant 1, Classic dot** – SR decision 2026-12-05.
+- Ad slots render nothing until AdSense is approved, so visitors never see empty dashed boxes. Flip `ADS_ENABLED` in `lib/site.ts`.
+- Links are underlined by default (Tailwind preflight removes it): links inside text must not rely on color only (Lighthouse `link-in-text-block`). Nav, buttons, breadcrumbs and footer columns remove it on purpose.
+- Footer adds the line "Map shapes are Census ZCTAs, not official USPS delivery areas. Distances are straight-line." (CLAUDE.md §6).
+- The menu button uses `.icon-btn.menu-btn` selectors, because `.icon-btn` (later file) would otherwise show it on desktop.
+
+## Tests and checks
+- `tests/nav.test.ts` (aria-current), `tests/json-ld.test.ts` (escaping, breadcrumbs, FAQ).
+- Playwright: menu visible only ≤1060px, opens, `aria-expanded`, Esc closes; skip link first tab stop; no overflow 320–1440; light + dark.
+- Lighthouse Accessibility 100 (home, city, about).
+
+## Known issues / TODO
+- Toast component (copy/download feedback) comes with the tools in Step 2.
+- `/embed/` minimal layout: Phase 1.5.
+
+## How to change common things
+- Add/rename a nav link: `MAIN_NAV` in `frontend/lib/site.ts`.
+- Footer links: `FOOTER_TOOLS` / `FOOTER_SITE` in `lib/site.ts`; directory links follow `lib/locations.ts`.
+- Use the blocks on a page: `<Breadcrumbs crumbs=[...]/>`, `<PageIntro title highlight lead/>`, `<Faq id title items withSchema/>`, `<Cta id title highlight href label/>`, `<AdSlot index={1}/>`.

@@ -1,0 +1,105 @@
+/* Base element styles and small helpers (ported from resources/previews). */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--surface);
+    background-image: radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb, var(--brand) 6%, transparent) 0%,
+      transparent 55%
+    );
+    background-repeat: no-repeat;
+    color: var(--ink);
+    font: 400 16px/1.65 var(--sans);
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: manual;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0 0 0.5em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(30px, 4.5vw, 44px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+  h2 {
+    font-size: clamp(22px, 3vw, 28px);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    font-size: 19px;
+    line-height: 26px;
+    font-weight: 700;
+  }
+  p {
+    margin: 0 0 1em;
+  }
+
+  /* Underlined by default (Tailwind preflight removes it): links in text must not rely on color alone. */
+  a {
+    text-decoration-line: underline;
+    color: var(--brand);
+    text-underline-offset: 3px;
+    transition: color 0.15s;
+  }
+  a:hover {
+    color: var(--brand-hover);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 var(--pad);
+  }
+  .muted {
+    color: var(--ink-muted);
+  }
+  .mono,
+  .zip {
+    font-family: var(--mono);
+  }
+  .zip {
+    font-weight: 600;
+    font-size: 14.5px;
+    letter-spacing: -0.01em;
+  }
+}

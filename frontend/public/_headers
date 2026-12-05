@@ -1,0 +1,12 @@
+# Cloudflare static headers (see .claude/claude-security-guidance.md).
+# TODO Step 6: add Content-Security-Policy once the AdSense, CMP and analytics
+# domains are final. Next.js static pages contain inline <script> tags, so the
+# policy must be tested on a preview deploy before launch.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
+  X-Frame-Options: DENY
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

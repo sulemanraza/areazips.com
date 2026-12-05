@@ -13,13 +13,13 @@
 ## Final decisions
 | Item | Decision |
 |---|---|
-| Name | AreaZips (wordmark in previews: "AreaZips.com" – SR to confirm) |
+| Name | AreaZips. Logo wordmark: **"AreaZips"** (no ".com") – SR decision 2026-12-05. |
 | Tagline | Explore ZIP Codes. Map Your Area. |
 | Look | Green design from the Gemini-made home page SR liked, fixed for contrast/bugs. Light gray-white background, white cards, dark ink, green accents, yellow only for Excel + map center. |
 | Colors | `resources/design/tokens-green.json`. Primary green `#047857` (hover `#065F46`), map green `#059669`, ink `#090D16`, surface `#F8FAFC`, yellow `#F59E0B`. Dark theme included. |
 | Fonts | Plus Jakarta Sans + JetBrains Mono (self-host with next/font). |
-| Icon / favicon | "A" monogram (`resources/design/favicon-a.svg`). 6 variants in `resources/design/a-variants/`; Claude suggests #1 Classic dot (default) or #5 Folded map. SR to choose. Same mark in favicon, header, footer, social. |
-| Logo text | Plus Jakarta Sans 800, "AreaZips" ink + ".com" green (if kept). |
+| Icon / favicon | "A" monogram, **variant 1 Classic dot** (`resources/design/favicon-a.svg` = `a-variants/a1-classic.svg`) – SR decision 2026-12-05. Same mark in favicon, header, footer, social. |
+| Logo text | Plus Jakarta Sans 800, "AreaZips" in ink. |
 | Map | Interactive SVG by default; street map (MapLibre + OpenFreeMap) only on click. |
 | Pages for launch | 12 templates → ~26 URLs (5 states, 15 cities). See `resources/docs/PAGES.md`. |
 
@@ -33,17 +33,18 @@
 - `AreaZips-brand-kit.zip` (old teal brand) – **not needed** any more except the 92-icon set (`Icon.tsx` is in `resources/design/Icon.tsx`).
 
 ## Open items for SR
-1. Choose A-icon variant (1–6).
-2. "AreaZips" or "AreaZips.com" in the logo.
+1. ~~Choose A-icon variant~~ → done: variant 1.
+2. ~~Logo text~~ → done: "AreaZips".
 3. Create mailbox `hello@areazips.com` (Cloudflare Email Routing, free) or give another email.
-4. Census API key, HUD API token, GitHub repo, Cloudflare auto-renew + WHOIS privacy.
+4. Census API key + HUD API token (after Step 0) → put in `resources/scripts/.env.local` as `CENSUS_API_KEY` and `HUD_API_TOKEN` (template `.env.example`). GitHub repo: done. Cloudflare auto-renew + WHOIS privacy.
 5. Keep or remove the About page credit "Built by Suleman Raza" (LinkedIn).
 6. Read Privacy/Terms text before launch (template, not legal advice).
 
 ## Build progress (Claude Code updates this after each page/module)
 | # | Page / module | Status | Handoff file |
 |---|---|---|---|
-| 0 | Setup (Next.js, tokens, fonts, favicon, layout) | not started | `handoff/00-setup.md` |
+| 0 | Setup (Next.js, tokens, fonts, favicon, empty pages) | done 2026-12-05 | `handoff/00-setup.md` |
+| 0 | Layout, header, footer, shared blocks | done 2026-12-05 | `handoff/01-layout-header-footer.md` |
 | 1 | Data pipeline | not started | `handoff/02-data-pipeline.md` |
 | 2 | Home – radius tool | not started | `handoff/10-home-radius-tool.md` |
 | 3 | ZIP code map | not started | `handoff/11-zip-code-map.md` |
@@ -52,3 +53,6 @@
 | 4 | Hub / state / city pages | not started | `handoff/20-…`, `21-…`, `22-…` |
 | 5 | Text pages, SEO, sitemap, robots, llms.txt | not started | `handoff/30-…`, `40-…` |
 | 6 | Checks + deploy | not started | `handoff/50-deploy.md` |
+
+## Step notes
+- **2026-12-05 Step 0 done.** Repo root is the git repo (`main`, origin GitHub). Static export works (35 pages), Lighthouse mobile 99–100 / A11y 100 / BP 100 / CLS 0 (SEO low only because `noindex` is on until launch). Windows-only Next.js 16.5 export bug worked around by `frontend/scripts/fix-export-paths.mjs`. **Next:** Step 1 data pipeline (needs Census + HUD keys).
