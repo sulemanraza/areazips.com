@@ -60,8 +60,8 @@
 | 1 | Data pipeline | done 2026-12-05 | `handoff/02-data-pipeline.md` |
 | 2 | Home – radius tool | Part A + Part B done 2026-12-05 (embed view later) | `handoff/03-home-radius-tool.md` |
 | 3 | ZIP code map | Part A done 2026-12-05 (Lighthouse to re-check on idle PC) | `handoff/04-zip-code-map.md` |
-| 3 | ZIP code distance | not started | `handoff/12-zip-code-distance.md` |
-| 3 | County by ZIP | not started | `handoff/13-county-by-zip-code.md` |
+| 3 | ZIP code distance | in progress (tool + page built; CSS, tests, Lighthouse left) | `handoff/05-zip-distance.md` |
+| 3 | County by ZIP | in progress (logic started; UI, page, tests left) | `handoff/06-county-by-zip.md` |
 | 4 | Hub / state / city pages | not started | `handoff/20-…`, `21-…`, `22-…` |
 | 5 | Text pages, SEO, sitemap, robots, llms.txt | not started | `handoff/30-…`, `40-…` |
 | 6 | Checks + deploy | not started | `handoff/50-deploy.md` |
@@ -80,6 +80,8 @@
 - **2026-12-05 Step 3 Part A: US ZIP code map done.** `/zip-code-map/` with real data: first view = state outlines only (`states-outline.json`, 8.1 KB gzip); search ZIP / "City, ST" / county / bare names (name index), `#zip=` / `#q=` links, state select loads one state, color by plain / population / land / county (quantile legend, "no data" grey, touching counties differ), labels + PO toggles, detail card (HUD split, density, neighbors, prefilled links, copy), "ZIP codes in view" + Excel / CSV / copy. **Shared map engine is now tool-neutral** (`lib/map/map-scene.ts` `MapScene` + paint tokens; radius tool uses `radiusScene`); selected-ZIP outline, state outlines, `onView` on both maps; quick zoom clicks now add up. New pipeline steps (run alone, no rebuild of old files): `build_neighbors.py` (51 files, 381 KB gzip), `build_outline.py`, `build_names.py` (26 files, max 12.8 KB gzip); `state_shapes` source in `sources.json`; `validate.py` pass. 210 Vitest, e2e 14 suites 322 checks (new `zipmap` 83, `edges` incl. this page). Lighthouse: A11y 100, BP 100, CLS 0; Performance 98 on the less busy run, other runs low because the PC was busy (game running) – **SR: re-run idle**. Not pushed. **Next:** Step 3 Part B (ZIP code distance).
 
 - **2026-12-05 ZIP map fixes (SR):** right panel = tabs "ZIP details" / "ZIPs in view (N)" (full height, select → details, clear / Esc / state change → list); search box always shows the selected ZIP or group, cleared on state change; map key smaller + foldable on every map (radius too, remembered `az-map-key`); tool height 760 px; ZIPs in view use the exact map box. npm run check (210 Vitest), e2e 14 suites 349 checks. Lighthouse 3× (median): home 63, map 62 – benchmark index only 290–450 because `Polaris-Win64-Shipping` was still using ~7 cores; **re-run when it is fully closed**. Not pushed.
+
+- **2026-12-05 Step 3 Part B paused (before /clear).** Done / left / open questions: `handoff/05-zip-distance.md`, `handoff/06-county-by-zip.md`. Also done before the pause: ZIP map bug fixes (Fit button, state fit, map controls, street style warnings, `replaceUrl`), `devcheck` suite; e2e 15 suites 401 checks green. **Lighthouse ≥ 90 for `/` and `/zip-code-map/` still not confirmed** (PC busy). Not pushed.
 
 ## Data rebuild rule (SR 2026-12-05)
 - **Rebuild the data (`run_all.py`) at most once per quarter** (new ACS / HUD release), not for small code changes: `public/data/us/` is in git (shapes-detail alone ~50 MB) and every rebuild adds a full copy to the repo history.
