@@ -63,6 +63,10 @@
     color: var(--ink-subtle);
     font: 500 12px/15px var(--sans);
   }
+  /* Focus only lands here by clicking the map (tabindex -1); no ring needed. */
+  .mapbox:focus {
+    outline: none;
+  }
   .mapbox {
     position: relative;
     min-width: 0;

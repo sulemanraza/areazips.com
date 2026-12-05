@@ -48,7 +48,8 @@ export function formatCount(n: number): string {
 
 /** Short population text: 36,531 · 512K · 2.41M. */
 export function formatPopulation(n: number): string {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+  // Compare after rounding: 999,600 would otherwise show as "1000K".
+  if (Math.round(n / 1e3) >= 1e3) return `${(n / 1e6).toFixed(2)}M`;
   if (n >= 1e4) return `${Math.round(n / 1e3)}K`;
   return formatCount(n);
 }

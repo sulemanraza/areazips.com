@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { DATA_ERROR, lookupZips } from "@/lib/data";
 import type { Unit } from "@/lib/geo";
-import { nearestCenter, type ZipRecord } from "@/lib/inclusion";
+import type { ZipRecord } from "@/lib/inclusion";
+import { pasteRows } from "@/lib/search-view";
 import { BULK_LIMIT } from "@/lib/site";
 import { distanceHeader, formatCount, formatDistance } from "@/lib/totals";
 import { parseZipList } from "@/lib/zip-input";
@@ -16,55 +17,35 @@ type Props = {
   unit: Unit;
 };
 
-type Row = {
-  zip: string;
-  record: ZipRecord | null;
-  center: string;
-  miles: number | null;
-};
-type Result = {
-  rows: Row[];
+/** What the lookup found; distances are worked out from the current centers on render. */
+type Lookup = {
+  zips: string[];
+  found: Map<string, ZipRecord>;
   invalid: number;
   truncated: boolean;
-  missing: number;
 };
 
 /** Paste a ZIP list → distance from each ZIP to the nearest center of the radius search. */
 export function PastePanel({ centers, unit }: Props) {
   const [text, setText] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
+  const [lookup, setLookup] = useState<Lookup | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const check = async () => {
     const list = parseZipList(text);
     if (!list.zips.length) {
-      setResult(null);
+      setLookup(null);
       setError("No 5-digit ZIP codes found.");
       return;
     }
     try {
       const found = await lookupZips(list.zips);
-      const rows = list.zips.map((zip): Row => {
-        const record = found.get(zip) ?? null;
-        const near = record
-          ? nearestCenter(
-              record,
-              centers.map((c) => c.point),
-            )
-          : null;
-        return {
-          zip,
-          record,
-          center: near ? centers[near.centerIndex].label : "–",
-          miles: near?.miles ?? null,
-        };
-      });
       setError(null);
-      setResult({
-        rows,
+      setLookup({
+        zips: list.zips,
+        found,
         invalid: list.invalid.length,
         truncated: list.truncated,
-        missing: rows.filter((r) => !r.record).length,
       });
     } catch {
       setError(DATA_ERROR);
@@ -97,23 +78,37 @@ export function PastePanel({ centers, unit }: Props) {
           {error}
         </p>
       ) : null}
-      {result ? <PasteResult result={result} unit={unit} /> : null}
+      {lookup ? (
+        <PasteResult lookup={lookup} centers={centers} unit={unit} />
+      ) : null}
     </div>
   );
 }
 
-function PasteResult({ result, unit }: { result: Result; unit: Unit }) {
+type ResultProps = {
+  lookup: Lookup;
+  centers: readonly ResolvedCenter[];
+  unit: Unit;
+};
+
+function PasteResult({ lookup, centers, unit }: ResultProps) {
+  const points = useMemo(() => centers.map((c) => c.point), [centers]);
+  const rows = useMemo(
+    () => pasteRows(lookup.zips, lookup.found, points),
+    [lookup, points],
+  );
+  const missing = rows.filter((r) => !r.record).length;
   const notes = [
-    result.truncated
+    lookup.truncated
       ? `Only the first ${formatCount(BULK_LIMIT)} were used.`
       : "",
-    result.missing ? `${result.missing} not found.` : "",
-    result.invalid ? `Not a ZIP code: ${result.invalid}.` : "",
+    missing ? `${missing} not found.` : "",
+    lookup.invalid ? `Not a ZIP code: ${lookup.invalid}.` : "",
   ].filter(Boolean);
   return (
     <div className="paste-out">
       <p className="hint" role="status">
-        {result.rows.length} ZIP codes checked. {notes.join(" ")}
+        {rows.length} ZIP codes checked. {notes.join(" ")}
       </p>
       <table>
         <thead>
@@ -127,7 +122,7 @@ function PasteResult({ result, unit }: { result: Result; unit: Unit }) {
           </tr>
         </thead>
         <tbody>
-          {result.rows.map((r) => (
+          {rows.map((r) => (
             <tr key={r.zip}>
               <td className="zip">{r.zip}</td>
               {r.record ? (
@@ -135,7 +130,11 @@ function PasteResult({ result, unit }: { result: Result; unit: Unit }) {
                   <td>
                     {r.record.city}, {r.record.state}
                   </td>
-                  <td>{r.center}</td>
+                  <td>
+                    {r.centerIndex === null
+                      ? "–"
+                      : centers[r.centerIndex].label}
+                  </td>
                   <td className="num">
                     {r.miles === null ? "–" : formatDistance(r.miles, unit)}
                   </td>

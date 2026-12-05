@@ -1,23 +1,13 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import {
-  DATA_ERROR,
-  loadShapesForStates,
-  loadZipsForStates,
-  statesNear,
-} from "@/lib/data";
+import { useDeferredValue, useMemo } from "react";
+import { DATA_ERROR, OUTSIDE_DATA } from "@/lib/data";
 import { toMiles, type LatLng, type Polygon, type Unit } from "@/lib/geo";
 import { findZipsInRadius, type ZipHit, type ZipRecord } from "@/lib/inclusion";
 import { filterByState, nearbyZips, splitByType } from "@/lib/search-view";
-import {
-  IDLE_FALLBACK_MS,
-  IDLE_TIMEOUT_MS,
-  MAP_CONTEXT_EXTRA_MI,
-  MAP_CONTEXT_FACTOR,
-  MAP_SHAPE_MAX_STATES,
-} from "@/lib/site";
+import { MAP_CONTEXT_EXTRA_MI, MAP_CONTEXT_FACTOR } from "@/lib/site";
 import type { ToolState } from "@/lib/tool-state";
+import { useShapes, useStatesNear, useZipList } from "./useSearchData";
 
 export type SearchStatus = "idle" | "loading" | "ready" | "error";
 
@@ -35,6 +25,7 @@ export type RingInfo = { value: number; miles: number; label: string };
 
 export type ZipSearch = {
   status: SearchStatus;
+  /** Why there are no results: a data error, or a point outside the US data. */
   message: string | null;
   centers: ResolvedCenter[];
   points: LatLng[];
@@ -52,49 +43,11 @@ export type ZipSearch = {
   shapes: Map<string, Polygon[]> | null;
 };
 
-/** Wait for an idle moment so drawing shapes never blocks typing or scrolling. */
-function whenIdle(fn: () => void): () => void {
-  if (typeof window.requestIdleCallback === "function") {
-    const id = window.requestIdleCallback(fn, { timeout: IDLE_TIMEOUT_MS });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = window.setTimeout(fn, IDLE_FALLBACK_MS);
-  return () => window.clearTimeout(id);
-}
-
 /**
- * Run an async load whenever `key` changes; answers that arrive after the key
- * changed again are dropped. `load` = null means nothing to load.
- */
-function useLoad<T>(
-  key: string,
-  load: (() => Promise<T>) | null,
-  onDone: (value: T) => void,
-  onError: () => void,
-  idle = false,
-) {
-  useEffect(() => {
-    if (!load) return;
-    let live = true;
-    const run = () =>
-      load()
-        .then((v) => live && onDone(v))
-        .catch(() => live && onError());
-    const cancel = idle ? whenIdle(run) : (run(), () => {});
-    return () => {
-      live = false;
-      cancel();
-    };
-    // `key` describes everything `load` reads; the callbacks only set state.
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
-/**
- * Loads the state files around the centers and finds the ZIPs in the radius.
- * Boundary shapes are needed to count ZIPs only in "any part" / "entire" mode;
- * in "center" mode they load later, in idle time, just to draw the map.
- * Centers and rings are compared by value (JSON keys), so typing in a field
- * never restarts the search; ring changes are deferred so the slider stays smooth.
+ * Loads the state files around the centers and finds the ZIPs in the radius
+ * (loading steps: useSearchData.ts). Centers and rings are compared by value
+ * (JSON keys), so typing in a field never restarts the search; ring changes
+ * are deferred so the slider stays smooth.
  */
 export function useZipSearch(s: ToolState): ZipSearch {
   const centersKey = JSON.stringify(
@@ -126,54 +79,17 @@ export function useZipSearch(s: ToolState): ZipSearch {
   const outer = ringsMiles[ringsMiles.length - 1] ?? 0;
   const contextMiles = outer * MAP_CONTEXT_FACTOR + MAP_CONTEXT_EXTRA_MI;
 
-  const [codesKey, setCodesKey] = useState("");
-  const [zips, setZips] = useState<{ key: string; value: ZipRecord[] }>();
-  const [shapes, setShapes] = useState<{
-    key: string;
-    value: Map<string, Polygon[]>;
-  }>();
-  const [error, setError] = useState<string | null>(null);
-  const fail = () => setError(DATA_ERROR);
-
-  // 1. Which state files cover the circles (+ map context)? Same codes → no re-render.
-  useLoad(
-    `${centersKey}#${contextMiles}`,
-    points.length ? () => statesNear(points, contextMiles) : null,
-    (found) => setCodesKey(found.join(",")),
-    fail,
-  );
-  const codes = useMemo(
-    () => (codesKey ? codesKey.split(",") : []),
-    [codesKey],
-  );
-
-  // 2. Those states' ZIP lists.
-  useLoad(
-    codesKey,
-    codes.length ? () => loadZipsForStates(codes) : null,
-    (value) => {
-      setError(null);
-      setZips({ key: codesKey, value });
-    },
-    fail,
-  );
-
-  // 3. Shapes: right away for any/entire, in idle time (map only) otherwise.
+  // Any new input retries a load that failed.
+  const retry = `${s.mode}#${centersKey}#${ringsKey}`;
   const needShapes = s.mode !== "center";
-  const drawShapes = codes.length <= MAP_SHAPE_MAX_STATES;
-  useLoad(
-    `${codesKey}#${needShapes}#${drawShapes}`,
-    codes.length && (needShapes || drawShapes)
-      ? () => loadShapesForStates(codes)
-      : null,
-    (value) => setShapes({ key: codesKey, value }),
-    () => needShapes && fail(),
-    !needShapes,
-  );
-
-  const zipList = zips?.key === codesKey ? zips.value : null;
-  const shapeMap = shapes?.key === codesKey ? shapes.value : null;
-  const waiting = !zipList || (needShapes && !shapeMap);
+  const near = useStatesNear(points, contextMiles, retry);
+  const zips = useZipList(near.codes, retry);
+  const shapes = useShapes(near.codes, needShapes, retry);
+  const zipList = zips.value;
+  const shapeMap = shapes.value;
+  const outside = points.length > 0 && near.codes?.length === 0;
+  const failed = near.failed || zips.failed || (needShapes && shapes.failed);
+  const waiting = !outside && (!zipList || (needShapes && !shapeMap));
 
   const allHits = useMemo(
     () =>
@@ -199,13 +115,16 @@ export function useZipSearch(s: ToolState): ZipSearch {
   );
 
   let status: SearchStatus = "ready";
-  if (error) status = "error";
-  else if (!points.length) status = "idle";
-  else if (waiting) status = "loading";
+  let message: string | null = outside ? OUTSIDE_DATA : null;
+  if (!points.length) status = "idle";
+  else if (failed) {
+    status = "error";
+    message = DATA_ERROR;
+  } else if (waiting) status = "loading";
 
   return {
     status,
-    message: error,
+    message,
     centers,
     points,
     colors,

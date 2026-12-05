@@ -25,7 +25,7 @@ type Props = {
 
 function emptyText(p: Props): string {
   const { status, message } = p.search;
-  if (status === "error") return message ?? "Something went wrong.";
+  if (message) return message; // data error, or a point outside the US data
   if (status === "idle") return "Enter a ZIP code or city to start.";
   if (status === "loading")
     return p.loadingShapes ? "Loading ZIP shapes…" : "Loading ZIP data…";
@@ -57,7 +57,7 @@ export function ToolResults(p: Props) {
     },
   ];
   return (
-    <div className="results">
+    <div className="results" data-status={p.search.status}>
       <Tabs
         items={tabs}
         selected={p.tab}
@@ -68,7 +68,7 @@ export function ToolResults(p: Props) {
       />
       <p className="sr-only" aria-live="polite">
         {p.search.status === "ready"
-          ? `${p.includedCount} ZIP codes found`
+          ? (p.search.message ?? `${p.includedCount} ZIP codes found`)
           : ""}
       </p>
       <div {...tabPanelProps("ztype", p.tab)} className="tab-panel">

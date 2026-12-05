@@ -135,12 +135,18 @@ export async function statesForZips(
   return [...new Set(zips.flatMap((z) => prefixes[z.slice(0, 3)] ?? []))];
 }
 
-/** Codes of the states whose box overlaps any circle (center + radius in miles). */
-export async function statesNear(
+/** Plain-English message when no state file is near the centers (e.g. a point in the ocean). */
+export const OUTSIDE_DATA = "This point is outside the US ZIP data.";
+
+/**
+ * Codes of the states whose box overlaps any circle (center + radius in miles).
+ * Empty when every center is far from the US.
+ */
+export function statesNear(
+  states: readonly StateInfo[],
   centers: readonly LatLng[],
   radiusMiles: number,
-): Promise<string[]> {
-  const states = await loadStates();
+): string[] {
   const boxes = centers.map((c) => circleBounds(c, radiusMiles));
   return states
     .filter((s) => boxes.some((b) => boundsOverlap(b, s.bbox)))

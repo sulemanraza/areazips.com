@@ -52,6 +52,7 @@ type Props = {
 /** Interactive SVG map of the radius search. The results table is its accessible equivalent. */
 export function ZipMap({ ref, ...p }: Props) {
   const { points, rings, colors, area, po, nearby, shapes } = p.search;
+  const boxRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const tipRef = useRef<MapTooltipHandle>(null);
   // Last ZIP the table asked to show: keeps its outline after the zoom.
@@ -134,7 +135,7 @@ export function ZipMap({ ref, ...p }: Props) {
     [byZip, proj, shapes, fit],
   );
 
-  const { onPickMode } = p;
+  const { onPickMode, picking } = p;
   const resetView = useCallback(() => {
     onPickMode(false);
     tipRef.current?.hide();
@@ -142,10 +143,15 @@ export function ZipMap({ ref, ...p }: Props) {
   }, [onPickMode, points.length, fit, home]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && resetView();
+    // Esc belongs to the map only while it is in use (focus inside it, or
+    // move-center mode), so Esc in a text field or elsewhere keeps the view.
+    const onKey = (e: KeyboardEvent) => {
+      const inMap = boxRef.current?.contains(document.activeElement);
+      if (e.key === "Escape" && (inMap || picking)) resetView();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [resetView]);
+  }, [resetView, picking]);
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (map.handlers.onPointerMove(e)) return tipRef.current?.hide();
@@ -160,7 +166,8 @@ export function ZipMap({ ref, ...p }: Props) {
   const hlPath = hl && byZip.has(hl) ? pathOf(hl) : null;
 
   return (
-    <div className="mapbox">
+    // tabIndex -1: a click on the map focuses it, so Esc can tell the map is in use.
+    <div ref={boxRef} className="mapbox" tabIndex={-1}>
       <svg
         ref={svgRef}
         className={`zmap${p.picking ? " pick" : ""}`}

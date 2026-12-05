@@ -14,7 +14,7 @@ import {
   RADIUS_MAX,
   RADIUS_MIN,
 } from "./site";
-import { cleanRings, snapRadius, type ShareState } from "./url-state";
+import { snapRadius, type ShareState } from "./url-state";
 
 export type CenterField = {
   /** Stable key for React lists. */
@@ -223,8 +223,11 @@ export function toolReducer(s: ToolState, a: ToolAction): ToolState {
         ),
       };
     case "sortRings": {
-      const sorted = cleanRings(s.rings);
-      return sorted.length ? { ...s, rings: sorted } : s;
+      // Equal values stay: removing one would change the ring count behind the user's back.
+      const sorted = [...s.rings].sort((x, y) => x - y);
+      return sorted.every((r, i) => r === s.rings[i])
+        ? s
+        : { ...s, rings: sorted };
     }
     case "setRadius":
       return { ...s, unit: "mi", rings: [clampRadius(a.miles)] };
@@ -260,4 +263,14 @@ export function toShareState(s: ToolState): ShareState {
     excluded: [...s.excluded],
     tab: s.tab,
   };
+}
+
+/**
+ * Position of each ring after sorting (0 = smallest), so the panel uses the same
+ * ring color as the map while the rings are still being typed out of order.
+ */
+export function ringRanks(rings: readonly number[]): number[] {
+  return rings.map(
+    (r, i) => rings.filter((o, j) => o < r || (o === r && j < i)).length,
+  );
 }

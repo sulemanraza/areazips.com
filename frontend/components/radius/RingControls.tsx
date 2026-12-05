@@ -10,7 +10,7 @@ import {
   RADIUS_SLIDER_MAX,
   RADIUS_STEP,
 } from "@/lib/site";
-import type { ToolAction } from "@/lib/tool-state";
+import { ringRanks, type ToolAction } from "@/lib/tool-state";
 
 type Props = {
   rings: readonly number[];
@@ -34,6 +34,8 @@ export function RingControls({ rings, unit, multi, dispatch }: Props) {
       dispatch({ type: "setRing", index, value });
   };
   const sort = () => dispatch({ type: "sortRings" });
+  // Color by size, like the map, even before the rings are re-sorted.
+  const ranks = ringRanks(rings);
   return (
     <fieldset className="fs">
       <legend className="cap">Rings</legend>
@@ -46,14 +48,14 @@ export function RingControls({ rings, unit, multi, dispatch }: Props) {
       {rings.map((r, i) => (
         <div className="ring-row" key={i}>
           <span
-            className={multi ? "cdot muted-dot" : `cdot r${i}`}
+            className={multi ? "cdot muted-dot" : `cdot r${ranks[i]}`}
             aria-hidden="true"
           />
           <input
             type="range"
-            min={1}
+            min={RADIUS_MIN}
             max={sliderMax}
-            step={1}
+            step={RADIUS_STEP}
             value={Math.min(r, sliderMax)}
             aria-label={`Ring ${i + 1} radius slider`}
             onChange={(e) => set(i, e.target.value)}

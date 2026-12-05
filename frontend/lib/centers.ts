@@ -12,6 +12,7 @@ import {
   closestZipNumber,
   normalizeName,
   parseQuery,
+  splitTrailingState,
 } from "./zip-input";
 
 export type ResolvedCenter =
@@ -52,23 +53,36 @@ async function resolveZip(zip: string): Promise<ResolvedCenter> {
   };
 }
 
+/** Point of a city in one state (lowercase code), or null if the state has no such city. */
+async function cityInState(city: string, code: string): Promise<LatLng | null> {
+  const key = normalizeName(city);
+  const zips = await loadStateZips(code);
+  return cityPoint(zips.filter((z) => normalizeName(z.city) === key));
+}
+
 async function resolveCity(
   city: string,
   stateText: string | null,
 ): Promise<ResolvedCenter> {
-  const key = normalizeName(city);
-  let code = stateText ? await stateCodeFor(stateText) : null;
-  if (!stateText) {
-    // Without a state we only know our launch cities ("Houston" → TX).
-    code =
-      LAUNCH_CITIES.find((c) => normalizeName(c.name) === key)?.state ?? null;
-    if (!code) return { ok: false, message: ZIP_MESSAGES.needState(city) };
+  if (stateText) {
+    const code = await stateCodeFor(stateText);
+    const point = code ? await cityInState(city, code) : null;
+    return point
+      ? { ok: true, point }
+      : { ok: false, message: ZIP_MESSAGES.textNotFound };
   }
-  if (!code) return { ok: false, message: ZIP_MESSAGES.textNotFound };
-  const zips = await loadStateZips(code);
-  const point = cityPoint(zips.filter((z) => normalizeName(z.city) === key));
-  if (!point) return { ok: false, message: ZIP_MESSAGES.textNotFound };
-  return { ok: true, point };
+  // "Austin TX" / "Austin Texas": the state without a comma.
+  const split = splitTrailingState(city, await loadStates());
+  const splitPoint = split ? await cityInState(split.city, split.state) : null;
+  if (splitPoint) return { ok: true, point: splitPoint };
+  // Without a state we only know our launch cities ("Houston" → TX).
+  const key = normalizeName(city);
+  const code = LAUNCH_CITIES.find((c) => normalizeName(c.name) === key)?.state;
+  if (!code) return { ok: false, message: ZIP_MESSAGES.needState(city) };
+  const point = await cityInState(city, code);
+  return point
+    ? { ok: true, point }
+    : { ok: false, message: ZIP_MESSAGES.textNotFound };
 }
 
 /** Resolve one center field. Never throws: data errors become a message. */

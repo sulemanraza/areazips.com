@@ -68,6 +68,28 @@ export function parseCity(q: string): ParsedQuery {
   return { kind: "city", city, state };
 }
 
+/** Longest state name in words ("District of Columbia"). */
+const MAX_STATE_WORDS = 3;
+
+/**
+ * "Austin TX" / "Austin Texas" (no comma) → city + state code, when the last
+ * 1–3 words are a state code or name and a city is left. Null otherwise.
+ */
+export function splitTrailingState(
+  text: string,
+  states: readonly { code: string; name: string }[],
+): { city: string; state: string } | null {
+  const words = text.trim().split(/\s+/);
+  for (let n = Math.min(MAX_STATE_WORDS, words.length - 1); n >= 1; n--) {
+    const tail = normalizeName(words.slice(-n).join(" "));
+    const hit = states.find(
+      (s) => s.code === tail || normalizeName(s.name) === tail,
+    );
+    if (hit) return { city: words.slice(0, -n).join(" "), state: hit.code };
+  }
+  return null;
+}
+
 /** Same text, compared without case, accents, dots or extra spaces ("St. Louis" = "st louis"). */
 export function normalizeName(name: string): string {
   return name

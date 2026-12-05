@@ -1,10 +1,11 @@
 /**
  * Small pure steps between the raw search result and what the tool shows:
- * state filter, filter options, area / PO split, grey "nearby" ZIPs and colors.
+ * state filter, filter options, area / PO split, grey "nearby" ZIPs, colors
+ * and the pasted-list distances.
  */
 
 import { distanceMiles, type LatLng } from "./geo";
-import type { ZipHit, ZipRecord } from "./inclusion";
+import { nearestCenter, type ZipHit, type ZipRecord } from "./inclusion";
 
 /** Hits in one state (lowercase code), or all hits for null. */
 export function filterByState(
@@ -72,4 +73,33 @@ export function hitColorClass(
 /** Color class of resolved center `i` when there are several centers. */
 export function centerColorClass(colors: readonly number[], i: number): string {
   return `k${colors[i] ?? i}`;
+}
+
+/** One pasted ZIP with its nearest center (index into the centers) and distance. */
+export type PasteRow = {
+  zip: string;
+  record: ZipRecord | null;
+  centerIndex: number | null;
+  miles: number | null;
+};
+
+/**
+ * Distance from each pasted ZIP to the nearest current center. Worked out on
+ * every render, so the numbers follow the radius search when a center moves.
+ */
+export function pasteRows(
+  zips: readonly string[],
+  found: ReadonlyMap<string, ZipRecord>,
+  centers: readonly LatLng[],
+): PasteRow[] {
+  return zips.map((zip) => {
+    const record = found.get(zip) ?? null;
+    const near = record ? nearestCenter(record, centers) : null;
+    return {
+      zip,
+      record,
+      centerIndex: near?.centerIndex ?? null,
+      miles: near?.miles ?? null,
+    };
+  });
 }
