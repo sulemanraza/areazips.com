@@ -5,6 +5,9 @@ HUD may need a US VPN (403 from some countries). Census needs CENSUS_API_KEY.
 
 import sys
 
+import build_names
+import build_neighbors
+import build_outline
 import build_pages
 import build_shapes
 import download_public
@@ -24,6 +27,9 @@ def main() -> None:
     merge_zips.main()
     write_public.main()
     build_shapes.main()
+    build_neighbors.main()
+    build_outline.main()
+    build_names.main()
     build_pages.main()
     write_sources.main()
     validate.main()

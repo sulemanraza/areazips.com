@@ -34,12 +34,15 @@ Steps (each can also run alone):
 
 | Script | Does |
 |---|---|
-| `download_public.py` | GeoNames, Census gazetteers, ZCTA shapes, ZCTA–county file, state list → `raw/` |
+| `download_public.py` | GeoNames, Census gazetteers, ZCTA shapes, ZCTA–county file, state list, state outlines (1:20M) → `raw/` |
 | `fetch_acs.py` | ACS 5-year population, income, age per ZCTA (Census API) → `raw/acs_zcta.json` |
 | `fetch_hud.py` | HUD-USPS ZIP→county crosswalk, latest quarter → `raw/hud_zip_county.json` |
 | `merge_zips.py` | one record per ZIP → `raw/zips_merged.json` |
 | `write_public.py` | `frontend/public/data/us/zips/`, `county/`, `states.json`, `zip3.json` |
 | `build_shapes.py` | `frontend/public/data/us/shapes/{st}.json` (simplified 12%, per state) + `shapes-detail/{zip3}.json` (full 1:500k detail, per ZIP3) + `shapes-detail/index.json` (box + gzip KB per file); TopoJSON via mapshaper |
+| `build_neighbors.py` | `frontend/public/data/us/neighbors/{st}.json`: area ZIP → ZIPs whose ZCTA shapes share a border (national mapshaper topology, shared arcs) |
+| `build_outline.py` | `frontend/public/data/us/states-outline.json`: state outlines (Census 1:20M), the ZIP map's first view |
+| `build_names.py` | `frontend/public/data/us/names/{letter}.json`: city / county name → states (most people first), for searches without a state |
 | `build_pages.py` | `frontend/data/us/pages/` facts for launch states and cities |
 | `write_sources.py` | `frontend/data/us/sources.json` |
 | `validate.py` | checks + spot-check table of 20 ZIPs (exit 1 on failure) |

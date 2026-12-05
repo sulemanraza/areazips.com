@@ -50,9 +50,16 @@ PUBLIC_SOURCES = {
     ),
     # City center points (GeoNames cities with population > 15,000).
     "cities": ("https://download.geonames.org/export/dump/cities15000.zip", "cities15000.zip", "cities"),
+    # State outlines (1:20 million): the ZIP map's light first view, before any ZIP shapes load.
+    "state_shapes": (
+        "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_state_20m.zip",
+        "cb_2020_us_state_20m.zip",
+        "state_shapes",
+    ),
 }  # fmt: skip
 ZCTA_COUNTY_FILE = RAW / PUBLIC_SOURCES["zcta_county"][1]
 SHAPEFILE = RAW / "zcta_shapes" / "cb_2020_us_zcta520_500k.shp"
+STATE_SHAPEFILE = RAW / "state_shapes" / "cb_2020_us_state_20m.shp"
 
 # APIs.
 ACS_YEAR = 2024  # latest ACS 5-year on api.census.gov (2020-2024); 2025 returned 404 on 2026-12-05
@@ -98,6 +105,13 @@ TOPO_QUANTIZATION = 100000
 # ("100%" = no simplification), split by ZIP3 so one view loads only a few small files.
 DETAIL_SIMPLIFY_PERCENT = "100%"
 DETAIL_QUANTIZATION = 1000000
+# State outlines for the ZIP map's first view (states-outline.json): coarse is enough there.
+OUTLINE_SIMPLIFY_PERCENT = "25%"
+OUTLINE_QUANTIZATION = 10000
+
+# County name endings removed for the county search index (same list as frontend/lib/us/county-name.ts).
+COUNTY_SUFFIXES = (" City and Borough", " Planning Region", " Census Area", " Municipality", " Borough",
+                   " County", " Parish")  # fmt: skip
 
 SQ_METERS_PER_SQ_MILE = 2_589_988.110336
 

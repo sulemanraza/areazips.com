@@ -40,6 +40,32 @@ def not_whole_acs(rec: dict) -> bool:
     return any(rec[f] is not None and type(rec[f]) is not int for f in ACS_FIELDS if f not in ACS_DECIMAL_FIELDS)
 
 
+def check_map_extras(records: list) -> list[str]:
+    """Neighbor files (area ZIPs only, both ways, in the ZIP's own state file), state outlines, name index."""
+    errors = []
+    state_of = {r["zip"]: r["state"].lower() for r in records if r["type"] == "area"}
+    neighbors = {}
+    for path in (PUBLIC_DATA / "neighbors").glob("*.json"):
+        for zip_code, near in read_json(path)["zips"].items():
+            if state_of.get(zip_code) != path.stem:
+                errors.append(f"neighbors/{path.name}: {zip_code} is not an area ZIP of that state")
+            neighbors[zip_code] = set(near)
+    if bad := [z for z, near in neighbors.items() for n in near if z not in neighbors.get(n, set())]:
+        errors.append(f"{len(bad)} neighbor pairs are one-way, e.g. {bad[:3]}")
+    if bad := [n for near in neighbors.values() for n in near if n not in state_of]:
+        errors.append(f"{len(bad)} neighbors are not area ZIPs, e.g. {bad[:3]}")
+    outline = read_json(PUBLIC_DATA / "states-outline.json")
+    outline_states = {g["properties"]["st"] for g in outline["objects"]["states"]["geometries"]}
+    if missing := set(state_of.values()) - outline_states:
+        errors.append(f"states-outline.json is missing {sorted(missing)}")
+    places = {}
+    for path in (PUBLIC_DATA / "names").glob("*.json"):
+        places.update(read_json(path)["places"])
+    if len(places) < len({r["city"].lower() for r in records}) * 0.9:
+        errors.append(f"names/ has only {len(places)} place names")
+    return errors
+
+
 def run_checks(records: list) -> list[str]:
     """Return a list of failed checks (empty = all good)."""
     errors = []
@@ -58,6 +84,7 @@ def run_checks(records: list) -> list[str]:
         errors.append(f"{len(off)} ZIPs have HUD shares not summing to 100%")
     if bad := [r["zip"] for r in records if r["type"] == "area" and not uses_census_point(r)]:
         errors.append(f"{len(bad)} area ZIPs do not use the Census internal point")
+    errors += check_map_extras(records)
     # All countries share one deploy, so count every file under public/data/.
     files = [p for p in PUBLIC_DATA.parent.rglob("*") if p.is_file()]
     if len(files) > MAX_PUBLIC_FILES:

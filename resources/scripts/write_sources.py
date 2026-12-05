@@ -43,7 +43,7 @@ SOURCES = {
         "publisher": "U.S. Census Bureau",
         "licence": PUBLIC_DOMAIN,
         "version": "cb_2020_us_zcta520_500k",
-        "used_for": "Map shapes: simplified per state for overview maps, full 1:500k detail per 3-digit ZIP prefix for zoomed-in maps (mapshaper)",
+        "used_for": "Map shapes: simplified per state for overview maps, full 1:500k detail per 3-digit ZIP prefix for zoomed-in maps (mapshaper); neighbor ZIPs = ZCTAs that share a border",
     },
     "zcta_county": {
         "name": "2020 ZCTA to County Relationship File",
@@ -79,6 +79,13 @@ SOURCES = {
         "licence_url": "https://creativecommons.org/licenses/by/4.0/",
         "version": "Continuously updated; version = download date",
         "used_for": "City center point of launch city pages (miles from city center)",
+    },
+    "state_shapes": {
+        "name": "Cartographic Boundary File – States (1:20,000,000)",
+        "publisher": "U.S. Census Bureau",
+        "licence": PUBLIC_DOMAIN,
+        "version": "cb_2020_us_state_20m",
+        "used_for": "State outlines on the ZIP code map before a state's ZIP shapes load",
     },
     "states": {
         "name": "State FIPS codes reference",

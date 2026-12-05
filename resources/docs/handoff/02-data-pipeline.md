@@ -31,6 +31,9 @@ Downloads the public ZIP sources (GeoNames, Census, HUD), merges them into one r
 | `public/data/shapes/{st}.json` ×51 | TopoJSON ZCTA shapes, property `z` = ZIP | total 9.6 MB / 3.2 MB; TX 655 / 214 KB |
 | `public/data/shapes-detail/{zip3}.json` ×891 | full-detail ZCTA shapes (no simplification of the 1:500k source), one file per 3-digit prefix, property `z` | total 49.8 MB / 19.9 MB gzip; median 19 KB gzip, largest 997 (AK) 150 KB; 021 Boston 13 KB, 770 Houston 28 KB |
 | `public/data/shapes-detail/index.json` | prefix → `[west, south, east, north, gzip KB]` | 36 KB / 14 KB gzip |
+| `public/data/us/neighbors/{st}.json` ×51 (Step 3) | `{v, state, zips:{zip:[neighbor ZIPs]}}` – area ZIPs whose 2020 ZCTA shapes share a border (shared arc in a national mapshaper topology); islands left out | total 1.77 MB / 381 KB gzip; TX 106 / 22.5 KB |
+| `public/data/us/states-outline.json` (Step 3) | TopoJSON, layer `states`, property `st`; Census cb_2020_us_state_20m simplified 25% | 26.6 KB / 8.1 KB gzip |
+| `public/data/us/names/{a–z}.json` ×26 (Step 3) | `{v, places:{name:[st…]}, counties:{name:[st…]}}`, names normalized like `normalizeName`, county without "County"/"Parish"/…, states by population | total 446 KB / 132 KB gzip; max 12.8 KB gzip |
 | `public/data/states.json` | code, name, counts, bbox [W,S,E,N] | 5.5 / 2.1 KB |
 | `public/data/zip3.json` | 3-digit prefix → state codes (which chunk to load) | 11.9 / 1.8 KB |
 | `data/pages/{st}.json`, `{st}-{city}.json` ×20 | facts for launch states/cities | 497 KB total (build only) |
