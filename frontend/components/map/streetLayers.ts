@@ -49,6 +49,7 @@ export function palette() {
     brand: v("--brand-mark"),
     pinDot: v("--pin-dot"),
     selected: v("--amber"),
+    line: v("--brand"),
     outline: v("--line-strong"),
   };
 }
@@ -180,8 +181,42 @@ export function addOverlay(map: MapLibreMap, data: StreetMapData) {
     },
   });
   addSelected(map, pal);
+  addLines(map, pal);
   addRingsAndMarkers(map, pal, color, off);
   addLabels(map, pal, color);
+}
+
+/** Distance lines (dashed, brand color) with their label in the middle. */
+function addLines(map: MapLibreMap, pal: Palette) {
+  map.addLayer({
+    id: "dlines",
+    type: "line",
+    source: "lines",
+    layout: { "line-cap": "round" },
+    paint: {
+      "line-color": pal.line,
+      "line-width": 3,
+      "line-dasharray": [2, 1.6],
+    },
+  });
+  map.addLayer({
+    id: "dline-labels",
+    type: "symbol",
+    source: "lineLabels",
+    layout: {
+      "text-field": ["get", "label"],
+      "text-font": LABEL_FONT,
+      "text-size": RING_LABEL_PX,
+      "text-anchor": "bottom",
+      "text-offset": [0, -0.4],
+      "text-allow-overlap": true,
+    },
+    paint: {
+      "text-color": pal.line,
+      "text-halo-color": pal.halo,
+      "text-halo-width": 2,
+    },
+  });
 }
 
 /** Region borders (states) and grey context ZIPs: lines only, so streets stay visible. */

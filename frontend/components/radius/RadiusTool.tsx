@@ -1,5 +1,6 @@
 "use client";
 
+import { replaceUrl } from "@/lib/ui/replace-url";
 import {
   useCallback,
   useEffect,
@@ -145,7 +146,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
   }, [locateMe]);
 
   const share = async () => {
-    window.history.replaceState(null, "", encodeShareState(toShareState(s)));
+    replaceUrl(encodeShareState(toShareState(s)));
     const ok = await copyText(window.location.href);
     showToast(ok ? "Share link copied" : "Copy the link from the address bar");
   };

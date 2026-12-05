@@ -6,7 +6,7 @@ import type { ZipRecord } from "@/lib/search/inclusion";
 import { formatCount } from "@/lib/search/totals";
 import { density } from "@/lib/search/zip-facts";
 import { MAP_RADIUS_LINK_MILES } from "@/lib/site";
-import { countyLink, distanceLink, radiusLink } from "./detailLinks";
+import { countyLink, distanceLink, radiusLink } from "@/lib/search/tool-links";
 import { ZipChips } from "./ZipChips";
 
 type Props = {

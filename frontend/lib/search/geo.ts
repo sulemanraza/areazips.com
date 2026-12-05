@@ -126,3 +126,30 @@ export function roundPoint(p: LatLng, decimals = POINT_DECIMALS): LatLng {
   const k = 10 ** decimals;
   return { lat: Math.round(p.lat * k) / k, lng: Math.round(p.lng * k) / k };
 }
+
+/** Initial compass bearing from a to b in degrees (0 = north, 90 = east). */
+export function bearingDegrees(a: LatLng, b: LatLng): number {
+  const dLng = (b.lng - a.lng) * RAD;
+  const y = Math.sin(dLng) * Math.cos(b.lat * RAD);
+  const x =
+    Math.cos(a.lat * RAD) * Math.sin(b.lat * RAD) -
+    Math.sin(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.cos(dLng);
+  return (((Math.atan2(y, x) / RAD) % 360) + 360) % 360;
+}
+
+const COMPASS = [
+  "north",
+  "northeast",
+  "east",
+  "southeast",
+  "south",
+  "southwest",
+  "west",
+  "northwest",
+] as const;
+export type CompassPoint = (typeof COMPASS)[number];
+
+/** Plain-English direction (8 points) of a bearing in degrees. */
+export function compassPoint(degrees: number): CompassPoint {
+  return COMPASS[Math.round((((degrees % 360) + 360) % 360) / 45) % 8];
+}

@@ -7,7 +7,12 @@ import {
   ringLabelObstacles,
   type LabelCandidate,
 } from "@/lib/map/map-labels";
-import type { SceneRing, ScenePin, SceneZip } from "@/lib/map/map-scene";
+import type {
+  SceneLine,
+  SceneRing,
+  ScenePin,
+  SceneZip,
+} from "@/lib/map/map-scene";
 import type { Projection } from "@/lib/map/map-view";
 import {
   LABEL_MIN_ZOOM,
@@ -221,6 +226,42 @@ export const RingsAndPins = memo(function RingsAndPins({
             <path d={PIN_PATH} className="pin-body" />
             <circle cx={0} cy={-20} r={6.5} className="pin-ring" />
             <circle cx={0} cy={-20} r={3.5} className="pin-dot" />
+          </g>
+        );
+      })}
+    </g>
+  );
+});
+
+/** Straight distance lines with their label ("1,234.5 mi") in the middle. */
+export const Lines = memo(function Lines({
+  lines,
+  proj,
+  scale,
+}: {
+  lines: readonly SceneLine[];
+  proj: Projection;
+  scale: number;
+}) {
+  return (
+    <g pointerEvents="none">
+      {lines.map((l, i) => {
+        const [x1, y1] = proj.project([l.from.lng, l.from.lat]);
+        const [x2, y2] = proj.project([l.to.lng, l.to.lat]);
+        return (
+          <g key={i}>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} className="dline" />
+            {l.label ? (
+              <text
+                x={(x1 + x2) / 2}
+                y={(y1 + y2) / 2 - RING_LABEL_GAP_PX * 2 * scale}
+                fontSize={RING_LABEL_PX * scale}
+                strokeWidth={3 * scale}
+                className="lbl dline-lbl"
+              >
+                {l.label}
+              </text>
+            ) : null}
           </g>
         );
       })}

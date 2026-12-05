@@ -140,3 +140,21 @@ export const MAP_VIEW_DELAY_MS = 150;
 
 /** localStorage key: map key (legend) open or closed, on every map. */
 export const MAP_KEY_STORAGE_KEY = "az-map-key";
+
+/* ---------- ZIP code distance and county lookup ---------- */
+
+/** Example the distance tool opens with (no link in the URL). */
+export const DISTANCE_EXAMPLE = { from: "77002", to: "77584" } as const;
+/** Example pasted into the bulk distance box. */
+export const DISTANCE_BULK_EXAMPLE =
+  "77002, 77005\n77002 77401\n10001, 02108\n77030\n77506";
+/** Example the county lookup opens with: a ZIP split between two counties. */
+export const COUNTY_EXAMPLE_ZIP = "77083";
+/** Example pasted into the bulk county box (incl. a leading-zero and a CT ZIP). */
+export const COUNTY_BULK_EXAMPLE = "77002\n77083\n02108\n06103\n90210\n99999";
+/** Most "other ZIPs in this county" shown on the county result. */
+export const COUNTY_OTHER_ZIPS_MAX = 40;
+/** Distances shown in the static example table. */
+export const DISTANCE_EXAMPLE_ROWS = 12;
+/** ZIPs listed per county card before "and N more". */
+export const COUNTY_CARD_MAX_ZIPS = 60;

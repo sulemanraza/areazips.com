@@ -1,24 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { LABELS } from "@/lib/data/country";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { formatCount } from "@/lib/search/totals";
 import { sortZips, type ZipSortKey } from "@/lib/search/zip-facts";
 import { TABLE_PAGE_SIZE } from "@/lib/site";
-import type { MapExportKind, useMapExports } from "./useMapExports";
+import { TableExportBar } from "@/components/ui/TableExportBar";
+import type { TableExports } from "@/components/ui/useTableExports";
 
 const COLUMNS: { key: ZipSortKey; label: string; num?: boolean }[] = [
   { key: "zip", label: LABELS.postalCodeShort },
   { key: "city", label: LABELS.place },
   { key: "pop", label: "Population", num: true },
-];
-
-const BUTTONS: { kind: MapExportKind; label: string; icon: IconName }[] = [
-  { kind: "xlsx", label: "Excel (.xlsx)", icon: "excel" },
-  { kind: "csv", label: "CSV", icon: "csv" },
-  { kind: "copy", label: "Copy ZIPs", icon: "copy" },
 ];
 
 type Props = {
@@ -29,7 +24,7 @@ type Props = {
   hoverZip: string | null;
   onHover: (zip: string | null) => void;
   onSelect: (zip: string) => void;
-  exports: ReturnType<typeof useMapExports>;
+  exports: TableExports;
 };
 
 /** "ZIPs in view" tab: sortable table of the visible ZIPs, plus Excel / CSV / copy. */
@@ -41,7 +36,6 @@ export function InViewList(p: Props) {
     () => sortZips(p.rows, sort[0], sort[1]),
     [p.rows, sort],
   );
-  const busy = p.exports.status === "working";
   return (
     <div className="inview">
       <div className="tbl-wrap">
@@ -136,32 +130,11 @@ export function InViewList(p: Props) {
           </button>
         ) : null}
       </div>
-      <div
-        className="exports-box"
-        data-status={p.exports.status}
-        data-kind={p.exports.kind ?? ""}
-      >
-        <div
-          className="exports"
-          role="group"
-          aria-label="Download the ZIP codes in view"
-          aria-busy={busy}
-        >
-          {BUTTONS.map((b) => (
-            <button
-              key={b.kind}
-              type="button"
-              className={b.kind === "xlsx" ? "btn btn-amber" : "btn"}
-              disabled={busy}
-              data-export={b.kind}
-              onClick={() => p.exports.run(b.kind)}
-            >
-              <Icon name={b.icon} size={16} />
-              {b.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <TableExportBar
+        exports={p.exports}
+        label="Download the ZIP codes in view"
+        copyLabel="Copy ZIPs"
+      />
     </div>
   );
 }

@@ -17,9 +17,11 @@ import { safeCell } from "./export-text";
 /** Column widths in characters, in header order. */
 const COLUMN_WIDTHS = [10, 16, 22, 7, 22, 12, 13, 18, 24];
 
-function cell(value: string | number, index: number): Cell {
-  // Column 0 is the ZIP: always a text cell, so 01001 stays 01001.
-  if (index === 0) return { type: String, value: String(value), format: "@" };
+/** Column 0 (the ZIP) is always text, so 01001 stays 01001. */
+const ZIP_COLUMN = [0];
+
+function cell(value: string | number, text: boolean): Cell {
+  if (text) return { type: String, value: String(value), format: "@" };
   if (typeof value === "number") return { type: Number, value };
   return { type: String, value: String(safeCell(value)) };
 }
@@ -31,6 +33,8 @@ export type ExcelTable = {
   notes: readonly string[];
   /** Column widths in characters, in header order. */
   widths: readonly number[];
+  /** Columns stored as text (codes with leading zeros: ZIP, FIPS). Default: [0]. */
+  textColumns?: readonly number[];
 };
 
 /**
@@ -42,7 +46,8 @@ export function tableSheets(t: ExcelTable): Sheet<Blob>[] {
     value,
     fontWeight: "bold",
   }));
-  const body = t.rows.map((r) => r.map(cell));
+  const text = new Set(t.textColumns ?? ZIP_COLUMN);
+  const body = t.rows.map((r) => r.map((v, i) => cell(v, text.has(i))));
   const notes = t.notes.map((line) => [{ type: String, value: line } as Cell]);
   return [
     {

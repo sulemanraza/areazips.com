@@ -66,6 +66,28 @@ for (const path of [
     (await page.evaluate(() => window.__nav)) === 1,
   );
 }
+// A tool that wrote its state into the URL (#zip=, ?from=) must not break the
+// next link click (history state is kept for the Next.js router).
+for (const [path, ready] of [
+  ["/zip-code-map/#zip=77002", ".zcard[data-zip='77002']"],
+  ["/zip-code-distance/?from=77002&to=10001", ".resultbox .big"],
+]) {
+  await page.goto(`${BASE}${path}`);
+  await page.reload();
+  await page.waitForSelector(ready);
+  await page.evaluate(() => (window.__nav = 1));
+  await page
+    .locator('.hdr a[href="/about/"], .ftr a[href="/about/"]')
+    .first()
+    .click();
+  await page.waitForURL(`${BASE}/about/`, { timeout: 15000 }).catch(() => {});
+  check(
+    `after ${path.split(/[#?]/)[0]} wrote its URL, a link still soft-navigates`,
+    page.url() === `${BASE}/about/` &&
+      (await page.evaluate(() => window.__nav)) === 1,
+    page.url(),
+  );
+}
 check("no 4xx/5xx responses", bad.length === 0);
 bad.forEach((b) => console.log("  " + b));
 check("no page errors", errors.length === 0);

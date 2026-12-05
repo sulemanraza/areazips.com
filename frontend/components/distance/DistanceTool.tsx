@@ -1,0 +1,187 @@
+"use client";
+
+import { useCallback, useMemo, useState } from "react";
+import { PanelLayout } from "@/components/layout/PanelLayout";
+import { MapLegend, type LegendItem } from "@/components/map/MapLegend";
+import { ZipMap } from "@/components/map/ZipMap";
+import { Toast, useToast } from "@/components/ui/Toast";
+import { useAsyncValue } from "@/components/ui/useAsyncValue";
+import { useTableExports } from "@/components/ui/useTableExports";
+import { loadDetailForPrefixes } from "@/lib/data/loaders";
+import { copyText } from "@/lib/exports/clipboard";
+import { distanceExportTable } from "@/lib/exports/distance-export";
+import {
+  distanceScene,
+  FROM_PAINT,
+  TO_PAINT,
+  type DistancePair,
+} from "@/lib/map/distance-scene";
+import type { SceneZip } from "@/lib/map/map-scene";
+import { COUNTRY } from "@/lib/data/country";
+import { distanceMiles, fromMiles, type Unit } from "@/lib/search/geo";
+import { formatCount, formatDecimal } from "@/lib/search/totals";
+import { BulkDistanceTable } from "./BulkDistanceTable";
+import { DistancePanel } from "./DistancePanel";
+import { DistanceResult } from "./DistanceResult";
+import { useDistanceTool } from "./useDistanceTool";
+
+const NO_OFF: ReadonlySet<string> = new Set();
+const IGNORE = () => {};
+
+function tooltip({ zip: z }: SceneZip) {
+  return (
+    <>
+      <b>{z.zip}</b> · {z.city}, {z.state}
+      <br />
+      {z.county}
+    </>
+  );
+}
+
+/** The ZIP code distance tool: panel | map with the line | result or bulk table. */
+export function DistanceTool() {
+  const t = useDistanceTool();
+  const [unit, setUnit] = useState<Unit>(COUNTRY.defaultUnit);
+  const [hoverZip, setHoverZip] = useState<string | null>(null);
+  const { message, show: toast } = useToast();
+  const single = t.mode === "single";
+
+  const pairs = useMemo<DistancePair[]>(() => {
+    if (single) {
+      const r = t.single;
+      if (!r) return [];
+      const mi = distanceMiles(r.from.point, r.to.point);
+      return [
+        {
+          from: r.from,
+          to: r.to,
+          label: `${formatDecimal(fromMiles(mi, unit))} ${unit}`,
+        },
+      ];
+    }
+    return (t.bulk?.rows ?? []).flatMap((r) =>
+      r.fromRecord && r.toRecord
+        ? [
+            {
+              from: { point: r.fromRecord, record: r.fromRecord },
+              to: { point: r.toRecord, record: r.toRecord },
+              label: null,
+            },
+          ]
+        : [],
+    );
+  }, [single, t.single, t.bulk, unit]);
+
+  // Detailed shapes of the two ZIPs (two small ZIP3 files), loaded in idle time.
+  const prefixes = single
+    ? [
+        ...new Set(
+          pairs
+            .flatMap((p) => [p.from.record, p.to.record])
+            .flatMap((r) => (r?.type === "area" ? [r.zip.slice(0, 3)] : [])),
+        ),
+      ]
+    : [];
+  const shapeKey = prefixes.length ? prefixes.sort().join(",") : null;
+  const shapes = useAsyncValue(
+    shapeKey,
+    () => loadDetailForPrefixes(prefixes),
+    { idle: true },
+  );
+
+  const key = single
+    ? `s|${t.single?.from.label}|${t.single?.to.label}`
+    : `b|${pairs.length}|${t.bulk?.rows[0]?.line}`;
+  const scene = useMemo(
+    () => distanceScene(pairs, single ? shapes.value : null, key),
+    [pairs, single, shapes.value, key],
+  );
+  const legend = useMemo<LegendItem[]>(
+    () => [
+      {
+        cls: FROM_PAINT,
+        label: single ? `From ${t.single?.from.label ?? ""}` : "From ZIPs",
+        shape: "dot",
+      },
+      {
+        cls: TO_PAINT,
+        label: single ? `To ${t.single?.to.label ?? ""}` : "To ZIPs",
+        shape: "dot",
+      },
+    ],
+    [single, t.single],
+  );
+
+  const exports = useTableExports({
+    table: () => distanceExportTable(t.bulk?.rows ?? [], new Date()),
+    fileBase: "areazips-distances",
+    noun: "distance",
+    toast,
+  });
+  const onCopy = useCallback(
+    async (text: string) =>
+      toast((await copyText(text)) ? "Result copied" : "Copy failed"),
+    [toast],
+  );
+
+  const miles = t.single
+    ? distanceMiles(t.single.from.point, t.single.to.point)
+    : null;
+  const okRows = (t.bulk?.rows ?? []).filter((r) => r.miles !== null).length;
+  return (
+    <PanelLayout
+      id="dist-tool"
+      className="card tool disttool"
+      labelledBy="dist-tool-title"
+      heading={
+        <h2 id="dist-tool-title" className="sr-only">
+          ZIP code distance calculator
+        </h2>
+      }
+      names={{ left: "inputs", right: "result" }}
+      summary={{
+        right: single
+          ? miles === null
+            ? "Result"
+            : `${formatDecimal(fromMiles(miles, unit))} ${unit}`
+          : `${formatCount(okRows)} rows`,
+      }}
+      left={<DistancePanel t={t} unit={unit} onUnit={setUnit} />}
+      center={(layoutKey) => (
+        <ZipMap
+          scene={scene}
+          off={NO_OFF}
+          hoverZip={hoverZip}
+          onHoverZip={setHoverZip}
+          onTapZip={IGNORE}
+          tooltip={tooltip}
+          legend={<MapLegend items={legend} title="Map key" />}
+          note="Straight line between the ZIP code locations"
+          label="Map with the ZIP codes and the straight line between them. The result panel has the same numbers."
+          fitLabel="Show both ends"
+          layoutKey={layoutKey}
+        />
+      )}
+      right={
+        <div className="side dist-side" data-mode={t.mode}>
+          {single ? (
+            <DistanceResult
+              result={t.single}
+              unit={unit}
+              status={t.singleStatus}
+              onCopy={onCopy}
+            />
+          ) : (
+            <BulkDistanceTable
+              result={t.bulk}
+              status={t.bulkStatus}
+              exports={exports}
+            />
+          )}
+        </div>
+      }
+    >
+      <Toast message={message} />
+    </PanelLayout>
+  );
+}

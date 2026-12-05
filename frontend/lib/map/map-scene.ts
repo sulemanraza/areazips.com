@@ -28,6 +28,9 @@ export type SceneRing = {
   dashed: boolean;
 };
 
+/** A straight line between two points (distance tool), with its label in the middle. */
+export type SceneLine = { from: LatLng; to: LatLng; label: string | null };
+
 /** A center pin; paint null = brand color. */
 export type ScenePin = { point: LatLng; paint: PaintToken | null };
 
@@ -46,6 +49,8 @@ export type MapScene = {
   pointsOnly: boolean;
   rings: readonly SceneRing[];
   pins: readonly ScenePin[];
+  /** Straight lines between points (distance tool). */
+  lines: readonly SceneLine[];
   /** Region borders under the ZIPs (state outlines), not clickable. */
   outlines: readonly (readonly Polygon[])[];
   /** ZIP code labels when zoomed in. */
@@ -59,9 +64,57 @@ export type MapScene = {
 /** Empty values for the optional layers. */
 export const NO_RINGS: readonly SceneRing[] = [];
 export const NO_PINS: readonly ScenePin[] = [];
+export const NO_LINES: readonly SceneLine[] = [];
 export const NO_ZIPS: readonly SceneZip[] = [];
 export const NO_RECORDS: readonly ZipRecord[] = [];
 export const NO_OUTLINES: readonly (readonly Polygon[])[] = [];
+
+/** Box [west, south, east, north] around points, or null for none. */
+export function boxOfPoints(points: readonly LatLng[]): LngLatBox | null {
+  if (!points.length) return null;
+  const lngs = points.map((p) => p.lng);
+  const lats = points.map((p) => p.lat);
+  return [
+    Math.min(...lngs),
+    Math.min(...lats),
+    Math.max(...lngs),
+    Math.max(...lats),
+  ];
+}
+
+/**
+ * Box of polygons (outer rings), e.g. a state outline. A region that crosses
+ * the 180° line (Alaska's Aleutians) is kept in one piece west of it.
+ */
+export function boxOfPolygons(polys: readonly Polygon[]): LngLatBox | null {
+  const pts = polys.flatMap((poly) => poly[0] ?? []);
+  if (!pts.length) return null;
+  let lngs = pts.map((p) => p[0]);
+  if (Math.max(...lngs) - Math.min(...lngs) > 180) {
+    lngs = lngs.map((x) => (x > 0 ? x - 360 : x));
+  }
+  const lats = pts.map((p) => p[1]);
+  return [
+    Math.min(...lngs),
+    Math.min(...lats),
+    Math.max(...lngs),
+    Math.max(...lats),
+  ];
+}
+
+/** Smallest box holding both (either may be null). */
+export function unionBox(
+  a: LngLatBox | null,
+  b: LngLatBox | null,
+): LngLatBox | null {
+  if (!a || !b) return a ?? b;
+  return [
+    Math.min(a[0], b[0]),
+    Math.min(a[1], b[1]),
+    Math.max(a[2], b[2]),
+    Math.max(a[3], b[3]),
+  ];
+}
 
 /** Box [west, south, east, north] around ZIP points, grown by their shapes when loaded. */
 export function boxOfZips(

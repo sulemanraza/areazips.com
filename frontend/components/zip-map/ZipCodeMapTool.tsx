@@ -8,6 +8,15 @@ import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { DATA_ERROR, lookupZip } from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
+import {
+  MAP_EXPORT_HEADER,
+  MAP_EXPORT_WIDTHS,
+  mapExportCells,
+  mapExportFileBase,
+  mapExportNotes,
+  sortByZip,
+} from "@/lib/exports/map-export";
+import { useTableExports } from "@/components/ui/useTableExports";
 import type { SceneZip } from "@/lib/map/map-scene";
 import type { MapView } from "@/lib/map/map-view";
 import type { LatLng, LngLatBox } from "@/lib/search/geo";
@@ -16,7 +25,6 @@ import { regionAt, zipsInBox } from "@/lib/search/zip-facts";
 import { MAP_VIEW_DELAY_MS } from "@/lib/site";
 import { InViewList } from "./InViewList";
 import { MapToolPanel } from "./MapToolPanel";
-import { useMapExports } from "./useMapExports";
 import { useMapScene, type MapOptions } from "./useMapScene";
 import { useMapTool } from "./useMapTool";
 import { useMapToolData } from "./useMapToolData";
@@ -110,11 +118,20 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
     return zipsInBox(shown, box);
   }, [zips, box, opts.po]);
   const stateName = tool.state ? (stateNames[tool.state] ?? "") : "";
-  const exports = useMapExports({
-    rows: inView,
-    state: tool.state,
-    where: `${stateName || "United States"}, the part of the map on screen`,
-    acsLabel,
+  const exports = useTableExports({
+    table: () => ({
+      header: MAP_EXPORT_HEADER,
+      rows: sortByZip(inView).map(mapExportCells),
+      notes: mapExportNotes(
+        `${stateName || "United States"}, the part of the map on screen`,
+        acsLabel,
+        new Date(),
+      ),
+      widths: MAP_EXPORT_WIDTHS,
+    }),
+    fileBase: mapExportFileBase(tool.state),
+    copyText: (t) => t.rows.map((r) => r[0]).join(", "),
+    noun: "ZIP code",
     toast,
   });
   const stateOptions = useMemo(

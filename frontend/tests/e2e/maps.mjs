@@ -467,6 +467,34 @@ async function runMode(mode) {
     );
   } else check(mode, "full screen button", false, "not shown");
 
+  // Map buttons never change the result: no ZIP removed / added, same count.
+  const resultState = () =>
+    p.evaluate(() => ({
+      off: document.querySelectorAll(".results tbody tr.off").length,
+      count: document.querySelector(".results .tabs .count")?.textContent,
+    }));
+  const resBefore = await resultState();
+  for (const label of [
+    "Zoom in",
+    "Zoom out",
+    "Fit map to results",
+    "Move center: click the map",
+    "Move center: click the map",
+  ]) {
+    const box = await p.locator(`button[aria-label="${label}"]`).boundingBox();
+    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await p.waitForTimeout(400);
+  }
+  await p.click(".key-toggle");
+  await p.click(".key-toggle");
+  const resAfter = await resultState();
+  check(
+    mode,
+    "map buttons never remove / add ZIPs",
+    resBefore.off === resAfter.off && resBefore.count === resAfter.count,
+    `${JSON.stringify(resBefore)} → ${JSON.stringify(resAfter)}`,
+  );
+
   // Map key: small, folds away with its toggle, remembered after reload.
   const keyBox = await p.$eval(".key-box", (e) => {
     const r = e.getBoundingClientRect();

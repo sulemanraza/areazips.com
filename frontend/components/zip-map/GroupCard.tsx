@@ -8,7 +8,7 @@ import { groupTotals } from "@/lib/search/zip-facts";
 import { MAP_RADIUS_LINK_MILES } from "@/lib/site";
 import { LAUNCH_CITIES, cityPath } from "@/lib/us/locations";
 import { normalizeName } from "@/lib/us/zip-input";
-import { radiusLink } from "./detailLinks";
+import { radiusLink } from "@/lib/search/tool-links";
 import { ZipChips } from "./ZipChips";
 
 type Props = {

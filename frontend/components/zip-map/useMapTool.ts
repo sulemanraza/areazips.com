@@ -1,5 +1,6 @@
 "use client";
 
+import { replaceUrl } from "@/lib/ui/replace-url";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { resolveMapQuery, type ZipGroup } from "@/lib/search/map-search";
 import {
@@ -45,11 +46,7 @@ const START: View = {
 /** Put a link in the address bar without a new history entry (null clears it). */
 function setLink(link: MapLink) {
   const { pathname, search } = window.location;
-  window.history.replaceState(
-    null,
-    "",
-    `${pathname}${search}${link ? encodeMapHash(link) : ""}`,
-  );
+  replaceUrl(`${pathname}${search}${link ? encodeMapHash(link) : ""}`);
 }
 
 /**

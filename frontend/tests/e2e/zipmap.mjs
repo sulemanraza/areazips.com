@@ -771,5 +771,148 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+// ---------- 12. State fit: the whole state inside the map, centered ----------
+{
+  // State boxes from the outline file (decode the quantized TopoJSON arcs).
+  const topo = await (await fetch(`${BASE}data/us/states-outline.json`)).json();
+  const [kx, ky] = topo.transform.scale;
+  const [tx0, ty0] = topo.transform.translate;
+  const arcs = topo.arcs.map((arc) => {
+    let x = 0;
+    let y = 0;
+    return arc.map(([dx, dy]) => [(x += dx) * kx + tx0, (y += dy) * ky + ty0]);
+  });
+  const ids = (a) =>
+    typeof a === "number" ? [a < 0 ? ~a : a] : a.flatMap(ids);
+  const boxOf = (code) => {
+    const g = topo.objects.states.geometries.find(
+      (x) => x.properties.st === code,
+    );
+    let pts = ids(g.arcs).flatMap((i) => arcs[i]);
+    const lngs0 = pts.map((q) => q[0]);
+    if (Math.max(...lngs0) - Math.min(...lngs0) > 180)
+      pts = pts.map(([x, y]) => [x > 0 ? x - 360 : x, y]);
+    const xs = pts.map((q) => q[0]);
+    const ys = pts.map((q) => q[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  const fitCheck = async (p, code, tag) => {
+    await settled(p, ".zmap");
+    const v = (await p.getAttribute(".zmap", "data-bbox"))
+      .split(",")
+      .map(Number);
+    const s = boxOf(code);
+    const inside = s[0] >= v[0] && s[1] >= v[1] && s[2] <= v[2] && s[3] <= v[3];
+    const fill = Math.max(
+      (s[2] - s[0]) / (v[2] - v[0]),
+      (s[3] - s[1]) / (v[3] - v[1]),
+    );
+    const dx = Math.abs((s[0] + s[2]) / 2 - (v[0] + v[2]) / 2) / (v[2] - v[0]);
+    // Vertical centering in projected units: the SVG map is flat in lat.
+    const dy = Math.abs((s[1] + s[3]) / 2 - (v[1] + v[3]) / 2) / (v[3] - v[1]);
+    check(
+      `${tag}: ${code.toUpperCase()} fully inside, centered, fills the map`,
+      inside && fill > 0.7 && dx < 0.05 && dy < 0.05,
+      `fill ${fill.toFixed(2)} off ${dx.toFixed(3)}/${dy.toFixed(3)}`,
+    );
+  };
+  for (const width of [1280, 1440]) {
+    const { ctx, p } = await open({ viewport: { width, height: 900 } });
+    await go(p);
+    await p.evaluate(() => localStorage.removeItem("az-panels-map-tool"));
+    await p.reload();
+    await p.waitForSelector(".zmap path.ol");
+    for (const code of ["ar", "tx", "ca", "fl", "ny", "ak"]) {
+      await p.selectOption("#map-state", code);
+      await ready(p, code);
+      await fitCheck(p, code, `${width}px`);
+    }
+    // Panels closed, then full screen: the map refits to the whole state.
+    await p.selectOption("#map-state", "ar");
+    await ready(p, "ar");
+    await p.click('button[aria-label="Hide controls"]');
+    await p.click('button[aria-label="Hide details"]');
+    await p.waitForSelector(
+      '.maptool[data-left="closed"][data-right="closed"]',
+    );
+    await p.waitForTimeout(700);
+    await fitCheck(p, "ar", `${width}px panels closed`);
+    await p.click('button[aria-label="Full screen"]');
+    await p.waitForSelector('button[data-fullscreen="on"]');
+    await p.waitForTimeout(800);
+    await fitCheck(p, "ar", `${width}px full screen`);
+    await p.keyboard.press("Escape");
+    await ctx.close();
+  }
+}
+
+// ---------- 13. Map buttons never select, clear or switch tabs (both maps) ----------
+{
+  const { ctx, p } = await open();
+  await go(p, "#zip=71612");
+  await card(p, "71612");
+  await ready(p, "ar");
+  await p.click("#side-tab-list");
+  await toTool(p);
+  const same = async (what) => {
+    await p.waitForTimeout(450);
+    const tab = await p.getAttribute(".side", "data-tab");
+    const sel = await p.$eval(".zcard", (e) => e.dataset.zip).catch(() => null);
+    check(
+      `${what}: ZIP stays selected, tab stays`,
+      tab === "list" && sel === "71612",
+      `${tab} ${sel}`,
+    );
+  };
+  const press = async (label) => {
+    const box = await p.locator(`button[aria-label="${label}"]`).boundingBox();
+    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  for (const mapName of ["svg", "street"]) {
+    if (mapName === "street") {
+      await p.click("button[data-street]");
+      await p.waitForSelector('.street-map[data-status="ready"]', {
+        timeout: 30000,
+      });
+      await same("[street] Street map button");
+    }
+    for (const label of ["Zoom in", "Zoom out", "Show the whole area"]) {
+      await press(label);
+      await same(`[${mapName}] ${label}`);
+    }
+    const zoomBefore = Number(
+      await p.getAttribute(
+        mapName === "svg" ? ".zmap" : ".street-map",
+        "data-zoom",
+      ),
+    );
+    await press("Show the whole area");
+    await p.waitForTimeout(500);
+    check(
+      `[${mapName}] Fit shows the selected ZIP's area`,
+      zoomBefore > 9,
+      String(zoomBefore),
+    );
+    await p.click(".key-toggle");
+    await same(`[${mapName}] key toggle (close)`);
+    await p.click(".key-toggle");
+    await same(`[${mapName}] key toggle (open)`);
+    await press("Full screen");
+    await p.waitForSelector('button[data-fullscreen="on"]');
+    await same(`[${mapName}] full screen on`);
+    await press("Exit full screen");
+    await p.waitForSelector('button[data-fullscreen="off"]');
+    await same(`[${mapName}] full screen off`);
+  }
+  await p.click("button[data-street]");
+  await same("[svg] Street map button (off)");
+  check(
+    "no console errors (map buttons)",
+    p.errors.length === 0,
+    p.errors.join(" | "),
+  );
+  await ctx.close();
+}
+
 await b.close();
 process.exit(fails ? 1 : 0);

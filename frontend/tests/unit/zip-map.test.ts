@@ -24,7 +24,7 @@ import {
 import {
   MAP_EXPORT_HEADER,
   mapExportCells,
-  mapExportFileName,
+  mapExportFileBase,
 } from "@/lib/exports/map-export";
 import { cellsToCsv } from "@/lib/exports/export-text";
 import { decodeCountySplits } from "@/lib/data/loaders";
@@ -265,8 +265,8 @@ describe("ZIPs in view export", () => {
     expect(po.slice(6)).toEqual(["", ""]);
     const csv = cellsToCsv(MAP_EXPORT_HEADER, [area]);
     expect(csv.split("\r\n")[1].startsWith("01001,Area")).toBe(true);
-    expect(mapExportFileName("tx", "xlsx")).toBe("areazips-zip-map-tx.xlsx");
-    expect(mapExportFileName(null, "csv")).toBe("areazips-zip-map-us.csv");
+    expect(mapExportFileBase("tx")).toBe("areazips-zip-map-tx");
+    expect(mapExportFileBase(null)).toBe("areazips-zip-map-us");
   });
 });
 

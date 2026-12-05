@@ -123,6 +123,34 @@ export function streetMapData(
       { paint: pin.paint ?? "" },
     ),
   );
+  const lines = scene.lines.map((l) =>
+    feature(
+      {
+        type: "LineString",
+        coordinates: [
+          [l.from.lng, l.from.lat],
+          [l.to.lng, l.to.lat],
+        ],
+      },
+      {},
+    ),
+  );
+  const lineLabels = scene.lines.flatMap((l) =>
+    l.label
+      ? [
+          feature(
+            {
+              type: "Point",
+              coordinates: [
+                (l.from.lng + l.to.lng) / 2,
+                (l.from.lat + l.to.lat) / 2,
+              ],
+            },
+            { label: l.label },
+          ),
+        ]
+      : [],
+  );
   const outlines = scene.outlines.map((polys) =>
     feature({ type: "MultiPolygon", coordinates: polys }, {}),
   );
@@ -139,6 +167,8 @@ export function streetMapData(
     rings: fc(rings),
     ringLabels: fc(ringLabels),
     centers: fc(centers),
+    lines: fc(lines),
+    lineLabels: fc(lineLabels),
   };
 }
 
@@ -152,5 +182,7 @@ export const STREET_SOURCES = [
   "rings",
   "ringLabels",
   "centers",
+  "lines",
+  "lineLabels",
 ] as const;
 export type StreetMapData = ReturnType<typeof streetMapData>;

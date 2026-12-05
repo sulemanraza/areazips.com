@@ -21,6 +21,7 @@ import type { LngLatBox } from "@/lib/search/geo";
 import { FOCUS_MARGIN_MI, MAP_FIT_PADDING } from "@/lib/site";
 import type { MapEvents, MapHandle } from "./mapHandle";
 import {
+  Lines,
   Outlines,
   RingsAndPins,
   SelectedZip,
@@ -207,6 +208,7 @@ export function SvgMap({
         off={p.off}
       />
       {hlPath ? <path d={hlPath} className="zp-hl" /> : null}
+      <Lines lines={scene.lines} proj={proj} scale={map.scale} />
       <RingsAndPins
         rings={scene.rings}
         pins={scene.pins}

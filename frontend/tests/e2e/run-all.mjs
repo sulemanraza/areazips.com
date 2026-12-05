@@ -27,6 +27,8 @@ const SUITES = [
   "routegroup",
   "datareq",
   "zipmap",
+  // Dev mode (uses a running `next dev` on :3000 or starts one): no Next.js issues.
+  "devcheck",
 ];
 
 if (!existsSync(OUT_DIR)) {

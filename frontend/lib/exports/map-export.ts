@@ -63,7 +63,7 @@ export function mapExportNotes(
   ];
 }
 
-/** File name like areazips-zip-map-tx.xlsx (state on screen, or "us"). */
-export function mapExportFileName(state: string | null, ext: string): string {
-  return `areazips-zip-map-${state ?? "us"}.${ext}`;
+/** File name without extension: areazips-zip-map-tx (state on screen, or "us"). */
+export function mapExportFileBase(state: string | null): string {
+  return `areazips-zip-map-${state ?? "us"}`;
 }

@@ -1,0 +1,181 @@
+"use client";
+
+import { replaceUrl } from "@/lib/ui/replace-url";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  DATA_ERROR,
+  loadCountySplits,
+  loadStateZips,
+  lookupZip,
+  lookupZips,
+  type StateCountySplits,
+} from "@/lib/data/loaders";
+import type { ZipRecord } from "@/lib/search/inclusion";
+import {
+  closestZipNumber,
+  parseQuery,
+  parseZipList,
+  ZIP_MESSAGES,
+} from "@/lib/us/zip-input";
+import { COUNTY_BULK_EXAMPLE, COUNTY_EXAMPLE_ZIP } from "@/lib/site";
+
+export type CountyMode = "single" | "bulk";
+type Status = "idle" | "loading" | "ready" | "error";
+
+export type CountyResult = {
+  record: ZipRecord;
+  /** County file of the ZIP's state (HUD + land shares, CT note). */
+  splits: StateCountySplits;
+  /** All ZIPs of that state (other ZIPs in the county). */
+  stateZips: ZipRecord[];
+} | null;
+
+export type BulkCountyRow = {
+  zip: string;
+  record: ZipRecord | null;
+  splits: StateCountySplits | null;
+};
+export type BulkCountyResult = {
+  rows: BulkCountyRow[];
+  /** Pieces that are not ZIP codes. */
+  invalid: string[];
+  truncated: boolean;
+} | null;
+
+/** Only ZIP codes here: "Enter a 5-digit ZIP" for anything else. */
+const NOT_A_ZIP = "Enter a 5-digit ZIP code, like 77083.";
+
+function writeUrl(mode: CountyMode, zip: string | null) {
+  const q = zip ? `?zip=${zip}` : "";
+  replaceUrl(
+    `${window.location.pathname}${q}${mode === "bulk" ? "#bulk" : ""}`,
+  );
+}
+
+/** State and actions of the county lookup (one ZIP, or a bulk list). */
+export function useCountyTool() {
+  const [mode, setModeState] = useState<CountyMode>("single");
+  const [zipText, setZipText] = useState<string>(COUNTY_EXAMPLE_ZIP);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<CountyResult>(null);
+  const [status, setStatus] = useState<Status>("idle");
+  const [bulkText, setBulkText] = useState(COUNTY_BULK_EXAMPLE);
+  const [bulk, setBulk] = useState<BulkCountyResult>(null);
+  const [bulkStatus, setBulkStatus] = useState<Status>("idle");
+  const run = useRef(0);
+
+  const lookup = useCallback(async (raw: string) => {
+    const q = parseQuery(raw);
+    if (q.kind !== "zip") {
+      setError(
+        q.kind === "error"
+          ? q.message
+          : q.kind === "empty"
+            ? ZIP_MESSAGES.empty
+            : NOT_A_ZIP,
+      );
+      return setStatus("error");
+    }
+    const id = ++run.current;
+    setZipText(q.zip);
+    setStatus("loading");
+    try {
+      const { record, samePrefix } = await lookupZip(q.zip);
+      if (!record) {
+        const near = closestZipNumber(q.zip, samePrefix);
+        if (id !== run.current) return;
+        setError(
+          near
+            ? ZIP_MESSAGES.notFoundSuggest(q.zip, near)
+            : ZIP_MESSAGES.notFound(q.zip),
+        );
+        return setStatus("error");
+      }
+      const code = record.state.toLowerCase();
+      const [splits, stateZips] = await Promise.all([
+        loadCountySplits(code),
+        loadStateZips(code),
+      ]);
+      if (id !== run.current) return;
+      setError(null);
+      setResult({ record, splits, stateZips });
+      setStatus("ready");
+      writeUrl("single", q.zip);
+    } catch {
+      if (id !== run.current) return;
+      setError(DATA_ERROR);
+      setStatus("error");
+    }
+  }, []);
+
+  const lookupBulk = useCallback(async (text: string) => {
+    const list = parseZipList(text);
+    setBulkStatus("loading");
+    try {
+      const found = await lookupZips(list.zips);
+      const states = [
+        ...new Set([...found.values()].map((z) => z.state.toLowerCase())),
+      ];
+      const files = new Map(
+        await Promise.all(
+          states.map(async (s) => [s, await loadCountySplits(s)] as const),
+        ),
+      );
+      const rows = list.zips.map((zip) => {
+        const record = found.get(zip) ?? null;
+        return {
+          zip,
+          record,
+          splits: record
+            ? (files.get(record.state.toLowerCase()) ?? null)
+            : null,
+        };
+      });
+      setBulk({ rows, invalid: list.invalid, truncated: list.truncated });
+      setBulkStatus("ready");
+    } catch {
+      setBulkStatus("error");
+    }
+  }, []);
+
+  const setMode = useCallback(
+    (next: CountyMode) => {
+      setModeState(next);
+      writeUrl(next, result?.record.zip ?? null);
+      if (next === "bulk" && !bulk) void lookupBulk(bulkText);
+    },
+    [result, bulk, bulkText, lookupBulk],
+  );
+
+  // A link (?zip=, #bulk) or the example on first load.
+  useEffect(() => {
+    const zip = new URLSearchParams(window.location.search)
+      .get("zip")
+      ?.slice(0, 20);
+    // Browser-only values (URL): read after mount so the server HTML matches.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void lookup(zip || COUNTY_EXAMPLE_ZIP);
+    if (window.location.hash === "#bulk") {
+      setModeState("bulk");
+      void lookupBulk(COUNTY_BULK_EXAMPLE);
+    }
+  }, [lookup, lookupBulk]);
+
+  return {
+    mode,
+    setMode,
+    zipText,
+    setZipText,
+    error,
+    result,
+    status,
+    lookup: (zip?: string) => lookup(zip ?? zipText),
+    bulkText,
+    setBulkText,
+    bulk,
+    bulkStatus,
+    lookupBulk: () => lookupBulk(bulkText),
+  };
+}
+
+export type CountyTool = ReturnType<typeof useCountyTool>;

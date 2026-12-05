@@ -64,3 +64,11 @@ export function formatDistance(miles: number, unit: Unit): string {
 export function distanceHeader(unit: Unit): string {
   return unit === "mi" ? "Miles" : "Km";
 }
+
+/** Number with separators and a fixed number of decimals: 1,234.5. */
+export function formatDecimal(n: number, digits = 1): string {
+  return n.toLocaleString(COUNTRY.locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}

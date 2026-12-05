@@ -82,6 +82,19 @@ type Props = {
   layoutKey?: string;
 };
 
+/**
+ * Clicks and drags on the map's buttons and key belong to them only: never a
+ * map click (select / exclude / pick a point) or the start of a map drag.
+ */
+const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+const KEEP_FROM_MAP = {
+  onPointerDown: stop,
+  onPointerUp: stop,
+  onClick: stop,
+  onDoubleClick: stop,
+  onWheel: stop,
+};
+
 const NO_PICK: PickMode = { on: false, onPick: () => {}, onMode: () => {} };
 const IGNORE = () => {};
 
@@ -168,13 +181,18 @@ export function ZipMap({ ref, ...p }: Props) {
 
   const { onReset } = p;
   const { onMode } = pick;
-  const resetView = useCallback(() => {
+  /** Fit button: show what is in focus; the selection stays. */
+  const fitView = useCallback(() => {
     setShown(null);
     onMode(false);
     tipRef.current?.hide();
-    onReset?.();
     active()?.fitHome();
-  }, [onMode, onReset, active]);
+  }, [onMode, active]);
+  /** Esc in the map: like fit, and also clear the selection. */
+  const resetView = useCallback(() => {
+    onReset?.();
+    fitView();
+  }, [onReset, fitView]);
 
   // Panels opened / closed or full screen changed: refit once the size settles.
   // Not when switching maps (the new map keeps the camera): `active` via a ref.
@@ -217,16 +235,20 @@ export function ZipMap({ ref, ...p }: Props) {
       {street ? (
         <StreetMapLayer ref={streetMap} camera={streetStart} {...shared} />
       ) : null}
-      <MapControls
-        pick={p.pick ? { on: pick.on, onMode: pick.onMode } : null}
-        onZoom={(f) => active()?.zoomBy(f)}
-        onFit={resetView}
-        fitLabel={p.fitLabel ?? "Fit map to results"}
-        fullscreen={full}
-      />
+      <div className="ov-layer" {...KEEP_FROM_MAP}>
+        <MapControls
+          pick={p.pick ? { on: pick.on, onMode: pick.onMode } : null}
+          onZoom={(f) => active()?.zoomBy(f)}
+          onFit={fitView}
+          fitLabel={p.fitLabel ?? "Fit map to results"}
+          fullscreen={full}
+        />
+      </div>
       <p className="ov ov-bl mapnote">{note}</p>
-      {p.legend}
-      <StreetToggle on={street} onChange={switchMap} />
+      <div className="ov-layer" {...KEEP_FROM_MAP}>
+        {p.legend}
+        <StreetToggle on={street} onChange={switchMap} />
+      </div>
       <MapTooltip ref={tipRef} />
     </div>
   );

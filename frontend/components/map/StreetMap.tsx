@@ -8,6 +8,8 @@ import {
   Map as MapLibreMap,
   setWorkerUrl,
   type GeoJSONSource,
+  type StyleSpecification,
+  type TransformStyleFunction,
   type MapLayerMouseEvent,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -23,6 +25,7 @@ import type { Camera, LngLatBox, MapView } from "@/lib/map/map-view";
 import { STREET_MAP_STYLES } from "@/lib/site";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
 import type { MapEvents } from "./mapHandle";
+import { fixStreetStyle } from "@/lib/map/street-style-fix";
 import { addOverlay, setSelected, ZIP_LAYERS } from "./streetLayers";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/js/vendor/). */
@@ -60,6 +63,10 @@ type Props = MapEvents & {
   view: MapView | null;
 };
 
+// Our style fix only rewrites filter expressions, so the style keeps its type.
+const transformStyle: TransformStyleFunction = (prev, next) =>
+  fixStreetStyle(prev, next as never) as StyleSpecification;
+
 const duration = () => (prefersReducedMotion() ? 0 : MOVE_MS);
 const themeStyle = () =>
   STREET_MAP_STYLES[
@@ -84,6 +91,7 @@ export default function StreetMap({ ref, ...p }: Props) {
     const map = new MapLibreMap({
       container: boxRef.current,
       style: themeStyle(),
+      transformStyle,
       ...(cam
         ? { center: [cam.center.lng, cam.center.lat], zoom: cam.zoom }
         : {
@@ -104,7 +112,10 @@ export default function StreetMap({ ref, ...p }: Props) {
     // Follow the site's light / dark switch with the matching base map.
     const themeWatch = new MutationObserver(() => {
       setReady(false);
-      map.setStyle(themeStyle(), { diff: false });
+      map.setStyle(themeStyle(), {
+        diff: false,
+        transformStyle,
+      });
     });
     themeWatch.observe(document.documentElement, {
       attributes: true,

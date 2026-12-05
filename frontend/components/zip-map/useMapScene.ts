@@ -11,8 +11,10 @@ import {
 } from "@/lib/map/choropleth";
 import { NO_DATA_PAINT, PLAIN_PAINT } from "@/lib/map/map-paint";
 import {
+  boxOfPolygons,
   boxOfZips,
   focusBox,
+  NO_LINES,
   NO_OUTLINES,
   NO_PINS,
   NO_RECORDS,
@@ -117,11 +119,16 @@ export function useMapScene(
     [outline],
   );
   const stateInfo = states?.find((s) => s.code === tool.state) ?? null;
+  // The state's real outline (not just its ZIP points), so it fits whole.
+  const stateBox = useMemo<LngLatBox | null>(() => {
+    const polys = tool.state ? outline?.get(tool.state) : undefined;
+    return (polys && boxOfPolygons(polys)) ?? stateInfo?.bbox ?? null;
+  }, [tool.state, outline, stateInfo]);
   const origin = useMemo(() => {
-    if (!stateInfo) return MAP_FALLBACK_CENTER;
-    const [w, s, e, n] = stateInfo.bbox;
+    if (!stateBox) return MAP_FALLBACK_CENTER;
+    const [w, s, e, n] = stateBox;
     return { lat: (s + n) / 2, lng: (w + e) / 2 };
-  }, [stateInfo]);
+  }, [stateBox]);
 
   const scene = useMemo<MapScene>(() => {
     const base = {
@@ -133,21 +140,28 @@ export function useMapScene(
       pointsOnly: sceneArea.length > MAP_SHAPE_LIMIT,
       rings: NO_RINGS,
       pins: NO_PINS,
+      lines: NO_LINES,
       outlines,
       labels: opts.labels,
       home: US_BOX,
       homeKey: "",
     };
     const neighborsOf = (zip: string) => neighbors?.get(zip) ?? [];
-    let home: LngLatBox | null = null;
+    const ready = data.status === "ready";
     const f = tool.focus;
-    if (f.kind === "us") home = US_BOX;
-    else if (f.kind === "state") home = stateInfo?.bbox ?? null;
-    else if (data.status === "ready" && f.kind === "zip")
-      home = focusBox(base, f.zip, neighborsOf(f.zip), shapes, FOCUS_MARGIN_MI);
-    else if (data.status === "ready" && tool.group)
-      home = boxOfZips(tool.group.zips, shapes);
-    // Fit only once the target is known (data loaded), once per request.
+    // "Fit" shows what is in focus now: the selected ZIP (and its neighbors),
+    // else the searched city / county, else the state, else the US.
+    const zip = tool.selected ?? (f.kind === "zip" ? f.zip : null);
+    let home: LngLatBox | null;
+    if (zip)
+      home = ready
+        ? focusBox(base, zip, neighborsOf(zip), shapes, FOCUS_MARGIN_MI)
+        : null;
+    else if (tool.group)
+      home = ready ? boxOfZips(tool.group.zips, shapes) : null;
+    else if (tool.state) home = stateBox;
+    else home = US_BOX;
+    // Auto-fit once per request (seq), as soon as the target is known.
     return home ? { ...base, home, homeKey: String(tool.seq) } : base;
   }, [
     origin,
@@ -160,7 +174,9 @@ export function useMapScene(
     tool.focus,
     tool.group,
     tool.seq,
-    stateInfo,
+    tool.selected,
+    tool.state,
+    stateBox,
     data.status,
   ]);
 

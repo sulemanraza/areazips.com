@@ -7,7 +7,12 @@ import type { LatLng, Polygon } from "@/lib/search/geo";
 import type { ZipHit, ZipRecord } from "@/lib/search/inclusion";
 import { MAP_FALLBACK_CENTER, MAP_SHAPE_LIMIT } from "@/lib/site";
 import { centerPaint, ringPaint } from "./map-paint";
-import { NO_OUTLINES, type MapScene, type SceneZip } from "./map-scene";
+import {
+  NO_LINES,
+  NO_OUTLINES,
+  type MapScene,
+  type SceneZip,
+} from "./map-scene";
 import { homeBox } from "./map-view";
 
 export type RadiusSceneInput = {
@@ -61,6 +66,7 @@ export function radiusScene(s: RadiusSceneInput): MapScene {
       point,
       paint: multi ? paintOf(s.colors, ci, 0) : null,
     })),
+    lines: NO_LINES,
     outlines: NO_OUTLINES,
     labels: true,
     home,
