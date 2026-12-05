@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { downloadFile, MIME } from "@/lib/download";
 import {
@@ -12,6 +12,8 @@ import {
 } from "@/lib/export-rows";
 import {
   adRows,
+  batchCount,
+  batchSlice,
   commaList,
   googleAdsList,
   lineList,
@@ -54,7 +56,10 @@ export type ExportInput = {
 /** One export run: the rows and helpers every action needs. */
 type Job = ExportInput & {
   rows: ExportRow[];
+  /** Area ZIPs for the ad lists (for Google Ads: only the current batch). */
   ads: ExportRow[];
+  /** Google Ads paste batch: index (0-based) and count. */
+  batch: { index: number; total: number };
   file: (ext: string) => string;
 };
 
@@ -86,12 +91,13 @@ const ACTIONS: Record<ExportKind, (j: Job) => Promise<string> | string> = {
   lines: (j) =>
     copy(lineList(j.rows), `Copied ${zips(j.rows.length)} (one per line)`),
   "google-ads": (j) => {
-    const many = j.ads.length > GOOGLE_ADS_PASTE_LIMIT;
-    const note = many
-      ? ` Google takes ${formatCount(GOOGLE_ADS_PASTE_LIMIT)} per paste.`
-      : "";
     const text = googleAdsList(j.ads, j.stateName);
-    return copy(text, `Copied ${zips(j.ads.length)} for Google Ads.${note}`);
+    const { index, total } = j.batch;
+    const what =
+      total > 1
+        ? `batch ${index + 1} of ${total} (${zips(j.ads.length)})`
+        : zips(j.ads.length);
+    return copy(text, `Copied ${what} for Google Ads.`);
   },
   "meta-ads": (j) =>
     copy(metaAdsList(j.ads), `Copied ${zips(j.ads.length)} for Meta Ads.`),
@@ -132,6 +138,15 @@ export function useExports(p: ExportInput) {
     kind: ExportKind | null;
     status: ExportStatus;
   }>({ kind: null, status: "idle" });
+  const ads = useMemo(
+    () => adRows(buildExportRows(p.area, p.excluded, p.ctx)),
+    [p.area, p.excluded, p.ctx],
+  );
+  // Google Ads takes GOOGLE_ADS_PASTE_LIMIT lines per paste: each click copies
+  // the next batch. A new result list starts again at batch 1.
+  const total = batchCount(ads.length, GOOGLE_ADS_PASTE_LIMIT);
+  const [batchState, setBatchState] = useState({ of: ads, next: 0 });
+  const next = batchState.of === ads ? batchState.next : 0;
 
   const run = useCallback(
     async (kind: ExportKind) => {
@@ -140,7 +155,6 @@ export function useExports(p: ExportInput) {
         p.excluded,
         p.ctx,
       );
-      const ads = adRows(buildExportRows(p.area, p.excluded, p.ctx));
       if ((isAdList(kind) ? ads : rows).length === 0) {
         p.toast(
           isAdList(kind)
@@ -149,18 +163,26 @@ export function useExports(p: ExportInput) {
         );
         return;
       }
-      const file = (ext: string) => exportFileName(p.ctx, ext, p.tab);
+      const google = kind === "google-ads";
+      const job: Job = {
+        ...p,
+        rows,
+        ads: google ? batchSlice(ads, GOOGLE_ADS_PASTE_LIMIT, next) : ads,
+        batch: { index: next, total },
+        file: (ext) => exportFileName(p.ctx, ext, p.tab),
+      };
       setState({ kind, status: "working" });
       try {
-        p.toast(await ACTIONS[kind]({ ...p, rows, ads, file }));
+        p.toast(await ACTIONS[kind](job));
+        if (google) setBatchState({ of: ads, next: (next + 1) % total });
         setState({ kind, status: "done" });
       } catch {
         setState({ kind, status: "error" });
         p.toast("Sorry, that export failed. Please try again.");
       }
     },
-    [p],
+    [p, ads, next, total],
   );
 
-  return { run, ...state };
+  return { run, ...state, googleBatch: { next, total } };
 }

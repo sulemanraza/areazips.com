@@ -68,6 +68,20 @@ export function googleAdsList(
     .join("\n");
 }
 
+/** How many paste batches of `size` a list needs (at least 1). */
+export function batchCount(length: number, size: number): number {
+  return Math.max(1, Math.ceil(length / size));
+}
+
+/** Batch `index` (0-based) of a list cut into pieces of `size`. */
+export function batchSlice<T>(
+  items: readonly T[],
+  size: number,
+  index: number,
+): T[] {
+  return items.slice(index * size, (index + 1) * size);
+}
+
 /** Meta Ads Manager: plain area ZIPs, one per line, with "United States" chosen as the country. */
 export function metaAdsList(rows: readonly ExportRow[]): string {
   return lineList(adRows(rows));

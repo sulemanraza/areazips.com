@@ -51,7 +51,7 @@ areazips.com/          ← repo root
 - Tokens: `resources/design/tokens-green.json` → CSS variables (light + `[data-theme=dark]`, default from `prefers-color-scheme`, saved in localStorage key `az-theme`).
 - Brand: name **AreaZips** (wordmark currently shows "AreaZips.com" – SR will confirm). Icon/favicon: **"A" monogram** (`resources/design/favicon-a.svg`): white A, yellow dot as crossbar, on green `#047857`. Final variant pending SR choice (see `resources/design/a-variants/`).
 - Text/buttons green is `#047857` (WCAG AA). Map strokes may use `#059669`. Yellow `#F59E0B` only for Excel button and map center marker / selected ZIP outline.
-- Content max width 1340px, side padding `clamp(16px,4vw,32px)`, radius 6/10/14/pill.
+- Content max width 1440px (`--container`), side padding `clamp(16px,4vw,32px)` (`--gutter`), long text ~720px (`--measure`), radius 6/10/14/pill. Header, every section and footer use the one `.wrap` container (SR 2026-12-05).
 
 ## 5. Quality bar (must pass before launch)
 - W3C Nu validator: 0 errors. `html-validate`: pass (no inline styles in final code).

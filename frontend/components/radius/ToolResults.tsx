@@ -95,6 +95,7 @@ export function ToolResults(p: Props) {
         tabLabel={p.tab === "po" ? "PO Box & unique tab" : "Area ZIPs tab"}
         kind={p.exports.kind}
         status={p.exports.status}
+        googleBatch={p.exports.googleBatch}
         onExport={p.exports.run}
         onShare={p.onShare}
       />

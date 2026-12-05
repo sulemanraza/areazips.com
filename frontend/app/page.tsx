@@ -31,7 +31,6 @@ export default function HomePage() {
       </p>
       <AdSlot index={1} size="banner" />
       <Features />
-      {/* TODO(launch): <Comparison /> (components/home/Comparison.tsx) stays hidden until its competitor claims are checked. */}
       <NearMe />
       <UseCases />
       <ToolLinks />

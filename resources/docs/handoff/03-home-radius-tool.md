@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route / scope | `/` – `frontend/app/page.tsx`, `components/radius/*`, `components/home/*`, `lib/` tool modules |
-| Status | Part A done · Part B done (exports, street map, 3 fixes) · Embed view left for later |
+| Status | Part A + Part B done, SR follow-ups done (hero near-me, no comparison, 1440 container, Google Ads batches) · Embed = Phase 1.5 |
 | Last updated | 2026-12-05, step 2 part B (exports, street map, label collisions, table width, PO Box note) |
 
 ## What it does (2–4 lines, plain English)
@@ -23,7 +23,7 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 | `components/radius/ZipMap.tsx`, `MapLayers.tsx`, `MapControls.tsx`, `MapLegend.tsx`, `MapTooltip.tsx`, `useMapView.ts` | SVG map, layers, buttons, key, tooltip, zoom/pan/pinch |
 | `components/ui/Tabs.tsx`, `Toast.tsx`, `Segmented.tsx` | reusable tabs (arrow keys), toast (`role="status"`), pill radio group (rings, units) |
 | `components/home/HomeHero.tsx`, `HomeSections.tsx`, `NearMe.tsx`, `content.ts` | hero, features, use cases, tool links + city pills, near-me buttons, texts |
-| `components/home/Comparison.tsx` | **not rendered** (TODO: competitor claims unverified) |
+| `components/home/NearMeButton.tsx` | shared "near me" button (hero + near-me section): sends `NEAR_ME_EVENT` with miles |
 | `lib/geo.ts` | distance (haversine), units, flat geometry, bounds |
 | `lib/inclusion.ts` | `findZipsInRadius` (3 modes, rings, nearest center), `nearestCenter`, `ZipRecord` type |
 | `lib/zip-input.ts` | `parseQuery`, `parseZipList`, messages (UX-RULES §1), `closestZipNumber` |
@@ -80,13 +80,16 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - **Distance column moved next to ZIP** (preview had it last): on phones it was hidden behind horizontal scroll.
 - **No hard-coded numbers in text** (SR 2026-12-05): ZIP count = sum of `public/data/states.json` (`totalZipCount`), rings/centers/modes from `MAX_RINGS`, `MAX_CENTERS`, `INCLUSION_MODES.length` (also in the home meta description), example miles from `DEFAULT_RINGS`, paste limit from `BULK_LIMIT`, ACS years from `sources.json`.
 - Texts changed for data honesty (SR approved): hero ZIP count from data (was "41,000+"), "Data: US Census, HUD & GeoNames", features heading "What you can do with AreaZips" (was "What other free radius tools still miss"), "New" badges removed, CTA "in a few clicks." (was "in under 10 seconds"), FAQ data-source answer matches the real pipeline, paste limit 1,000 (BULK_LIMIT).
-- Comparison table hidden, code kept in `Comparison.tsx` with TODO.
+- **Comparison table deleted** (SR 2026-12-05): no claims about other tools. The hero checklist and "What you can do with AreaZips" cover what you get. (`PAGES.md` still lists "comparison (verify or remove)" – removed.)
 - Default example search on first visit: 77002, rings 5 + 10 mi.
 - Tooltip position is set with `element.style.transform` at runtime (allowed by CLAUDE.md §9 exception for dynamic positions).
 - **Excel library: write-excel-file 4.1.1** (not SheetJS `xlsx` 0.18.x – known vulnerabilities, npm version no longer updated). Small (writer only, ~25 KB gzip incl. fflate), MIT, maintained (release June 2026), typed cells (String → text, so ZIPs keep leading zeros), browser + Node (tests open the real file). `npm audit`: 0 vulnerabilities.
 - **Ad formats checked 2026-12-05 (official pages):** Google Ads bulk locations – one per line, up to 1,000 per paste, ZIP with state name e.g. "94103, California" ([answer/1722043](https://support.google.com/google-ads/answer/1722043)); limit 10,000 locations + 500 radius targets per campaign incl. exclusions ([answer/6372658](https://support.google.com/google-ads/answer/6372658)). Meta: Marketing API ZIP key `US:94304`, up to 50,000 ZIPs per ad set ([basic targeting](https://developers.facebook.com/docs/marketing-api/audiences/reference/basic-targeting), [targeting restrictions](https://developers.facebook.com/documentation/ads-commerce/marketing-api/audiences/reference/targeting-restrictions.md)); the Ads Manager help page ([365561350785642](https://www.facebook.com/business/help/365561350785642)) did not load as text, so the Ads Manager paste format is **not verified** – we copy plain ZIPs one per line. **SR: please test once in Ads Manager.**
 - **Embed view not built (left for later, SR asked to decide by size):** the root layout always renders header + footer, so `/embed/` needs a route-group split of `app/` (moves every page), its own noindex rules and an exception to `X-Frame-Options: DENY` / a CSP `frame-ancestors` rule. No Embed button is shown until then (a snippet to a page that does not exist would be broken).
 - Exports use the current tab (SR request); a hint above the buttons says so.
+- **Hero "ZIP codes near me"** (SR 2026-12-05): big button under the lead + "Your location stays in your browser." Location is asked only on click (never on load; the 77002 example stays). Success → center = location rounded to 3 decimals (`lib/geolocation.ts`), one ring `NEAR_ME_DEFAULT_MILES` = 10 mi, smooth scroll to `.results`. Denied / failed / no geolocation → toast "Location is off. Type a ZIP code or city instead." (`LOCATION_OFF`) and focus on the center field; settings unchanged. The near-me section buttons (5–50 mi) use the same flow (radius is set only after location works).
+- **Layout tokens** (SR 2026-12-05): `--container: 1440px`, `--gutter: clamp(16px,4vw,32px)`, `--measure: 720px` (`.lead`, `.sec-intro`, FAQ answers). Header, main and footer all use `.wrap`, so every block lines up; cards, grids, FAQ boxes and the tool use the full width.
+- **Google Ads batches:** above 1,000 area ZIPs the button reads "Copy batch 1 of N"; each click copies the next 1,000 (`batchCount` / `batchSlice` in `lib/export-text.ts`), then starts at 1 again; a one-line note explains the limit. A new result list resets to batch 1.
 
 ## Tests and checks
 - `npm run check`: Prettier, ESLint, typecheck, 89 Vitest tests (incl. `tests/review-fixes.test.ts`), build – pass.
@@ -95,13 +98,14 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - Lighthouse mobile (local static server): Performance 93–100, Accessibility 100 (light + dark), Best Practices 100, CLS 0. SEO 63 only because of the intended `noindex`.
 - **Part B (2026-12-05):** `npm run check` pass (format, lint, typecheck, **120 Vitest tests** incl. `tests/exports.test.ts` – every format, MA/CT/NJ leading zeros, formula injection, real .xlsx unzipped: ZIP cells `t="s"` – and `tests/map-labels-street.test.ts`), build pass.
 - Playwright (scratch `partb.mjs`, waits on `.results[data-status]`, `.exports-box[data-status="done"][data-kind=…]`, `.street-map[data-status="ready"]`, no fixed sleeps): **36/36**. Table fits at 1280/1366/1440/1920 for 77002, 10001, 02108, 90012, 60601, 94103 (STATE visible, no sideways scroll); 375 px no page scroll; labels never overlap (zoom 2× and 6×); PO note + FAQ; Boston 02108 with one ZIP excluded: Excel (text ZIPs, excluded ZIP not in column A, About sheet, library only requested on click), CSV, copy comma, copy lines, Google Ads, Meta Ads, PO tab (ads never contain PO ZIPs, CSV = PO rows), KML, GeoJSON, PNG 1600 px, share link; MapLibre/tiles not requested before the click, street map ready with OpenFreeMap + OSM credit, worker from our domain; 0 console errors. 320–1024 px: map note and "Street map" button do not overlap.
-- Lighthouse mobile Part B: first load has no MapLibre, no write-excel-file, no PNG code (own chunks); home JS +12 KB. The PC was busy during the runs (benchmark index 900–2,300 instead of ~2,500): new build 66–87, **old build (commit 8a35e04) at the same time 67–100**, same spread; observed FCP 0.37–1.0 s; Accessibility 100, Best Practices 100, CLS 0 in every run. **TODO: re-run on an idle PC to confirm ≥ 90.**
+- Follow-ups (scratch `nearme.mjs` 14/14, `edges.mjs` 10/10, `partb.mjs` 36/36): near me allowed (mocked Boston point → "42.359, -71.057", 10 mi, results below the sticky header, location never asked on load) and denied (message, field focus, 77002 kept); NYC 80 mi = 1,355 area ZIPs → batches 1,000 + 355, nothing lost, back to batch 1; edges of header / every main block / footer equal at 360, 768, 1280, 1440, 1920 in light and dark; 0 console errors. Vitest 122.
+- Lighthouse mobile Part B: first load has no MapLibre, no write-excel-file, no PNG code (own chunks); home JS +12 KB. The PC was busy during the runs (benchmark index 900–2,300 instead of ~2,500): new build 66–87, **old build (commit 8a35e04) at the same time 67–100**, same spread; observed FCP 0.37–1.0 s; Accessibility 100, Best Practices 100, CLS 0 in every run. Re-run on an idle PC after the follow-ups: **97 / 95 / 96, median 96**, A11y 100, BP 100, CLS 0.
 
 ## Known issues / TODO
 - Long functions left for later (SR 2026-12-05): `useZipSearch`, `toolReducer`, `useMapView`.
-- **Embed** (`/embed/` view + snippet with "Map by AreaZips" link): not built, see Decisions.
+- **Embed** (`/embed/` view + snippet with "Map by AreaZips" link): Phase 1.5 after launch (SR decision), see HANDOFF.md.
 - **Step 6 CSP** must allow for the street map: `connect-src https://tiles.openfreemap.org`, `img-src blob: data:`, `worker-src 'self' blob:` (MapLibre makes a blob worker that imports `/vendor/…mjs`). PNG export uses `data:` images.
-- Meta Ads paste format not verified (see Decisions).
+- Meta Ads paste format not verified (see Decisions) – SR tests later.
 - PNG labels use the browser's monospace font (an SVG drawn into a canvas cannot use the page's web fonts).
 - Results table shows 300 rows at a time ("Show more").
 - `MAP_SHAPE_MAX_STATES = 4`: very large radius in center mode draws points.

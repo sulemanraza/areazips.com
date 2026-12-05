@@ -83,23 +83,38 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
     dispatch({ type: "placeCenter", point, query: pointQuery(point) });
   }, []);
 
-  const locateMe = useCallback(async () => {
-    try {
-      place(await getCurrentPoint());
-      showToast("Using your location (it stays in your browser)");
-    } catch (e) {
-      showToast((e as Error).message);
-    }
-  }, [place, showToast]);
+  const toolRef = useRef<HTMLElement>(null);
+  /**
+   * Use the browser location as the center (only after a click). With `miles`
+   * (near-me buttons) the radius is set and the page scrolls to the results;
+   * on failure the message says what to do and the center field gets focus.
+   */
+  const locateMe = useCallback(
+    async (miles?: number) => {
+      try {
+        const point = await getCurrentPoint();
+        if (miles !== undefined) dispatch({ type: "setRadius", miles });
+        place(point);
+        showToast("Using your location (it stays in your browser)");
+        if (miles !== undefined) {
+          toolRef.current
+            ?.querySelector(".results")
+            ?.scrollIntoView({ block: "start" });
+        }
+      } catch (e) {
+        showToast((e as Error).message);
+        toolRef.current
+          ?.querySelector<HTMLInputElement>(".panel input.input")
+          ?.focus();
+      }
+    },
+    [place, showToast],
+  );
 
-  // "Near me" buttons further down the page.
+  // "Near me" buttons in the hero and further down the page.
   useEffect(() => {
     const onNear = (e: Event) => {
-      dispatch({
-        type: "setRadius",
-        miles: (e as CustomEvent<NearMeDetail>).detail.miles,
-      });
-      locateMe();
+      locateMe((e as CustomEvent<NearMeDetail>).detail.miles);
     };
     window.addEventListener(NEAR_ME_EVENT, onNear);
     return () => window.removeEventListener(NEAR_ME_EVENT, onNear);
@@ -154,7 +169,12 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
   );
 
   return (
-    <section className="card tool" id="tool" aria-labelledby="tool-title">
+    <section
+      ref={toolRef}
+      className="card tool"
+      id="tool"
+      aria-labelledby="tool-title"
+    >
       <h2 id="tool-title" className="sr-only">
         ZIP code radius tool
       </h2>
@@ -163,7 +183,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
         dispatch={dispatch}
         search={search}
         stateOptions={stateOptions}
-        onMyLocation={locateMe}
+        onMyLocation={() => locateMe()}
       />
       <ResultTotals totals={totals} acsLabel={acsLabel} />
       <ZipMap

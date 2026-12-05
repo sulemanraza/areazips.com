@@ -69,8 +69,12 @@
   --r-lg: 14px;
   --r-xl: 18px;
   --r-pill: 999px;
-  --pad: clamp(16px, 4vw, 32px);
-  --max: 1340px;
+  /* Layout: ONE container for header, every section and footer (.wrap in base.css),
+     so left and right edges line up at every width. */
+  --container: 1440px;
+  --gutter: clamp(16px, 4vw, 32px);
+  /* Comfortable line length for long text (leads, intros, FAQ answers). */
+  --measure: 720px;
   --header-h: 68px;
 
   --sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;

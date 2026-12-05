@@ -108,7 +108,7 @@
     }
   }
   .lead {
-    max-width: 620px;
+    max-width: var(--measure);
     margin-bottom: 0;
     color: var(--ink-muted);
     font-size: 17.5px;
@@ -230,6 +230,7 @@
     content: "−";
   }
   .faq-grid details p {
+    max-width: var(--measure);
     margin: 0 0 18px;
     color: var(--ink-muted);
     font-size: 14.5px;

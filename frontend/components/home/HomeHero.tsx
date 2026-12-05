@@ -1,10 +1,11 @@
 import { Icon } from "@/components/Icon";
-import { MAX_CENTERS, MAX_RINGS } from "@/lib/site";
+import { MAX_CENTERS, MAX_RINGS, NEAR_ME_DEFAULT_MILES } from "@/lib/site";
 import { formatCount } from "@/lib/totals";
+import { NearMeButton } from "./NearMeButton";
 
 type Props = { zipCount: number };
 
-/** Home hero: badge, the page's H1, lead text and 4 checks. */
+/** Home hero: badge, the page's H1, lead text, "ZIP codes near me" button and 4 checks. */
 export function HomeHero({ zipCount }: Props) {
   const checks = [
     <>
@@ -32,6 +33,16 @@ export function HomeHero({ zipCount }: Props) {
           or paste a list of ZIP codes. See the city, county, population and
           distance for each ZIP, then export to Excel, CSV, KML or GeoJSON.
         </p>
+        <div className="hero-near">
+          <NearMeButton
+            miles={NEAR_ME_DEFAULT_MILES}
+            className="btn btn-brand hero-near-btn"
+          >
+            <Icon name="my-location" size={20} />
+            ZIP codes near me
+          </NearMeButton>
+          <p className="hero-near-note">Your location stays in your browser.</p>
+        </div>
       </div>
       <div className="hero-meta">
         <ul className="checks">

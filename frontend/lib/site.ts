@@ -73,6 +73,8 @@ export const RADIUS_SLIDER_MAX = { mi: 100, km: 160 } as const;
 export const DEFAULT_RINGS = { mi: [5, 10, 20], km: [8, 16, 32] } as const;
 /** Most ZIP codes read from one pasted list. */
 export const BULK_LIMIT = 1000;
+/** Radius of the hero "ZIP codes near me" button (miles). */
+export const NEAR_ME_DEFAULT_MILES = 10;
 /** Example search shown when the home page opens without a share link. */
 export const DEFAULT_CENTER_QUERY = "77002";
 /** Above this many ZIP shapes the map draws points only (keeps the page fast). */

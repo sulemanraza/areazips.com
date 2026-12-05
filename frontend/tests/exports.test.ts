@@ -10,6 +10,8 @@ import {
   type ExportContext,
 } from "@/lib/export-rows";
 import {
+  batchCount,
+  batchSlice,
   commaList,
   googleAdsList,
   lineList,
@@ -274,5 +276,23 @@ describe("Excel (.xlsx)", () => {
       expect(strings + sheetXml).toContain(`>${z}<`);
     }
     expect(Object.keys(files)).toContain("xl/worksheets/sheet2.xml");
+  });
+});
+
+describe("Google Ads paste batches", () => {
+  const list = Array.from({ length: 2345 }, (_, i) =>
+    String(i).padStart(5, "0"),
+  );
+  it("counts batches of 1,000", () => {
+    expect(batchCount(0, 1000)).toBe(1);
+    expect(batchCount(1000, 1000)).toBe(1);
+    expect(batchCount(1001, 1000)).toBe(2);
+    expect(batchCount(2345, 1000)).toBe(3);
+  });
+  it("slices each batch, last one is the rest, nothing lost", () => {
+    const parts = [0, 1, 2].map((i) => batchSlice(list, 1000, i));
+    expect(parts.map((p) => p.length)).toEqual([1000, 1000, 345]);
+    expect(parts.flat()).toEqual(list);
+    expect(parts[1][0]).toBe("01000");
   });
 });

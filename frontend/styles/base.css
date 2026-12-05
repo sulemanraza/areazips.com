@@ -86,9 +86,9 @@
 
 @layer components {
   .wrap {
-    max-width: var(--max);
+    max-width: var(--container);
     margin: 0 auto;
-    padding: 0 var(--pad);
+    padding: 0 var(--gutter);
   }
   .muted {
     color: var(--ink-muted);
