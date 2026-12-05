@@ -32,7 +32,7 @@ type Props = {
   exports: ReturnType<typeof useMapExports>;
 };
 
-/** "ZIP codes in view": sortable table of the visible ZIPs, plus Excel / CSV / copy. */
+/** "ZIPs in view" tab: sortable table of the visible ZIPs, plus Excel / CSV / copy. */
 export function InViewList(p: Props) {
   const [sort, setSort] = useState<[ZipSortKey, 1 | -1]>(["zip", 1]);
   const [more, setMore] = useState({ of: p.rows, limit: TABLE_PAGE_SIZE });
@@ -44,16 +44,8 @@ export function InViewList(p: Props) {
   const busy = p.exports.status === "working";
   return (
     <div className="inview">
-      <div className="inview-h">
-        <h3 id="inview-title">
-          ZIP codes in view{" "}
-          <span className="count" data-count={p.rows.length}>
-            {formatCount(p.rows.length)}
-          </span>
-        </h3>
-      </div>
       <div className="tbl-wrap">
-        <table aria-labelledby="inview-title">
+        <table aria-labelledby="side-tab-list">
           <thead>
             <tr>
               {COLUMNS.map((c) => {

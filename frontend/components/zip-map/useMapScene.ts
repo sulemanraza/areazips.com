@@ -38,7 +38,6 @@ const NO_OFF: ReadonlySet<string> = new Set();
 /** Map key rows for the current colors. */
 function legendOf(
   scale: ColorScale | null,
-  acsLabel: string,
   opts: MapOptions,
   group: string | null,
 ): { title: string; items: LegendItem[]; note?: string } {
@@ -50,34 +49,33 @@ function legendOf(
   if (!scale) {
     return {
       title: "US states",
-      items: [swatch("state", "Click a state to load its ZIPs")],
+      items: [swatch("state", "Click a state to load it")],
     };
   }
   const items: LegendItem[] = [];
-  let title = "ZIP areas (2020 ZCTA)";
+  let title = "ZIP areas";
   let note: string | undefined;
   if (scale.mode === "plain") items.push(swatch(PLAIN_PAINT, "ZIP area"));
   if (scale.mode === "county") {
     title = "County";
-    note = "Each color is one county; counties that touch differ.";
+    note = "Touching counties differ.";
   }
   if (scale.mode === "population" || scale.mode === "land") {
     const pop = scale.mode === "population";
-    title = pop ? `Population (${acsLabel})` : "Land area (sq mi)";
+    title = pop ? "Population (ACS est.)" : "Land area (sq mi)";
     const rows = quantileLegend(
       scale.breaks,
       pop ? formatCount : (n) => n.toFixed(1),
       pop ? 1 : 0.1,
     );
     items.push(...rows.map((r) => swatch(r.paint, r.label)));
-    items.push(swatch(NO_DATA_PAINT, pop ? "No estimate" : "No data"));
-    note = "Five groups with about the same number of ZIPs.";
+    items.push(swatch(NO_DATA_PAINT, "No data"));
   }
   if (group) items.push(swatch("off", `Outside ${group}`));
   if (opts.po)
     items.push({
       cls: "po",
-      label: "PO Box / unique (point)",
+      label: "PO Box / unique",
       shape: "square",
     });
   return { title, items, note };
@@ -88,7 +86,6 @@ export function useMapScene(
   data: MapToolData,
   tool: MapTool,
   opts: MapOptions,
-  acsLabel: string,
 ) {
   const { zips, shapes, neighbors, outline, states } = data;
   const area = useMemo(
@@ -174,8 +171,8 @@ export function useMapScene(
   }, [tool.group, zips]);
 
   const legend = useMemo(
-    () => legendOf(scale, acsLabel, opts, tool.group?.name ?? null),
-    [scale, acsLabel, opts, tool.group],
+    () => legendOf(scale, opts, tool.group?.name ?? null),
+    [scale, opts, tool.group],
   );
   return { scene, off, legend };
 }

@@ -467,6 +467,33 @@ async function runMode(mode) {
     );
   } else check(mode, "full screen button", false, "not shown");
 
+  // Map key: small, folds away with its toggle, remembered after reload.
+  const keyBox = await p.$eval(".key-box", (e) => {
+    const r = e.getBoundingClientRect();
+    return { w: r.width, h: r.height };
+  });
+  check(
+    mode,
+    "map key is small (≤ 230 px wide)",
+    keyBox.w <= 230,
+    JSON.stringify(keyBox),
+  );
+  await p.click(".key-toggle");
+  await p.waitForSelector(".key", { state: "hidden" });
+  const closed = await p.$eval(
+    ".key-box",
+    (e) => e.getBoundingClientRect().height,
+  );
+  check(mode, "map key folds to its toggle", closed <= 34, String(closed));
+  check(
+    mode,
+    "folded key: toggle says expanded=false",
+    (await p.getAttribute(".key-toggle", "aria-expanded")) === "false",
+  );
+  await p.click(".key-toggle");
+  await p.waitForSelector(".key", { state: "visible" });
+  check(mode, "map key opens again", true);
+
   check(mode, "no page errors", errors.length === 0, errors.join(" | "));
   await p.close();
 }

@@ -130,14 +130,20 @@ export function SvgMap({
     if (scene.homeKey) fit(homeRef.current, false);
   }, [scene.homeKey, fit]);
 
-  // Report the view (ZIPs in view): rounded, so not on every animation frame.
+  // Report the exact view after every change (ZIPs in view); the owner waits
+  // until the map stops, so animation frames cost only a timer reset.
   const onViewRef = useRef(p.onView);
   useEffect(() => {
     onViewRef.current = p.onView;
   });
+  const { zoom: viewZoom, bbox: viewBbox } = detail;
+  const viewKey = `${viewZoom}|${viewBbox.join(",")}`;
   useEffect(() => {
-    if (detail.view) onViewRef.current(detail.view);
-  }, [detail.view]);
+    const [zoom, bbox] = [viewZoom, viewBbox];
+    if (Number.isFinite(zoom)) onViewRef.current({ zoom, bbox });
+    // Keyed on the values (a new bbox array each render).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewKey]);
 
   useImperativeHandle(
     ref,

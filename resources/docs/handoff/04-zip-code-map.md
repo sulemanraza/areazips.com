@@ -4,7 +4,7 @@
 |---|---|
 | Route / scope | `/zip-code-map/` – `frontend/app/(us)/zip-code-map/page.tsx`, `components/zip-map/*`, shared map engine `components/map/*` (now tool-neutral), new `lib/` modules, pipeline steps `build_neighbors.py`, `build_outline.py`, `build_names.py` |
 | Status | Part A done (not pushed). Lighthouse ≥ 90 to be re-checked on an idle PC (see Tests) |
-| Last updated | 2026-12-05, step 3 part A |
+| Last updated | 2026-12-05, step 3 part A + SR fixes (tabs, search sync, map key) |
 
 ## What it does (2–4 lines, plain English)
 An interactive US ZIP code map. It opens light: only the state outlines (8 KB gzip). Search a ZIP, a city or a county, pick a state, or click a state: that state's ZIP shapes load. Color by plain / population / land area / county, show or hide ZIP labels and PO Box points. Click a ZIP for its detail card (type, city, county + HUD split, population, land, density, neighbor ZIPs, links to the radius / distance / county tools, copy). The list "ZIP codes in view" always matches the visible map and exports to Excel / CSV / copy. Works the same on the SVG map and the street map.
@@ -63,6 +63,13 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 - **ZIPs in view** = ZIP points inside the reported visible box, 150 ms after the map stops (`MAP_VIEW_DELAY_MS`); PO Box ZIPs only when shown.
 - **Fixed tool height ≥1201 px** (820 px): picking a ZIP (taller card) never resizes the map; the side column scrolls inside.
 - **Zoom buttons add up** (both maps, also radius): a click during the 250 ms animation continues from the animation's end, not from the middle (quick clicks were lost before).
+
+### SR fixes (2026-12-05, before Step 3b)
+- **Right panel = 2 tabs** (`Tabs`, same style as the radius results): "ZIP details" and "ZIPs in view (N)". Each tab panel takes the full panel height (`.side-panel`, own scroll); the list shows ~20 rows at 1280/1440 instead of 1. The tab lives in `useMapTool` and is set by the actions: select a ZIP / search a group → details; click the selected ZIP again, Esc, or a state change → list; the user can switch any time.
+- **Search box sync** (`useMapTool`): select a ZIP (map, list, chip, link) → the box shows that ZIP; group search → the group name ("Fort Bend County, TX"); state change → empty; clear → the group name if one is shown, else empty. Never a ZIP from another state.
+- **Map key** (`components/map/MapLegend.tsx`, shared by both maps and the radius tool): smaller (12 px, 16×10 swatches, short titles, no long notes), with a small toggle that folds it to one pill (≤ 230 × 34 px). Choice remembered in localStorage `az-map-key` (`MAP_KEY_STORAGE_KEY`).
+- **Tool height** at ≥1201 px is 760 px (was 820): left panel content fits without scrolling at 1280/1440, map and both tabs fill the same height.
+- **ZIPs in view now use the exact visible box** (the SVG map reports every view change; the list waits 150 ms after the map stops). Before, the box was rounded to 0.01° and ZIPs at the edge could be missing (test now requires an exact match).
 
 ## Decisions and why
 - **Default view = state outline file (8.1 KB gzip)**, not all US ZIP shapes (3.2 MB gzip for all states). Click a state or search to load one state's ZIP chunk (e.g. TX ≈ 214 KB shapes + 60 KB list + 23 KB neighbors gzip).

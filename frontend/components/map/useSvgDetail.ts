@@ -37,8 +37,6 @@ export function useSvgDetail(
   }, [key]);
   const detail = useDetailShapes(shapes ? mapView : null, shapes);
   return {
-    /** Rounded view (changes only when the map really moved). */
-    view: mapView,
     drawShapes: detail.shapes,
     files: detail.files,
     zoom: raw.zoom,

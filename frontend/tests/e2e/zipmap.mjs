@@ -58,12 +58,15 @@ const toTool = (p) =>
 const dataReq = (p, part) => p.requests.filter((u) => u.includes(part));
 const inViewCount = (p) =>
   p.evaluate(() =>
-    Number(document.querySelector(".inview-h .count").dataset.count),
+    Number(document.querySelector("[data-inview-count]").dataset.inviewCount),
   );
 /** Wait until the ZIPs-in-view list has caught up with the map (count > 0). */
 const inViewReady = (p) =>
   p.waitForFunction(
-    () => Number(document.querySelector(".inview-h .count").dataset.count) > 0,
+    () =>
+      Number(
+        document.querySelector("[data-inview-count]").dataset.inviewCount,
+      ) > 0,
   );
 
 // ZIP points from the site's own data (to click a ZIP on the map).
@@ -273,7 +276,8 @@ async function screenOf(p, sel, [lng, lat]) {
     ["qnt0", "qnt4"].every((k) => c.includes(k)),
     c.join(" "),
   );
-  const legend = async () => (await p.textContent(".key")).replace(/\s+/g, " ");
+  const legend = async () =>
+    (await p.textContent(".key-box")).replace(/\s+/g, " ");
   check(
     "legend: population groups",
     /Population.*Up to.*Over/.test(await legend()),
@@ -305,7 +309,7 @@ async function screenOf(p, sel, [lng, lat]) {
   await p.waitForSelector('.zmap path.zp.on.nodata[data-z="11717"]');
   check(
     "ZIP without an estimate → “no data” color",
-    (await legend()).includes("No estimate"),
+    (await legend()).includes("No data"),
   );
   // Toggles.
   await p.evaluate(() => {});
@@ -359,8 +363,9 @@ async function screenOf(p, sel, [lng, lat]) {
   await card(p, "77003");
   check("click a ZIP on the SVG map → its card", true);
   await p.mouse.click(...at);
-  await p.waitForSelector(".detail-empty");
-  check("click it again → cleared", true);
+  await p.waitForSelector('.side[data-tab="list"]');
+  check("click it again → cleared, back to the list tab", true);
+  check("… search box cleared", (await p.inputValue("#map-search")) === "");
   const at2 = await screenOf(p, ".zmap", POINT.get("77003"));
   check(
     "map keeps its place when the card changes",
@@ -369,9 +374,17 @@ async function screenOf(p, sel, [lng, lat]) {
   );
   await p.mouse.click(...at2);
   await card(p, "77003");
+  check(
+    "map click → details tab",
+    (await p.getAttribute(".side", "data-tab")) === "details",
+  );
+  check(
+    "search box shows the clicked ZIP",
+    (await p.inputValue("#map-search")) === "77003",
+  );
   await p.keyboard.press("Escape");
-  await p.waitForSelector(".detail-empty");
-  check("Esc in the map clears the selection", true);
+  await p.waitForSelector('.side[data-tab="list"]');
+  check("Esc in the map clears the selection → list tab", true);
   // Radius link opens the radius tool with that search.
   await p.goto(BASE + radius.slice(1));
   await p.waitForSelector('.results[data-status="ready"]');
@@ -403,10 +416,30 @@ async function screenOf(p, sel, [lng, lat]) {
   ).length;
   check(
     "ZIPs in view = ZIP points inside the map box",
-    Math.abs(count - expected) <= 2,
+    count === expected,
     `${count} vs ${expected}`,
   );
+  check(
+    "#zip link opens the details tab",
+    (await p.getAttribute(".side", "data-tab")) === "details",
+  );
+  await p.click("#side-tab-list");
+  await p.waitForSelector('.side[data-tab="list"]');
   const rows = await p.locator(".inview tbody tr[data-zip]").count();
+  const tall = await p.$eval("#side-panel-list", (e) => {
+    const r = e.getBoundingClientRect();
+    const side = e.closest(".side").getBoundingClientRect();
+    return r.bottom >= side.bottom - 2 && r.height > 600;
+  });
+  check("list tab uses the full panel height", tall);
+  const visibleRows = await p.$eval("#side-panel-list .tbl-wrap", (e) =>
+    Math.floor(e.clientHeight / 31),
+  );
+  check(
+    "list shows many rows at once (not 1)",
+    visibleRows >= 12,
+    String(visibleRows),
+  );
   check("table lists them", rows === Math.min(count, 300));
   const done = (k) =>
     p.waitForSelector(
@@ -459,6 +492,12 @@ async function screenOf(p, sel, [lng, lat]) {
     "Copy ZIPs: comma list of the ZIPs in view",
     copied.split(", ").length === count,
   );
+  // Row click → details tab with that ZIP; then back to the list.
+  await p.click('.inview tbody tr[data-zip="77004"] .zip-btn');
+  await p.waitForSelector('.side[data-tab="details"] .zcard[data-zip="77004"]');
+  check("row click → details tab", true);
+  await p.click("#side-tab-list");
+  await p.waitForSelector('.side[data-tab="list"]');
   // Hover a row → map outline.
   await p.hover('.inview tbody tr[data-zip="77004"]');
   await p.waitForSelector(".zmap .zp-hl");
@@ -466,7 +505,10 @@ async function screenOf(p, sel, [lng, lat]) {
   // Zoom out → more ZIPs in view.
   await p.click('button[aria-label="Zoom out"]');
   await p.waitForFunction(
-    (n) => Number(document.querySelector(".inview-h .count").dataset.count) > n,
+    (n) =>
+      Number(
+        document.querySelector("[data-inview-count]").dataset.inviewCount,
+      ) > n,
     count,
   );
   check("zoom out → list grows", true);
@@ -513,7 +555,10 @@ async function screenOf(p, sel, [lng, lat]) {
   const before = await inViewCount(p);
   await p.click('button[aria-label="Zoom out"]');
   await p.waitForFunction(
-    (n) => Number(document.querySelector(".inview-h .count").dataset.count) > n,
+    (n) =>
+      Number(
+        document.querySelector("[data-inview-count]").dataset.inviewCount,
+      ) > n,
     before,
   );
   check("street map: zoom out → ZIPs in view grows", true);
@@ -631,6 +676,99 @@ for (const scheme of ["light", "dark"]) {
     );
     await ctx.close();
   }
+}
+
+// ---------- 10. Search box sync, tabs with a group, map key ----------
+{
+  const { ctx, p } = await open();
+  await go(p, "#zip=91103");
+  await card(p, "91103");
+  await ready(p, "ca");
+  check("box shows 91103", (await p.inputValue("#map-search")) === "91103");
+  await p.selectOption("#map-state", "ar");
+  await ready(p, "ar");
+  check(
+    "state change clears the box (no 91103 next to Arkansas)",
+    (await p.inputValue("#map-search")) === "",
+  );
+  check(
+    "state change → list tab",
+    (await p.getAttribute(".side", "data-tab")) === "list",
+  );
+  await p.fill("#map-search", "71602");
+  await p.press("#map-search", "Enter");
+  await card(p, "71602");
+  // A neighbor in another state: the box follows the selected ZIP.
+  const chip = await p.locator(".zcard .chips button").first().textContent();
+  await p.click(".zcard .chips button >> nth=0");
+  await card(p, chip);
+  check(
+    "neighbor chip → box shows that ZIP",
+    (await p.inputValue("#map-search")) === chip,
+    chip,
+  );
+  await p.fill("#map-search", "Fort Bend County, TX");
+  await p.press("#map-search", "Enter");
+  await p.waitForSelector('.side[data-tab="details"] .zcard[data-group]');
+  check("group search → details tab with the group card", true);
+  check(
+    "box shows the group name",
+    (await p.inputValue("#map-search")) === "Fort Bend County, TX",
+  );
+  // Map key: folds away on both maps, remembered after reload.
+  await toTool(p);
+  await p.click(".key-toggle");
+  await p.waitForSelector(".key", { state: "hidden" });
+  const folded = await p.$eval(".key-box", (e) => e.getBoundingClientRect());
+  check(
+    "ZIP map key folds to a small toggle",
+    folded.height <= 34 && folded.width <= 230,
+    `${folded.width}×${folded.height}`,
+  );
+  await p.screenshot({ path: "zipmap-key-closed.png" });
+  await p.reload();
+  await p.waitForSelector(".key-toggle");
+  await p.waitForFunction(
+    () =>
+      document.querySelector(".key-toggle").getAttribute("aria-expanded") ===
+      "false",
+  );
+  check("folded key remembered after reload", true);
+  await p.click("button[data-street]");
+  await p.waitForSelector('.street-map[data-status="ready"]', {
+    timeout: 30000,
+  });
+  check(
+    "street map: key still folded (same key on both maps)",
+    (await p.locator(".key").isHidden()) &&
+      (await p.locator(".key-toggle").isVisible()),
+  );
+  await p.click(".key-toggle");
+  await p.waitForSelector(".key", { state: "visible" });
+  check("street map: key opens again", true);
+  check(
+    "no console errors (sync / key)",
+    p.errors.length === 0,
+    p.errors.join(" | "),
+  );
+  await ctx.close();
+}
+
+// ---------- 11. Screenshots at 1440: details tab, list tab ----------
+{
+  const { ctx, p } = await open();
+  await go(p, "#zip=77002");
+  await card(p, "77002");
+  await ready(p, "tx");
+  await toTool(p);
+  await settled(p, ".zmap");
+  await p.screenshot({ path: "zipmap-tab-details.png" });
+  await p.click("#side-tab-list");
+  await p.waitForSelector('.side[data-tab="list"]');
+  await toTool(p);
+  await p.screenshot({ path: "zipmap-tab-list.png" });
+  check("1440 screenshots taken", true);
+  await ctx.close();
 }
 
 await b.close();

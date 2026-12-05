@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { MapLegend } from "@/components/map/MapLegend";
 import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
+import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { DATA_ERROR, lookupZip } from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
@@ -53,7 +54,7 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
   const [opts, setOpts] = useState<MapOptions>(START_OPTIONS);
   const [hoverZip, setHoverZip] = useState<string | null>(null);
   const data = useMapToolData(tool.state, tool.selected !== null);
-  const { scene, off, legend } = useMapScene(data, tool, opts, acsLabel);
+  const { scene, off, legend } = useMapScene(data, tool, opts);
   const mapRef = useRef<ZipMapHandle>(null);
   const { message, show: toast } = useToast();
 
@@ -183,26 +184,60 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
           className="side"
           data-status={data.status}
           data-state={tool.state ?? ""}
+          data-tab={tool.tab}
         >
-          <ZipDetail
-            data={data}
-            tool={tool}
-            acsLabel={acsLabel}
-            onPickZip={(zip) => void goToZip(zip, true)}
-            onSearch={search}
-            onCopy={async (zip) =>
-              toast((await copyText(zip)) ? `Copied ${zip}` : "Copy failed")
-            }
+          <Tabs
+            items={[
+              { id: "details", label: "ZIP details" },
+              {
+                id: "list",
+                label: (
+                  <>
+                    ZIPs in view{" "}
+                    <span className="count" data-inview-count={inView.length}>
+                      {formatCount(inView.length)}
+                    </span>
+                  </>
+                ),
+              },
+            ]}
+            selected={tool.tab}
+            onSelect={tool.setTab}
+            idPrefix="side"
+            label="ZIP details or the ZIPs in view"
+            className="tabs"
           />
-          <InViewList
-            rows={inView}
-            emptyText={emptyText}
-            selected={tool.selected}
-            hoverZip={hoverZip}
-            onHover={setHoverZip}
-            onSelect={(zip) => onTapZip(zip)}
-            exports={exports}
-          />
+          <div
+            {...tabPanelProps("side", "details")}
+            className="side-panel"
+            hidden={tool.tab !== "details"}
+          >
+            <ZipDetail
+              data={data}
+              tool={tool}
+              acsLabel={acsLabel}
+              onPickZip={(zip) => void goToZip(zip, true)}
+              onSearch={search}
+              onCopy={async (zip) =>
+                toast((await copyText(zip)) ? `Copied ${zip}` : "Copy failed")
+              }
+            />
+          </div>
+          <div
+            {...tabPanelProps("side", "list")}
+            className="side-panel"
+            hidden={tool.tab !== "list"}
+          >
+            <InViewList
+              rows={inView}
+              emptyText={emptyText}
+              selected={tool.selected}
+              hoverZip={hoverZip}
+              onHover={setHoverZip}
+              onSelect={(zip) => onTapZip(zip)}
+              exports={exports}
+            />
+          </div>
         </div>
       }
     >

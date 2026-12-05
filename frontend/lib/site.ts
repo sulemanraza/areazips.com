@@ -137,3 +137,6 @@ export const PANEL_COLLAPSE_MIN_PX = 1024;
 export const MAP_RADIUS_LINK_MILES = 10;
 /** The "ZIPs in view" list updates this long after the map stops moving. */
 export const MAP_VIEW_DELAY_MS = 150;
+
+/** localStorage key: map key (legend) open or closed, on every map. */
+export const MAP_KEY_STORAGE_KEY = "az-map-key";
