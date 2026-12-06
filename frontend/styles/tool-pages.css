@@ -269,6 +269,12 @@
     color: var(--ink);
     font-family: var(--mono);
   }
+  /* Data error of a bulk run (components/ui/BulkLoadError). */
+  .bulk-out .bulk-error {
+    margin: 10px 14px 0;
+    border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+    color: var(--danger);
+  }
   .bulk-invalid {
     margin: 0;
     padding: 8px 14px;
@@ -288,6 +294,20 @@
   .tool td.others {
     min-width: 180px;
     white-space: normal;
+  }
+  /* County bulk table: on desktop long text wraps, so the six columns fit the
+     result panel with no sideways scroll. Phones keep one line per cell and
+     may scroll inside the box. */
+  @media (min-width: 1024px) {
+    .tool .ctable td:nth-child(2),
+    .tool .ctable td:nth-child(3),
+    .tool .ctable td.others,
+    .tool .ctable th:last-child {
+      white-space: normal;
+    }
+    .tool .ctable td.others {
+      min-width: 0;
+    }
   }
   .bulk-out .tbl-wrap {
     flex: 1 1 0;

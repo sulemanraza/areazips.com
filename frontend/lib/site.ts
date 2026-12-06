@@ -154,6 +154,8 @@ export const COUNTY_EXAMPLE_ZIP = "77083";
 export const COUNTY_BULK_EXAMPLE = "77002\n77083\n02108\n06103\n90210\n99999";
 /** Most "other ZIPs in this county" shown on the county result. */
 export const COUNTY_OTHER_ZIPS_MAX = 40;
+/** Two points closer than this (miles) are "at the same place": no direction. */
+export const SAME_PLACE_MI = 0.05;
 /** Distances shown in the static example table. */
 export const DISTANCE_EXAMPLE_ROWS = 12;
 /** ZIPs listed per county card before "and N more". */

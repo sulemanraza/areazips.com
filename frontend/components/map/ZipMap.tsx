@@ -111,9 +111,14 @@ export function ZipMap({ ref, ...p }: Props) {
   const svgMap = useRef<SvgMapHandle>(null);
   const streetMap = useRef<MapHandle>(null);
   // Last ZIP a table asked to show: keeps its outline after the zoom, until
-  // the view is reset or a new scene arrives (a new search starts clean).
+  // the view is reset, a new scene arrives (a new search starts clean) or the
+  // ZIP is no longer a result (mode / ring change: gone or greyed out).
   const [shown, setShown] = useState<{ zip: string; of: string } | null>(null);
-  const shownZip = shown?.of === scene.homeKey ? shown.zip : null;
+  const byZip = useMemo(() => sceneZipIndex(scene), [scene]);
+  const shownZip =
+    shown?.of === scene.homeKey && byZip.has(shown.zip) && !p.off.has(shown.zip)
+      ? shown.zip
+      : null;
   // Street map (MapLibre) is off until the user asks for it. It opens at the
   // SVG map's camera, and the SVG map takes the street map's camera back.
   const [street, setStreet] = useState(false);
@@ -123,7 +128,6 @@ export function ZipMap({ ref, ...p }: Props) {
     () => (street ? streetMap.current : svgMap.current),
     [street],
   );
-  const byZip = useMemo(() => sceneZipIndex(scene), [scene]);
 
   const { onHoverZip, onTapZip, tooltip } = p;
   const onTapPoint = p.onTapPoint ?? IGNORE;

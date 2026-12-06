@@ -14,6 +14,7 @@ import type { ZipRecord } from "@/lib/search/inclusion";
 import {
   closestZipNumber,
   parseQuery,
+  MAX_QUERY_LENGTH,
   parseZipList,
   ZIP_MESSAGES,
 } from "@/lib/us/zip-input";
@@ -45,6 +46,8 @@ export type BulkCountyResult = {
   /** Pieces that are not ZIP codes. */
   invalid: string[];
   truncated: boolean;
+  /** Counts bulk runs: the map fits each new list once. */
+  run: number;
 } | null;
 
 /** Only ZIP codes here: "Enter a 5-digit ZIP" for anything else. */
@@ -68,9 +71,14 @@ export function useCountyTool() {
   const [bulk, setBulk] = useState<BulkCountyResult>(null);
   const [bulkStatus, setBulkStatus] = useState<Status>("idle");
   const run = useRef(0);
+  const bulkRun = useRef(0);
+  // Mode for URL writes after an await: a late single result never drops #bulk.
+  const modeRef = useRef<CountyMode>("single");
 
   const lookup = useCallback(async (raw: string) => {
     const q = parseQuery(raw);
+    // Every lookup (even a wrong entry) makes older answers stale.
+    const id = ++run.current;
     if (q.kind !== "zip") {
       setError(
         q.kind === "error"
@@ -81,7 +89,6 @@ export function useCountyTool() {
       );
       return setStatus("error");
     }
-    const id = ++run.current;
     setZipText(q.zip);
     setStatus("loading");
     try {
@@ -106,7 +113,7 @@ export function useCountyTool() {
       const answer = countyAnswer(record, splits.zips.get(record.zip) ?? null);
       setResult({ record, splits, stateZips, answer });
       setStatus("ready");
-      writeUrl("single", q.zip);
+      writeUrl(modeRef.current, q.zip);
     } catch {
       if (id !== run.current) return;
       setError(DATA_ERROR);
@@ -116,6 +123,7 @@ export function useCountyTool() {
 
   const lookupBulk = useCallback(async (text: string) => {
     const list = parseZipList(text);
+    const id = ++bulkRun.current;
     setBulkStatus("loading");
     try {
       const found = await lookupZips(list.zips);
@@ -137,9 +145,16 @@ export function useCountyTool() {
           : null;
         return { zip, record, splits, answer };
       });
-      setBulk({ rows, invalid: list.invalid, truncated: list.truncated });
+      if (id !== bulkRun.current) return;
+      setBulk({
+        rows,
+        invalid: list.invalid,
+        truncated: list.truncated,
+        run: id,
+      });
       setBulkStatus("ready");
     } catch {
+      if (id !== bulkRun.current) return;
       setBulkStatus("error");
     }
   }, []);
@@ -147,6 +162,7 @@ export function useCountyTool() {
   const setMode = useCallback(
     (next: CountyMode) => {
       setModeState(next);
+      modeRef.current = next;
       writeUrl(next, result?.record.zip ?? null);
       if (next === "bulk" && !bulk) void lookupBulk(bulkText);
     },
@@ -157,11 +173,13 @@ export function useCountyTool() {
   useEffect(() => {
     const zip = new URLSearchParams(window.location.search)
       .get("zip")
-      ?.slice(0, 20);
+      ?.slice(0, MAX_QUERY_LENGTH);
     // Browser-only values (URL): read after mount so the server HTML matches.
+    const bulk = window.location.hash === "#bulk";
+    if (bulk) modeRef.current = "bulk";
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void lookup(zip || COUNTY_EXAMPLE_ZIP);
-    if (window.location.hash === "#bulk") {
+    if (bulk) {
       setModeState("bulk");
       void lookupBulk(COUNTY_BULK_EXAMPLE);
     }

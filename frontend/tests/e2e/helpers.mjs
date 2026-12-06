@@ -184,3 +184,32 @@ export async function checkWidths(name, url, readySel) {
     }
   }
 }
+
+/** Smallest gap (px) between the SVG map's points / pins / lines and the map's edges. */
+export async function pointsGap(p) {
+  return p.evaluate(() => {
+    const box = document.querySelector(".mapbox").getBoundingClientRect();
+    const els = document.querySelectorAll(
+      ".zmap .pt, .zmap .po, .zmap .pin, .zmap .dline",
+    );
+    let gap = Infinity;
+    for (const e of els) {
+      const r = e.getBoundingClientRect();
+      gap = Math.min(
+        gap,
+        r.left - box.left,
+        r.top - box.top,
+        box.right - r.right,
+        box.bottom - r.bottom,
+      );
+    }
+    return els.length ? Math.round(gap) : -1;
+  });
+}
+
+/** Sideways scroll inside an element (scrollWidth over clientWidth, px). */
+export const sideScroll = (p, sel) =>
+  p.evaluate((s) => {
+    const el = document.querySelector(s);
+    return el.scrollWidth - el.clientWidth;
+  }, sel);

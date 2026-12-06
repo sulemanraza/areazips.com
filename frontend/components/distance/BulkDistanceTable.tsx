@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BulkLoadError } from "@/components/ui/BulkLoadError";
 import { TableExportBar } from "@/components/ui/TableExportBar";
 import type { TableExports } from "@/components/ui/useTableExports";
 import { fromMiles } from "@/lib/search/geo";
@@ -37,6 +38,7 @@ export function BulkDistanceTable({ result, status, exports }: Props) {
           ? ` · only the first ${formatCount(BULK_LIMIT)} lines were used`
           : ""}
       </p>
+      {status === "error" ? <BulkLoadError hasOldRows={!!rows.length} /> : null}
       <div className="tbl-wrap">
         <table aria-label="Bulk distance results">
           <thead>
@@ -77,7 +79,7 @@ export function BulkDistanceTable({ result, status, exports }: Props) {
                   <td className="num">
                     {formatDecimal(fromMiles(r.miles, "km"))}
                   </td>
-                  <td>{r.direction}</td>
+                  <td>{r.direction ?? "–"}</td>
                 </tr>
               ),
             )}

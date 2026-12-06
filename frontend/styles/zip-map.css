@@ -17,6 +17,13 @@
   .zmap.pick {
     cursor: crosshair;
   }
+  /* The street map covers the SVG map: do not paint it underneath. A big state
+     (e.g. Maryland) painted there used so much GPU memory that Chrome dropped
+     the street map's WebGL context. visibility (not display) keeps its size,
+     so camera sync and PNG export still work. */
+  .mapbox[data-map="street"]:has(.street-map[data-status="ready"]) .zmap {
+    visibility: hidden;
+  }
   .zp {
     fill: var(--map-zip);
     stroke: var(--map-zip-line);

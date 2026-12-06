@@ -4,7 +4,7 @@
  * so the table can say exactly what to fix. Pure functions (tested).
  */
 
-import { BULK_LIMIT } from "@/lib/site";
+import { BULK_LIMIT, SAME_PLACE_MI } from "@/lib/site";
 import { ZIP_MESSAGES } from "@/lib/us/zip-input";
 import {
   bearingDegrees,
@@ -115,12 +115,15 @@ export function distanceRows(
     const missing = !a ? l.from! : !b ? l.to! : null;
     if (missing)
       return { ...l, ...empty, error: ZIP_MESSAGES.notFound(missing) };
+    const miles = distanceMiles(a!, b!);
     return {
       ...l,
       fromRecord: a,
       toRecord: b,
-      miles: distanceMiles(a!, b!),
-      direction: compassPoint(bearingDegrees(a!, b!)),
+      miles,
+      // Same place (e.g. the same ZIP twice): no direction, not "north".
+      direction:
+        miles < SAME_PLACE_MI ? null : compassPoint(bearingDegrees(a!, b!)),
     };
   });
 }

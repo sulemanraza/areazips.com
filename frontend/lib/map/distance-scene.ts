@@ -12,6 +12,7 @@ import {
   boxOfZips,
   minSpanBox,
   NO_OUTLINES,
+  POINTS_FIT_MARGIN,
   NO_RECORDS,
   NO_RINGS,
   type MapScene,
@@ -23,8 +24,6 @@ import { US_BOX } from "./map-view";
 /** Paint of the "From" end (palette color 1) and the "To" end (color 2). */
 export const FROM_PAINT = centerPaint(0);
 export const TO_PAINT = centerPaint(1);
-/** Room around the two ends when the map fits them (share of the span). */
-const FIT_MARGIN = 0.15;
 /** Smallest box side in degrees (two ZIPs next to each other). */
 const MIN_SPAN_DEG = 0.03;
 
@@ -69,7 +68,7 @@ export function distanceScene(
       shapes,
     ),
   );
-  const home = box ? minSpanBox(box, MIN_SPAN_DEG, FIT_MARGIN) : US_BOX;
+  const home = box ? minSpanBox(box, MIN_SPAN_DEG, POINTS_FIT_MARGIN) : US_BOX;
   return {
     origin: pairs[0]?.from.point ?? MAP_FALLBACK_CENTER,
     area,

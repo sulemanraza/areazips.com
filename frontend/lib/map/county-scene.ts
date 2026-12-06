@@ -16,6 +16,7 @@ import {
   NO_PINS,
   NO_RECORDS,
   NO_RINGS,
+  POINTS_FIT_MARGIN,
   type MapScene,
   type SceneZip,
 } from "./map-scene";
@@ -134,7 +135,7 @@ export function countyBulkScene(
       po,
       pointsOnly: true,
       labels: false,
-      home: home ? minSpanBox(home, MIN_SPAN_DEG) : US_BOX,
+      home: home ? minSpanBox(home, MIN_SPAN_DEG, POINTS_FIT_MARGIN) : US_BOX,
       homeKey: zips.length ? `b|${key}` : "",
     },
   };

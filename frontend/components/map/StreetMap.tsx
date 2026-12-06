@@ -10,7 +10,6 @@ import {
   type GeoJSONSource,
   type StyleSpecification,
   type TransformStyleFunction,
-  type MapLayerMouseEvent,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { version as MAPLIBRE_VERSION } from "maplibre-gl/package.json";
@@ -26,7 +25,8 @@ import { STREET_MAP_STYLES } from "@/lib/site";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
 import type { MapEvents } from "./mapHandle";
 import { fixStreetStyle } from "@/lib/map/street-style-fix";
-import { addOverlay, setSelected, ZIP_LAYERS } from "./streetLayers";
+import { addOverlay, setSelected } from "./streetLayers";
+import { bindEvents, useHighlight } from "./streetEvents";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/js/vendor/). */
 const WORKER_URL = `/js/vendor/maplibre-gl-worker-${MAPLIBRE_VERSION}.mjs`;
@@ -83,6 +83,8 @@ export default function StreetMap({ ref, ...p }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false);
+  // No WebGL2 (old browser, GPU blocked): MapLibre cannot start.
+  const [failed, setFailed] = useState(false);
   const zoomGoal = useRef<number | null>(null);
   const latest = useRef(p);
   useEffect(() => {
@@ -92,28 +94,27 @@ export default function StreetMap({ ref, ...p }: Props) {
   useEffect(() => {
     if (!boxRef.current) return;
     setWorkerUrl(WORKER_URL);
-    const cam = latest.current.camera;
-    const map = new MapLibreMap({
-      container: boxRef.current,
-      style: themeStyle(),
-      transformStyle,
-      ...(cam
-        ? { center: [cam.center.lng, cam.center.lat], zoom: cam.zoom }
-        : {
-            bounds: latest.current.home,
-            fitBoundsOptions: { padding: FIT_PADDING_PX },
-          }),
-      attributionControl: false,
-    });
+    const map = createMap(boxRef.current, latest.current);
+    if (!map) {
+      // Browser-only check (WebGL2), so it can only be known here.
+      setFailed(true);
+      return;
+    }
     mapRef.current = map;
     // Only the required credit; zoom / fit / move-center are AreaZips' own buttons.
     map.addControl(new AttributionControl({ compact: false }), "bottom-left");
     bindEvents(map, latest);
     // Overlay again after every style load (first load and theme switch).
+    // After a lost WebGL context MapLibre restores its own copy of the style
+    // (our sources included), so only add them when they are missing.
     map.on("style.load", () => {
-      addOverlay(map, latest.current.data);
+      if (!map.getSource(STREET_SOURCES[0]))
+        addOverlay(map, latest.current.data);
       setReady(true);
     });
+    // Lost context: MapLibre drops the style until it is restored; no updates meanwhile.
+    map.on("webglcontextlost", () => setReady(false));
+    map.on("webglcontextrestored", () => setReady(!!map.style));
     // Follow the site's light / dark switch with the matching base map.
     const themeWatch = new MutationObserver(() => {
       setReady(false);
@@ -175,9 +176,8 @@ export default function StreetMap({ ref, ...p }: Props) {
       // MapLibre 6: setData returns a promise that rejects with an AbortError
       // when a newer update replaces it or the map closes first. That is
       // expected, not a failure (it showed up as "Runtime AbortError" in dev).
-      void (map.getSource(id) as GeoJSONSource)
-        .setData(p.data[id] as GeoJSON.GeoJSON)
-        .catch(ignoreAbort);
+      const source = map.getSource<GeoJSONSource>(id);
+      void source?.setData(p.data[id] as GeoJSON.GeoJSON).catch(ignoreAbort);
     }
   }, [p.data, ready]);
 
@@ -213,7 +213,7 @@ export default function StreetMap({ ref, ...p }: Props) {
   return (
     <div
       className="street-map"
-      data-status={ready ? "ready" : "loading"}
+      data-status={failed ? "error" : ready ? "ready" : "loading"}
       data-detail={p.detailFiles}
       data-zoom={p.view?.zoom.toFixed(2)}
       data-bbox={p.view?.bbox.map((n) => n.toFixed(5)).join(",")}
@@ -221,68 +221,34 @@ export default function StreetMap({ ref, ...p }: Props) {
       aria-label={p.label}
     >
       <div ref={boxRef} className="street-canvas" />
+      {failed ? (
+        <p className="street-loading">
+          The street map needs WebGL2, which this browser does not offer. Turn
+          off “Street map” to use the plain map.
+        </p>
+      ) : null}
     </div>
   );
 }
 
-/** Mouse and view events → the same callbacks the SVG map uses. */
-function bindEvents(map: MapLibreMap, latest: { current: Props }) {
-  const report = () => {
-    const b = map.getBounds();
-    latest.current.onView({
-      zoom: map.getZoom(),
-      bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
+/** A new MapLibre map at the camera or home box, or null without WebGL2. */
+function createMap(
+  container: HTMLElement,
+  p: Pick<Props, "camera" | "home">,
+): MapLibreMap | null {
+  const cam = p.camera;
+  try {
+    return new MapLibreMap({
+      container,
+      style: themeStyle(),
+      transformStyle,
+      ...(cam
+        ? { center: [cam.center.lng, cam.center.lat], zoom: cam.zoom }
+        : { bounds: p.home, fitBoundsOptions: { padding: FIT_PADDING_PX } }),
+      attributionControl: false,
     });
-  };
-  map.on("load", report);
-  map.on("moveend", report);
-  const zipAt = (e: MapLayerMouseEvent) => {
-    const zip = e.features?.[0]?.properties?.zip;
-    return zip ? String(zip) : null;
-  };
-  const cursor = (c: string) => {
-    if (!latest.current.picking) map.getCanvas().style.cursor = c;
-  };
-  for (const layer of ZIP_LAYERS) {
-    map.on("mousemove", layer, (e) => {
-      const zip = zipAt(e);
-      cursor(zip ? "pointer" : "");
-      const { clientX, clientY } = e.originalEvent;
-      latest.current.onHover(zip, clientX, clientY);
-    });
-    map.on("mouseleave", layer, () => {
-      cursor("");
-      latest.current.onHover(null, 0, 0);
-    });
-    map.on("click", layer, (e) => {
-      const zip = zipAt(e);
-      if (zip && !latest.current.picking) latest.current.onTapZip(zip);
-    });
+  } catch (e) {
+    if (e instanceof Error && e.name === "GPUInitializationError") return null;
+    throw e;
   }
-  // A click on no ZIP (or any click in "pick a point" mode) reports the point.
-  map.on("click", (e) => {
-    const onZip = map.queryRenderedFeatures(e.point, {
-      layers: [...ZIP_LAYERS],
-    }).length;
-    if (latest.current.picking || !onZip) {
-      latest.current.onTapPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng });
-    }
-  });
-}
-
-/** Dark outline on one ZIP via feature-state: no data reload, no re-render. */
-function useHighlight(
-  mapRef: { current: MapLibreMap | null },
-  ready: boolean,
-  hl: string | null,
-) {
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!ready || !map || !hl) return;
-    const target = { source: "shapes", id: hl };
-    map.setFeatureState(target, { hl: true });
-    return () => {
-      if (map.getSource("shapes")) map.setFeatureState(target, { hl: false });
-    };
-  }, [mapRef, ready, hl]);
 }

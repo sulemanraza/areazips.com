@@ -87,7 +87,7 @@ export function DistanceTool() {
 
   const key = single
     ? `s|${t.single?.from.label}|${t.single?.to.label}`
-    : `b|${pairs.length}|${t.bulk?.rows[0]?.line}`;
+    : `b|${t.bulk?.run ?? 0}`;
   const lineScene = useMemo(
     () => distanceScene(pairs, single ? shapes.value : null, key),
     [pairs, single, shapes.value, key],

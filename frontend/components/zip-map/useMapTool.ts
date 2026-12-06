@@ -63,6 +63,9 @@ export function useMapTool() {
   // The search box never keeps text from another place: it shows the
   // selected ZIP or the searched group, and is cleared otherwise.
   const pickState = useCallback((code: string | null) => {
+    // A search still on its way must not take the map away from this state.
+    runId.current++;
+    setBusy(false);
     setLink(null);
     setError(null);
     setQuery("");

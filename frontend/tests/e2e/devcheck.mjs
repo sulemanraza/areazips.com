@@ -1,5 +1,7 @@
 // Dev mode: every page loads with no Next.js dev issue (overlay badge), no console
-// error / warning and no unhandled promise rejection. Uses a running `next dev`
+// error / warning and no unhandled promise rejection. On every tool page the
+// street map is turned on and used (ZIP map: searches in two states, distance
+// and county: the #bulk tab), and the SVG map under it must not be painted. Uses a running `next dev`
 // on DEV_URL (default http://localhost:3000) – Next allows one per folder – or
 // starts one on port 3123 and stops it afterwards.
 import { chromium } from "playwright-core";
@@ -46,7 +48,9 @@ const PAGES = [
   "/zip-code-map/",
   "/zip-code-map/#zip=71612",
   "/zip-code-distance/",
+  "/zip-code-distance/#bulk",
   "/county-by-zip-code/",
+  "/county-by-zip-code/#bulk",
   "/zip-codes/",
   "/zip-codes/tx/",
   "/zip-codes/tx/houston/",
@@ -56,6 +60,42 @@ const PAGES = [
   "/privacy/",
   "/terms/",
 ];
+
+// Used with the street map on: ZIP searches that load another state (Maryland's
+// shapes once made Chrome drop the street map's WebGL context).
+const STREET_SEARCHES = { "/zip-code-map/": ["21111", "68864"] };
+
+/** Street map on, searches, checks, off again. */
+async function tryStreetMap(p, path) {
+  await p.click("button[data-street]");
+  const ready = await p
+    .waitForSelector('.street-map[data-status="ready"]', { timeout: 60000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  check(`dev ${path}: street map ready`, ready);
+  for (const zip of STREET_SEARCHES[path] ?? []) {
+    await p.fill("#map-search", zip);
+    await p.press("#map-search", "Enter");
+    await p.waitForFunction((z) => location.hash === `#zip=${z}`, zip, {
+      timeout: 60000,
+    });
+    await p.waitForTimeout(2000);
+    const box = await p.locator(".mapbox").boundingBox();
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await p.waitForTimeout(1000);
+  }
+  check(
+    `dev ${path}: SVG map not painted under the street map`,
+    (await p.evaluate(
+      () => getComputedStyle(document.querySelector(".zmap")).visibility,
+    )) === "hidden" &&
+      (await p.getAttribute(".street-map", "data-status")) === "ready",
+  );
+  await p.click("button[data-street]");
+}
 
 const b = await chromium.launch();
 try {
@@ -76,14 +116,12 @@ try {
     });
     p.on("pageerror", (e) => msgs.push(String(e).slice(0, 300)));
     await p.goto(base + path, { waitUntil: "networkidle", timeout: 180000 });
-    // Use the map a little where there is one (street map on and off).
-    if (await p.$("button[data-street]")) {
-      await p.click("button[data-street]");
-      await p
-        .waitForSelector('.street-map[data-status="ready"]', { timeout: 60000 })
-        .catch(() => {});
-      await p.click("button[data-street]");
-    }
+    if (path.endsWith("#bulk"))
+      await p.waitForSelector('.bulk-out[data-status="ready"]', {
+        timeout: 60000,
+      });
+    // Every tool page: use the street map.
+    if (await p.$("button[data-street]")) await tryStreetMap(p, path);
     await p.waitForTimeout(2500);
     const issues = await p.evaluate(() => {
       const t =

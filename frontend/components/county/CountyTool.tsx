@@ -82,7 +82,7 @@ function useCountyScene(t: Tool, mapInView: boolean) {
         ? [{ record: row.record, county: row.answer.county }]
         : [],
     );
-    return countyBulkScene(found, `${found.length}|${found[0]?.record.zip}`);
+    return countyBulkScene(found, String(t.bulk?.run ?? 0));
   }, [single, r, t.bulk, shapes.value]);
 }
 

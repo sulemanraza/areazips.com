@@ -1,34 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { MapLegend } from "@/components/map/MapLegend";
 import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
-import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { DATA_ERROR, lookupZip } from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
-import {
-  MAP_EXPORT_HEADER,
-  MAP_EXPORT_WIDTHS,
-  mapExportCells,
-  mapExportFileBase,
-  mapExportNotes,
-  sortByZip,
-} from "@/lib/exports/map-export";
-import { useTableExports } from "@/components/ui/useTableExports";
-import type { SceneZip } from "@/lib/map/map-scene";
-import type { MapView } from "@/lib/map/map-view";
-import type { LatLng, LngLatBox } from "@/lib/search/geo";
+import type { LatLng } from "@/lib/search/geo";
 import { formatCount } from "@/lib/search/totals";
-import { regionAt, zipsInBox } from "@/lib/search/zip-facts";
-import { MAP_VIEW_DELAY_MS } from "@/lib/site";
-import { InViewList } from "./InViewList";
+import { regionAt } from "@/lib/search/zip-facts";
+import { MapSidePanel } from "./MapSidePanel";
 import { MapToolPanel } from "./MapToolPanel";
+import { useInViewZips } from "./useInViewZips";
+import { useMapExports } from "./useMapExports";
 import { useMapScene, type MapOptions } from "./useMapScene";
 import { useMapTool } from "./useMapTool";
 import { useMapToolData } from "./useMapToolData";
-import { ZipDetail } from "./ZipDetail";
+import { zipMapTooltip } from "./zipMapTooltip";
 
 type Props = {
   /** e.g. "ACS 5-year 2020–2024". */
@@ -43,19 +32,6 @@ const START_OPTIONS: MapOptions = {
   po: true,
 };
 
-/** Hover card of a ZIP on the map. */
-function tooltip({ zip: z }: SceneZip) {
-  return (
-    <>
-      <b>{z.zip}</b> · {z.city}, {z.state}
-      <br />
-      {z.type === "po"
-        ? "PO Box / unique ZIP (point only)"
-        : `${z.pop === null ? "No population estimate" : `Pop. est. ${formatCount(z.pop)}`}${z.landSqMi === null ? "" : ` · ${z.landSqMi.toFixed(1)} sq mi`}`}
-    </>
-  );
-}
-
 /** The US ZIP code map tool: panel | map | detail card + ZIPs in view. */
 export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
   const tool = useMapTool();
@@ -66,16 +42,8 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
   const mapRef = useRef<ZipMapHandle>(null);
   const { message, show: toast } = useToast();
 
-  // The visible box, a moment after the map stops moving.
-  const [box, setBox] = useState<LngLatBox | null>(null);
-  const timer = useRef(0);
-  const onView = useCallback((v: MapView) => {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setBox(v.bbox), MAP_VIEW_DELAY_MS);
-  }, []);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
   const { zips, outline } = data;
+  const { inView, onView } = useInViewZips(zips, opts.po);
   const byZip = useMemo(
     () => new Map((zips ?? []).map((z) => [z.zip, z])),
     [zips],
@@ -84,10 +52,14 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
   /** Show any ZIP (a neighbor may be in another state: that state loads). */
   const goToZip = useCallback(
     async (zip: string, fly: boolean) => {
-      const rec = byZip.get(zip) ?? (await lookupZip(zip)).record;
-      if (rec) showZip(rec, fly);
+      try {
+        const rec = byZip.get(zip) ?? (await lookupZip(zip)).record;
+        if (rec) showZip(rec, fly);
+      } catch {
+        toast(DATA_ERROR); // network / data file failed: say so, never fail silently
+      }
     },
-    [byZip, showZip],
+    [byZip, showZip, toast],
   );
   const onTapZip = useCallback(
     (zip: string) => {
@@ -112,39 +84,22 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
     [setQuery, runQuery, tool.state],
   );
 
-  const inView = useMemo(() => {
-    if (!zips || !box) return [];
-    const shown = opts.po ? zips : zips.filter((z) => z.type === "area");
-    return zipsInBox(shown, box);
-  }, [zips, box, opts.po]);
-  const stateName = tool.state ? (stateNames[tool.state] ?? "") : "";
-  const exports = useTableExports({
-    table: () => ({
-      header: MAP_EXPORT_HEADER,
-      rows: sortByZip(inView).map(mapExportCells),
-      notes: mapExportNotes(
-        `${stateName || "United States"}, the part of the map on screen`,
-        acsLabel,
-        new Date(),
-      ),
-      widths: MAP_EXPORT_WIDTHS,
-    }),
-    fileBase: mapExportFileBase(tool.state),
-    copyText: (t) => t.rows.map((r) => r[0]).join(", "),
-    noun: "ZIP code",
+  const exports = useMapExports({
+    inView,
+    state: tool.state,
+    stateName: tool.state ? (stateNames[tool.state] ?? "") : "",
+    acsLabel,
     toast,
   });
   const stateOptions = useMemo(
     () => Object.entries(stateNames).sort((a, b) => a[1].localeCompare(b[1])),
     [stateNames],
   );
-  const emptyText = !tool.state
-    ? "Pick a state or search to list its ZIP codes."
-    : data.status === "error"
-      ? DATA_ERROR
-      : data.status === "loading"
-        ? "Loading ZIP codes…"
-        : "No ZIP codes in this part of the map.";
+  const onCopy = useCallback(
+    async (zip: string) =>
+      toast((await copyText(zip)) ? `Copied ${zip}` : "Copy failed"),
+    [toast],
+  );
 
   return (
     <PanelLayout
@@ -184,7 +139,7 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
           onTapPoint={onTapPoint}
           onReset={clearSelection}
           onView={onView}
-          tooltip={tooltip}
+          tooltip={zipMapTooltip}
           legend={<MapLegend {...legend} />}
           note={
             tool.state
@@ -197,65 +152,19 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
         />
       )}
       right={
-        <div
-          className="side"
-          data-status={data.status}
-          data-state={tool.state ?? ""}
-          data-tab={tool.tab}
-        >
-          <Tabs
-            items={[
-              { id: "details", label: "ZIP details" },
-              {
-                id: "list",
-                label: (
-                  <>
-                    ZIPs in view{" "}
-                    <span className="count" data-inview-count={inView.length}>
-                      {formatCount(inView.length)}
-                    </span>
-                  </>
-                ),
-              },
-            ]}
-            selected={tool.tab}
-            onSelect={tool.setTab}
-            idPrefix="side"
-            label="ZIP details or the ZIPs in view"
-            className="tabs"
-          />
-          <div
-            {...tabPanelProps("side", "details")}
-            className="side-panel"
-            hidden={tool.tab !== "details"}
-          >
-            <ZipDetail
-              data={data}
-              tool={tool}
-              acsLabel={acsLabel}
-              onPickZip={(zip) => void goToZip(zip, true)}
-              onSearch={search}
-              onCopy={async (zip) =>
-                toast((await copyText(zip)) ? `Copied ${zip}` : "Copy failed")
-              }
-            />
-          </div>
-          <div
-            {...tabPanelProps("side", "list")}
-            className="side-panel"
-            hidden={tool.tab !== "list"}
-          >
-            <InViewList
-              rows={inView}
-              emptyText={emptyText}
-              selected={tool.selected}
-              hoverZip={hoverZip}
-              onHover={setHoverZip}
-              onSelect={(zip) => onTapZip(zip)}
-              exports={exports}
-            />
-          </div>
-        </div>
+        <MapSidePanel
+          tool={tool}
+          data={data}
+          acsLabel={acsLabel}
+          inView={inView}
+          exports={exports}
+          hoverZip={hoverZip}
+          onHover={setHoverZip}
+          onTapZip={onTapZip}
+          onPickZip={(zip) => void goToZip(zip, true)}
+          onSearch={search}
+          onCopy={onCopy}
+        />
       }
     >
       <Toast message={message} />

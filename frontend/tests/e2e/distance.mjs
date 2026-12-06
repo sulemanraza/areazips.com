@@ -3,6 +3,7 @@
 // Excel / CSV / copy, #bulk), BOTH maps (line + pins, camera, buttons), panels,
 // 360 px light / dark, no console errors. Waits on data attributes, not sleeps.
 import {
+  pointsGap,
   BASE,
   browser,
   check,
@@ -202,6 +203,43 @@ const TX = await zipPoints("tx");
     "no console errors (link)",
     p.errors.length === 0,
     p.errors.join(" | "),
+  );
+  await ctx.close();
+}
+
+// ---------- 3a. Bulk across the US: map fits all, same place, data error ----------
+for (const w of [1280, 1440]) {
+  const { p, ctx } = await open({ viewport: { width: w, height: 900 } });
+  await p.goto(`${PAGE}#bulk`);
+  await p.waitForSelector('.bulk-out[data-status="ready"]');
+  await toTool(p);
+  await p.waitForTimeout(800);
+  const gap = await pointsGap(p);
+  check(
+    `${w}px bulk map: every line and pin inside, with room (gap ${gap}px ≥ 30)`,
+    gap >= 30,
+  );
+  await p.fill("#bulk-lines", ["77002, 77002", "77002, 10001"].join("\n"));
+  await p.click('button:has-text("Calculate all")');
+  await p.waitForFunction(
+    () => document.querySelector(".bulk-out")?.dataset.rows === "2",
+  );
+  check(
+    `${w}px same ZIP twice: 0.0 mi, no direction (not "north")`,
+    /–\s*$/.test(await p.textContent('tr[data-line="1"]')) &&
+      !/north/.test(await p.textContent('tr[data-line="1"]')),
+    await p.textContent('tr[data-line="1"]'),
+  );
+  // A data file that fails: the error shows in the result panel, not under "From".
+  await p.route("**/data/us/zips/ak.json", (r) => r.abort());
+  await p.fill("#bulk-lines", "99501, 99502");
+  await p.click('button:has-text("Calculate all")');
+  await p.waitForSelector('.bulk-out[data-status="error"] .bulk-error');
+  check(
+    `${w}px bulk data error: in the result panel, "From" field has no error`,
+    /previous list/.test(await p.textContent(".bulk-error")) &&
+      (await p.getAttribute("#bulk-from", "aria-invalid")) === null &&
+      (await p.locator(".bulk-out tbody tr").count()) === 2,
   );
   await ctx.close();
 }

@@ -11,11 +11,8 @@ import {
 import type { Place } from "@/lib/search/place";
 import { formatDecimal } from "@/lib/search/totals";
 import { radiusLink } from "@/lib/search/tool-links";
-import { RADIUS_MAX } from "@/lib/site";
+import { RADIUS_MAX, SAME_PLACE_MI } from "@/lib/site";
 import type { SingleResult } from "./useDistanceTool";
-
-/** Two points closer than this are "at the same place". */
-const SAME_PLACE_MI = 0.05;
 
 const unitName = (u: Unit) => (u === "mi" ? "miles" : "km");
 

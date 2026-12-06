@@ -102,5 +102,32 @@ for (const scheme of ["light", "dark"]) {
     await p.close();
   }
 }
+// "Show on map" outline goes away when that ZIP is no longer a result.
+{
+  const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+  await p.goto(`${BASE}#c=77002&r=5&u=mi&m=any`);
+  await p.waitForSelector('.results[data-status="ready"]');
+  await p.evaluate(() => document.querySelector(".mapbox").scrollIntoView());
+  await p.waitForSelector(".zmap path.zp.on");
+  while (await p.locator(".more-btn").count()) await p.click(".more-btn");
+  // The farthest row: in "any part" mode, but not entirely inside the ring.
+  const zip = await p.getAttribute(
+    ".tbl-wrap tbody tr[data-zip] >> nth=-1",
+    "data-zip",
+  );
+  await p.click(`button[aria-label="Show ${zip} on the map"]`);
+  await p.waitForSelector(".zmap .zp-hl");
+  await p.check('input[name="mode"][value="entire"]', { force: true });
+  await p.waitForFunction(
+    (z) => !document.querySelector(`.tbl-wrap tr[data-zip="${z}"]`),
+    zip,
+  );
+  await p.waitForTimeout(500);
+  check(
+    `show on map: outline of ${zip} cleared once it is no longer a result`,
+    (await p.locator(".zmap .zp-hl").count()) === 0,
+  );
+  await p.close();
+}
 await b.close();
 process.exit(ok ? 0 : 1);

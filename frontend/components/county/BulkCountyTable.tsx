@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BulkLoadError } from "@/components/ui/BulkLoadError";
 import { TableExportBar } from "@/components/ui/TableExportBar";
 import type { TableExports } from "@/components/ui/useTableExports";
 import { formatCount } from "@/lib/search/totals";
@@ -73,6 +74,7 @@ export function BulkCountyTable({ result, status, exports }: Props) {
             : ""}
         </p>
       ) : null}
+      {status === "error" ? <BulkLoadError hasOldRows={!!rows.length} /> : null}
       <div className="tbl-wrap">
         <table aria-label="County lookup results" className="ctable">
           <thead>

@@ -96,6 +96,12 @@ export function minSpanBox(
   return [cx - w, cy - h, cx + w, cy + h];
 }
 
+/**
+ * Room around points when a map fits them (share of the span per side), so
+ * the outermost points stay clear of the map buttons at the edges.
+ */
+export const POINTS_FIT_MARGIN = 0.15;
+
 /** Outline list per loaded outline map: the same array every time, so the map does not redraw it. */
 const outlineLists = new WeakMap<
   ReadonlyMap<string, readonly Polygon[]>,

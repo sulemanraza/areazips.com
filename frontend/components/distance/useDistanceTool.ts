@@ -2,7 +2,7 @@
 
 import { replaceUrl } from "@/lib/ui/replace-url";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DATA_ERROR, lookupZips } from "@/lib/data/loaders";
+import { lookupZips } from "@/lib/data/loaders";
 import {
   distanceRows,
   parseDistanceLines,
@@ -10,7 +10,7 @@ import {
   type DistanceRow,
 } from "@/lib/search/distance-bulk";
 import { resolvePlace, type Place } from "@/lib/search/place";
-import { parseQuery } from "@/lib/us/zip-input";
+import { MAX_QUERY_LENGTH, parseQuery } from "@/lib/us/zip-input";
 import { DISTANCE_BULK_EXAMPLE, DISTANCE_EXAMPLE } from "@/lib/site";
 
 export type DistanceMode = "single" | "bulk";
@@ -20,6 +20,8 @@ export type SingleResult = { from: Place; to: Place } | null;
 export type BulkResult = {
   rows: DistanceRow[];
   truncated: boolean;
+  /** Counts bulk runs: the map fits each new list once. */
+  run: number;
 } | null;
 
 /** Keep ?from=&to= and #bulk in the address bar (no new history entry). */
@@ -50,6 +52,9 @@ export function useDistanceTool() {
   const [bulk, setBulk] = useState<BulkResult>(null);
   const [bulkStatus, setBulkStatus] = useState<Status>("idle");
   const run = useRef(0);
+  const bulkRun = useRef(0);
+  // Mode for URL writes after an await: a late single result never drops #bulk.
+  const modeRef = useRef<DistanceMode>("single");
 
   const calc = useCallback(async (from: string, to: string) => {
     const id = ++run.current;
@@ -60,7 +65,7 @@ export function useDistanceTool() {
     if (!a.ok || !b.ok) return setSingleStatus("error");
     setSingle({ from: a.place, to: b.place });
     setSingleStatus("ready");
-    writeUrl("single", from.trim(), to.trim());
+    writeUrl(modeRef.current, from.trim(), to.trim());
   }, []);
 
   const calcBulk = useCallback(async (text: string, fromRaw: string) => {
@@ -74,23 +79,27 @@ export function useDistanceTool() {
           : "Use a 5-digit ZIP code here.";
     setBulkFromError(fromErr);
     const parsed = parseDistanceLines(text, fromErr ? null : fromZip);
+    const id = ++bulkRun.current;
     setBulkStatus("loading");
     try {
       const found = await lookupZips(zipsOfLines(parsed.lines));
+      if (id !== bulkRun.current) return;
       setBulk({
         rows: distanceRows(parsed.lines, found),
         truncated: parsed.truncated,
+        run: id,
       });
       setBulkStatus("ready");
     } catch {
-      setBulkStatus("error");
-      setBulkFromError(DATA_ERROR);
+      // Shown in the result panel (BulkLoadError): the "From" field is fine.
+      if (id === bulkRun.current) setBulkStatus("error");
     }
   }, []);
 
   const setMode = useCallback(
     (next: DistanceMode) => {
       setModeState(next);
+      modeRef.current = next;
       writeUrl(next, fromText.trim(), toText.trim());
       if (next === "bulk" && !bulk) void calcBulk(bulkText, bulkFrom);
     },
@@ -106,15 +115,19 @@ export function useDistanceTool() {
   // A link (?from=&to=, #bulk) or the example on first load.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const from = q.get("from")?.slice(0, 80) ?? DISTANCE_EXAMPLE.from;
+    const from =
+      q.get("from")?.slice(0, MAX_QUERY_LENGTH) ?? DISTANCE_EXAMPLE.from;
     const to =
-      q.get("to")?.slice(0, 80) ?? (q.get("from") ? "" : DISTANCE_EXAMPLE.to);
+      q.get("to")?.slice(0, MAX_QUERY_LENGTH) ??
+      (q.get("from") ? "" : DISTANCE_EXAMPLE.to);
+    const bulk = window.location.hash === "#bulk";
+    if (bulk) modeRef.current = "bulk";
     // Browser-only values: read after mount so the server HTML matches.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFrom(from);
     setTo(to);
     if (to) void calc(from, to);
-    if (window.location.hash === "#bulk") {
+    if (bulk) {
       setModeState("bulk");
       void calcBulk(DISTANCE_BULK_EXAMPLE, from);
       setBulkFrom(from);
