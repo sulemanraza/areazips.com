@@ -77,6 +77,9 @@
   /* Comfortable line length for long text (leads, intros, FAQ answers). */
   --measure: 720px;
   --header-h: 68px;
+  /* Tool box height on wide screens (styles/split-layout.css). */
+  --tool-min-h: 600px;
+  --tool-margin: 16px;
 
   --sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;

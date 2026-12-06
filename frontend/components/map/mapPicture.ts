@@ -40,16 +40,20 @@ export async function takePicture(p: PictureInput): Promise<MapPicture | null> {
     svgMap.fitHome(false);
     p.setPicture(true);
   }
+  const done = () => {
+    p.setPicture(false);
+    if (p.fitAll && before) svgMap.setCamera(before);
+  };
   await nextPaint();
   const svg = svgMap.getSvg();
-  if (!svg) return null;
+  if (!svg) {
+    done(); // no picture: never leave the map in picture mode
+    return null;
+  }
   return {
     svg,
     legend: readLegend(p.mapBox),
     box: p.fitAll ? svgMap.homeBox : undefined,
-    done() {
-      p.setPicture(false);
-      if (p.fitAll && before) svgMap.setCamera(before);
-    },
+    done,
   };
 }

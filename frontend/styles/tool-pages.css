@@ -14,20 +14,15 @@
   }
   /* Wide screens: fixed height, so a longer result never resizes the map;
      the panels scroll inside it. */
+  /* Tallest tool box (stats bar + map); shorter screens shrink it. */
+  .tool-page {
+    --tool-max-h: 760px;
+  }
+  .countytool {
+    --tool-max-h: 920px;
+  }
   @media (min-width: 1201px) {
-    .tool-page {
-      grid-template-rows: auto var(--tool-page-h, 680px);
-    }
-    .tool-page .split-right {
-      max-height: var(--tool-page-h, 680px);
-    }
-    .tool-page .split-body {
-      overflow-y: auto;
-    }
     /* County: the right panel has tabs; each tab panel (.side-panel) handles its own height. */
-    .countytool {
-      --tool-page-h: 840px;
-    }
     .countytool .split-right .split-body {
       overflow: hidden;
     }
@@ -153,10 +148,11 @@
     color: var(--amber-ink);
   }
 
-  /* County "Details" tab: the card fills the tab and never scrolls as a whole;
-     when a ZIP reaches many counties only the shares area scrolls. */
+  /* County "Details" tab: the card fills the tab; when a ZIP reaches many
+     counties the shares area scrolls first. Only on a very short screen
+     (shares already at their minimum) does the tab scroll as a whole. */
   .countytool .side-panel:has(> .countybox) {
-    overflow: hidden;
+    overflow-y: auto;
   }
   .countybox {
     display: flex;

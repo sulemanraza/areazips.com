@@ -5,7 +5,7 @@
  */
 
 import { encode } from "uqr";
-import { DATA_CREDITS, ZCTA_NOTE } from "@/lib/site";
+import { PNG_DATA_CREDITS, PNG_ZCTA_NOTE } from "@/lib/site";
 import { cssVars } from "@/lib/ui/browser-prefs";
 import { fitText, type PngLayout } from "./png-layout";
 
@@ -14,8 +14,6 @@ export type PngLegend = {
   title: string;
   items: { label: string; color: string; shape: "dot" | "square" | "swatch" }[];
 };
-
-/** One short credits line (SR 2026-12-06) and the must-show shapes note. */
 
 type Ctx = CanvasRenderingContext2D;
 const fontFamily = () => getComputedStyle(document.body).fontFamily;
@@ -131,10 +129,10 @@ export function drawFooter(
   ctx.font = `600 ${Math.round(19 * u)}px ${font}`;
   ctx.textAlign = "right";
   ctx.fillStyle = c("--ink-muted");
-  ctx.fillText(DATA_CREDITS, rightX, top + 50 * u);
+  ctx.fillText(PNG_DATA_CREDITS, rightX, top + 50 * u);
   ctx.font = `${Math.round(16 * u)}px ${font}`;
-  ctx.fillText(ZCTA_NOTE, rightX, top + 78 * u);
-  const dataW = ctx.measureText(ZCTA_NOTE).width;
+  ctx.fillText(PNG_ZCTA_NOTE, rightX, top + 78 * u);
+  const dataW = ctx.measureText(PNG_ZCTA_NOTE).width;
   ctx.textAlign = "left";
   ctx.fillStyle = c("--ink-muted");
   ctx.font = `600 ${Math.round(18 * u)}px ${font}`;

@@ -39,13 +39,7 @@
   }
   @media (min-width: 1201px) {
     .maptool {
-      grid-template-rows: auto var(--maptool-h, 760px);
-    }
-    .maptool .split-right {
-      max-height: var(--maptool-h, 760px);
-    }
-    .maptool .split-left .split-body {
-      overflow-y: auto;
+      --tool-max-h: 856px;
     }
   }
   @media (max-width: 1200px) {

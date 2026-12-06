@@ -8,6 +8,12 @@ import {
 } from "@/lib/map/png-layout";
 import { placeLabels } from "@/lib/map/picture-labels";
 import { parseColumns } from "@/lib/ui/table-columns";
+import {
+  DATA_CREDITS,
+  PNG_DATA_CREDITS,
+  PNG_ZCTA_NOTE,
+  ZCTA_NOTE,
+} from "@/lib/site";
 
 describe("map PNG layout", () => {
   it("screen view: 2× the map on screen, same shape, footer below", () => {
@@ -80,5 +86,16 @@ describe("picture ZIP labels", () => {
     expect(a.x).toBe(4);
     expect(b.y - a.y).toBeGreaterThanOrEqual(10);
     expect(c.y).toBeCloseTo(a.y, 5); // far away: stays on its line
+  });
+});
+
+describe("map PNG credits (SR 2026-12-06)", () => {
+  it("the PNG footer keeps its own short wording, the website the long one", () => {
+    expect(PNG_DATA_CREDITS).toBe("Data: US Census, HUD, GeoNames (CC BY 4.0)");
+    expect(PNG_ZCTA_NOTE).toBe(
+      "Map shapes: Census ZCTAs, not USPS delivery areas.",
+    );
+    expect(PNG_DATA_CREDITS).not.toBe(DATA_CREDITS);
+    expect(PNG_ZCTA_NOTE).not.toBe(ZCTA_NOTE);
   });
 });

@@ -208,6 +208,80 @@ for (const w of [1280, 1100]) {
   );
   await p.close();
 }
+// Tool height fits the screen (SR 2026-12-06): 100svh − header (68) − 16,
+// at least 600 px, at most the tool's own height. Panels open / closed and
+// full screen never change it or move the page; nothing sticks out.
+const FIT_TOOLS = [
+  ["", 885],
+  ["zip-code-map/#zip=77002", 856],
+  ["zip-code-distance/", 760],
+  ["county-by-zip-code/?zip=77447", 920],
+];
+const fitBox = (p) =>
+  p.evaluate(() => {
+    const tool = document.querySelector("[data-tool]");
+    document.documentElement.style.scrollBehavior = "auto";
+    scrollTo(0, tool.getBoundingClientRect().top + scrollY - 70);
+    const t = tool.getBoundingClientRect();
+    const inside = [".mapbox", ".split-left", ".split-right", ".split-top"]
+      .map((s) => tool.querySelector(s)?.getBoundingClientRect())
+      .every((r) => !r || (r.bottom <= t.bottom + 1 && r.top >= t.top - 1));
+    return { h: Math.round(t.height), bottom: t.bottom, inside, y: scrollY };
+  });
+for (const [w, h] of [
+  [1366, 768],
+  [1440, 900],
+  [1920, 1080],
+]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h } });
+  const p = await ctx.newPage();
+  for (const [path, max] of FIT_TOOLS) {
+    await p.goto(BASE + path);
+    await p.waitForSelector("[data-tool] .mapbox");
+    await p.waitForTimeout(800);
+    const want = Math.min(max, Math.max(600, h - 68 - 16));
+    const open = await fitBox(p);
+    await p.click(".split-hide-left");
+    await p.click(".split-hide-right");
+    await settled(p);
+    const yClosed = await p.evaluate(() => scrollY); // before fitBox scrolls
+    const closed = await fitBox(p);
+    await p.click(".split-left .split-show");
+    await p.click(".split-right .split-show");
+    await settled(p);
+    check(
+      `${w}×${h} ${path || "home"}: tool ${want}px, fits the screen, nothing sticks out, panels keep size + page`,
+      Math.abs(open.h - want) <= 1 &&
+        Math.abs(closed.h - want) <= 1 &&
+        open.bottom <= h + 1 &&
+        open.inside &&
+        closed.inside &&
+        Math.abs(yClosed - open.y) < 2,
+      JSON.stringify({ open, closed, want }),
+    );
+    // Full screen map: fills the screen, the tool is back to its size after.
+    await p.getByRole("button", { name: "Full screen" }).click();
+    await p.waitForFunction(() => !!document.fullscreenElement);
+    const fs = await p.evaluate(
+      () => document.fullscreenElement.getBoundingClientRect().height,
+    );
+    await p.getByRole("button", { name: "Exit full screen" }).click();
+    await p.waitForFunction(() => !document.fullscreenElement);
+    await p.waitForTimeout(300);
+    const after = await fitBox(p);
+    check(
+      `${w}×${h} ${path || "home"}: full screen map fills the screen, tool size back after`,
+      Math.abs(fs - h) <= 1 && Math.abs(after.h - want) <= 1,
+      `${fs} / ${after.h}`,
+    );
+    if (path === "county-by-zip-code/?zip=77447" && w === 1366)
+      await p.screenshot({ path: "fit-county-1366x768.png" });
+    if (path === "" && w === 1440)
+      await p.screenshot({ path: "fit-radius-1440x900.png" });
+  }
+  await ctx.close();
+}
+
 await b.close();
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);

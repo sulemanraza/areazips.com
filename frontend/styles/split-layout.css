@@ -61,6 +61,27 @@
     flex: 1 1 auto;
     min-width: 0;
   }
+  /* Wide screens: the whole tool fits the screen below the header (SR
+     2026-12-06): 100svh minus header and a small margin, never below
+     --tool-min-h, never above the tool's own --tool-max-h. On short screens
+     the map and panels shrink and only panel content scrolls inside. */
+  @media (min-width: 1201px) {
+    .split {
+      height: clamp(
+        var(--tool-min-h),
+        calc(100svh - var(--header-h) - var(--tool-margin)),
+        var(--tool-max-h, 885px)
+      );
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .split .split-center .mapbox {
+      min-height: 0;
+    }
+    .split-body {
+      min-height: 0;
+      overflow-y: auto;
+    }
+  }
 
   /* "Hide" tab on the inner edge, vertically centered. */
   .split-hide {

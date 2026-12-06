@@ -97,6 +97,14 @@ export const ZCTA_NOTE =
   "Map shapes are Census 2020 ZCTAs, not official USPS delivery areas.";
 export const DATA_CREDITS =
   "Data: US Census Bureau (2020 ZCTA, ACS), HUD, GeoNames (CC BY 4.0).";
+/**
+ * Map PNG footer only: SR chose a SHORT wording for the picture (2026-12-06),
+ * so the summary line keeps room. The website keeps DATA_CREDITS / ZCTA_NOTE.
+ * Do not merge these with the long ones (tests/unit/png-columns.test.ts).
+ */
+export const PNG_DATA_CREDITS = "Data: US Census, HUD, GeoNames (CC BY 4.0)";
+export const PNG_ZCTA_NOTE =
+  "Map shapes: Census ZCTAs, not USPS delivery areas.";
 /** Map center before any search point exists (middle of the 48 states). */
 export const MAP_FALLBACK_CENTER = { lat: 39.8, lng: -98.6 } as const;
 /** Idle loading of map shapes: wait at most this long; fallback delay without requestIdleCallback. */
