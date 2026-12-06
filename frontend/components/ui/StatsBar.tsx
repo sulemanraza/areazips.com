@@ -21,7 +21,12 @@ export function StatsBar({ items, label }: { items: Stat[]; label: string }) {
         <div key={s.label} data-stat={s.label}>
           <dt>{s.label}</dt>
           <dd className={s.text ? "txt" : undefined}>
-            {s.value}
+            <span
+              className="val"
+              title={typeof s.value === "string" ? s.value : undefined}
+            >
+              {s.value}
+            </span>
             {s.note ? <small>{s.note}</small> : null}
           </dd>
         </div>

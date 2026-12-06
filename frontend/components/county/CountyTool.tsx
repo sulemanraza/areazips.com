@@ -13,7 +13,6 @@ import { formatCount } from "@/lib/search/totals";
 import { zipsInCounty } from "@/lib/us/county-shares";
 import { CountyPanel } from "./CountyPanel";
 import { CountyStats } from "./CountyStats";
-import { MapColumn } from "@/components/map/MapColumn";
 import { CountySide } from "./CountySide";
 import { useCountyExports, type CountyTab } from "./useCountyExports";
 import { useCountyScene } from "./useCountyScene";
@@ -96,30 +95,27 @@ export function CountyTool({ stateNames }: Props) {
           : `${formatCount(found)} rows`,
       }}
       left={<CountyPanel t={t} />}
+      top={<CountyStats t={t} />}
       center={(layoutKey) => (
-        <MapColumn stats={<CountyStats t={t} />}>
-          <ZipMap
-            ref={mapRef}
-            scene={scene}
-            off={NO_ZIP_SET}
-            selected={single ? (t.result?.record.zip ?? null) : null}
-            hoverZip={hoverZip}
-            onHoverZip={setHoverZip}
-            onTapZip={onTapZip}
-            tooltip={zipCountyTooltip}
-            legend={
-              <MapLegend items={legend} title="County" note={legendNote} />
-            }
-            note={
-              single
-                ? "Click a ZIP to look it up"
-                : "Each dot is a ZIP from your list"
-            }
-            label="Map of the ZIP codes in the county, colored by county. The result panel has the same information."
-            fitLabel="Show the county"
-            layoutKey={layoutKey}
-          />
-        </MapColumn>
+        <ZipMap
+          ref={mapRef}
+          scene={scene}
+          off={NO_ZIP_SET}
+          selected={single ? (t.result?.record.zip ?? null) : null}
+          hoverZip={hoverZip}
+          onHoverZip={setHoverZip}
+          onTapZip={onTapZip}
+          tooltip={zipCountyTooltip}
+          legend={<MapLegend items={legend} title="County" note={legendNote} />}
+          note={
+            single
+              ? "Click a ZIP to look it up"
+              : "Each dot is a ZIP from your list"
+          }
+          label="Map of the ZIP codes in the county, colored by county. The result panel has the same information."
+          fitLabel="Show the county"
+          layoutKey={layoutKey}
+        />
       )}
       right={
         <CountySide

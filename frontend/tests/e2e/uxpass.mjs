@@ -20,11 +20,23 @@ const labels = (p, scope) =>
     els.map((e) => e.textContent.trim()).join(","),
   );
 /** The stats bar sits right above the map. */
+/** Stats bar right above the map, as wide as map + right panel (like radius), values on one line. */
 const barAboveMap = (p, scope) =>
   p.$eval(scope, (root) => {
     const bar = root.querySelector(".totals").getBoundingClientRect();
     const map = root.querySelector(".mapbox").getBoundingClientRect();
-    return Math.abs(bar.bottom - map.top) < 2 && bar.width >= map.width - 2;
+    const right = root.querySelector(".split-right").getBoundingClientRect();
+    const oneLine = [...root.querySelectorAll(".totals dd > .val")].every(
+      (v) =>
+        v.getBoundingClientRect().height <=
+        parseFloat(getComputedStyle(v).lineHeight) + 1,
+    );
+    return (
+      Math.abs(bar.bottom - map.top) < 2 &&
+      Math.abs(bar.left - map.left) < 2 &&
+      Math.abs(bar.right - right.right) < 2 &&
+      oneLine
+    );
   });
 
 /** Open the PNG popover of `scope`, set the options, download; px + KB. */
@@ -81,6 +93,7 @@ check(
   await labels(p, ".maptool"),
 );
 check("ZIP map: bar above the map", await barAboveMap(p, ".maptool"));
+await p.locator(".maptool").screenshot({ path: "ux-stats-zipmap.png" });
 check(
   "ZIP map stats: 77002 · Houston",
   /77002 · Houston/.test(
@@ -102,7 +115,16 @@ check(
   (await labels(p, ".countytool")) === "County,FIPS,ZIP code,Split",
   await labels(p, ".countytool"),
 );
-check("county: bar above the map", await barAboveMap(p, ".countytool"));
+check(
+  "county: bar above map + right panel, values one line",
+  await barAboveMap(p, ".countytool"),
+);
+check(
+  "county stats: full text on hover (title)",
+  (await p.getAttribute('[data-stat="County"] .val', "title")) ===
+    "Harris County, TX",
+);
+await p.locator(".countytool").screenshot({ path: "ux-stats-county.png" });
 check(
   "county stats: split yes · 3 counties",
   /Yes · 3 counties/.test(await p.textContent('[data-stat="Split"]')),
@@ -370,6 +392,24 @@ async function gutter(sel, shot) {
       box.querySelector("textarea").scrollTop,
   );
   check(`${sel}: 40 line numbers, scroll in step`, n === 40 && synced, `${n}`);
+  // Gutter inside the box: same top / bottom as the textarea, also resized.
+  const inside = () =>
+    p.$eval(`.numta:has(${sel})`, (box) => {
+      const b = box.getBoundingClientRect();
+      const g = box.querySelector(".numta-gutter").getBoundingClientRect();
+      const t = box.querySelector("textarea").getBoundingClientRect();
+      return (
+        g.top >= b.top - 0.5 &&
+        g.bottom <= b.bottom + 0.5 &&
+        Math.abs(g.height - t.height) < 1 &&
+        getComputedStyle(box).overflow === "hidden"
+      );
+    });
+  const before = await inside();
+  await p.$eval(sel, (e) => (e.style.height = "320px")); // like a drag resize
+  const resized = await inside();
+  await p.$eval(sel, (e) => (e.style.height = ""));
+  check(`${sel}: gutter inside the box, also after resize`, before && resized);
   if (shot) {
     await p.$eval(sel, (e) => (e.scrollTop = 0));
     await p.locator(`.numta:has(${sel})`).screenshot({ path: shot });

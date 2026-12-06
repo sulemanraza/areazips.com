@@ -22,7 +22,6 @@ import { useDistanceScene } from "./useDistanceScene";
 import { useDistanceTool } from "./useDistanceTool";
 import { useLineTooltip } from "./useLineTooltip";
 import { DistanceStats } from "./DistanceStats";
-import { MapColumn } from "@/components/map/MapColumn";
 
 const IGNORE = () => {};
 
@@ -97,30 +96,29 @@ export function DistanceTool() {
           : `${formatCount(okRows)} rows`,
       }}
       left={<DistancePanel t={t} unit={unit} onUnit={setUnit} />}
+      top={<DistanceStats t={t} />}
       center={(layoutKey) => (
-        <MapColumn stats={<DistanceStats t={t} />}>
-          <ZipMap
-            ref={mapRef}
-            scene={scene}
-            off={NO_ZIP_SET}
-            hoverZip={hoverZip}
-            onHoverZip={setHoverZip}
-            onTapZip={IGNORE}
-            tooltip={zipCountyTooltip}
-            hoverLine={single ? null : hoverLine}
-            onHoverLine={setHoverLine}
-            lineTooltip={lineTooltip}
-            legend={<MapLegend items={legend} title="Map key" />}
-            note={
-              single
-                ? "Straight line between the ZIP code locations"
-                : "Numbers = table lines (hover for details)"
-            }
-            label="Map with the ZIP codes and the straight line between them. The result panel has the same numbers."
-            fitLabel="Show both ends"
-            layoutKey={layoutKey}
-          />
-        </MapColumn>
+        <ZipMap
+          ref={mapRef}
+          scene={scene}
+          off={NO_ZIP_SET}
+          hoverZip={hoverZip}
+          onHoverZip={setHoverZip}
+          onTapZip={IGNORE}
+          tooltip={zipCountyTooltip}
+          hoverLine={single ? null : hoverLine}
+          onHoverLine={setHoverLine}
+          lineTooltip={lineTooltip}
+          legend={<MapLegend items={legend} title="Map key" />}
+          note={
+            single
+              ? "Straight line between the ZIP code locations"
+              : "Numbers = table lines (hover for details)"
+          }
+          label="Map with the ZIP codes and the straight line between them. The result panel has the same numbers."
+          fitLabel="Show both ends"
+          layoutKey={layoutKey}
+        />
       )}
       right={
         <div className="side" data-mode={t.mode}>

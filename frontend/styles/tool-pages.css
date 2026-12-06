@@ -7,10 +7,8 @@
     --split-left: 312px;
     --split-right: 400px;
   }
-  .tool-page .split-center,
-  .tool-page .split-right {
-    grid-row: 1 / 3;
-  }
+  /* Rows from split-layout.css: stats bar (top) over map + result, like the
+     radius tool. */
   .tool-page .mapbox {
     min-height: 560px;
   }
@@ -18,9 +16,8 @@
      the panels scroll inside it. */
   @media (min-width: 1201px) {
     .tool-page {
-      grid-template-rows: var(--tool-page-h, 680px);
+      grid-template-rows: auto var(--tool-page-h, 680px);
     }
-    .tool-page .split-left,
     .tool-page .split-right {
       max-height: var(--tool-page-h, 680px);
     }
@@ -35,16 +32,7 @@
       overflow: hidden;
     }
   }
-  @media (max-width: 1200px) {
-    .tool-page .split-right {
-      grid-row: 3;
-    }
-  }
   @media (max-width: 820px) {
-    .tool-page .split-center,
-    .tool-page .split-right {
-      grid-row: auto;
-    }
     .tool-page .mapbox {
       min-height: 420px;
     }
@@ -382,21 +370,44 @@
   .tool tbody tr.bad {
     background: color-mix(in srgb, var(--danger) 6%, transparent);
   }
-  .tool td.others {
-    min-width: 180px;
+  /* Bulk tables (county + distance): cells stay on one line (no word
+     breaks); only "Other counties" wraps, at most 2 lines. When the columns
+     do not fit, the table scrolls sideways inside its box with the first
+     column (ZIP / Line) fixed; the result panel never grows. */
+  .bulk-out table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .bulk-out td.others {
+    min-width: 200px;
+    max-width: 260px;
     white-space: normal;
   }
-  /* Bulk tables (county + distance): the result panel never grows with the
-     table; on desktop words wrap (ZIPs and numbers stay on one line). Phones
-     keep one line per cell and may scroll inside the box. */
-  @media (min-width: 1024px) {
-    .tool-page .bulk-out td:not(.zip):not(.num),
-    .tool-page .bulk-out th {
-      white-space: normal;
-    }
-    .tool .ctable td.others {
-      min-width: 0;
-    }
+  .bulk-out td.others > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .bulk-out th:first-child,
+  .bulk-out td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface-raised);
+    box-shadow: inset -1px 0 0 var(--line);
+  }
+  .bulk-out thead th:first-child {
+    z-index: 2;
+    background: var(--surface-sunken);
+  }
+  .bulk-out tbody tr:hover td:first-child,
+  .bulk-out tbody tr.hl td:first-child {
+    background: var(--surface-sunken);
+  }
+  .bulk-out tbody tr.bad td:first-child {
+    background: color-mix(in srgb, var(--danger) 6%, var(--surface-raised));
   }
   .bulk-head {
     position: relative;

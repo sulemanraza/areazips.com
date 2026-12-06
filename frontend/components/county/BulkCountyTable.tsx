@@ -52,7 +52,9 @@ function Row({ r, has }: { r: BulkCountyRow; has: (id: string) => boolean }) {
       <td className="num">{a.share === null ? "–" : formatShare(a.share)}</td>
       {has("others") ? (
         <td className="others">
-          {a.others.length ? othersText(a.others) : "–"}
+          <span title={a.others.length ? othersText(a.others) : undefined}>
+            {a.others.length ? othersText(a.others) : "–"}
+          </span>
         </td>
       ) : null}
     </tr>

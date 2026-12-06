@@ -410,14 +410,48 @@ const TX = await zipPoints("tx");
   await p.click(".bulk-out .cols-menu summary");
   for (const c of ["city", "fips", "others"])
     await p.check(`.bulk-out [data-col="${c}"]`);
+  await p.click(".bulk-out .cols-menu summary"); // close the menu
+  const wide = await p.$eval(".bulk-out", (out) => {
+    const wrap = out.querySelector(".tbl-wrap");
+    const lineH = parseFloat(
+      getComputedStyle(wrap.querySelector("td")).lineHeight,
+    );
+    // Every cell but "Other counties" on one line (no "Los / Angeles / County").
+    const oneLine = [
+      ...out.querySelectorAll("tbody tr:not(.bad) td:not(.others)"),
+    ].every((td) => td.getBoundingClientRect().height < lineH * 2);
+    const others = [...out.querySelectorAll("td.others > span")].every(
+      (s) => s.getBoundingClientRect().height <= lineH * 2 + 1,
+    );
+    wrap.scrollLeft = wrap.scrollWidth;
+    const first = out
+      .querySelector("tbody td:first-child")
+      .getBoundingClientRect();
+    const box = wrap.getBoundingClientRect();
+    return {
+      oneLine,
+      others,
+      scrolls: wrap.scrollWidth > wrap.clientWidth,
+      sticky: Math.abs(first.left - box.left) < 2,
+    };
+  });
   check(
-    "all columns on: panel width unchanged, table wraps (no side scroll)",
+    "all columns on: panel same width, cells one line, Other counties max 2 lines, sideways scroll with ZIP column fixed",
     (await p.$eval(".countytool .side", (e) => e.clientWidth)) === panelW &&
-      (await p.$eval(
-        ".bulk-out .tbl-wrap",
-        (e) => e.scrollWidth <= e.clientWidth + 1,
-      )),
+      wide.oneLine &&
+      wide.others &&
+      wide.scrolls &&
+      wide.sticky,
+    JSON.stringify(wide),
   );
+  await p
+    .locator(".countytool .side")
+    .screenshot({ path: "shot-county-bulk-all-columns-scrolled.png" });
+  await p.$eval(".bulk-out .tbl-wrap", (w) => (w.scrollLeft = 0));
+  await p
+    .locator(".countytool .side")
+    .screenshot({ path: "shot-county-bulk-all-columns-start.png" });
+  await p.click(".bulk-out .cols-menu summary");
   for (const c of ["city", "fips", "others"])
     await p.uncheck(`.bulk-out [data-col="${c}"]`);
   await p.click(".bulk-out .cols-menu summary");

@@ -55,10 +55,16 @@
   .totals > div:first-child dd {
     color: var(--brand);
   }
-  /* Words (county, city): smaller, may wrap. */
+  /* Words (county, city): smaller. Values stay on one line; too long → "…"
+     with the full text on hover (title, StatsBar). */
   .totals dd.txt {
-    font: 700 15px/20px var(--sans);
-    overflow-wrap: break-word;
+    font: 700 17px/28px var(--sans);
+  }
+  .totals dd > .val {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .totals dd small {
     display: block;
@@ -242,30 +248,53 @@
   }
   /* Bulk lists (components/ui/NumberedTextarea): line numbers in a grey
      gutter that scrolls with the text; lines never wrap. */
+  /* The wrapper is the box (border, rounded corners); gutter and textarea
+     sit inside it, so the gutter never sticks out, also when resized. */
   .numta {
-    position: relative;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-raised);
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .numta:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+  }
+  .numta:has(> textarea[aria-invalid="true"]) {
+    border-color: var(--danger);
   }
   .numta > textarea.input {
-    padding-left: 50px;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-left: 10px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
     line-height: 22px;
     white-space: pre;
     overflow-x: auto;
   }
+  .numta > textarea.input:focus {
+    box-shadow: none;
+  }
+  /* contain: size – the numbers never make the box taller than the textarea. */
   .numta-gutter {
-    position: absolute;
-    top: 1px;
-    bottom: 1px;
-    left: 1px;
-    width: 40px;
+    flex: 0 0 40px;
+    contain: size;
     overflow: hidden;
     padding: 8px 6px 8px 0;
     border-right: 1px solid var(--line);
-    border-radius: var(--r-md) 0 0 var(--r-md);
     background: var(--surface-sunken);
     color: var(--ink-subtle);
     font: 500 12px/22px var(--mono);
     text-align: right;
-    pointer-events: none;
     user-select: none;
   }
   .numta-gutter span {
