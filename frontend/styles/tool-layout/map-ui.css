@@ -1,0 +1,231 @@
+/* tool-layout/map-ui.css – Map labels, pins, overlay controls, street map, full screen, map key, tooltip.
+   Part of the shared tool styles (see CLAUDE.md §3c); order = import order. */
+
+@layer components {
+  .lbl {
+    fill: var(--map-label);
+    stroke: var(--surface-raised);
+    font-family: var(--mono);
+    font-weight: 600;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .ring-lbl {
+    fill: var(--hit);
+  }
+  .pin-lbl {
+    fill: var(--ink);
+  }
+  /* PNG of a bulk result: ZIP label next to every point. */
+  .pic-lbl {
+    fill: var(--ink);
+    text-anchor: start;
+  }
+  .pin-body {
+    fill: #fff;
+    stroke: var(--hit, var(--brand-mark));
+    stroke-width: 2;
+  }
+  .pin-ring {
+    fill: var(--hit, var(--brand-mark));
+  }
+  .pin-dot {
+    fill: var(--pin-dot);
+  }
+
+  /* Wrapper of map controls: no box of its own, children are placed (.ov). */
+  .ov-layer {
+    display: contents;
+  }
+  .ov {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    gap: 6px;
+    margin: 0;
+  }
+  .ov-tl {
+    top: 14px;
+    left: 14px;
+    flex-direction: column;
+  }
+  .ov-tr {
+    top: 14px;
+    right: 14px;
+  }
+  .ov-bl {
+    bottom: 14px;
+    left: 14px;
+    width: fit-content;
+    /* Leave room for the "Street map" button bottom right. */
+    max-width: calc(100% - 170px);
+  }
+  .ov-br {
+    right: 14px;
+    bottom: 14px;
+  }
+  /* Street map (MapLibre) covers the SVG map; the SVG stays for the PNG export. */
+  .street-map {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--map-land);
+  }
+  /* MapLibre's container: its own (unlayered) CSS sets position, we set the size. */
+  .street-canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .street-loading {
+    margin: 0;
+    padding: 24px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    text-align: center;
+  }
+  .street-map .maplibregl-ctrl-attrib {
+    max-width: calc(100vw - 40px);
+    font-size: 12px;
+  }
+  /* Street map: the required credit sits at the bottom; note and switch move above it. */
+  .mapbox[data-map="street"] .ov-bl,
+  .mapbox[data-map="street"] .ov-br {
+    bottom: 40px;
+  }
+  /* Full screen: the map fills the screen. */
+  .mapbox:fullscreen {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+  }
+  .ov .btn {
+    border-color: var(--line);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card);
+  }
+  .ov .btn[aria-pressed="true"] {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .zbtn {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+  /* Map key: small, folds away with its toggle (MapLegend). */
+  .key-box {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: min(210px, calc(100% - 90px));
+  }
+  .key-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 3px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+    font: 700 12px/1 var(--sans);
+    cursor: pointer;
+  }
+  .key-toggle:hover {
+    border-color: var(--line-strong);
+  }
+  .key {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+    box-shadow: var(--shadow-card);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 600;
+    list-style: none;
+    backdrop-filter: blur(8px);
+  }
+  .key[hidden] {
+    display: none;
+  }
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .key-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+  .key-swatch {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--hit) var(--mix, 32%), var(--map-zip));
+  }
+  .key-title {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .key-note {
+    max-width: 190px;
+    color: var(--ink-subtle);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+  .key-dot.po {
+    --dot: var(--map-pobox);
+    border-radius: 1px;
+  }
+  .mapnote {
+    padding: 5px 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    line-height: 18px;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+  }
+  .tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    min-width: 165px;
+    max-width: 210px;
+    padding: 9px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-pop);
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 19px;
+    pointer-events: none;
+  }
+  .tip b {
+    color: var(--brand);
+    font: 700 15px var(--mono);
+  }
+}

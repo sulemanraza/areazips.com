@@ -44,7 +44,7 @@ export type PanelLayoutHandle = {
   show: (side: PanelSide) => void;
 };
 
-/** Panel animation (250 ms, styles/tool-layout.css) plus the map's refit. */
+/** Panel animation (250 ms, styles/tool-layout/panels.css) plus the map's refit. */
 const HOLD_SCROLL_MS = 600;
 let holdTimer = 0;
 

@@ -1,12 +1,12 @@
 /* ZIP code map tool + page only (/zip-code-map/, components/zip-map). */
 
 @layer components {
-  /* Tool: panel | map | detail + list (grid in tool-layout.css). */
+  /* Tool: panel | map | detail + list (grid in tool-layout/panels.css). */
   .maptool {
     --split-left: 300px;
     --split-right: 360px;
   }
-  /* 1024–1279 px: narrower panels (see tool-layout.css). */
+  /* 1024–1279 px: narrower panels (see tool-layout/panels.css). */
   @media (min-width: 1024px) and (max-width: 1279px) {
     .maptool {
       --split-left: clamp(248px, 23.4vw, 300px);
@@ -275,7 +275,7 @@
     margin: 18px 0 0;
   }
 
-  /* Smart height (≥1024 px, see tool-layout.css): the detail card follows
+  /* Smart height (≥1024 px, see tool-layout/help-smart.css): the detail card follows
      the screen height; compact mode slims the figures and links. */
   @media (min-width: 1024px) {
     .detail {

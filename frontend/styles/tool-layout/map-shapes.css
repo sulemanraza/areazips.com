@@ -1,0 +1,290 @@
+/* tool-layout/map-shapes.css – Map paint classes (rings, centers, quantiles, counties) and SVG map shapes, lines, markers.
+   Part of the shared tool styles (see CLAUDE.md §3c); order = import order. */
+
+@layer components {
+  .r0 {
+    --dot: var(--c1);
+    --hit: var(--c1);
+    --mix: 34%;
+  }
+  .r1 {
+    --dot: var(--c2);
+    --hit: var(--c2);
+    --mix: 22%;
+  }
+  .r2 {
+    --dot: var(--c3);
+    --hit: var(--c3);
+    --mix: 14%;
+  }
+  .k0 {
+    --dot: var(--c1);
+    --hit: var(--c1);
+  }
+  .k1 {
+    --dot: var(--c2);
+    --hit: var(--c2);
+  }
+  .k2 {
+    --dot: var(--c3);
+    --hit: var(--c3);
+  }
+  .k3 {
+    --dot: var(--c4);
+    --hit: var(--c4);
+  }
+  .k4 {
+    --dot: var(--c5);
+    --hit: var(--c5);
+  }
+  .k5 {
+    --dot: var(--c6);
+    --hit: var(--c6);
+  }
+  .k6 {
+    --dot: var(--c7);
+    --hit: var(--c7);
+  }
+  .k7 {
+    --dot: var(--c8);
+    --hit: var(--c8);
+  }
+  .k8 {
+    --dot: var(--c9);
+    --hit: var(--c9);
+  }
+  .k9 {
+    --dot: var(--c10);
+    --hit: var(--c10);
+  }
+  .zmap {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .zmap:active {
+    cursor: grabbing;
+  }
+  .zmap.pick {
+    cursor: crosshair;
+  }
+  /* The street map covers the SVG map: do not paint it underneath. A big state
+     (e.g. Maryland) painted there used so much GPU memory that Chrome dropped
+     the street map's WebGL context. visibility (not display) keeps its size,
+     so camera sync and PNG export still work. */
+  .mapbox[data-map="street"]:has(.street-map[data-status="ready"]) .zmap {
+    visibility: hidden;
+  }
+  .zp {
+    fill: var(--map-zip);
+    stroke: var(--map-zip-line);
+    stroke-width: 1;
+    fill-rule: evenodd;
+    vector-effect: non-scaling-stroke;
+    transition: fill 0.15s;
+  }
+  .zp.on {
+    fill: color-mix(in srgb, var(--hit) var(--mix, 32%), var(--map-zip));
+    stroke: var(--edge, var(--hit));
+    cursor: pointer;
+  }
+  /* Paint tokens of the ZIP code map (lib/map/map-paint.ts; r0–r2 / k0–k9 above). */
+  .qnt0 {
+    --hit: var(--c1);
+    --mix: 14%;
+    --edge: var(--map-zip-line);
+  }
+  .qnt1 {
+    --hit: var(--c1);
+    --mix: 30%;
+    --edge: var(--map-zip-line);
+  }
+  .qnt2 {
+    --hit: var(--c1);
+    --mix: 46%;
+    --edge: var(--map-zip-line);
+  }
+  .qnt3 {
+    --hit: var(--c1);
+    --mix: 62%;
+    --edge: var(--map-zip-line);
+  }
+  .qnt4 {
+    --hit: var(--c1);
+    --mix: 80%;
+    --edge: var(--map-zip-line);
+  }
+  .cty0 {
+    --hit: var(--c1);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty1 {
+    --hit: var(--c2);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty2 {
+    --hit: var(--c3);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty3 {
+    --hit: var(--c4);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty4 {
+    --hit: var(--c5);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty5 {
+    --hit: var(--c6);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty6 {
+    --hit: var(--c7);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty7 {
+    --hit: var(--c8);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty8 {
+    --hit: var(--c9);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .cty9 {
+    --hit: var(--c10);
+    --mix: 42%;
+    --edge: var(--map-zip-line);
+  }
+  .nodata {
+    --hit: var(--map-nodata);
+    --mix: 100%;
+    --edge: var(--map-zip-line);
+  }
+  .plain {
+    --hit: var(--c1);
+    --mix: 0%;
+    --edge: var(--map-zip-line);
+  }
+  /* Distance line (distance tool) and its label. */
+  .dline {
+    stroke: var(--brand);
+    stroke-width: 3;
+    stroke-dasharray: 7 5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .dline-lbl {
+    fill: var(--brand);
+  }
+  /* Bulk distance: hovered line (table row or marker) and the numbered markers (line number at the "To" ZIP). */
+  .dline-hl {
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .lmark {
+    cursor: default;
+  }
+  .lmark rect {
+    fill: var(--surface-raised);
+    stroke: var(--brand);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .lmark text {
+    fill: var(--brand-ink);
+    font-family: var(--mono);
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  /* Group of markers that overlap ("1–4"): filled, so it reads as "more inside". */
+  .lmark.grp rect {
+    fill: var(--brand);
+    stroke: var(--surface-raised);
+  }
+  .lmark.grp text {
+    fill: var(--surface-raised);
+  }
+  .lmark.hl rect {
+    fill: var(--ink);
+    stroke: var(--surface-raised);
+  }
+  .lmark.hl text {
+    fill: var(--surface-raised);
+  }
+  /* Region borders (states) under the ZIPs. */
+  .ol {
+    fill: color-mix(in srgb, var(--map-zip) 55%, var(--map-land));
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  /* Selected ZIP: yellow outline with a light halo (shape), yellow-edged square (point). */
+  .zp-sel-halo,
+  .zp-sel {
+    fill: none;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .zp-sel-halo {
+    stroke: var(--surface-raised);
+    stroke-width: 7;
+  }
+  .zp-sel {
+    stroke: var(--amber);
+    stroke-width: 3.5;
+  }
+  .pt-sel {
+    fill: none;
+    stroke: var(--amber);
+  }
+  .zp.on.off,
+  .pt.off,
+  .po.off {
+    fill: var(--map-excluded);
+    stroke: var(--map-zip-line);
+  }
+  .zp-hl {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+  .pt {
+    fill: var(--hit);
+    stroke: var(--surface-raised);
+    cursor: pointer;
+  }
+  .po {
+    fill: var(--map-pobox);
+    stroke: var(--surface-raised);
+    cursor: pointer;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--hit);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .ring.dashed {
+    stroke-dasharray: 6 5;
+  }
+}

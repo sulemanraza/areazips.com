@@ -1,0 +1,177 @@
+/* tool-layout/tables.css – Result tabs and tables.
+   Part of the shared tool styles (see CLAUDE.md §3c); order = import order. */
+
+@layer components {
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-raised);
+  }
+  .tabs button {
+    margin-bottom: -1px;
+    padding: 13px 8px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--ink-muted);
+    font: 700 13.5px var(--sans);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .tabs button:hover {
+    color: var(--ink);
+  }
+  .tabs button[aria-selected="true"] {
+    border-bottom-color: var(--brand);
+    color: var(--brand);
+  }
+  .count {
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: var(--r-pill);
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    font: 600 12px var(--mono);
+  }
+  .tabs button[aria-selected="true"] .count {
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+  }
+  .tbl-wrap {
+    flex: 1 1 0;
+    min-height: 300px;
+    overflow: auto;
+  }
+  @media (max-width: 1023px) {
+    .tbl-wrap {
+      flex: none;
+    }
+    .tbl-wrap {
+      max-height: 420px;
+    }
+  }
+  .tool table,
+  .paste-out table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  .tool th,
+  .tool td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .tool thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-sunken);
+    color: var(--ink-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .tool th button {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+  /* Desktop: compact rows so every row fits on one line in the narrow results
+     column (no sideways scroll). County shows "Harris" (exports keep the full
+     name). Phones keep the roomier rows and touch sizes above. */
+  @media (min-width: 1024px) {
+    .tool .tbl-wrap table {
+      font-size: 14px;
+      line-height: 18px;
+    }
+    .tool .tbl-wrap th,
+    .tool .tbl-wrap td {
+      padding: 3px 5px;
+    }
+    .tool .tbl-wrap th:first-child,
+    .tool .tbl-wrap td:first-child {
+      padding: 3px 2px 3px 6px;
+    }
+    .tool .tbl-wrap thead th {
+      font-size: 13px;
+      letter-spacing: 0.03em;
+    }
+    .tool .tbl-wrap .num {
+      padding-right: 6px;
+    }
+    .tool .tbl-wrap input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+    .tool .tbl-wrap .zip {
+      font-size: 14px;
+    }
+  }
+  .tool td.num,
+  .tool th.num {
+    font-family: var(--mono);
+    font-weight: 500;
+    text-align: right;
+  }
+  /* Row of the ZIP under the mouse on either map (same ZIP is outlined on the map). */
+  .tool tbody tr.hl {
+    background: var(--surface-sunken);
+    box-shadow: inset 3px 0 0 var(--ink);
+  }
+  .tool tbody tr:hover {
+    background: var(--surface-sunken);
+  }
+  .tool tbody tr.off td {
+    color: var(--ink-subtle);
+    text-decoration: line-through;
+  }
+  .tool tbody tr.off td:first-child {
+    text-decoration: none;
+  }
+  .tool input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    vertical-align: middle;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+  .zip-btn {
+    min-height: 24px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .zip-btn:hover {
+    color: var(--brand);
+  }
+  .tool td.empty {
+    padding: 28px 16px;
+    color: var(--ink-muted);
+    text-align: center;
+    white-space: normal;
+  }
+  .more-btn {
+    display: flex;
+    margin: 10px auto;
+  }
+}

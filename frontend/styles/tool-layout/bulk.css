@@ -1,0 +1,120 @@
+/* tool-layout/bulk.css – Bulk tables (county + distance) and the Columns menu.
+   Part of the shared tool styles (see CLAUDE.md §3c); order = import order. */
+
+@layer components {
+  /* ---------- Bulk tables ---------- */
+  .bulk-out {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .bulk-sum {
+    margin: 0;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-size: 13.5px;
+  }
+  .bulk-sum b {
+    color: var(--ink);
+    font-family: var(--mono);
+  }
+  /* Data error of a bulk run (components/ui/BulkLoadError). */
+  .bulk-out .bulk-error {
+    margin: 10px 14px 0;
+    border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+    color: var(--danger);
+  }
+  .line-err {
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .tool td.line-err {
+    white-space: normal;
+  }
+  .tool tbody tr.bad {
+    background: color-mix(in srgb, var(--danger) 6%, transparent);
+  }
+  /* Bulk tables (county + distance): cells stay on one line (no word
+     breaks); only "Other counties" wraps, at most 2 lines. When the columns
+     do not fit, the table scrolls sideways inside its box with the first
+     column (ZIP / Line) fixed; the result panel never grows. */
+  .bulk-out table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .bulk-out th:first-child,
+  .bulk-out td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface-raised);
+    box-shadow: inset -1px 0 0 var(--line);
+  }
+  .bulk-out thead th:first-child {
+    z-index: 2;
+    background: var(--surface-sunken);
+  }
+  .bulk-out tbody tr:hover td:first-child,
+  .bulk-out tbody tr.hl td:first-child {
+    background: var(--surface-sunken);
+  }
+  .bulk-out tbody tr.bad td:first-child {
+    background: color-mix(in srgb, var(--danger) 6%, var(--surface-raised));
+  }
+  .bulk-head {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+  .bulk-head .bulk-sum {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-bottom: 0;
+  }
+  /* "Columns" dropdown of the bulk tables (components/ui/ColumnsMenu). */
+  .cols-menu {
+    flex: none;
+    margin-right: 12px;
+  }
+  .cols-menu > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .cols-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .cols-list {
+    position: absolute;
+    top: calc(100% - 4px);
+    right: 12px;
+    z-index: 5;
+    display: grid;
+    gap: 6px;
+    min-width: 180px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card);
+  }
+  .cols-list label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 14px;
+  }
+  .bulk-out .tbl-wrap {
+    flex: 1 1 0;
+    min-height: 260px;
+  }
+  .bulk-out .exports-box {
+    margin-top: auto;
+  }
+}

@@ -1,0 +1,132 @@
+/* tool-layout/exports.css – Export bar, toast, Map PNG popover.
+   Part of the shared tool styles (see CLAUDE.md §3c); order = import order. */
+
+@layer components {
+  .exports-box {
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-sunken);
+  }
+  .exports-note {
+    margin: 0 0 8px;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  .exports {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .exports > .btn.btn-amber {
+    border-color: var(--amber);
+    background: var(--amber);
+  }
+  .exports > .btn.btn-amber:hover {
+    border-color: var(--amber-hover);
+    background: var(--amber-hover);
+  }
+  .exports > .btn {
+    min-height: 36px;
+    padding: 5px 10px;
+    border-color: var(--line);
+    background: var(--surface-raised);
+    font-size: 13px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 60;
+    max-width: 90vw;
+    padding: 11px 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--ink);
+    box-shadow: var(--shadow-pop);
+    color: var(--surface-raised);
+    font-size: 14.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(20px);
+    transition: 0.2s;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  .png-pop {
+    position: fixed;
+    inset: auto;
+    top: var(--pop-top, 50%);
+    left: var(--pop-left, 50%);
+    width: min(300px, calc(100vw - 16px));
+    margin: 0;
+    padding: 14px 16px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+  }
+  .png-pop[data-side="above"] {
+    transform: translateY(-100%);
+  }
+  .png-form {
+    display: grid;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .png-form fieldset {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .png-form legend,
+  .png-title {
+    margin-bottom: 4px;
+    color: var(--ink-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .png-title {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+  }
+  .png-title .input {
+    min-height: 38px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .png-opt {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 28px;
+    cursor: pointer;
+  }
+  .png-opt input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--brand);
+  }
+  .png-form .btn {
+    justify-content: center;
+  }
+  .hero.hero-sm {
+    padding: 22px 0 28px;
+  }
+  .hero.hero-sm h1 {
+    font-size: clamp(30px, 4.2vw, 46px);
+  }
+}

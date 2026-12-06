@@ -28,7 +28,7 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 | `lib/map/map-style.ts` | pin path, PO square size, label sizes, `LABEL_MIN_ZOOM` – shared by both maps and the label collision math |
 | `lib/ui/browser-prefs.ts` | `prefersReducedMotion()`, `cssVars()` (theme tokens) |
 | `components/radius/ResultRow.tsx` | one memoized table row (hover re-renders only the rows that change) |
-| `components/layout/PanelLayout.tsx`, `usePanels.ts`, `useFullscreen.ts`, `styles/tool-layout.css` | reusable collapsible 3-area layout (for the ZIP map page too), full screen + "size settled" helper |
+| `components/layout/PanelLayout.tsx`, `usePanels.ts`, `useFullscreen.ts`, `styles/tool-layout/` | reusable collapsible 3-area layout (for the ZIP map page too), full screen + "size settled" helper |
 | `components/ui/Tabs.tsx`, `Toast.tsx`, `Segmented.tsx` | reusable tabs (arrow keys), toast (`role="status"`), pill radio group (rings, units) |
 | `components/home/HomeHero.tsx`, `HomeSections.tsx`, `NearMe.tsx`, `content.ts` | hero, features, use cases, tool links + city pills, near-me buttons, texts |
 | `components/home/NearMeButton.tsx` | shared "near me" button (hero + near-me section): sends `NEAR_ME_EVENT` with miles |
@@ -51,7 +51,7 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 | `lib/map/street-map-data.ts` | GeoJSON for the street map (shapes, points, rings, centers) |
 | `scripts/copy-vendor.mjs` | copies the MapLibre worker to `public/js/vendor/` (git-ignored) before dev/build |
 | `lib/exports/clipboard.ts`, `lib/search/geolocation.ts`, `lib/ui/events.ts` | small browser helpers |
-| `styles/radius.css` (radius only), `tool-layout.css` (shared: map, tables, exports), `home.css` | ported preview styles (brand tokens) |
+| `styles/radius.css` (radius only), `tool-layout/` (shared: map, tables, exports), `home.css` | ported preview styles (brand tokens) |
 | `tests/geo, inclusion, zip-input, url-state, topojson, map-totals, tool-state, exports, map-labels-street .test.ts` | Vitest |
 
 ## Data it uses
@@ -141,7 +141,7 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 ## How to change common things
 - Limits / defaults: `lib/site.ts` (`MAX_CENTERS`, `MAX_RINGS`, `RADIUS_*`, `BULK_LIMIT`, `DEFAULT_CENTER_QUERY`, `MAP_SHAPE_LIMIT`, `TABLE_PAGE_SIZE`).
 - Home texts and FAQ: `components/home/content.ts`.
-- Map colors: tokens `--c1…--c10`, `--map-*` in `styles/tokens.css`; classes `r0–r2` / `k0–k9` in `styles/tool-layout.css` (map paint classes).
+- Map colors: tokens `--c1…--c10`, `--map-*` in `styles/tokens.css`; classes `r0–r2` / `k0–k9` in `styles/tool-layout/` (map paint classes).
 
 ## 2026-12-06 UX pass
 - The totals bar is now the shared `components/ui/StatsBar.tsx`, used by all 4 tools.

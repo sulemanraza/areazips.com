@@ -145,7 +145,7 @@ export const DETAIL_MAX_KB = 300;
 export const PANEL_COLLAPSE_MIN_PX = 1024;
 /**
  * Compact tool mode (short laptop screens): helper texts in "?" tips, map key
- * folded at first. Same numbers as the compact @media in styles/tool-layout.css.
+ * folded at first. Same numbers as the compact @media in styles/tool-layout/help-smart.css.
  */
 export const COMPACT_QUERY = "(min-width: 1024px) and (max-height: 789px)";
 

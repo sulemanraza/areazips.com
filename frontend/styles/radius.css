@@ -201,7 +201,7 @@
       overscroll-behavior: contain;
     }
   }
-  /* Compact mode (see tool-layout.css): slimmer include options. */
+  /* Compact mode (see tool-layout/help-smart.css): slimmer include options. */
   @media (min-width: 1024px) and (max-height: 789px) {
     .mode-box {
       padding-block: 5px;

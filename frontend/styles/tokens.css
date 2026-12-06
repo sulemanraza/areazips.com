@@ -77,7 +77,7 @@
   /* Comfortable line length for long text (leads, intros, FAQ answers). */
   --measure: 720px;
   --header-h: 68px;
-  /* Smart tool height (≥1024 px wide, styles/tool-layout.css; SR 2026-12-06):
+  /* Smart tool height (≥1024 px wide, styles/tool-layout/panels.css; SR 2026-12-06):
      the tool fills the screen minus a gap; the smart header is hidden while a
      tool is in view, so its height is not subtracted. */
   --tool-gap: clamp(24px, 4svh, 40px);

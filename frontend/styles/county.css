@@ -247,7 +247,7 @@
     font-size: 13.5px;
   }
 
-  /* Smart height (≥1024 px, see tool-layout.css). Compact mode: the FIPS /
+  /* Smart height (≥1024 px, see tool-layout/help-smart.css). Compact mode: the FIPS /
      ZIP cards go (the stats bar shows both), each share is one line
      (name · bar · %), links and exports one row each. */
   @media (min-width: 1024px) {

@@ -3,7 +3,15 @@
 @import "../styles/base.css";
 @import "../styles/layout.css";
 @import "../styles/components.css";
-@import "../styles/tool-layout.css";
+@import "../styles/tool-layout/panels.css";
+@import "../styles/tool-layout/forms.css";
+@import "../styles/tool-layout/map-shapes.css";
+@import "../styles/tool-layout/map-ui.css";
+@import "../styles/tool-layout/tables.css";
+@import "../styles/tool-layout/exports.css";
+@import "../styles/tool-layout/side-panels.css";
+@import "../styles/tool-layout/bulk.css";
+@import "../styles/tool-layout/help-smart.css";
 @import "../styles/radius.css";
 @import "../styles/zip-map.css";
 @import "../styles/distance.css";

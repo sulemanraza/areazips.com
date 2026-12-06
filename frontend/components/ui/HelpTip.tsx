@@ -7,7 +7,7 @@ const POP_SIZE = { w: 260, h: 140 };
 
 /**
  * Small "?" button with the helper text in a popover. Shown only in compact
- * mode (short screens, styles/tool-layout.css): there the long helper texts
+ * mode (short screens, styles/tool-layout/help-smart.css): there the long helper texts
  * (class .help-full) are hidden and this button carries them, so no text is
  * lost. Tap or click opens it; Esc or a click outside closes it.
  */

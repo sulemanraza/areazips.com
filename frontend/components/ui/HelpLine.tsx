@@ -2,7 +2,7 @@ import { HelpTip } from "@/components/ui/HelpTip";
 
 /**
  * Helper text with its compact form: the full text normally, only a "?" tip
- * in compact mode (short screens, see .help-full in styles/tool-layout.css).
+ * in compact mode (short screens, see .help-full in styles/tool-layout/help-smart.css).
  * `foot`: the panel's last line (.panel-foot); otherwise a hint (.hint).
  */
 export function HelpLine({

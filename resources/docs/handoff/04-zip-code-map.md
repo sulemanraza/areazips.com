@@ -33,7 +33,7 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 | `lib/exports/map-export.ts` | columns, About notes, file name `areazips-zip-map-{st}.{ext}` |
 | `lib/exports/export-text.ts`, `export-excel.ts` | + `cellsToCsv`, `tableSheets`, `sheetsToBlob` (any table; the radius exports use them too) |
 | `lib/data/loaders.ts` | + `loadStatesOutline`, `loadNeighbors`, `loadCountySplits` (`decodeCountySplits`), `loadNameIndex` |
-| `styles/zip-map.css` | page layout, panel, detail card, list, state cards; paint classes in `styles/tool-layout.css` |
+| `styles/zip-map.css` | page layout, panel, detail card, list, state cards; paint classes in `styles/tool-layout/map-shapes.css` |
 | `tests/unit/zip-map.test.ts` | 46 tests (incl. paint table = CSS for every token) |
 | `tests/e2e/zipmap.mjs` | 83 browser checks (see Tests) |
 
@@ -104,7 +104,7 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 ## How to change common things
 - Start color mode / switches: `START_OPTIONS` in `components/zip-map/ZipCodeMapTool.tsx`.
 - Radius link miles, list delay: `MAP_RADIUS_LINK_MILES`, `MAP_VIEW_DELAY_MS` in `lib/site.ts`.
-- Shades / colors: `QUANTILE_MIX` etc. in `lib/map/map-paint.ts` **and** the matching classes in `styles/tool-layout.css` (unit test checks both).
+- Shades / colors: `QUANTILE_MIX` etc. in `lib/map/map-paint.ts` **and** the matching classes in `styles/tool-layout/map-shapes.css` (unit test checks both).
 - Page texts / FAQ: `components/zip-map/content.ts`, `ZipMapSections.tsx`.
 - Data: `build_neighbors.py`, `build_outline.py` (`OUTLINE_SIMPLIFY_PERCENT`), `build_names.py` – each runs alone, also part of `run_all.py`.
 - Lighthouse re-check (idle PC): `cd frontend && npm run build`, serve `out/` (`node tests/e2e/serve.mjs out 4180`), then `npx lighthouse http://localhost:4180/zip-code-map/ --form-factor=mobile`.

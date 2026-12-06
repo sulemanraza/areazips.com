@@ -82,14 +82,14 @@ areazips.com/          ← repo root
 | `base.css` | Element defaults (html, body, headings, links, focus, reduced motion) |
 | `layout.css` | Site frame: header, nav, footer, `.wrap` |
 | `components.css` | Small site-wide parts: buttons, cards, inputs, FAQ, CTA, breadcrumbs |
-| `tool-layout.css` | Everything **2 or more tools share**: panel layout (PanelLayout), stats bar, panel forms, map engine (SVG + street map, controls, key, tooltip, paint classes), tables, export bar + PNG popover, toast, result card, bulk tables, Columns menu |
+| `tool-layout/` (folder, files ≤ ~300 lines, imported in this order: panels, forms, map-shapes, map-ui, tables, exports, side-panels, bulk, help-smart) | Everything **2 or more tools share**: panel layout (PanelLayout), stats bar, panel forms, map engine (SVG + street map, controls, key, tooltip, paint classes), tables, export bar + PNG popover, toast, result card, bulk tables, Columns menu |
 | `radius.css` | Radius tool only (home tool, `components/radius`) |
 | `zip-map.css` | ZIP code map tool + its page sections only |
 | `distance.css` | ZIP distance tool + its page sections only |
 | `county.css` | County by ZIP tool + its page sections only (incl. `components/us` share bars) |
 | `home.css` | Home page sections (not the radius tool) |
 | `pages.css` | Location + text pages (state / city pages, about …) |
-- A rule used by one tool goes in that tool's file; as soon as a second tool uses it, move it to `tool-layout.css` (never copy it).
+- A rule used by one tool goes in that tool's file; as soon as a second tool uses it, move it to the matching `tool-layout/` file (never copy it).
 - No other CSS files. A new tool gets its own `{tool}.css`, imported after `county.css`.
 
 ## 4. Design (approved, keep it)

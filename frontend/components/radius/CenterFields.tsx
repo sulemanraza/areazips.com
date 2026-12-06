@@ -25,7 +25,7 @@ export function CenterFields({ centers, dispatch, onMyLocation }: Props) {
         Center point{" "}
         <HelpTip label="About the center point">{CENTER_HINT}</HelpTip>
       </legend>
-      {/* Smart height: with 2+ centers this list scrolls inside (tool-layout.css). */}
+      {/* Smart height: with 2+ centers this list scrolls inside (radius.css). */}
       <div className="center-list">
         {centers.map((c, i) => {
           const inputId = `center-${c.id}`;
