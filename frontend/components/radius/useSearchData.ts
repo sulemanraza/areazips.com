@@ -58,7 +58,7 @@ export function useShapes(
   codes: readonly string[] | null,
   needed: boolean,
   retryToken: string,
-  mapInView = true,
+  mapInView: boolean,
 ) {
   const draw = mapInView && !!codes && codes.length <= MAP_SHAPE_MAX_STATES;
   const key = codes?.length && (needed || draw) ? codes.join(",") : null;

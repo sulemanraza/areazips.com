@@ -6,6 +6,7 @@ import type { ZipRecord } from "@/lib/search/inclusion";
 import { countyAnswer, othersText } from "@/lib/us/county-shares";
 import { DATA_CREDITS } from "@/lib/site";
 import type { ExcelTable } from "./export-excel";
+import { EXPORT_DISCLAIMER, exportDay } from "./export-rows";
 
 /** One looked-up ZIP of the bulk list (record null = not in the data). */
 export type CountyExportInput = {
@@ -70,8 +71,7 @@ export function countyExportTable(
 ): ExcelTable {
   const body = countyExportRows(rows);
   const missing = rows.length - body.length + invalid;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const day = exportDay(date);
   return {
     header: COUNTY_EXPORT_HEADER,
     rows: body,
@@ -84,7 +84,7 @@ export function countyExportTable(
         ? `${missing} entr${missing === 1 ? "y" : "ies"} not found or not a ZIP code are not in this file (see the table on the page).`
         : "Every ZIP code was found.",
       DATA_CREDITS,
-      "AreaZips is not affiliated with or endorsed by the USPS. ZIP Code is a trademark of the USPS.",
+      EXPORT_DISCLAIMER,
     ],
   };
 }

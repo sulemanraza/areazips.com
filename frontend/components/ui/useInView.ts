@@ -3,15 +3,11 @@
 import { useEffect, useState, type RefObject } from "react";
 
 /**
- * Load when the element really reaches the screen (no look-ahead): on phones the
- * maps start just below the first screen, and a margin would load them at once.
- */
-const MARGIN = "0px";
-
-/**
- * True once the element `selector` inside `ref` (or `ref` itself) comes near the
+ * True once the element `selector` inside `ref` (or `ref` itself) reaches the
  * screen, then stays true. Lets a tool skip heavy map data (shapes) while its map
- * is still below the first screen, e.g. on phones.
+ * is still below the first screen, e.g. on phones. No look-ahead margin: on
+ * phones the maps start just below the first screen, and a margin would load
+ * them at once.
  */
 export function useInView(
   ref: RefObject<HTMLElement | null>,
@@ -27,12 +23,9 @@ export function useInView(
       setSeen(true);
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setSeen(true);
-      },
-      { rootMargin: MARGIN },
-    );
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setSeen(true);
+    });
     io.observe(el);
     return () => io.disconnect();
   }, [ref, selector, seen]);

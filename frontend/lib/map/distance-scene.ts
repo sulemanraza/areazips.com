@@ -3,13 +3,14 @@
  * and the straight line with its distance label; in bulk, every pair.
  */
 
-import type { LatLng, LngLatBox, Polygon } from "@/lib/search/geo";
+import type { LatLng, Polygon } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { MAP_FALLBACK_CENTER, MAP_SHAPE_LIMIT } from "@/lib/site";
 import { centerPaint } from "./map-paint";
 import {
   boxOfPoints,
   boxOfZips,
+  minSpanBox,
   NO_OUTLINES,
   NO_RECORDS,
   NO_RINGS,
@@ -33,15 +34,6 @@ export type DistancePair = {
   /** Line label, e.g. "1,234.5 mi" (null in bulk: too many). */
   label: string | null;
 };
-
-function grow(box: LngLatBox): LngLatBox {
-  const w = Math.max(box[2] - box[0], MIN_SPAN_DEG);
-  const h = Math.max(box[3] - box[1], MIN_SPAN_DEG);
-  const cx = (box[0] + box[2]) / 2;
-  const cy = (box[1] + box[3]) / 2;
-  const k = 0.5 + FIT_MARGIN;
-  return [cx - w * k, cy - h * k, cx + w * k, cy + h * k];
-}
 
 /** Scene for one or many pairs; `key` changes when the map should fit again. */
 export function distanceScene(
@@ -77,7 +69,7 @@ export function distanceScene(
       shapes,
     ),
   );
-  const home = box ? grow(box) : US_BOX;
+  const home = box ? minSpanBox(box, MIN_SPAN_DEG, FIT_MARGIN) : US_BOX;
   return {
     origin: pairs[0]?.from.point ?? MAP_FALLBACK_CENTER,
     area,

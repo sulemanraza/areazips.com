@@ -5,6 +5,7 @@ import type { DistanceRow } from "@/lib/search/distance-bulk";
 import { fromMiles } from "@/lib/search/geo";
 import { DATA_CREDITS } from "@/lib/site";
 import type { ExcelTable } from "./export-excel";
+import { EXPORT_DISCLAIMER, exportDay } from "./export-rows";
 
 export const DISTANCE_EXPORT_HEADER: readonly string[] = [
   `${LABELS.postalCode} (from)`,
@@ -49,8 +50,7 @@ export function distanceExportTable(
 ): ExcelTable {
   const body = distanceExportRows(rows);
   const problems = rows.length - body.length;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const day = exportDay(date);
   return {
     header: DISTANCE_EXPORT_HEADER,
     rows: body,
@@ -64,7 +64,7 @@ export function distanceExportTable(
         ? `${problems} line(s) with a problem are not in this file (see the table on the page).`
         : "Every line had a result.",
       DATA_CREDITS,
-      "AreaZips is not affiliated with or endorsed by the USPS. ZIP Code is a trademark of the USPS.",
+      EXPORT_DISCLAIMER,
     ],
   };
 }

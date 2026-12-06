@@ -19,6 +19,7 @@ import {
   NO_PINS,
   NO_RECORDS,
   NO_RINGS,
+  NO_ZIP_SET,
   NO_ZIPS,
   type MapScene,
 } from "@/lib/map/map-scene";
@@ -34,8 +35,6 @@ import type { MapToolData } from "./useMapToolData";
 import type { MapTool } from "./useMapTool";
 
 export type MapOptions = { color: ColorMode; labels: boolean; po: boolean };
-
-const NO_OFF: ReadonlySet<string> = new Set();
 
 /** Map key rows for the current colors. */
 function legendOf(
@@ -163,12 +162,11 @@ export function useMapScene(
     else home = US_BOX;
     // Auto-fit once per request (seq), as soon as the target is known.
     if (!home) return base;
-    const usView = home === US_BOX;
     return {
       ...base,
       home,
       homeKey: String(tool.seq),
-      ...(usView ? { homePadding: US_VIEW_PADDING } : {}),
+      homePadding: home === US_BOX ? US_VIEW_PADDING : undefined,
     };
   }, [
     origin,
@@ -188,7 +186,7 @@ export function useMapScene(
   ]);
 
   const off = useMemo(() => {
-    if (!tool.group || !zips) return NO_OFF;
+    if (!tool.group || !zips) return NO_ZIP_SET;
     const inGroup = new Set(tool.group.zips.map((z) => z.zip));
     return new Set(zips.filter((z) => !inGroup.has(z.zip)).map((z) => z.zip));
   }, [tool.group, zips]);

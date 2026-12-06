@@ -3,12 +3,14 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { MapLegend, type LegendItem } from "@/components/map/MapLegend";
+import { useStateOutlines } from "@/components/map/useStateOutlines";
+import { zipCountyTooltip } from "@/components/map/zipCountyTooltip";
 import { ZipMap } from "@/components/map/ZipMap";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
 import { useInView } from "@/components/ui/useInView";
 import { useTableExports } from "@/components/ui/useTableExports";
-import { loadDetailForPrefixes, loadStatesOutline } from "@/lib/data/loaders";
+import { loadDetailForPrefixes } from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
 import { distanceExportTable } from "@/lib/exports/distance-export";
 import {
@@ -17,7 +19,7 @@ import {
   TO_PAINT,
   type DistancePair,
 } from "@/lib/map/distance-scene";
-import { withStateOutlines, type SceneZip } from "@/lib/map/map-scene";
+import { NO_ZIP_SET } from "@/lib/map/map-scene";
 import { COUNTRY } from "@/lib/data/country";
 import { distanceMiles, fromMiles, type Unit } from "@/lib/search/geo";
 import { formatCount, formatDecimal } from "@/lib/search/totals";
@@ -26,18 +28,7 @@ import { DistancePanel } from "./DistancePanel";
 import { DistanceResult } from "./DistanceResult";
 import { useDistanceTool } from "./useDistanceTool";
 
-const NO_OFF: ReadonlySet<string> = new Set();
 const IGNORE = () => {};
-
-function tooltip({ zip: z }: SceneZip) {
-  return (
-    <>
-      <b>{z.zip}</b> · {z.city}, {z.state}
-      <br />
-      {z.county}
-    </>
-  );
-}
 
 /** The ZIP code distance tool: panel | map with the line | result or bulk table. */
 export function DistanceTool() {
@@ -97,20 +88,11 @@ export function DistanceTool() {
   const key = single
     ? `s|${t.single?.from.label}|${t.single?.to.label}`
     : `b|${pairs.length}|${t.bulk?.rows[0]?.line}`;
-  // US state outlines (8 KB) as a light background, once the map is in view.
-  const outline = useAsyncValue(
-    mapInView ? "outline" : null,
-    loadStatesOutline,
-    { idle: true },
+  const lineScene = useMemo(
+    () => distanceScene(pairs, single ? shapes.value : null, key),
+    [pairs, single, shapes.value, key],
   );
-  const scene = useMemo(
-    () =>
-      withStateOutlines(
-        distanceScene(pairs, single ? shapes.value : null, key),
-        outline.value,
-      ),
-    [pairs, single, shapes.value, key, outline.value],
-  );
+  const scene = useStateOutlines(lineScene, mapInView);
   const legend = useMemo<LegendItem[]>(
     () => [
       {
@@ -147,7 +129,7 @@ export function DistanceTool() {
     <PanelLayout
       id="dist-tool"
       sectionRef={toolRef}
-      className={`card tool disttool${single ? "" : " is-bulk"}`}
+      className={`card tool tool-page disttool${single ? "" : " is-bulk"}`}
       labelledBy="dist-tool-title"
       heading={
         <h2 id="dist-tool-title" className="sr-only">
@@ -166,11 +148,11 @@ export function DistanceTool() {
       center={(layoutKey) => (
         <ZipMap
           scene={scene}
-          off={NO_OFF}
+          off={NO_ZIP_SET}
           hoverZip={hoverZip}
           onHoverZip={setHoverZip}
           onTapZip={IGNORE}
-          tooltip={tooltip}
+          tooltip={zipCountyTooltip}
           legend={<MapLegend items={legend} title="Map key" />}
           note="Straight line between the ZIP code locations"
           label="Map with the ZIP codes and the straight line between them. The result panel has the same numbers."
@@ -179,7 +161,7 @@ export function DistanceTool() {
         />
       )}
       right={
-        <div className="side dist-side" data-mode={t.mode}>
+        <div className="side" data-mode={t.mode}>
           {single ? (
             <DistanceResult
               result={t.single}

@@ -18,6 +18,7 @@ import {
   ZIP_MESSAGES,
 } from "@/lib/us/zip-input";
 import { COUNTY_BULK_EXAMPLE, COUNTY_EXAMPLE_ZIP } from "@/lib/site";
+import { countyAnswer, type CountyAnswer } from "@/lib/us/county-shares";
 
 export type CountyMode = "single" | "bulk";
 type Status = "idle" | "loading" | "ready" | "error";
@@ -28,12 +29,16 @@ export type CountyResult = {
   splits: StateCountySplits;
   /** All ZIPs of that state (other ZIPs in the county). */
   stateZips: ZipRecord[];
+  /** Main county, its address share and the other counties. */
+  answer: CountyAnswer;
 } | null;
 
 export type BulkCountyRow = {
   zip: string;
   record: ZipRecord | null;
   splits: StateCountySplits | null;
+  /** null = ZIP not in the data. */
+  answer: CountyAnswer | null;
 };
 export type BulkCountyResult = {
   rows: BulkCountyRow[];
@@ -98,7 +103,8 @@ export function useCountyTool() {
       ]);
       if (id !== run.current) return;
       setError(null);
-      setResult({ record, splits, stateZips });
+      const answer = countyAnswer(record, splits.zips.get(record.zip) ?? null);
+      setResult({ record, splits, stateZips, answer });
       setStatus("ready");
       writeUrl("single", q.zip);
     } catch {
@@ -123,13 +129,13 @@ export function useCountyTool() {
       );
       const rows = list.zips.map((zip) => {
         const record = found.get(zip) ?? null;
-        return {
-          zip,
-          record,
-          splits: record
-            ? (files.get(record.state.toLowerCase()) ?? null)
-            : null,
-        };
+        const splits = record
+          ? (files.get(record.state.toLowerCase()) ?? null)
+          : null;
+        const answer = record
+          ? countyAnswer(record, splits?.zips.get(zip) ?? null)
+          : null;
+        return { zip, record, splits, answer };
       });
       setBulk({ rows, invalid: list.invalid, truncated: list.truncated });
       setBulkStatus("ready");

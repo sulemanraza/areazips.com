@@ -76,6 +76,31 @@ export const NO_LINES: readonly SceneLine[] = [];
 export const NO_ZIPS: readonly SceneZip[] = [];
 export const NO_RECORDS: readonly ZipRecord[] = [];
 export const NO_OUTLINES: readonly (readonly Polygon[])[] = [];
+/** No ZIP codes (e.g. none greyed out on the map). */
+export const NO_ZIP_SET: ReadonlySet<string> = new Set();
+
+/**
+ * `box` grown to at least `minSpanDeg` on each side (same center), plus
+ * `margin` (share of the span) on every side.
+ */
+export function minSpanBox(
+  box: LngLatBox,
+  minSpanDeg: number,
+  margin = 0,
+): LngLatBox {
+  const k = 0.5 + margin;
+  const w = Math.max(box[2] - box[0], minSpanDeg) * k;
+  const h = Math.max(box[3] - box[1], minSpanDeg) * k;
+  const cx = (box[0] + box[2]) / 2;
+  const cy = (box[1] + box[3]) / 2;
+  return [cx - w, cy - h, cx + w, cy + h];
+}
+
+/** Outline list per loaded outline map: the same array every time, so the map does not redraw it. */
+const outlineLists = new WeakMap<
+  ReadonlyMap<string, readonly Polygon[]>,
+  readonly (readonly Polygon[])[]
+>();
 
 /**
  * The scene with the US state outlines as a light background under the ZIPs
@@ -86,7 +111,12 @@ export function withStateOutlines(
   outline: ReadonlyMap<string, readonly Polygon[]> | null,
 ): MapScene {
   if (!outline) return scene;
-  return { ...scene, outlines: [...outline.values()], outlinesSvgOnly: true };
+  let outlines = outlineLists.get(outline);
+  if (!outlines) {
+    outlines = [...outline.values()];
+    outlineLists.set(outline, outlines);
+  }
+  return { ...scene, outlines, outlinesSvgOnly: true };
 }
 
 /** Box [west, south, east, north] around points, or null for none. */

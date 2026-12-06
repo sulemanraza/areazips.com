@@ -13,15 +13,24 @@ import {
   type StateCountySplits,
 } from "./loaders";
 
-function stateZips(code: string): ZipRecord[] {
-  return decodeStateZips(readJsonFile<RawStateZips>(publicDataFile("zips", `${code}.json`)));
+/** One decode per state file per build process (several cards and the HUD version read the same file). */
+function cached<T>(load: (code: string) => T): (code: string) => T {
+  const memo = new Map<string, T>();
+  return (code) => {
+    if (!memo.has(code)) memo.set(code, load(code));
+    return memo.get(code)!;
+  };
 }
 
-function stateSplits(code: string): StateCountySplits {
-  return decodeCountySplits(
+const stateZips = cached((code): ZipRecord[] =>
+  decodeStateZips(readJsonFile<RawStateZips>(publicDataFile("zips", `${code}.json`))),
+);
+
+const stateSplits = cached((code): StateCountySplits =>
+  decodeCountySplits(
     readJsonFile<Parameters<typeof decodeCountySplits>[0]>(publicDataFile("county", `${code}.json`)),
-  );
-}
+  ),
+);
 
 export type DistanceExample = {
   from: ZipRecord;

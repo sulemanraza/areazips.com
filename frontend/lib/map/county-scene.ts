@@ -4,12 +4,13 @@
  * found ZIPs as points colored by county.
  */
 
-import type { LatLng, LngLatBox, Polygon } from "@/lib/search/geo";
+import type { LatLng, Polygon } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { MAP_FALLBACK_CENTER, MAP_SHAPE_LIMIT } from "@/lib/site";
 import { categoryPaint } from "./map-paint";
 import {
   boxOfZips,
+  minSpanBox,
   NO_LINES,
   NO_OUTLINES,
   NO_PINS,
@@ -27,15 +28,6 @@ export type CountyScene = { scene: MapScene; counties: SceneCounty[] };
 
 /** Smallest box side in degrees, so one ZIP (or ZIPs at one point) never zooms in to nothing. */
 const MIN_SPAN_DEG = 0.08;
-
-/** `box` grown to at least MIN_SPAN_DEG on each side (same center). */
-export function atLeastSpan(box: LngLatBox): LngLatBox {
-  const w = Math.max(box[2] - box[0], MIN_SPAN_DEG) / 2;
-  const h = Math.max(box[3] - box[1], MIN_SPAN_DEG) / 2;
-  const cx = (box[0] + box[2]) / 2;
-  const cy = (box[1] + box[3]) / 2;
-  return [cx - w, cy - h, cx + w, cy + h];
-}
 
 /** Paint of each county, in the order given (main county first). */
 function countyPaints(
@@ -102,7 +94,7 @@ export function countySingleScene(
       po,
       shapes,
       pointsOnly: area.length > MAP_SHAPE_LIMIT,
-      home: home ? atLeastSpan(home) : US_BOX,
+      home: home ? minSpanBox(home, MIN_SPAN_DEG) : US_BOX,
       homeKey: `s|${zip.zip}|${shapes ? 1 : 0}`,
     },
   };
@@ -142,7 +134,7 @@ export function countyBulkScene(
       po,
       pointsOnly: true,
       labels: false,
-      home: home ? atLeastSpan(home) : US_BOX,
+      home: home ? minSpanBox(home, MIN_SPAN_DEG) : US_BOX,
       homeKey: zips.length ? `b|${key}` : "",
     },
   };

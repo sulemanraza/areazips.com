@@ -6,7 +6,7 @@
 import { LABELS } from "@/lib/data/country";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { DATA_CREDITS, ZCTA_NOTE } from "@/lib/site";
-import { TYPE_LABEL } from "./export-rows";
+import { EXPORT_DISCLAIMER, exportDay, TYPE_LABEL } from "./export-rows";
 
 export const MAP_EXPORT_HEADER: readonly string[] = [
   LABELS.postalCode,
@@ -49,8 +49,7 @@ export function mapExportNotes(
   acsLabel: string,
   date: Date,
 ): string[] {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const day = exportDay(date);
   return [
     `Made with the AreaZips ZIP code map (areazips.com/zip-code-map/) on ${day}.`,
     `ZIP codes in view: ${where}.`,
@@ -59,7 +58,7 @@ export function mapExportNotes(
     `Population is the ${acsLabel} ZCTA estimate (area ZIPs only).`,
     "PO Box and unique ZIPs have no area; their location is approximate.",
     DATA_CREDITS,
-    "AreaZips is not affiliated with or endorsed by the USPS. ZIP Code is a trademark of the USPS.",
+    EXPORT_DISCLAIMER,
   ];
 }
 

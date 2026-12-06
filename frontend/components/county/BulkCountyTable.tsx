@@ -5,7 +5,7 @@ import { TableExportBar } from "@/components/ui/TableExportBar";
 import type { TableExports } from "@/components/ui/useTableExports";
 import { formatCount } from "@/lib/search/totals";
 import { BULK_LIMIT, TABLE_PAGE_SIZE } from "@/lib/site";
-import { countyAnswer, formatShare, othersText } from "@/lib/us/county-shares";
+import { formatShare, othersText } from "@/lib/us/county-shares";
 import type { BulkCountyResult, BulkCountyRow } from "./useCountyTool";
 
 type Props = {
@@ -16,7 +16,8 @@ type Props = {
 
 /** One table row: the county answer, or "not found" in place. */
 function Row({ r }: { r: BulkCountyRow }) {
-  if (!r.record) {
+  const a = r.answer;
+  if (!r.record || !a) {
     return (
       <tr className="bad" data-zip={r.zip}>
         <td className="zip">{r.zip}</td>
@@ -26,7 +27,6 @@ function Row({ r }: { r: BulkCountyRow }) {
       </tr>
     );
   }
-  const a = countyAnswer(r.record, r.splits?.zips.get(r.zip) ?? null);
   return (
     <tr data-zip={r.zip} data-fips={a.county.fips}>
       <td className="zip">{r.zip}</td>

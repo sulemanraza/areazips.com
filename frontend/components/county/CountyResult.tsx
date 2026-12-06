@@ -1,12 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
 import { CountyShareBars } from "@/components/us/CountyShareBars";
 import { Icon } from "@/components/ui/Icon";
 import { formatCount } from "@/lib/search/totals";
 import { distanceLink, mapLink, radiusLink } from "@/lib/search/tool-links";
 import { COUNTY_OTHER_ZIPS_MAX, MAP_RADIUS_LINK_MILES } from "@/lib/site";
 import {
-  countyAnswer,
   formatShare,
   othersText,
   zipsInCounty,
@@ -50,6 +50,18 @@ export function CountyResult({
   onPickZip,
   onCopy,
 }: Props) {
+  // The whole state's ZIP list is filtered and sorted: once per result, not on every map hover.
+  const others = useMemo(
+    () =>
+      result
+        ? zipsInCounty(
+            result.stateZips,
+            result.answer.county.fips,
+            result.record.zip,
+          )
+        : [],
+    [result],
+  );
   if (!result) {
     return (
       <div className="resultbox" data-status={status}>
@@ -63,8 +75,7 @@ export function CountyResult({
   }
   const z = result.record;
   const split = result.splits.zips.get(z.zip) ?? null;
-  const a = countyAnswer(z, split);
-  const others = zipsInCounty(result.stateZips, a.county.fips, z.zip);
+  const a = result.answer;
   const shown = others.slice(0, COUNTY_OTHER_ZIPS_MAX);
   return (
     <div

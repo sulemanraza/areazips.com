@@ -17,11 +17,11 @@ import { cellsToCsv } from "@/lib/exports/export-text";
 import { countyCard, hudVersionOf } from "@/lib/data/build-examples";
 import {
   shapePrefixes,
-  atLeastSpan,
   countyBulkScene,
   countySingleScene,
 } from "@/lib/map/county-scene";
 import { categoryPaint } from "@/lib/map/map-paint";
+import { minSpanBox } from "@/lib/map/map-scene";
 
 const rec = (
   zip: string,
@@ -239,11 +239,14 @@ describe("county scene", () => {
     expect(scene.area).toHaveLength(3);
     expect(countyBulkScene([], "").scene.homeKey).toBe("");
   });
-  it("atLeastSpan: one point gets a box", () => {
-    const [w, s, e, n] = atLeastSpan([-95, 29, -95, 29]);
+  it("minSpanBox: one point gets a box", () => {
+    const [w, s, e, n] = minSpanBox([-95, 29, -95, 29], 0.08);
     expect(e - w).toBeCloseTo(0.08);
     expect(n - s).toBeCloseTo(0.08);
-    expect(atLeastSpan([-96, 28, -94, 30])).toEqual([-96, 28, -94, 30]);
+    expect(minSpanBox([-96, 28, -94, 30], 0.08)).toEqual([-96, 28, -94, 30]);
+    expect(minSpanBox([-96, 28, -94, 30], 0.08, 0.5)).toEqual([
+      -97, 27, -93, 31,
+    ]);
   });
 });
 

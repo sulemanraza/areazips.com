@@ -66,7 +66,7 @@ export type ZipSearch = {
  * `mapInView`: the map is (near) on screen. Until then shapes are not loaded
  * unless the search mode needs them to count ZIPs.
  */
-export function useZipSearch(s: ToolState, mapInView = true): ZipSearch {
+export function useZipSearch(s: ToolState, mapInView: boolean): ZipSearch {
   const centersKey = JSON.stringify(
     s.centers.flatMap((c, fieldIndex) =>
       c.point ? [{ point: c.point, fieldIndex, label: c.query.trim() }] : [],

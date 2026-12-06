@@ -99,12 +99,20 @@ export function exportCells(r: ExportRow): (string | number)[] {
   ];
 }
 
+/** The user's own calendar day as YYYY-MM-DD (toISOString would give the UTC day). */
+export function exportDay(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Last line of every export's notes. */
+export const EXPORT_DISCLAIMER =
+  "AreaZips is not affiliated with or endorsed by the USPS. ZIP Code is a trademark of the USPS.";
+
 /** Lines for the "About" sheet / file notes: what was searched and where the data is from. */
 export function exportNotes(ctx: ExportContext, date: Date): string[] {
   const rings = ctx.rings.map((r) => `${r} ${ctx.unit}`).join(", ");
-  // The user's own calendar day (toISOString would give the UTC day).
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const day = exportDay(date);
   return [
     `Made with AreaZips (areazips.com) on ${day}.`,
     `Centers: ${ctx.centers.join("; ")}. Rings: ${rings}. Mode: ${INCLUSION_MODE_TITLES[ctx.mode]}.`,
@@ -113,7 +121,7 @@ export function exportNotes(ctx: ExportContext, date: Date): string[] {
     `Population is the ${ctx.acsLabel} ZCTA estimate (area ZIPs only).`,
     "PO Box and unique ZIPs have no area; their location is approximate.",
     DATA_CREDITS,
-    "AreaZips is not affiliated with or endorsed by the USPS. ZIP Code is a trademark of the USPS.",
+    EXPORT_DISCLAIMER,
   ];
 }
 
