@@ -59,6 +59,14 @@ export type MapScene = {
   home: LngLatBox;
   /** The map fits `home` whenever this changes (a new search). */
   homeKey: string;
+  /**
+   * Room around `home` on the SVG map, as a share of its size per side
+   * (default: the usual search padding). The whole-US view uses less so the
+   * country fills the map.
+   */
+  homePadding?: number;
+  /** Outlines are only a background for the SVG map (the street map has its own). */
+  outlinesSvgOnly?: boolean;
 };
 
 /** Empty values for the optional layers. */
@@ -68,6 +76,18 @@ export const NO_LINES: readonly SceneLine[] = [];
 export const NO_ZIPS: readonly SceneZip[] = [];
 export const NO_RECORDS: readonly ZipRecord[] = [];
 export const NO_OUTLINES: readonly (readonly Polygon[])[] = [];
+
+/**
+ * The scene with the US state outlines as a light background under the ZIPs
+ * (SVG map only). `outline` null = not loaded yet: the scene is unchanged.
+ */
+export function withStateOutlines(
+  scene: MapScene,
+  outline: ReadonlyMap<string, readonly Polygon[]> | null,
+): MapScene {
+  if (!outline) return scene;
+  return { ...scene, outlines: [...outline.values()], outlinesSvgOnly: true };
+}
 
 /** Box [west, south, east, north] around points, or null for none. */
 export function boxOfPoints(points: readonly LatLng[]): LngLatBox | null {

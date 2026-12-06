@@ -100,8 +100,8 @@ export function useMapView(
   }, [svgRef]);
 
   const fit = useCallback(
-    (b: Bounds, smooth = true) => {
-      const v = fitView(b, aspect());
+    (b: Bounds, smooth = true, pad?: number) => {
+      const v = fitView(b, aspect(), pad);
       if (smooth) animateTo(v);
       else apply(v);
     },

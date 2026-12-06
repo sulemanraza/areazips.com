@@ -364,13 +364,30 @@
   }
 
   /* ---------- County cards (county page) ---------- */
+  /* 5 cards: 3 + 2 centered on desktop, 2 + 2 + 1 on tablets, 1 column on
+     phones – never 4 + 1 with one card alone. */
   .bycounty {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: 14px;
-    align-items: start;
+    --cols: 3;
+    --gap: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--gap);
+  }
+  @media (max-width: 1023px) {
+    .bycounty {
+      --cols: 2;
+    }
+  }
+  @media (max-width: 640px) {
+    .bycounty {
+      --cols: 1;
+    }
   }
   .bycounty > .card {
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    min-width: 0;
     padding: 18px 20px;
   }
   .bycounty h3 {

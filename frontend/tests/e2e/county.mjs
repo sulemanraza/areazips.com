@@ -391,6 +391,11 @@ const TX = await zipPoints("tx");
   await p.waitForSelector(box("77083"));
   await toTool(p);
   await p.waitForSelector(".zmap path.zp");
+  await p.waitForSelector(".zmap path.ol");
+  check(
+    "SVG map: US state outlines as background (51)",
+    (await p.locator(".zmap path.ol").count()) === 51,
+  );
   await settled(p, ".zmap");
   const same = async (what) => {
     await p.waitForTimeout(300);
@@ -463,7 +468,30 @@ const TX = await zipPoints("tx");
   await ctx.close();
 }
 
-// ---------- 6. Widths + themes ----------
+// ---------- 6. County cards: balanced rows (never one card alone) ----------
+for (const [w, rows] of [
+  [1440, "3,2"],
+  [1280, "3,2"],
+  [768, "2,2,1"],
+  [390, "1,1,1,1,1"],
+]) {
+  const { ctx, p } = await open({ viewport: { width: w, height: 900 } });
+  await p.goto(PAGE);
+  const tops = await p.$$eval(".bycounty > .card", (cs) =>
+    cs.map((c) => Math.round(c.getBoundingClientRect().top)),
+  );
+  const perRow = [...new Set(tops)].map(
+    (t) => tops.filter((x) => x === t).length,
+  );
+  check(
+    `${w}px: county cards in rows ${rows}`,
+    perRow.join(",") === rows,
+    perRow.join(","),
+  );
+  await ctx.close();
+}
+
+// ---------- 7. Widths + themes ----------
 await checkWidths("county", PAGE, box("77083"));
 
 await browser.close();

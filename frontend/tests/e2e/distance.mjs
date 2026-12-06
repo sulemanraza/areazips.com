@@ -353,6 +353,11 @@ const TX = await zipPoints("tx");
   await ready(p);
   await toTool(p);
   await settled(p, ".zmap");
+  await p.waitForSelector(".zmap path.ol");
+  check(
+    "SVG map: US state outlines as background (51)",
+    (await p.locator(".zmap path.ol").count()) === 51,
+  );
   check(
     "SVG map: one line with label",
     (await p.locator(".zmap .dline").count()) === 1 &&

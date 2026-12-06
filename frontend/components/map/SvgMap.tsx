@@ -117,18 +117,22 @@ export function SvgMap({
     () => scene.outlines.map((polys) => polygonsToPath(polys, proj)),
     [scene.outlines, proj],
   );
+  const homePad = scene.homePadding;
   const home = useMemo(
-    () => projectBox(scene.home, proj, MAP_FIT_PADDING),
-    [scene.home, proj],
+    () =>
+      projectBox(scene.home, proj, homePad === undefined ? MAP_FIT_PADDING : 1),
+    [scene.home, proj, homePad],
   );
 
   // Fit when the scene asks for it (a new search), not when ZIPs turn grey.
   const homeRef = useRef(home);
+  const homePadRef = useRef(homePad);
   useEffect(() => {
     homeRef.current = home;
+    homePadRef.current = homePad;
   });
   useEffect(() => {
-    if (scene.homeKey) fit(homeRef.current, false);
+    if (scene.homeKey) fit(homeRef.current, false, homePadRef.current);
   }, [scene.homeKey, fit]);
 
   // Report the exact view after every change (ZIPs in view); the owner waits
@@ -151,7 +155,7 @@ export function SvgMap({
     () => ({
       zoomBy: (factor) => map.zoomBy(factor),
       fitHome(smooth = true) {
-        if (scene.homeKey) fit(home, smooth);
+        if (scene.homeKey) fit(home, smooth, homePad);
       },
       showZip(zip, withZips = []) {
         const box = focusBox(scene, zip, withZips, drawShapes, FOCUS_MARGIN_MI);
@@ -169,7 +173,7 @@ export function SvgMap({
       },
       getSvg: () => svgRef.current,
     }),
-    [map, fit, home, scene, proj, drawShapes],
+    [map, fit, home, homePad, scene, proj, drawShapes],
   );
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {

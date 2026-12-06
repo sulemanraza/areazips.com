@@ -8,7 +8,11 @@ import { Toast, useToast } from "@/components/ui/Toast";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
 import { useInView } from "@/components/ui/useInView";
 import { useTableExports } from "@/components/ui/useTableExports";
-import { loadDetailForPrefixes, loadDetailIndex } from "@/lib/data/loaders";
+import {
+  loadDetailForPrefixes,
+  loadDetailIndex,
+  loadStatesOutline,
+} from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
 import { countyExportTable } from "@/lib/exports/county-export";
 import {
@@ -17,7 +21,7 @@ import {
   shapePrefixes,
 } from "@/lib/map/county-scene";
 import { DETAIL_MAX_KB } from "@/lib/site";
-import type { SceneZip } from "@/lib/map/map-scene";
+import { withStateOutlines, type SceneZip } from "@/lib/map/map-scene";
 import { formatCount } from "@/lib/search/totals";
 import { countyAnswer } from "@/lib/us/county-shares";
 import { BulkCountyTable } from "./BulkCountyTable";
@@ -119,7 +123,17 @@ export function CountyTool({ stateNames }: Props) {
   const single = t.mode === "single";
   const toolRef = useRef<HTMLElement>(null);
   const mapInView = useInView(toolRef, ".mapbox");
-  const { scene, counties } = useCountyScene(t, mapInView);
+  const { scene: countyMap, counties } = useCountyScene(t, mapInView);
+  // US state outlines (8 KB) as a light background, once the map is in view.
+  const outline = useAsyncValue(
+    mapInView ? "outline" : null,
+    loadStatesOutline,
+    { idle: true },
+  );
+  const scene = useMemo(
+    () => withStateOutlines(countyMap, outline.value),
+    [countyMap, outline.value],
+  );
 
   const legend = useMemo<LegendItem[]>(
     () =>

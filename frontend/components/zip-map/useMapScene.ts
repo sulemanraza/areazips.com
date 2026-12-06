@@ -22,7 +22,7 @@ import {
   NO_ZIPS,
   type MapScene,
 } from "@/lib/map/map-scene";
-import { US_BOX } from "@/lib/map/map-view";
+import { US_BOX, US_VIEW_PADDING } from "@/lib/map/map-view";
 import type { LngLatBox } from "@/lib/search/geo";
 import { formatCount } from "@/lib/search/totals";
 import {
@@ -162,7 +162,14 @@ export function useMapScene(
     else if (tool.state) home = stateBox;
     else home = US_BOX;
     // Auto-fit once per request (seq), as soon as the target is known.
-    return home ? { ...base, home, homeKey: String(tool.seq) } : base;
+    if (!home) return base;
+    const usView = home === US_BOX;
+    return {
+      ...base,
+      home,
+      homeKey: String(tool.seq),
+      ...(usView ? { homePadding: US_VIEW_PADDING } : {}),
+    };
   }, [
     origin,
     sceneArea,

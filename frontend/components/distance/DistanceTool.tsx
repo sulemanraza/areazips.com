@@ -8,7 +8,7 @@ import { Toast, useToast } from "@/components/ui/Toast";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
 import { useInView } from "@/components/ui/useInView";
 import { useTableExports } from "@/components/ui/useTableExports";
-import { loadDetailForPrefixes } from "@/lib/data/loaders";
+import { loadDetailForPrefixes, loadStatesOutline } from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
 import { distanceExportTable } from "@/lib/exports/distance-export";
 import {
@@ -17,7 +17,7 @@ import {
   TO_PAINT,
   type DistancePair,
 } from "@/lib/map/distance-scene";
-import type { SceneZip } from "@/lib/map/map-scene";
+import { withStateOutlines, type SceneZip } from "@/lib/map/map-scene";
 import { COUNTRY } from "@/lib/data/country";
 import { distanceMiles, fromMiles, type Unit } from "@/lib/search/geo";
 import { formatCount, formatDecimal } from "@/lib/search/totals";
@@ -97,9 +97,19 @@ export function DistanceTool() {
   const key = single
     ? `s|${t.single?.from.label}|${t.single?.to.label}`
     : `b|${pairs.length}|${t.bulk?.rows[0]?.line}`;
+  // US state outlines (8 KB) as a light background, once the map is in view.
+  const outline = useAsyncValue(
+    mapInView ? "outline" : null,
+    loadStatesOutline,
+    { idle: true },
+  );
   const scene = useMemo(
-    () => distanceScene(pairs, single ? shapes.value : null, key),
-    [pairs, single, shapes.value, key],
+    () =>
+      withStateOutlines(
+        distanceScene(pairs, single ? shapes.value : null, key),
+        outline.value,
+      ),
+    [pairs, single, shapes.value, key, outline.value],
   );
   const legend = useMemo<LegendItem[]>(
     () => [

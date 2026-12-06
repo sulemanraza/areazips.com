@@ -151,7 +151,7 @@ export function streetMapData(
         ]
       : [],
   );
-  const outlines = scene.outlines.map((polys) =>
+  const outlines = (scene.outlinesSvgOnly ? [] : scene.outlines).map((polys) =>
     feature({ type: "MultiPolygon", coordinates: polys }, {}),
   );
   const fc = <G>(features: Feature<G>[]): FeatureCollection<G> => ({

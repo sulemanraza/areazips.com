@@ -120,6 +120,38 @@ async function screenOf(p, sel, [lng, lat]) {
     "51 state outlines drawn",
     (await p.locator(".zmap path.ol").count()) === 51,
   );
+  // US view fills the map: the 48 states span ≥ 88% of the map width or height.
+  for (const panels of ["open", "closed"]) {
+    if (panels === "closed") {
+      await toTool(p);
+      await p.click('button[aria-label="Hide controls"]');
+      await p.click('button[aria-label="Hide details"]');
+      await p.waitForSelector(
+        '.maptool[data-left="closed"][data-right="closed"]',
+      );
+      await p.waitForTimeout(900);
+      await settled(p, ".zmap");
+    }
+    const fill = await p.evaluate(() => {
+      const m = document.querySelector(".zmap").getBoundingClientRect();
+      const boxes = [...document.querySelectorAll(".zmap path.ol")]
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width < m.width * 0.6 && r.left > m.left - 50); // skip AK / HI off screen
+      const l = Math.min(...boxes.map((r) => r.left));
+      const r = Math.max(...boxes.map((b) => b.right));
+      const t = Math.min(...boxes.map((b) => b.top));
+      const bt = Math.max(...boxes.map((b) => b.bottom));
+      return Math.max((r - l) / m.width, (bt - t) / m.height);
+    });
+    check(
+      `US view fills the map (panels ${panels})`,
+      fill >= 0.88,
+      fill.toFixed(2),
+    );
+  }
+  await p.click(".split-left .split-show");
+  await p.click(".split-right .split-show");
+  await p.evaluate(() => localStorage.removeItem("az-panels-map-tool"));
   check(
     "static HTML: H1, 6 FAQ, 5 state cards",
     (await p.locator("h1").count()) === 1 &&
