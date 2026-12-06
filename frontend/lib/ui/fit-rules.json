@@ -1,0 +1,12 @@
+{
+  "scrollOk": [
+    ".tbl-wrap",
+    ".county-zips-body",
+    ".paste-out",
+    ".share-box[data-many]",
+    ".center-list",
+    ".numta",
+    "textarea"
+  ],
+  "roomMaxPx": 80
+}

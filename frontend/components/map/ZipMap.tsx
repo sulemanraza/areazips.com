@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { useFullscreen, whenSizeSettles } from "@/components/ui/useFullscreen";
+import { useFullscreen } from "@/components/ui/useFullscreen";
 import { roundPoint, type LatLng } from "@/lib/search/geo";
 import {
   sceneZipIndex,
@@ -137,9 +137,14 @@ export function ZipMap({ ref, ...p }: Props) {
   const { onHoverZip, onTapZip, tooltip, lineTooltip } = p;
   const onTapPoint = p.onTapPoint ?? IGNORE;
   const onViewProp = p.onView ?? IGNORE;
-  // Resized while showing the whole home area: fit it to the new size.
-  const keepView = useRefitOnResize(boxRef, scene.home, () =>
-    active()?.fitHome(false),
+  // New box size: refit to the home area – always after panels / full screen
+  // changed, after other resizes only while not zoomed in. Switching maps is
+  // no layout change (the new map keeps the camera).
+  const keepView = useRefitOnResize(
+    boxRef,
+    scene.home,
+    () => active()?.fitHome(false),
+    `${p.layoutKey ?? ""}|${full.on}`,
   );
   const onView = useCallback(
     (v: MapView) => {
@@ -238,18 +243,6 @@ export function ZipMap({ ref, ...p }: Props) {
     onReset?.();
     fitView();
   }, [onReset, fitView]);
-
-  // Panels opened / closed or full screen changed: refit once the size settles.
-  // Not when switching maps (the new map keeps the camera): `active` via a ref.
-  const activeRef = useRef(active);
-  useEffect(() => {
-    activeRef.current = active;
-  }, [active]);
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    return whenSizeSettles(el, () => activeRef.current()?.fitHome(false));
-  }, [p.layoutKey, full.on]);
 
   useMapEscape(boxRef, pick.on, resetView);
 

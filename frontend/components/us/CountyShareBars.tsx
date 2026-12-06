@@ -1,4 +1,4 @@
-import { HelpTip } from "@/components/ui/HelpTip";
+import { HelpLine } from "@/components/ui/HelpLine";
 import type { CountyShare, CountySplit } from "@/lib/data/loaders";
 import { formatShare } from "@/lib/us/county-shares";
 
@@ -111,12 +111,11 @@ export function CountyShareBars({ zip, isPo, split, hudVersion, note }: Props) {
         </p>
       )}
       {note ? (
-        <p className="note-box ct-note" data-note="state">
-          <span className="help-full">{note}</span>
-          {/* Short of space: a short label with the note in its "?" tip. */}
-          <span className="help-short">State data note</span>
-          <HelpTip label="State data note">{note}</HelpTip>
-        </p>
+        <HelpLine
+          className="note-box ct-note"
+          label="State data note"
+          text={note}
+        />
       ) : null}
     </div>
   );

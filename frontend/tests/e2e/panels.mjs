@@ -5,6 +5,7 @@ import {
   ALLOWED_SCROLL,
   fitProblems,
   hiddenWithRoom,
+  ROOM_ARGS,
   loneTips,
   smallText,
 } from "./fit-check.mjs";
@@ -323,7 +324,7 @@ for (const [w, h, scheme] of FIT_SIZES) {
     const probs = [
       ...(await p.evaluate(fitProblems, ALLOWED_SCROLL)),
       ...(await p.evaluate(smallText)),
-      ...(await p.evaluate(hiddenWithRoom)),
+      ...(await p.evaluate(hiddenWithRoom, ROOM_ARGS)),
       ...(await p.evaluate(loneTips)),
     ];
     check(

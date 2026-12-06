@@ -143,11 +143,14 @@ export const DETAIL_MAX_KB = 300;
 
 /** Side panels of tool layouts can be closed from this screen width on (CSS uses the same value). */
 export const PANEL_COLLAPSE_MIN_PX = 1024;
+/** Wide screens: three columns, panels can close, smart height. */
+export const WIDE_QUERY = `(min-width: ${PANEL_COLLAPSE_MIN_PX}px)`;
 /**
- * Compact tool mode (short laptop screens): helper texts in "?" tips, map key
- * folded at first. Same numbers as the compact @media in styles/tool-layout/help-smart.css.
+ * Short laptop screens: stats bar notes in "?" tips, map key folded at first.
+ * Same numbers as the @media in styles/tool-layout/help-smart.css.
  */
-export const COMPACT_QUERY = "(min-width: 1024px) and (max-height: 789px)";
+export const COMPACT_MAX_H_PX = 789;
+export const COMPACT_QUERY = `${WIDE_QUERY} and (max-height: ${COMPACT_MAX_H_PX}px)`;
 
 /* ---------- ZIP code map (/zip-code-map/) ---------- */
 

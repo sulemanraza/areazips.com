@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { PANEL_COLLAPSE_MIN_PX } from "@/lib/site";
+import { WIDE_QUERY } from "@/lib/site";
 import { fitPanel, markSteps } from "@/lib/ui/fit-steps";
 
 /** Changes here can change what a panel needs (the map's own changes cannot). */
@@ -27,7 +27,7 @@ export function useFitSteps(box: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const wide = window.matchMedia(`(min-width: ${PANEL_COLLAPSE_MIN_PX}px)`);
+    const wide = window.matchMedia(WIDE_QUERY);
     let frame = 0;
     const run = () => {
       frame = 0;

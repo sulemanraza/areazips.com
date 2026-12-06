@@ -80,7 +80,7 @@ export function ToolPanel({
       <div {...tabPanelProps("pane", "paste")} hidden={pane !== "paste"}>
         <PastePanel centers={search.centers} unit={s.unit} />
       </div>
-      <HelpLine foot label="About this tool" text={FOOT} />
+      <HelpLine className="panel-foot" label="About this tool" text={FOOT} />
     </div>
   );
 }

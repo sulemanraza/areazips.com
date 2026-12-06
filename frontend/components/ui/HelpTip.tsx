@@ -6,18 +6,21 @@ import { usePopoverPlace } from "@/components/ui/usePopoverPlace";
 const POP_SIZE = { w: 260, h: 140 };
 
 /**
- * Small "?" button with the helper text in a popover. Shown only in compact
- * mode (short screens, styles/tool-layout/help-smart.css): there the long helper texts
- * (class .help-full) are hidden and this button carries them, so no text is
- * lost. Tap or click opens it; Esc or a click outside closes it.
+ * Small "?" button with the helper text in a popover, next to a label. Shown
+ * only when its panel is short of space (data-fit "help"; the stats bar: short
+ * screens), styles/tool-layout/help-smart.css: then the long helper texts
+ * (.help-full) are hidden and this button carries them, so no text is lost. Tap or click opens it; Esc or a click outside closes it.
  */
 export function HelpTip({
   label,
   children,
+  note = false,
 }: {
   /** Screen reader name, e.g. "About the center point". */
   label: string;
   children: ReactNode;
+  /** For small notes (.help-full.note): shown from step "notes" on. */
+  note?: boolean;
 }) {
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);
@@ -29,7 +32,7 @@ export function HelpTip({
       <button
         ref={btn}
         type="button"
-        className="help-q"
+        className={note ? "help-q note-q" : "help-q"}
         popoverTarget={id}
         aria-label={label}
         title={label}

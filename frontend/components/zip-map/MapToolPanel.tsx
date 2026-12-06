@@ -73,7 +73,7 @@ export function MapToolPanel(p: Props) {
           </p>
         ) : null}
         <HelpLine
-          className="map-hint"
+          className="hint map-hint"
           label="Examples"
           text="Try 77002, Pasadena, TX or Fort Bend County."
         />
@@ -140,7 +140,7 @@ export function MapToolPanel(p: Props) {
         </div>
       </fieldset>
       <HelpLine
-        foot
+        className="panel-foot"
         label="How to use the map"
         text="Drag to move, scroll or pinch to zoom, Esc to clear. Labels show when zoomed in."
       />

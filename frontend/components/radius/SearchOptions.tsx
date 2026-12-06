@@ -73,7 +73,7 @@ export function SearchOptions({
       <fieldset className="fs">
         <legend className="cap">
           Include a ZIP when{" "}
-          <HelpTip label="About the include options">
+          <HelpTip label="About the include options" note>
             {MODES.map((m) => `${m.title}: ${m.note}.`).join(" ")}
           </HelpTip>
         </legend>
@@ -91,7 +91,7 @@ export function SearchOptions({
                 <Icon name={m.icon} size={22} />
                 <span className="mode-text">
                   {m.title}
-                  <small className="help-full">{m.note}</small>
+                  <small className="help-full note">{m.note}</small>
                 </span>
               </span>
             </label>

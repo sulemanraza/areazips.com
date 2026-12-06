@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpLine } from "@/components/ui/HelpLine";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { Icon } from "@/components/ui/Icon";
 import type { CountySplit } from "@/lib/data/loaders";
@@ -58,13 +59,12 @@ export function ZipCard({
         {z.city}, {z.state} · {z.county}
       </p>
       {shares ? (
-        <>
-          <p className="dsplit help-full">{shares}</p>
-          <p className="dsplit help-short">
-            Split across {split!.hud.length} counties{" "}
-            <HelpTip label="Address shares by county">{shares}</HelpTip>
-          </p>
-        </>
+        <HelpLine
+          className="dsplit"
+          label="Address shares by county"
+          short={`Split across ${split!.hud.length} counties`}
+          text={shares}
+        />
       ) : null}
       {isPo ? (
         <p className="dnote-sm">
@@ -77,13 +77,13 @@ export function ZipCard({
           <div className="dup">
             <dt>
               Population
-              <HelpTip label="About the population">
+              <HelpTip label="About the population" note>
                 {acsLabel} estimate
               </HelpTip>
             </dt>
             <dd>
               {z.pop === null ? "–" : formatCount(z.pop)}
-              <small className="help-full">{acsLabel} estimate</small>
+              <small className="help-full note">{acsLabel} estimate</small>
             </dd>
           </div>
           <div className="dup">
@@ -103,13 +103,13 @@ export function ZipCard({
           <div>
             <dt>
               Neighbors
-              <HelpTip label="About neighbors">
+              <HelpTip label="About neighbors" note>
                 ZIPs that share a border
               </HelpTip>
             </dt>
             <dd>
               {neighbors ? neighbors.length : "–"}
-              <small className="help-full">ZIPs that share a border</small>
+              <small className="help-full note">ZIPs that share a border</small>
             </dd>
           </div>
         </dl>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { PANEL_COLLAPSE_MIN_PX } from "@/lib/site";
+import { WIDE_QUERY } from "@/lib/site";
 import { readStored, writeStored } from "@/lib/ui/browser-prefs";
 
 export type PanelSide = "left" | "right";
@@ -36,7 +36,7 @@ export function usePanels(id: string) {
   const [wide, setWide] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia(`(min-width: ${PANEL_COLLAPSE_MIN_PX}px)`);
+    const mq = window.matchMedia(WIDE_QUERY);
     // Browser-only values: read after mount so the server HTML (both open) matches.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSaved(readSaved(id));

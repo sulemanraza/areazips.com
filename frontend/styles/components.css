@@ -24,7 +24,12 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: all 0.15s ease;
+    /* Colors only: sizes never animate (the panels measure them). */
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
   }
   .btn:hover {
     background: var(--surface-sunken);

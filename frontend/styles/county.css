@@ -282,8 +282,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  [data-fit~="space"] .shares,
-  [data-fit~="space"] .countybox .shares {
+  [data-fit~="space"] .shares {
     margin-bottom: 8px;
   }
   [data-fit~="space"] .shares-title {
@@ -292,8 +291,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  [data-fit~="space"] .share-list,
-  [data-fit~="space"] .countybox .share-list {
+  [data-fit~="space"] .share-list {
     gap: 3px;
   }
   [data-fit~="space"] .share-list li {

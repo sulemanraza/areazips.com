@@ -2,14 +2,14 @@
 // every control is fully visible without scrolling anything, except inside the
 // allowed result lists / tables. Runs in the page (pass to page.evaluate).
 
-/** Scroll boxes that may scroll: long result lists and tables. */
-export const ALLOWED_SCROLL = [
-  ".tbl-wrap",
-  ".center-list",
-  ".county-zips-body",
-  ".paste-out",
-  ".share-box[data-many]",
-];
+import { readFileSync } from "node:fs";
+
+/** Same rules as the app (frontend/lib/ui/fit-rules.json). */
+const RULES = JSON.parse(
+  readFileSync(new URL("../../lib/ui/fit-rules.json", import.meta.url), "utf8"),
+);
+/** Scroll boxes that may scroll: long result lists, tables, user lists, text fields. */
+export const ALLOWED_SCROLL = RULES.scrollOk;
 
 /** In-page check; returns the problems found (empty = all fits). */
 export function fitProblems(allowed) {
@@ -65,20 +65,6 @@ export function fitProblems(allowed) {
   }
 }
 
-/** Tool box numbers for the report. */
-export function toolNumbers() {
-  const tool = document.querySelector("[data-tool]");
-  const map = tool.querySelector(".mapbox");
-  return {
-    tool: Math.round(tool.getBoundingClientRect().height),
-    map: Math.round(map.getBoundingClientRect().height),
-    /** Compact steps per panel (left / right), "-" = normal design. */
-    steps: [...tool.querySelectorAll(".split-body")]
-      .map((p) => p.dataset.fit || "-")
-      .join(" | "),
-  };
-}
-
 /**
  * In-page: visible UI text smaller than 12 px inside the tool (map drawing
  * labels in the SVG / street map are not UI text and are skipped).
@@ -108,20 +94,24 @@ export function smallText() {
 
 /**
  * In-page: panels that hide content (compact steps help / dup) while a free
- * stretch of more than 80 px is left in them (they should show it then).
+ * stretch taller than `max` px is left in them. Same measure as freeRoom in
+ * lib/ui/fit-steps.ts (scroll boxes count as one block, popovers skipped).
  */
-export function hiddenWithRoom() {
+export function hiddenWithRoom([scrollOk, max]) {
+  const ok = scrollOk.join(", ");
+  const boxes = (root) =>
+    [...root.children].flatMap((el) => {
+      if (el.matches("[popover]")) return [];
+      const block = el.matches(ok);
+      const leaf = block || !el.children.length || el.matches("button, svg");
+      return [...(leaf ? [el] : []), ...(block ? [] : boxes(el))];
+    });
   const out = [];
   for (const panel of document.querySelectorAll("[data-tool] .split-body")) {
     const steps = panel.dataset.fit ?? "";
-    if (panel.hidden || !/help|dup/.test(steps)) continue;
+    if (panel.hidden || !/help|notes|dup/.test(steps)) continue;
     const top = panel.getBoundingClientRect().top;
-    const spans = [...panel.querySelectorAll("*")]
-      .filter(
-        (e) =>
-          !e.children.length ||
-          e.matches("button, input, select, textarea, svg"),
-      )
+    const spans = boxes(panel)
       .map((e) => e.getBoundingClientRect())
       .filter((r) => r.width > 1 && r.height > 1)
       .map((r) => [r.top - top, r.bottom - top])
@@ -133,11 +123,14 @@ export function hiddenWithRoom() {
       end = Math.max(end, b);
     }
     gap = Math.max(gap, panel.clientHeight - end);
-    if (gap > 80)
+    if (gap > max)
       out.push(`${panel.id} [${steps}] has ${Math.round(gap)} px free`);
   }
   return out;
 }
+
+/** Arguments for hiddenWithRoom (page.evaluate takes one). */
+export const ROOM_ARGS = [RULES.scrollOk, RULES.roomMaxPx];
 
 /** In-page: visible "?" tips without a visible label next to them (same parent). */
 export function loneTips() {

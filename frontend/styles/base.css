@@ -3,7 +3,7 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: calc(var(--header-h) + 16px);
+    scroll-padding-top: var(--scroll-pad);
     scroll-behavior: smooth;
   }
 

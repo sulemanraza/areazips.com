@@ -179,7 +179,7 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
         </button>
       </form>
       <HelpLine
-        foot
+        className="panel-foot"
         label="About the distance"
         text="Straight-line distance between ZIP code locations – not driving distance."
       />

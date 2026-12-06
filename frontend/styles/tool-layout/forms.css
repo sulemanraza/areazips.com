@@ -150,7 +150,11 @@
     font: 600 13.5px/20px var(--sans);
     text-align: center;
     cursor: pointer;
-    transition: all 0.15s;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
   }
   .seg input:checked + span,
   .seg-tabs button[aria-selected="true"] {

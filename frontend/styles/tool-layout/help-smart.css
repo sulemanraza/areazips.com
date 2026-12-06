@@ -67,7 +67,6 @@
     }
     .totals dd.txt {
       font-size: clamp(14px, calc(0.9svh + 8.5px), 17px);
-      line-height: calc(var(--fl-stat) + 4px);
     }
     .tbl-wrap {
       min-height: clamp(120px, 24svh, 300px);
@@ -87,12 +86,8 @@
   }
 
   /* ---------- Compact by need (lib/ui/fit-steps.ts, SR 2026-12-06) ----------
-     A panel (.split-body) gets data-fit="space help dup text" one step at a
+     A panel (.split-body) gets data-fit="space help notes dup text" one step at a
      time, only while its content does not fit. */
-  /* While a panel is measured (fitPanel), nothing animates. */
-  .split-body[data-fitting] * {
-    transition: none;
-  }
   /* 1 · space: paddings, gaps, control heights (--fl-* follow the screen). */
   [data-fit~="space"] .panel,
   [data-fit~="space"] .pane-form {
@@ -127,15 +122,18 @@
     padding-top: 6px;
   }
   /* 2 · help: helper texts move into "?" tips next to a short label. */
-  [data-fit~="help"] .help-full {
+  [data-fit~="help"] .help-full:not(.note),
+  [data-fit~="notes"] .help-full.note {
     display: none;
   }
-  [data-fit~="help"] .help-q {
+  [data-fit~="help"] .help-q:not(.note-q),
+  [data-fit~="notes"] .help-q.note-q {
     display: inline-flex;
   }
   [data-fit~="help"] .help-short {
     display: revert;
   }
+  /* 2b · notes: small notes (options, figure cards) into their "?" too. */
   /* 3 · dup: hide what the stats bar above already shows. */
   [data-fit~="dup"] .dup {
     display: none;

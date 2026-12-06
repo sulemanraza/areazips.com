@@ -119,7 +119,7 @@ export function CountyPanel({ t }: { t: CountyTool }) {
         </button>
       </form>
       <HelpLine
-        foot
+        className="panel-foot"
         label="About the shares"
         text="Address shares: HUD-USPS ZIP–County file. Land shares: Census 2020. They measure different things and are shown separately."
       />

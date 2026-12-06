@@ -66,9 +66,7 @@
        is in view, so the tool stops centered on the screen, not under the
        header's room (html scroll-padding in base.css). */
     [data-tool] {
-      scroll-margin-top: calc(
-        (100svh - var(--tool-h)) / 2 - var(--header-h) - 16px
-      );
+      scroll-margin-top: calc((100svh - var(--tool-h)) / 2 - var(--scroll-pad));
     }
     .split {
       height: var(--tool-h);
