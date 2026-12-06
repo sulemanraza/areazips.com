@@ -1,12 +1,13 @@
 "use client";
 
 // Export / share actions that several tools share. Each returns the toast text.
+import type { RefObject } from "react";
 import type { ZipMapHandle } from "@/components/map/ZipMap";
 import { copyText } from "@/lib/exports/clipboard";
 import { downloadFile, MIME } from "@/lib/exports/download";
 import type { ExcelTable } from "@/lib/exports/export-excel";
 import { cellsToCsv } from "@/lib/exports/export-text";
-import { DEFAULT_PNG_OPTIONS } from "@/lib/map/png-layout";
+import { DEFAULT_PNG_OPTIONS, type PngOptions } from "@/lib/map/png-layout";
 import { formatCount } from "@/lib/search/totals";
 import type { ExportHandler } from "./useExportActions";
 
@@ -79,11 +80,37 @@ type PngInput = {
   summary: () => string;
   fileBase: string;
   toast: (text: string) => void;
-  /** Share link of this view (QR code on the picture); null = the page URL. */
-  shareUrl: () => string | null;
+  /** Share link of this view (QR code on the picture); none / null = the page URL. */
+  shareUrl?: () => string | null;
   /** Bulk results: every result fitted and labelled, not just the view. */
   fitAll?: boolean;
 };
+
+/**
+ * The map PNG as a Blob: takes the map's picture, draws it with title, key
+ * and footer (canvas + QR code load here), and gives the map its view back.
+ */
+export async function renderMapPng(
+  map: RefObject<ZipMapHandle | null>,
+  options: PngOptions,
+  info: { summary: string; shareUrl: string; fitAll: boolean },
+): Promise<Blob> {
+  // Read at click time (the map handle is set after the first render).
+  const pic = await map.current?.getPicture({ fitAll: info.fitAll });
+  if (!pic) throw new Error("map not ready");
+  try {
+    const { mapToPng } = await import("@/lib/map/map-png");
+    return await mapToPng(pic.svg, {
+      options,
+      summary: info.summary,
+      shareUrl: info.shareUrl,
+      legend: pic.legend,
+      box: pic.box,
+    });
+  } finally {
+    pic.done();
+  }
+}
 
 /**
  * "Map PNG": the SVG map as the user sees it (street map camera included), or
@@ -93,22 +120,12 @@ type PngInput = {
 export function pngHandler(p: PngInput): ExportHandler {
   return async (opts = DEFAULT_PNG_OPTIONS) => {
     p.toast("Preparing the map picture…");
-    // Read at click time (the map handle is set after the first render).
-    const pic = await p.map.current?.getPicture({ fitAll: !!p.fitAll });
-    if (!pic) throw new Error("map not ready");
-    try {
-      const { mapToPng } = await import("@/lib/map/map-png");
-      const blob = await mapToPng(pic.svg, {
-        options: opts,
-        summary: p.summary(),
-        shareUrl: p.shareUrl() ?? window.location.href,
-        legend: pic.legend,
-        box: pic.box,
-      });
-      downloadFile(`${p.fileBase}-map.png`, blob);
-    } finally {
-      pic.done();
-    }
+    const blob = await renderMapPng(p.map, opts, {
+      summary: p.summary(),
+      shareUrl: p.shareUrl?.() ?? window.location.href,
+      fitAll: !!p.fitAll,
+    });
+    downloadFile(`${p.fileBase}-map.png`, blob);
     return "Map picture saved";
   };
 }

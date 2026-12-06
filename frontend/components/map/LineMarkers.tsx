@@ -3,6 +3,7 @@
 import { memo, useMemo } from "react";
 import {
   groupMarkers,
+  groupingScale,
   markerLabel,
   markerWidth,
   type MarkerGroup,
@@ -74,9 +75,10 @@ export const LineMarkers = memo(function LineMarkers({
       }),
     [lines, proj],
   );
+  const gScale = groupingScale(scale);
   const groups = useMemo(
-    () => groupMarkers(markers, scale, all),
-    [markers, scale, all],
+    () => groupMarkers(markers, gScale, all),
+    [markers, gScale, all],
   );
   if (!markers.length) return null;
   return (

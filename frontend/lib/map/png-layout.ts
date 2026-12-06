@@ -3,6 +3,8 @@
  * around the map (title, footer) and the map view widened to the paper shape.
  */
 
+import { fitView } from "./map-view";
+
 export type PngSize = "screen" | "letter-p" | "letter-l" | "a4-p";
 
 export type PngOptions = {
@@ -82,12 +84,7 @@ export function fitViewBox(
   aspect: number,
 ): [number, number, number, number] {
   const [x, y, w, h] = box;
-  if (w / h < aspect) {
-    const nw = h * aspect;
-    return [x - (nw - w) / 2, y, nw, h];
-  }
-  const nh = w / aspect;
-  return [x, y - (nh - h) / 2, w, nh];
+  return fitView({ minX: x, minY: y, maxX: x + w, maxY: y + h }, aspect, 0);
 }
 
 /** Text cut to fit `max` pixels with "…" (measure = the canvas's measureText width). */

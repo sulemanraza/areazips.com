@@ -1,13 +1,13 @@
 /**
  * Places the ZIP labels of a map picture (PNG of a bulk result): each label
  * right of its point; a label that would cover one placed before moves down
- * a line at a time (up to STACK_MAX), so every ZIP stays readable. Pure.
+ * a line at a time (label-grid.ts: same stacking as the line markers), so
+ * every ZIP stays readable. Pure.
  */
 
-export type LabelSpot = { x: number; y: number };
+import { LabelGrid, stackDown, type LabelBox } from "./label-grid";
 
-/** Most lines a label moves down before it is left where it is. */
-const STACK_MAX = 6;
+export type LabelSpot = { x: number; y: number };
 
 /**
  * Label positions (text baseline-left) for points in map units; `w` / `h` =
@@ -19,15 +19,12 @@ export function placeLabels(
   h: number,
   gap: number,
 ): LabelSpot[] {
-  const placed: LabelSpot[] = [];
-  const free = (x: number, y: number) =>
-    placed.every((o) => Math.abs(o.x - x) >= w || Math.abs(o.y - y) >= h);
-  for (const pt of points) {
-    const x = pt.x + gap;
-    const base = pt.y + h / 3;
-    let y = base;
-    for (let k = 1; k <= STACK_MAX && !free(x, y); k++) y = base + k * h;
-    placed.push({ x, y: free(x, y) ? y : base });
-  }
-  return placed;
+  const grid = new LabelGrid<LabelBox>(Math.max(w, h));
+  return points.map((pt) => {
+    // Centered box right of the point; the text baseline sits h / 3 below.
+    const box = { x: pt.x + gap + w / 2, y: pt.y, w, h };
+    box.y = stackDown(grid, box, h);
+    grid.add(box);
+    return { x: pt.x + gap, y: box.y + h / 3 };
+  });
 }

@@ -262,11 +262,6 @@
       width: 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .share-fill {
-      transition: none;
-    }
-  }
   .share-bar.hud .share-fill {
     fill: var(--brand);
   }
@@ -415,8 +410,6 @@
     gap: 8px;
     align-items: center;
     justify-content: space-between;
-  }
-  .bulk-head {
     border-bottom: 1px solid var(--line);
   }
   .bulk-head .bulk-sum {

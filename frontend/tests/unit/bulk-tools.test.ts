@@ -4,6 +4,7 @@ import { bulkHash, readBulkHash } from "@/lib/search/bulk-link";
 import {
   groupLabel,
   groupMarkers,
+  groupingScale,
   markerLabel,
   markerWidth,
 } from "@/lib/map/line-markers";
@@ -162,5 +163,16 @@ describe("county ZIP list export", () => {
     ]);
     expect(t.textColumns).toEqual([0, 5]);
     expect(t.notes.join(" ")).toMatch(/largest share of the ZIP's addresses/);
+  });
+});
+
+describe("marker grouping scale", () => {
+  it("rounds up to steps of 2^¼ (never smaller than the real scale)", () => {
+    for (const s of [0.013, 0.5, 1, 3.7, 120]) {
+      const g = groupingScale(s);
+      expect(g).toBeGreaterThanOrEqual(s);
+      expect(g / s).toBeLessThan(2 ** 0.25 + 1e-9);
+    }
+    expect(groupingScale(1)).toBe(1);
   });
 });

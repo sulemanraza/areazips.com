@@ -239,15 +239,15 @@
     flex-wrap: wrap;
     gap: 6px;
   }
-  .exports .btn.btn-amber {
+  .exports > .btn.btn-amber {
     border-color: var(--amber);
     background: var(--amber);
   }
-  .exports .btn.btn-amber:hover {
+  .exports > .btn.btn-amber:hover {
     border-color: var(--amber-hover);
     background: var(--amber-hover);
   }
-  .exports .btn {
+  .exports > .btn {
     min-height: 36px;
     padding: 5px 10px;
     border-color: var(--line);

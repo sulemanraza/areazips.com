@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { BulkLoadError } from "@/components/ui/BulkLoadError";
 import {
   ColumnsMenu,
@@ -8,7 +8,7 @@ import {
   type ColumnOption,
 } from "@/components/ui/ColumnsMenu";
 import { formatCount } from "@/lib/search/totals";
-import { BULK_LIMIT, TABLE_PAGE_SIZE } from "@/lib/site";
+import { BULK_LIMIT, COLUMNS_STORAGE_KEY, TABLE_PAGE_SIZE } from "@/lib/site";
 import { formatShare, othersText } from "@/lib/us/county-shares";
 import type { BulkCountyResult, BulkCountyRow } from "./useCountyTool";
 
@@ -25,19 +25,22 @@ const OPTIONAL: readonly ColumnOption[] = [
   { id: "fips", label: "FIPS" },
   { id: "others", label: "Other counties" },
 ];
-const NONE: readonly string[] = [];
+
+type RowProps = {
+  r: BulkCountyRow;
+  has: (id: string) => boolean;
+  /** Cells a "not found" message spans (all but the ZIP). */
+  span: number;
+};
 
 /** One table row: the county answer, or "not found" in place. */
-function Row({ r, has }: { r: BulkCountyRow; has: (id: string) => boolean }) {
+const Row = memo(function Row({ r, has, span }: RowProps) {
   const a = r.answer;
   if (!r.record || !a) {
     return (
       <tr className="bad" data-zip={r.zip}>
         <td className="zip">{r.zip}</td>
-        <td
-          colSpan={2 + OPTIONAL.filter((o) => has(o.id)).length}
-          className="line-err"
-        >
+        <td colSpan={span} className="line-err">
           Not found in the ZIP code data
         </td>
       </tr>
@@ -59,12 +62,12 @@ function Row({ r, has }: { r: BulkCountyRow; has: (id: string) => boolean }) {
       ) : null}
     </tr>
   );
-}
+});
 
 /** Bulk county lookup: one row per ZIP (not found in place), invalid pieces, exports. */
 export function BulkCountyTable({ result, status, exportBar }: Props) {
   const [more, setMore] = useState({ of: result, limit: TABLE_PAGE_SIZE });
-  const cols = useColumns("az-cols-county", OPTIONAL, NONE);
+  const cols = useColumns(COLUMNS_STORAGE_KEY.county, OPTIONAL);
   const width = 3 + cols.shown.length;
   const limit = more.of === result ? more.limit : TABLE_PAGE_SIZE;
   const rows = result?.rows ?? [];
@@ -102,11 +105,7 @@ export function BulkCountyTable({ result, status, exportBar }: Props) {
       ) : null}
       {status === "error" ? <BulkLoadError hasOldRows={!!rows.length} /> : null}
       <div className="tbl-wrap">
-        <table
-          aria-label="County lookup results"
-          className="ctable"
-          data-cols={width}
-        >
+        <table aria-label="County lookup results">
           <thead>
             <tr>
               <th scope="col">ZIP</th>
@@ -121,7 +120,7 @@ export function BulkCountyTable({ result, status, exportBar }: Props) {
           </thead>
           <tbody>
             {rows.slice(0, limit).map((r) => (
-              <Row key={r.zip} r={r} has={cols.has} />
+              <Row key={r.zip} r={r} has={cols.has} span={width - 1} />
             ))}
             {!rows.length ? (
               <tr>

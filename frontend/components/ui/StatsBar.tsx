@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 /** One figure of the stats bar. */
 export type Stat = {
   label: string;
-  value: ReactNode;
+  /** null = no value yet: shown as "–". */
+  value: ReactNode | null;
   /** Small line under the value (e.g. the source). */
   note?: ReactNode;
   /** Words, not a number: smaller sans-serif text that may wrap. */
@@ -25,7 +26,7 @@ export function StatsBar({ items, label }: { items: Stat[]; label: string }) {
               className="val"
               title={typeof s.value === "string" ? s.value : undefined}
             >
-              {s.value}
+              {s.value ?? "–"}
             </span>
             {s.note ? <small>{s.note}</small> : null}
           </dd>

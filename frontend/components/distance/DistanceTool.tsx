@@ -80,7 +80,7 @@ export function DistanceTool() {
     <PanelLayout
       id="dist-tool"
       sectionRef={toolRef}
-      className={`card tool tool-page disttool${single ? "" : " is-bulk"}`}
+      className="card tool tool-page disttool"
       labelledBy="dist-tool-title"
       heading={
         <h2 id="dist-tool-title" className="sr-only">

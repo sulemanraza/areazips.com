@@ -6,16 +6,18 @@ import { loadColumns, saveColumns } from "@/lib/ui/table-columns";
 
 export type ColumnOption = { id: string; label: string };
 
+/** No optional column shown: the default until the saved choice is read. */
+const NONE: readonly string[] = [];
+
 /**
- * Optional columns of a bulk table: shown set (defaults until the browser's
+ * Optional columns of a bulk table: shown set (none until the browser's
  * saved choice is read after mount) and a toggle that saves it.
  */
 export function useColumns(
   storageKey: string,
   options: readonly ColumnOption[],
-  defaults: readonly string[],
 ) {
-  const [shown, setShown] = useState<readonly string[]>(defaults);
+  const [shown, setShown] = useState<readonly string[]>(NONE);
   useEffect(() => {
     const saved = loadColumns(
       storageKey,

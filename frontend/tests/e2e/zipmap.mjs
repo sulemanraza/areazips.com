@@ -632,6 +632,7 @@ async function screenOf(p, sel, [lng, lat]) {
     (await p.locator("section.maptool[data-tool]").count()) === 1,
   );
   const mapW = () => p.$eval(".mapbox", (e) => e.getBoundingClientRect().width);
+  await toTool(p); // the hide buttons on screen (a click would scroll to them)
   const y0 = await p.evaluate(() => scrollY);
   const w0 = await mapW();
   await p.click('button[aria-label="Hide controls"]');

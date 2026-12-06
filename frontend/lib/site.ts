@@ -145,6 +145,11 @@ export const MAP_VIEW_DELAY_MS = 150;
 
 /** localStorage key: map key (legend) open or closed, on every map. */
 export const MAP_KEY_STORAGE_KEY = "az-map-key";
+/** Optional columns shown in the bulk tables (components/ui/ColumnsMenu). */
+export const COLUMNS_STORAGE_KEY = {
+  county: "az-cols-county",
+  distance: "az-cols-distance",
+} as const;
 
 /* ---------- ZIP code distance and county lookup ---------- */
 

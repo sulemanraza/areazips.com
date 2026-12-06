@@ -68,9 +68,8 @@ export function useDistanceScene(
   const key = single
     ? `s|${t.single?.from.label}|${t.single?.to.label}`
     : `b|${t.bulk?.run ?? 0}`;
-  const lineScene = useMemo(
+  return useMemo(
     () => distanceScene(pairs, single ? shapes.value : null, key),
     [pairs, single, shapes.value, key],
   );
-  return lineScene;
 }

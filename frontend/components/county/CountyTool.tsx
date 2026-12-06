@@ -81,7 +81,7 @@ export function CountyTool({ stateNames }: Props) {
     <PanelLayout
       id="county-tool"
       sectionRef={toolRef}
-      className={`card tool tool-page countytool${single ? "" : " is-bulk"}`}
+      className="card tool tool-page countytool"
       labelledBy="county-tool-title"
       heading={
         <h2 id="county-tool-title" className="sr-only">

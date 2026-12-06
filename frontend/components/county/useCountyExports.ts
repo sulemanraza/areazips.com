@@ -17,7 +17,7 @@ import {
   countyZipsExportTable,
 } from "@/lib/exports/county-export";
 import type { ZipRecord } from "@/lib/search/inclusion";
-import { bulkHash } from "@/lib/search/bulk-link";
+import { bulkHash, pageLink } from "@/lib/search/bulk-link";
 import { formatCount } from "@/lib/search/totals";
 import { countyResultText } from "./CountyResult";
 import type { CountyTool } from "./useCountyTool";
@@ -46,9 +46,7 @@ export function useCountyExports({ t, tab, others, mapRef, toast }: Args) {
   const shareUrl = () => {
     if (t.mode === "single") return window.location.href;
     const hash = bulkHash(t.bulkText);
-    return hash
-      ? `${window.location.origin}${window.location.pathname}${hash}`
-      : null;
+    return hash ? pageLink(hash) : null;
   };
   const shared: ExportHandlers = {
     png: pngHandler({

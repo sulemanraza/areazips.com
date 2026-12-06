@@ -19,3 +19,6 @@ export const LABEL_MIN_ZOOM = 9.5;
 export const LINE_MARKER_PX = 11;
 export const LINE_MARKER_H = 16;
 export const LINE_MARKER_PAD = 4;
+
+/** Mono font (ZIP and line labels): about 0.62em per character. */
+export const MONO_CHAR_EM = 0.62;

@@ -13,16 +13,12 @@ import {
   type ExportHandlers,
 } from "@/components/ui/useExportActions";
 import { distanceExportTable } from "@/lib/exports/distance-export";
-import { bulkHash } from "@/lib/search/bulk-link";
+import { bulkHash, pageLink } from "@/lib/search/bulk-link";
 import { formatCount } from "@/lib/search/totals";
 import { resultText } from "./DistanceResult";
 import type { DistanceTool } from "./useDistanceTool";
 
 const FILE_BASE = "areazips-distances";
-
-/** This page's link with a hash (the bulk list travels in the hash). */
-const pageLink = (hash: string) =>
-  `${window.location.origin}${window.location.pathname}${hash}`;
 
 /**
  * Exports of the distance tool. One pair: "Copy result", map picture, link.

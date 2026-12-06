@@ -2,8 +2,6 @@ import { StatsBar, type Stat } from "@/components/ui/StatsBar";
 import { formatCount } from "@/lib/search/totals";
 import type { CountyTool } from "./useCountyTool";
 
-const DASH = "–";
-
 /** County stats: county · state | FIPS | ZIP · city | split; bulk: found, counties, split ZIPs, not found. */
 export function CountyStats({ t }: { t: CountyTool }) {
   let items: Stat[];
@@ -13,18 +11,18 @@ export function CountyStats({ t }: { t: CountyTool }) {
     items = [
       {
         label: "County",
-        value: r ? `${r.answer.county.name}, ${r.record.state}` : DASH,
+        value: r ? `${r.answer.county.name}, ${r.record.state}` : null,
         text: true,
       },
-      { label: "FIPS", value: r?.answer.county.fips ?? DASH },
+      { label: "FIPS", value: r?.answer.county.fips ?? null },
       {
         label: "ZIP code",
-        value: r ? `${r.record.zip} · ${r.record.city}` : DASH,
+        value: r ? `${r.record.zip} · ${r.record.city}` : null,
         text: true,
       },
       {
         label: "Split",
-        value: !r ? DASH : others ? `Yes · ${others + 1} counties` : "No",
+        value: !r ? null : others ? `Yes · ${others + 1} counties` : "No",
         text: true,
       },
     ];

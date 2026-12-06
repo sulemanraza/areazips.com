@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { StatsBar, type Stat } from "@/components/ui/StatsBar";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import {
@@ -13,10 +14,23 @@ type Props = {
   acsLabel: string;
 };
 
-const sqMi = (n: number | null) => (n === null ? "–" : formatDecimal(n));
+/** Sums over the ZIPs in view (one pass; the list can hold thousands). */
+function inViewTotals(inView: readonly ZipRecord[]) {
+  let pop = 0;
+  let land = 0;
+  const counties = new Set<string>();
+  for (const r of inView) {
+    pop += r.pop ?? 0;
+    land += r.landSqMi ?? 0;
+    counties.add(r.countyFips);
+  }
+  return { pop, land, counties: counties.size };
+}
 
 /** ZIP map stats: the picked ZIP (ZIP · city | county | population | land), else the ZIPs in view. */
 export function ZipStats({ record: z, inView, acsLabel }: Props) {
+  const sums = useMemo(() => inViewTotals(inView), [inView]);
+  const any = inView.length > 0;
   let items: Stat[];
   if (z) {
     items = [
@@ -24,28 +38,30 @@ export function ZipStats({ record: z, inView, acsLabel }: Props) {
       { label: "County", value: `${z.county}, ${z.state}`, text: true },
       {
         label: "Population",
-        value: z.pop === null ? "–" : formatCount(z.pop),
-        note: `${acsLabel} estimate`,
-      },
-      { label: "Land area", value: sqMi(z.landSqMi), note: "sq mi" },
-    ];
-  } else {
-    const pop = inView.reduce((sum, r) => sum + (r.pop ?? 0), 0);
-    const land = inView.reduce((sum, r) => sum + (r.landSqMi ?? 0), 0);
-    items = [
-      { label: "ZIPs in view", value: formatCount(inView.length) },
-      {
-        label: "Counties",
-        value: formatCount(new Set(inView.map((r) => r.countyFips)).size),
-      },
-      {
-        label: "Population",
-        value: inView.length ? formatPopulation(pop) : "–",
+        value: z.pop === null ? null : formatCount(z.pop),
         note: `${acsLabel} estimate`,
       },
       {
         label: "Land area",
-        value: inView.length ? formatCount(Math.round(land)) : "–",
+        value: z.landSqMi === null ? null : formatDecimal(z.landSqMi),
+        note: "sq mi",
+      },
+    ];
+  } else {
+    items = [
+      { label: "ZIPs in view", value: formatCount(inView.length) },
+      {
+        label: "Counties",
+        value: formatCount(sums.counties),
+      },
+      {
+        label: "Population",
+        value: any ? formatPopulation(sums.pop) : null,
+        note: `${acsLabel} estimate`,
+      },
+      {
+        label: "Land area",
+        value: any ? formatCount(Math.round(sums.land)) : null,
         note: "sq mi",
       },
     ];

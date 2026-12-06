@@ -6,9 +6,22 @@ import {
   fromMiles,
 } from "@/lib/search/geo";
 import { formatCount, formatDecimal } from "@/lib/search/totals";
+import type { DistanceRow } from "@/lib/search/distance-bulk";
 import type { DistanceTool } from "./useDistanceTool";
 
-const DASH = "–";
+/** Count, shortest and longest of the lines with a distance (one pass). */
+function milesSpan(rows: readonly DistanceRow[]) {
+  let count = 0;
+  let min = Infinity;
+  let max = -Infinity;
+  for (const r of rows) {
+    if (r.miles === null) continue;
+    count++;
+    min = Math.min(min, r.miles);
+    max = Math.max(max, r.miles);
+  }
+  return { count, min, max };
+}
 
 /** Distance stats: miles | km | direction | from → to; bulk: lines, shortest, longest, From. */
 export function DistanceStats({ t }: { t: DistanceTool }) {
@@ -17,37 +30,32 @@ export function DistanceStats({ t }: { t: DistanceTool }) {
     const r = t.single;
     const mi = r ? distanceMiles(r.from.point, r.to.point) : null;
     items = [
-      { label: "Miles", value: mi === null ? DASH : formatDecimal(mi) },
+      { label: "Miles", value: mi === null ? null : formatDecimal(mi) },
       {
         label: "Kilometers",
-        value: mi === null ? DASH : formatDecimal(fromMiles(mi, "km")),
+        value: mi === null ? null : formatDecimal(fromMiles(mi, "km")),
       },
       {
         label: "Direction",
         value: r
           ? compassPoint(bearingDegrees(r.from.point, r.to.point))
-          : DASH,
+          : null,
         text: true,
       },
       {
         label: "From → To",
-        value: r ? `${r.from.label} → ${r.to.label}` : DASH,
+        value: r ? `${r.from.label} → ${r.to.label}` : null,
         text: true,
       },
     ];
   } else {
-    const miles = (t.bulk?.rows ?? []).flatMap((r) =>
-      r.miles === null ? [] : [r.miles],
-    );
+    const s = milesSpan(t.bulk?.rows ?? []);
     const mi = (n: number) => `${formatDecimal(n)} mi`;
     items = [
-      { label: "Distances", value: formatCount(miles.length) },
-      {
-        label: "Shortest",
-        value: miles.length ? mi(Math.min(...miles)) : DASH,
-      },
-      { label: "Longest", value: miles.length ? mi(Math.max(...miles)) : DASH },
-      { label: "From (single lines)", value: t.bulkFrom || DASH, text: true },
+      { label: "Distances", value: formatCount(s.count) },
+      { label: "Shortest", value: s.count ? mi(s.min) : null },
+      { label: "Longest", value: s.count ? mi(s.max) : null },
+      { label: "From (single lines)", value: t.bulkFrom || null, text: true },
     ];
   }
   return <StatsBar items={items} label="Distance figures" />;

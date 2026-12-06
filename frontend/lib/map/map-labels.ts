@@ -3,7 +3,7 @@
  * so the rule is easy to test: bigger ZIPs win, then the ones closer to a center.
  */
 
-import { RING_LABEL_GAP_PX, RING_LABEL_PX } from "./map-style";
+import { MONO_CHAR_EM, RING_LABEL_GAP_PX, RING_LABEL_PX } from "./map-style";
 
 /** One label candidate, already projected to map units. */
 export type LabelCandidate = {
@@ -21,9 +21,6 @@ export const LABEL_BOX_PX = { width: 40, height: 15 } as const;
 
 /** A box (map units, centered on x/y) that ZIP labels must not cover, e.g. a ring label. */
 export type Obstacle = { x: number; y: number; width: number; height: number };
-
-/** Mono font: about 0.62em per character. */
-const MONO_CHAR_EM = 0.62;
 
 /**
  * Boxes of the ring labels ("10 mi"), drawn centered above each ring at

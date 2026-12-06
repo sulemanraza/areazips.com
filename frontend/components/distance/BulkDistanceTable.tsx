@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { BulkLoadError } from "@/components/ui/BulkLoadError";
 import {
   ColumnsMenu,
@@ -10,7 +10,7 @@ import {
 import { fromMiles } from "@/lib/search/geo";
 import type { DistanceRow } from "@/lib/search/distance-bulk";
 import { formatCount, formatDecimal } from "@/lib/search/totals";
-import { BULK_LIMIT, TABLE_PAGE_SIZE } from "@/lib/site";
+import { BULK_LIMIT, COLUMNS_STORAGE_KEY, TABLE_PAGE_SIZE } from "@/lib/site";
 import type { BulkResult } from "./useDistanceTool";
 
 type Props = {
@@ -29,19 +29,19 @@ const OPTIONAL: readonly ColumnOption[] = [
   { id: "city", label: "City" },
   { id: "km", label: "Km" },
 ];
-const NONE: readonly string[] = [];
 
 type RowProps = {
   r: DistanceRow;
   has: (id: string) => boolean;
   hl: boolean;
   onHoverLine: (n: number | null) => void;
+  /** Cells after Line, (From) and To: where a problem message goes. */
+  span: number;
 };
 
 /** One line: the distance, or its problem in place. */
-function Row({ r, has, hl, onHoverLine }: RowProps) {
+const Row = memo(function Row({ r, has, hl, onHoverLine, span }: RowProps) {
   if (r.miles === null) {
-    const span = 2 + Number(has("city")) + Number(has("km"));
     return (
       <tr className="bad" data-line={r.line}>
         <td className="num">{r.line}</td>
@@ -75,7 +75,7 @@ function Row({ r, has, hl, onHoverLine }: RowProps) {
       <td>{r.direction ?? "–"}</td>
     </tr>
   );
-}
+});
 
 /** Bulk distances: one row per line (problems in place), columns menu, exports. */
 export function BulkDistanceTable({
@@ -86,7 +86,7 @@ export function BulkDistanceTable({
   exportBar,
 }: Props) {
   const [more, setMore] = useState({ of: result, limit: TABLE_PAGE_SIZE });
-  const cols = useColumns("az-cols-distance", OPTIONAL, NONE);
+  const cols = useColumns(COLUMNS_STORAGE_KEY.distance, OPTIONAL);
   const limit = more.of === result ? more.limit : TABLE_PAGE_SIZE;
   const rows = result?.rows ?? [];
   const ok = rows.filter((r) => r.miles !== null).length;
@@ -113,7 +113,7 @@ export function BulkDistanceTable({
       </div>
       {status === "error" ? <BulkLoadError hasOldRows={!!rows.length} /> : null}
       <div className="tbl-wrap">
-        <table aria-label="Bulk distance results" data-cols={width}>
+        <table aria-label="Bulk distance results">
           <thead>
             <tr>
               <th scope="col">Line</th>
@@ -139,6 +139,7 @@ export function BulkDistanceTable({
                 has={cols.has}
                 hl={r.line === hoverLine}
                 onHoverLine={onHoverLine}
+                span={width - 2 - Number(cols.has("from"))}
               />
             ))}
             {!rows.length ? (

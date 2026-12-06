@@ -6,7 +6,13 @@
  * the same from MapLibre's clustering.
  */
 
-import { LINE_MARKER_H, LINE_MARKER_PAD, LINE_MARKER_PX } from "./map-style";
+import { LabelGrid, stackDown } from "./label-grid";
+import {
+  LINE_MARKER_H,
+  LINE_MARKER_PAD,
+  LINE_MARKER_PX,
+  MONO_CHAR_EM,
+} from "./map-style";
 
 export type LineMarker = { n: number; zip: string; x: number; y: number };
 
@@ -18,8 +24,6 @@ export type MarkerGroup = {
   label: string;
 };
 
-/** Average character width of the marker font, as a share of its size. */
-const CHAR_WIDTH = 0.62;
 /** Grid cell (screen px): wider than the widest label ("1000 · 77005"). */
 const CELL_PX = 110;
 
@@ -33,7 +37,11 @@ export function markerLabel(n: number, zip: string): string {
  * "1–9 (5)" for more with numbers missing in between.
  */
 export function groupLabel(ns: readonly number[]): string {
-  const sorted = [...ns].sort((x, y) => x - y);
+  return sortedGroupLabel([...ns].sort((x, y) => x - y));
+}
+
+/** groupLabel for numbers already in order (no copy, no sort). */
+function sortedGroupLabel(sorted: readonly number[]): string {
   const min = sorted[0];
   const max = sorted[sorted.length - 1];
   if (sorted.length === max - min + 1)
@@ -44,11 +52,24 @@ export function groupLabel(ns: readonly number[]): string {
 
 /** Marker width in screen px for a label (never narrower than tall). */
 export function markerWidth(label: string): number {
-  const text = label.length * LINE_MARKER_PX * CHAR_WIDTH;
+  const text = label.length * LINE_MARKER_PX * MONO_CHAR_EM;
   return Math.max(LINE_MARKER_H, text + 2 * LINE_MARKER_PAD);
 }
 
-type Open = MarkerGroup & { zip: string; w: number };
+/**
+ * Scale used for grouping: rounded up to steps of 2^¼, so a smooth zoom
+ * regroups a few times instead of on every frame (rounding up only ever
+ * groups a bit more, never lets labels overlap).
+ */
+export function groupingScale(scale: number): number {
+  return 2 ** (Math.ceil(Math.log2(scale) * 4) / 4);
+}
+
+/** A marker or group being placed: its label box in map units. */
+type Open = MarkerGroup & { w: number; h: number };
+
+/** Gap between stacked picture labels (screen px). */
+const STACK_GAP = 2;
 
 /**
  * Markers that overlap on screen join the group of the earlier one (lower line
@@ -62,99 +83,55 @@ export function groupMarkers(
   scale: number,
   split = false,
 ): MarkerGroup[] {
-  const cell = CELL_PX * scale;
-  const grid = new Map<string, Open[]>();
+  const grid = new LabelGrid<Open>(CELL_PX * scale);
   const groups: Open[] = [];
-  const cellOf = (x: number, y: number) =>
-    [Math.floor(x / cell), Math.floor(y / cell)] as const;
+  const h = LINE_MARKER_H * scale;
+  const step = (LINE_MARKER_H + STACK_GAP) * scale;
   for (const m of [...markers].sort((a, b) => a.n - b.n)) {
     const label = markerLabel(m.n, m.zip);
-    const w = markerWidth(label) * scale;
-    const hitAt = (y: number) =>
-      findOverlap(grid, ...cellOf(m.x, y), { ...m, y }, w, scale);
-    const y = split ? freeSpot(m.y, scale, hitAt) : m.y;
-    const hit = hitAt(y);
+    const box: Open = { ns: [m.n], x: m.x, y: m.y, label, h, w: 0 };
+    box.w = markerWidth(label) * scale;
+    if (split) box.y = stackDown(grid, box, step);
+    const hit = grid.hit(box);
     if (hit) {
-      hit.ns.push(m.n);
-      hit.label = groupLabel(hit.ns);
+      hit.ns.push(m.n); // markers come in line order: ns stays sorted
+      relabel(hit, scale);
       continue;
     }
-    const g: Open = { ns: [m.n], x: m.x, y, label, zip: m.zip, w };
-    const key = cellOf(m.x, y).join(",");
-    grid.set(key, [...(grid.get(key) ?? []), g]);
-    groups.push(g);
+    grid.add(box);
+    groups.push(box);
   }
-  return mergeGrown(groups, scale).map(({ ns, x, y, label }) => ({
-    ns,
-    x,
-    y,
-    label,
-  }));
+  return mergeGrown(groups, grid, scale);
 }
 
-/** Picture mode: most labels stacked below one point. */
-const STACK_MAX = 8;
-/** Gap between stacked labels (screen px). */
-const STACK_GAP = 2;
-
-/** First free y at or below `y` (one label height per step), else `y`. */
-function freeSpot(
-  y: number,
-  scale: number,
-  hitAt: (y: number) => Open | undefined,
-): number {
-  const step = (LINE_MARKER_H + STACK_GAP) * scale;
-  for (let k = 0; k < STACK_MAX; k++) {
-    if (!hitAt(y + k * step)) return y + k * step;
-  }
-  return y;
+/** New label (and width) after a group gained lines. */
+function relabel(g: Open, scale: number): void {
+  g.label = sortedGroupLabel(g.ns);
+  g.w = markerWidth(g.label) * scale;
 }
-
-const overlaps = (a: Open, b: Open, scale: number) =>
-  Math.abs(a.x - b.x) < (a.w + b.w) / 2 &&
-  Math.abs(a.y - b.y) < LINE_MARKER_H * scale;
 
 /**
  * A group label ("100–140 (12)") can be wider than the single label it was
  * placed with, so it may now cover a neighbour: join those too, until no
- * label overlaps. Only grown groups are checked (few), so this stays cheap.
+ * label overlaps. Only grown groups are checked, through the grid.
  */
-function mergeGrown(groups: Open[], scale: number): Open[] {
-  for (let again = true; again;) {
-    again = false;
-    for (const g of groups) {
-      if (g.ns.length > 1) g.w = markerWidth(g.label) * scale;
-    }
-    for (const g of groups.filter((x) => x.ns.length > 1)) {
-      const hit = groups.find((o) => o !== g && overlaps(g, o, scale));
-      if (!hit) continue;
-      const [keep, drop] = g.ns[0] < hit.ns[0] ? [g, hit] : [hit, g];
-      keep.ns.push(...drop.ns);
-      keep.label = groupLabel(keep.ns);
-      groups.splice(groups.indexOf(drop), 1);
-      again = true;
-      break;
-    }
-  }
-  return groups;
-}
-
-/** A group in the 9 cells around (cx, cy) whose label box overlaps the marker's. */
-function findOverlap(
-  grid: Map<string, Open[]>,
-  cx: number,
-  cy: number,
-  m: LineMarker,
-  w: number,
+function mergeGrown(
+  groups: Open[],
+  grid: LabelGrid<Open>,
   scale: number,
-): Open | undefined {
-  for (let dx = -1; dx <= 1; dx++) {
-    for (let dy = -1; dy <= 1; dy++) {
-      const hit = (grid.get(`${cx + dx},${cy + dy}`) ?? []).find((g) =>
-        overlaps(g, { ...m, ns: [], label: "", w }, scale),
-      );
-      if (hit) return hit;
-    }
+): Open[] {
+  const gone = new Set<Open>();
+  const todo = groups.filter((g) => g.ns.length > 1);
+  for (let g = todo.pop(); g; g = todo.pop()) {
+    if (gone.has(g)) continue;
+    const hit = grid.hit(g);
+    if (!hit) continue;
+    const [keep, drop] = g.ns[0] < hit.ns[0] ? [g, hit] : [hit, g];
+    keep.ns = [...keep.ns, ...drop.ns].sort((a, b) => a - b);
+    relabel(keep, scale);
+    grid.remove(drop);
+    gone.add(drop);
+    todo.push(keep);
   }
-  return undefined;
+  return groups.filter((g) => !gone.has(g));
 }

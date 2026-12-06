@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { PANEL_COLLAPSE_MIN_PX } from "@/lib/site";
+import { readStored, writeStored } from "@/lib/ui/browser-prefs";
 
 export type PanelSide = "left" | "right";
 export type PanelsOpen = Record<PanelSide, boolean>;
@@ -11,22 +12,18 @@ const storageKey = (id: string) => `az-panels-${id}`;
 
 function readSaved(id: string): PanelsOpen {
   try {
-    const raw = JSON.parse(localStorage.getItem(storageKey(id)) ?? "null");
+    const raw = JSON.parse(readStored(storageKey(id)) ?? "null");
     return {
       left: raw?.left !== false,
       right: raw?.right !== false,
     };
   } catch {
-    return ALL_OPEN; // storage blocked or broken value: default, both open
+    return ALL_OPEN; // broken value: default, both open
   }
 }
 
 function save(id: string, open: PanelsOpen) {
-  try {
-    localStorage.setItem(storageKey(id), JSON.stringify(open));
-  } catch {
-    // Private mode / storage full: the choice just is not remembered.
-  }
+  writeStored(storageKey(id), JSON.stringify(open));
 }
 
 /**

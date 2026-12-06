@@ -97,14 +97,17 @@ export async function mapToPng(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no canvas");
   const svgText = standaloneSvg(svg, L.width, L.mapH, info.box);
-  const img = await loadImage(
-    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`,
-  );
+  // Map picture, logo and fonts are independent: wait for them together.
+  const [img, icon] = await Promise.all([
+    loadImage(
+      `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`,
+    ),
+    loadImage(ICON_URL).catch(() => null),
+    document.fonts.ready,
+  ]);
   ctx.fillStyle = getComputedStyle(svg.parentElement ?? svg).backgroundColor;
   ctx.fillRect(0, L.top, L.width, L.mapH);
   ctx.drawImage(img, 0, L.top, L.width, L.mapH);
-  const icon = await loadImage(ICON_URL).catch(() => null);
-  await document.fonts.ready;
   drawTitle(ctx, L, info.options.title);
   if (info.options.legend && info.legend) drawLegend(ctx, L, info.legend);
   drawFooter(ctx, L, { summary: info.summary, shareUrl: info.shareUrl, icon });

@@ -97,7 +97,6 @@ export function useMapExports(a: Args) {
         summary: () => `${zips(a.inView.length)} in view · ${where}`,
         fileBase,
         toast: a.toast,
-        shareUrl: () => window.location.href,
       }),
       share: shareHandler(() => window.location.href),
     },

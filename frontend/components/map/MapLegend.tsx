@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { MAP_KEY_STORAGE_KEY } from "@/lib/site";
+import { readStored, writeStored } from "@/lib/ui/browser-prefs";
 
 /** One row of the map key. */
 export type LegendItem = {
@@ -21,21 +22,9 @@ type Props = {
   note?: string;
 };
 
-function readOpen(): boolean {
-  try {
-    return localStorage.getItem(MAP_KEY_STORAGE_KEY) !== "closed";
-  } catch {
-    return true; // storage blocked: open
-  }
-}
-
-function saveOpen(open: boolean) {
-  try {
-    localStorage.setItem(MAP_KEY_STORAGE_KEY, open ? "open" : "closed");
-  } catch {
-    // Private mode: the choice is just not remembered.
-  }
-}
+const readOpen = () => readStored(MAP_KEY_STORAGE_KEY) !== "closed";
+const saveOpen = (open: boolean) =>
+  writeStored(MAP_KEY_STORAGE_KEY, open ? "open" : "closed");
 
 /**
  * Map key over the map (top right), the same on both maps and every tool.

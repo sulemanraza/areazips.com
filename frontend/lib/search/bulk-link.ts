@@ -26,3 +26,8 @@ export function readBulkHash(
   const list = q.get("list")?.slice(0, SHARE_LIST_MAX_CHARS) ?? null;
   return { list, from: q.get("from")?.slice(0, 20) ?? null };
 }
+
+/** This page's link with a hash (browser only; bulk lists travel in the hash). */
+export function pageLink(hash: string): string {
+  return `${window.location.origin}${window.location.pathname}${hash}`;
+}
