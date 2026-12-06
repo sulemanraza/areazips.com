@@ -29,6 +29,7 @@ import {
   ZipPoints,
   ZipShapes,
 } from "./MapLayers";
+import { LineHighlight, LineMarkers, lineOf } from "./LineMarkers";
 import { useMapView, zipOf, type Pt } from "./useMapView";
 import { useSvgDetail } from "./useSvgDetail";
 
@@ -43,6 +44,8 @@ export type MapLayerProps = MapEvents & {
   hl: string | null;
   /** ZIP with the yellow outline (picked), or null. */
   selected: string | null;
+  /** Line (table line number) drawn thicker, from table or marker hover; null = none. */
+  hlLine: number | null;
   /** "Pick a point" mode: every click reports a point. */
   picking: boolean;
   /** Screen reader name of the map. */
@@ -177,10 +180,21 @@ export function SvgMap({
   );
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (map.handlers.onPointerMove(e)) return p.onHover(null, 0, 0);
+    if (map.handlers.onPointerMove(e)) return leave();
     if (e.pointerType !== "mouse") return;
-    p.onHover(zipOf(e.target), e.clientX, e.clientY);
+    // A marker sits on its ZIP's dot: the line wins.
+    const line = lineOf(e.target);
+    p.onHoverLine(line, e.clientX, e.clientY);
+    p.onHover(line === null ? zipOf(e.target) : null, e.clientX, e.clientY);
   };
+  const leave = () => {
+    p.onHoverLine(null, 0, 0);
+    p.onHover(null, 0, 0);
+  };
+  const hlLine = useMemo(
+    () => scene.lines.find((l) => l.n === p.hlLine) ?? null,
+    [scene.lines, p.hlLine],
+  );
   const hlPath = p.hl ? pathOf(p.hl) : null;
   const sel = p.selected;
   const selPath = sel ? pathOf(sel) : null;
@@ -202,7 +216,7 @@ export function SvgMap({
       aria-label={p.label}
       {...map.handlers}
       onPointerMove={onMove}
-      onPointerLeave={() => p.onHover(null, 0, 0)}
+      onPointerLeave={leave}
     >
       <Outlines paths={outlinePaths} />
       <ZipShapes
@@ -236,6 +250,8 @@ export function SvgMap({
           zoom={detail.zoom}
         />
       ) : null}
+      <LineMarkers lines={scene.lines} proj={proj} scale={map.scale} />
+      <LineHighlight line={hlLine} proj={proj} scale={map.scale} />
     </svg>
   );
 }

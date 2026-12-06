@@ -29,6 +29,7 @@ const PAINT_PROPS = [
   "font-family",
   "font-weight",
   "text-anchor",
+  "dominant-baseline",
   "vector-effect",
   "display",
 ] as const;

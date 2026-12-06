@@ -111,6 +111,11 @@ export const IDLE_FALLBACK_MS = 200;
  */
 export const GOOGLE_ADS_PASTE_LIMIT = 1000;
 /**
+ * Longest bulk list (characters) a share link carries (~150 ZIP pairs); a
+ * longer list is shared as a file instead, so links stay short and work everywhere.
+ */
+export const SHARE_LIST_MAX_CHARS = 1500;
+/**
  * Street map styles (OpenFreeMap, free, no key), one per site theme so the
  * map colors from the tokens read well. Change the look or provider here.
  */
@@ -152,8 +157,6 @@ export const DISTANCE_BULK_EXAMPLE =
 export const COUNTY_EXAMPLE_ZIP = "77083";
 /** Example pasted into the bulk county box (incl. a leading-zero and a CT ZIP). */
 export const COUNTY_BULK_EXAMPLE = "77002\n77083\n02108\n06103\n90210\n99999";
-/** Most "other ZIPs in this county" shown on the county result. */
-export const COUNTY_OTHER_ZIPS_MAX = 40;
 /** Two points closer than this (miles) are "at the same place": no direction. */
 export const SAME_PLACE_MI = 0.05;
 /** Distances shown in the static example table. */

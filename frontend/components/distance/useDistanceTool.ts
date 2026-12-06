@@ -9,6 +9,7 @@ import {
   zipsOfLines,
   type DistanceRow,
 } from "@/lib/search/distance-bulk";
+import { readBulkHash } from "@/lib/search/bulk-link";
 import { resolvePlace, type Place } from "@/lib/search/place";
 import { MAX_QUERY_LENGTH, parseQuery } from "@/lib/us/zip-input";
 import { DISTANCE_BULK_EXAMPLE, DISTANCE_EXAMPLE } from "@/lib/site";
@@ -120,7 +121,8 @@ export function useDistanceTool() {
     const to =
       q.get("to")?.slice(0, MAX_QUERY_LENGTH) ??
       (q.get("from") ? "" : DISTANCE_EXAMPLE.to);
-    const bulk = window.location.hash === "#bulk";
+    // "#bulk" (example) or a shared list "#bulk&list=…&from=…".
+    const bulk = readBulkHash(window.location.hash);
     if (bulk) modeRef.current = "bulk";
     // Browser-only values: read after mount so the server HTML matches.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -128,9 +130,12 @@ export function useDistanceTool() {
     setTo(to);
     if (to) void calc(from, to);
     if (bulk) {
+      const list = bulk.list ?? DISTANCE_BULK_EXAMPLE;
+      const bulkFrom = bulk.from ?? from;
       setModeState("bulk");
-      void calcBulk(DISTANCE_BULK_EXAMPLE, from);
-      setBulkFrom(from);
+      setBulkText(list);
+      setBulkFrom(bulkFrom);
+      void calcBulk(list, bulkFrom);
     }
   }, [calc, calcBulk]);
 

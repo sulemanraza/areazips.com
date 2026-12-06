@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import {
   bearingDegrees,
@@ -36,11 +37,12 @@ type Props = {
   result: SingleResult;
   unit: Unit;
   status: string;
-  onCopy: (text: string) => void;
+  /** The shared export bar (Copy result / picture / link). */
+  exportBar: ReactNode;
 };
 
 /** Big distance, the other unit, direction, both ends and links. */
-export function DistanceResult({ result, unit, status, onCopy }: Props) {
+export function DistanceResult({ result, unit, status, exportBar }: Props) {
   if (!result) {
     return (
       <div className="resultbox" data-status={status}>
@@ -97,15 +99,8 @@ export function DistanceResult({ result, unit, status, onCopy }: Props) {
           <Icon name="radius" size={16} />
           All ZIPs within {ring} miles of {from.label}
         </a>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => onCopy(resultText(from, to))}
-        >
-          <Icon name="copy" size={16} />
-          Copy result
-        </button>
       </div>
+      {exportBar}
     </div>
   );
 }

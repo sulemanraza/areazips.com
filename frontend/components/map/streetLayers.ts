@@ -16,15 +16,13 @@ import {
 } from "@/lib/map/map-style";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
 import { PAINTS, STREET_MAX_FILL } from "@/lib/map/map-paint";
+import { drawIcon, ICON_RATIO, LABEL_FONT } from "./streetDraw";
+import { addLineMarkers, addLines, lineMarkerImages } from "./streetLines";
 
-/** Icons are drawn at 2× for sharp edges on high-DPI screens. */
-const ICON_RATIO = 2;
-/** Fonts on the OpenFreeMap glyph server (both styles). */
-const LABEL_FONT = ["Noto Sans Bold"];
 /** Edge of the selected PO Box square (px), like the SVG map. */
 const SELECTED_PO_LINE = 3;
 
-type Palette = ReturnType<typeof palette>;
+export type Palette = ReturnType<typeof palette>;
 
 /** Colors from the design tokens of the current theme. */
 export function palette() {
@@ -50,6 +48,7 @@ export function palette() {
     pinDot: v("--pin-dot"),
     selected: v("--amber"),
     line: v("--brand"),
+    brandInk: v("--brand-ink"),
     outline: v("--line-strong"),
   };
 }
@@ -63,20 +62,6 @@ function byPaint(pal: Palette, part: 1 | 2 | 3): ExpressionSpecification {
     ...pal.paints.flatMap((p) => [p[0], p[part]]),
     pal.paints[0][part],
   ] as unknown as ExpressionSpecification;
-}
-
-function drawIcon(
-  w: number,
-  h: number,
-  paint: (ctx: CanvasRenderingContext2D) => void,
-): ImageData {
-  const canvas = document.createElement("canvas");
-  canvas.width = w * ICON_RATIO;
-  canvas.height = h * ICON_RATIO;
-  const ctx = canvas.getContext("2d")!; // 2D canvas always exists in browsers that run MapLibre
-  ctx.scale(ICON_RATIO, ICON_RATIO);
-  paint(ctx);
-  return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
 /** PO Box square (SVG: rect, 1.5 px white edge; selected: wider yellow edge). */
@@ -126,6 +111,7 @@ function addImages(map: MapLibreMap, pal: Palette) {
   for (const [token, color] of pal.paints) {
     map.addImage(`az-pin-${token}`, pin(color, pal.pinDot), opts);
   }
+  lineMarkerImages(map, pal);
 }
 
 /** Add every source, icon and layer for the search (again after a style change). */
@@ -184,39 +170,7 @@ export function addOverlay(map: MapLibreMap, data: StreetMapData) {
   addLines(map, pal);
   addRingsAndMarkers(map, pal, color, off);
   addLabels(map, pal, color);
-}
-
-/** Distance lines (dashed, brand color) with their label in the middle. */
-function addLines(map: MapLibreMap, pal: Palette) {
-  map.addLayer({
-    id: "dlines",
-    type: "line",
-    source: "lines",
-    layout: { "line-cap": "round" },
-    paint: {
-      "line-color": pal.line,
-      "line-width": 3,
-      "line-dasharray": [2, 1.6],
-    },
-  });
-  map.addLayer({
-    id: "dline-labels",
-    type: "symbol",
-    source: "lineLabels",
-    layout: {
-      "text-field": ["get", "label"],
-      "text-font": LABEL_FONT,
-      "text-size": RING_LABEL_PX,
-      "text-anchor": "bottom",
-      "text-offset": [0, -0.4],
-      "text-allow-overlap": true,
-    },
-    paint: {
-      "text-color": pal.line,
-      "text-halo-color": pal.halo,
-      "text-halo-width": 2,
-    },
-  });
+  addLineMarkers(map, pal);
 }
 
 /** Region borders (states) and grey context ZIPs: lines only, so streets stay visible. */

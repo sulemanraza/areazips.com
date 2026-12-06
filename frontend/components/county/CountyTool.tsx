@@ -5,14 +5,11 @@ import { PanelLayout } from "@/components/layout/PanelLayout";
 import { MapLegend, type LegendItem } from "@/components/map/MapLegend";
 import { useStateOutlines } from "@/components/map/useStateOutlines";
 import { zipCountyTooltip } from "@/components/map/zipCountyTooltip";
-import { ZipMap } from "@/components/map/ZipMap";
+import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
 import { useInView } from "@/components/ui/useInView";
-import { useTableExports } from "@/components/ui/useTableExports";
 import { loadDetailForPrefixes, loadDetailIndex } from "@/lib/data/loaders";
-import { copyText } from "@/lib/exports/clipboard";
-import { countyExportTable } from "@/lib/exports/county-export";
 import {
   countyBulkScene,
   countySingleScene,
@@ -21,9 +18,10 @@ import {
 import { DETAIL_MAX_KB } from "@/lib/site";
 import { NO_ZIP_SET } from "@/lib/map/map-scene";
 import { formatCount } from "@/lib/search/totals";
-import { BulkCountyTable } from "./BulkCountyTable";
+import { zipsInCounty } from "@/lib/us/county-shares";
 import { CountyPanel } from "./CountyPanel";
-import { CountyResult } from "./CountyResult";
+import { CountySide } from "./CountySide";
+import { useCountyExports, type CountyTab } from "./useCountyExports";
 import { useCountyTool, type CountyTool as Tool } from "./useCountyTool";
 
 /** Counties listed on the map key; the rest are summed up in its note. */
@@ -119,26 +117,21 @@ export function CountyTool({ stateNames }: Props) {
         ? `Yellow outline: ZIP ${t.result.record.zip}`
         : undefined;
 
-  const exports = useTableExports({
-    table: () =>
-      countyExportTable(
-        t.bulk?.rows ?? [],
-        t.bulk?.invalid.length ?? 0,
-        new Date(),
-      ),
-    fileBase: "areazips-county-by-zip",
-    noun: "ZIP code",
-    toast,
-  });
-  const onCopy = useCallback(
-    async (text: string) =>
-      toast((await copyText(text)) ? "Result copied" : "Copy failed"),
-    [toast],
+  const r = t.result;
+  const others = useMemo(
+    () =>
+      r ? zipsInCounty(r.stateZips, r.answer.county.fips, r.record.zip) : [],
+    [r],
   );
+  const [tab, setTab] = useState<CountyTab>("details");
+  const mapRef = useRef<ZipMapHandle>(null);
+  const exports = useCountyExports({ t, tab, others, mapRef, toast });
   const { lookup } = t;
   const onTapZip = useCallback(
     (zip: string) => {
-      if (single) void lookup(zip);
+      if (!single) return;
+      setTab("details");
+      void lookup(zip);
     },
     [single, lookup],
   );
@@ -167,6 +160,7 @@ export function CountyTool({ stateNames }: Props) {
       left={<CountyPanel t={t} />}
       center={(layoutKey) => (
         <ZipMap
+          ref={mapRef}
           scene={scene}
           off={NO_ZIP_SET}
           selected={single ? (t.result?.record.zip ?? null) : null}
@@ -186,23 +180,18 @@ export function CountyTool({ stateNames }: Props) {
         />
       )}
       right={
-        <div className="side" data-mode={t.mode}>
-          {single ? (
-            <CountyResult
-              result={t.result}
-              status={t.status}
-              stateName={stateName}
-              onPickZip={(zip) => void t.lookup(zip)}
-              onCopy={onCopy}
-            />
-          ) : (
-            <BulkCountyTable
-              result={t.bulk}
-              status={t.bulkStatus}
-              exports={exports}
-            />
-          )}
-        </div>
+        <CountySide
+          t={t}
+          tab={tab}
+          onTab={setTab}
+          others={others}
+          stateName={stateName}
+          exports={exports}
+          onPickZip={(zip) => {
+            setTab("details");
+            void lookup(zip);
+          }}
+        />
       }
     >
       <Toast message={message} />

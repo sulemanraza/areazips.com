@@ -6,6 +6,7 @@
 import { LABELS } from "@/lib/data/country";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { DATA_CREDITS, ZCTA_NOTE } from "@/lib/site";
+import type { GeoItem } from "./export-geo";
 import { EXPORT_DISCLAIMER, exportDay, TYPE_LABEL } from "./export-rows";
 
 export const MAP_EXPORT_HEADER: readonly string[] = [
@@ -60,6 +61,31 @@ export function mapExportNotes(
     DATA_CREDITS,
     EXPORT_DISCLAIMER,
   ];
+}
+
+/** Area ZIPs only (the ad lists leave out PO Box / unique ZIPs). */
+export function areaZips(zips: readonly ZipRecord[]): ZipRecord[] {
+  return zips.filter((z) => z.type === "area");
+}
+
+/** One ZIP of the map as a KML / GeoJSON item (no distance on this tool). */
+export function mapGeoItem(z: ZipRecord): GeoItem {
+  return {
+    zip: z.zip,
+    lat: z.lat,
+    lng: z.lng,
+    description: `${z.city}, ${z.state} · ${z.county} · ${TYPE_LABEL[z.type]}`,
+    properties: {
+      zip: z.zip,
+      type: TYPE_LABEL[z.type],
+      city: z.city,
+      state: z.state,
+      county: z.county,
+      county_fips: z.countyFips,
+      land_sq_mi: z.type === "area" ? z.landSqMi : null,
+      population: z.type === "area" ? z.pop : null,
+    },
+  };
 }
 
 /** File name without extension: areazips-zip-map-tx (state on screen, or "us"). */

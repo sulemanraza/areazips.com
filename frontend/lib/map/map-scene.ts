@@ -28,8 +28,17 @@ export type SceneRing = {
   dashed: boolean;
 };
 
-/** A straight line between two points (distance tool), with its label in the middle. */
-export type SceneLine = { from: LatLng; to: LatLng; label: string | null };
+/**
+ * A straight line between two points (distance tool), with its label in the
+ * middle. `n`: table line number (bulk) – a numbered marker at the "to" end,
+ * and the id that table hover and map hover share.
+ */
+export type SceneLine = {
+  from: LatLng;
+  to: LatLng;
+  label: string | null;
+  n?: number;
+};
 
 /** A center pin; paint null = brand color. */
 export type ScenePin = { point: LatLng; paint: PaintToken | null };

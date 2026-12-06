@@ -31,6 +31,13 @@
     .tool-page .split-body {
       overflow-y: auto;
     }
+    /* County: the right panel has tabs; each tab panel (.side-panel) handles its own height. */
+    .countytool {
+      --tool-page-h: 840px;
+    }
+    .countytool .split-right .split-body {
+      overflow: hidden;
+    }
   }
   @media (max-width: 1200px) {
     .tool-page .split-right {
@@ -162,6 +169,30 @@
     color: var(--amber-ink);
   }
 
+  /* County card in its tab: a bit tighter, so even a ZIP in 3 counties fits
+     the panel height without scrolling (tool height 840 px on wide screens). */
+  .countybox {
+    padding: 16px 20px;
+  }
+  .countybox .big-name {
+    font-size: 30px;
+  }
+  .countybox .ends {
+    margin: 10px 0 12px;
+  }
+  .countybox .ends > div {
+    padding: 10px 12px;
+  }
+  .countybox .shares {
+    margin-bottom: 10px;
+  }
+  .countybox .share-list {
+    gap: 6px;
+  }
+  .countybox .dact .btn {
+    min-height: 36px;
+  }
+
   /* ---------- County shares (components/us/CountyShareBars) ---------- */
   .share-box {
     margin: 0 0 14px;
@@ -247,8 +278,25 @@
     color: var(--ink-muted);
     font-size: 13.5px;
   }
-  .other-zips .shares-title span {
-    font: 600 12.5px var(--mono);
+  /* County: "Other ZIPs in {county}" tab. The chips scroll, the export bar stays at the bottom. */
+  .county-zips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .county-zips-body {
+    flex: 1 1 0;
+    min-height: 160px;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .county-zips-body .hint {
+    margin: 0 0 12px;
+  }
+  .county-zips .exports-box,
+  .countytool .side-panel > .exports-box {
+    margin-top: auto;
   }
 
   /* ---------- Bulk tables ---------- */

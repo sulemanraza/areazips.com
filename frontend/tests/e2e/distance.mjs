@@ -244,6 +244,122 @@ for (const w of [1280, 1440]) {
   await ctx.close();
 }
 
+// ---------- 3b. Bulk map: numbered markers, hover card, row ↔ line, BOTH maps ----------
+{
+  const { p, ctx } = await open();
+  await p.goto(`${PAGE}#bulk`);
+  await p.waitForSelector('.bulk-out[data-status="ready"]');
+  const TO = { 1: "10001", 2: "60601", 3: "94103", 4: "33101" };
+  await p.fill(
+    "#bulk-lines",
+    Object.values(TO)
+      .map((z) => `77002, ${z}`)
+      .join("\n"),
+  );
+  await p.click('button:has-text("Calculate all")');
+  await p.waitForFunction(
+    () => document.querySelector(".bulk-out")?.dataset.rows === "4",
+  );
+  await toTool(p);
+  await settled(p, ".zmap");
+  const marks = await p.$$eval(".zmap .lmark[data-line]", (els) =>
+    els.map((e) => e.dataset.line).join(","),
+  );
+  check("SVG: a numbered marker per line (1–4)", marks === "1,2,3,4", marks);
+  await p.hover('.zmap .lmark[data-line="3"]');
+  await p.waitForSelector(".mapbox .tip:not([hidden])");
+  const tip = (await p.textContent(".mapbox .tip")).replace(/\s+/g, " ");
+  check(
+    "SVG: marker hover card = line, ZIPs, city, mi and km",
+    /Line 3 · 77002 → 94103/.test(tip) &&
+      /San Francisco, CA/.test(tip) &&
+      / mi · .* km/.test(tip),
+    tip,
+  );
+  check(
+    "SVG: marker hover → table row 3 highlighted, line drawn thick",
+    (await p.getAttribute('tr[data-line="3"]', "class")) === "hl" &&
+      !!(await p.$('.zmap .lhl[data-hl-line="3"] .dline-hl')),
+  );
+  await p.hover('tr[data-line="2"]');
+  check(
+    "SVG: table row hover → that line highlighted on the map",
+    !!(await p.$('.zmap .lhl[data-hl-line="2"]')) &&
+      !(await p.$('.zmap .lhl[data-hl-line="3"]')),
+  );
+  await p.mouse.move(5, 5);
+  check("SVG: mouse away → no highlight", !(await p.$(".zmap .lhl")));
+  // 1,000 lines: numbers that would overlap are hidden, the rest stay readable.
+  const zips = [...(await zipPoints("tx")).keys()].slice(0, 1000);
+  await p.fill("#bulk-lines", zips.map((z) => `77002, ${z}`).join("\n"));
+  await p.click('button:has-text("Calculate all")');
+  await p.waitForFunction(
+    () => Number(document.querySelector(".bulk-out")?.dataset.rows) > 900,
+  );
+  await settled(p, ".zmap");
+  const shown = Number(await p.getAttribute(".zmap .lmarks", "data-markers"));
+  const overlaps = await p.$$eval(".zmap .lmark rect", (els) => {
+    const r = els.map((e) => e.getBoundingClientRect());
+    let n = 0;
+    for (let i = 0; i < r.length; i++)
+      for (let j = i + 1; j < r.length; j++)
+        if (
+          r[i].left < r[j].right - 1 &&
+          r[j].left < r[i].right - 1 &&
+          r[i].top < r[j].bottom - 1 &&
+          r[j].top < r[i].bottom - 1
+        )
+          n++;
+    return n;
+  });
+  check(
+    "SVG 1,000 lines: some numbers shown, none overlap",
+    shown > 5 && shown < 1000 && overlaps === 0,
+    `${shown} shown, ${overlaps} overlaps`,
+  );
+  // Street map: same markers, card and highlight.
+  await p.fill(
+    "#bulk-lines",
+    Object.values(TO)
+      .map((z) => `77002, ${z}`)
+      .join("\n"),
+  );
+  await p.click('button:has-text("Calculate all")');
+  await p.waitForFunction(
+    () => document.querySelector(".bulk-out")?.dataset.rows === "4",
+  );
+  await streetOn(p);
+  await p.waitForTimeout(1500);
+  const sf = (await zipPoints("ca")).get("94103");
+  const [x, y] = await screenOf(p, ".street-map", sf);
+  await p.mouse.move(x, y);
+  await p.waitForFunction(() =>
+    /Line 3/.test(document.querySelector(".mapbox .tip")?.textContent ?? ""),
+  );
+  check(
+    "street: marker hover card + table row 3 highlighted",
+    (await p.getAttribute('tr[data-line="3"]', "class")) === "hl" &&
+      (await p.getAttribute(".street-map", "data-hl-line")) === "3",
+  );
+  await p.hover('tr[data-line="1"]');
+  check(
+    "street: table row hover → line 1 highlighted",
+    (await p.getAttribute(".street-map", "data-hl-line")) === "1",
+  );
+  await p.screenshot({
+    path: "shot-distance-bulk-street-hover.png",
+  });
+  await p.click("button[data-street]");
+  await p.hover('tr[data-line="3"]');
+  await p.screenshot({ path: "shot-distance-bulk-svg-hover.png" });
+  check(
+    "no console errors (markers)",
+    p.errors.length === 0,
+    p.errors.join(" | "),
+  );
+  await ctx.close();
+}
+
 // ---------- 3. Bulk ----------
 {
   const { ctx, p } = await open();

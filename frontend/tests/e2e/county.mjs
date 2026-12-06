@@ -1,6 +1,7 @@
 // County by ZIP code (/county-by-zip-code/): split ZIP (HUD + land shares,
 // separate), single-county ZIP, Connecticut note, leading zeros, PO Box, errors,
-// ?zip= link, other-ZIP links, links to the other tools, copy, map click; bulk
+// ?zip= link, details / other-ZIPs tabs (full chip list + its exports, no panel
+// scroll), links to the other tools, copy, map click; bulk
 // (example, invalid pieces, 1,000 ZIPs, Excel / CSV / copy, #bulk); BOTH maps;
 // panels; 360 px light / dark; no console errors.
 import {
@@ -185,22 +186,103 @@ const TX = await zipPoints("tx");
     (await p.getAttribute("#county-zip", "aria-invalid")) === "true",
   );
 
-  // Other ZIP link, tool links, copy.
+  // Right panel tabs: "County details" | "Other ZIPs in {county} (N)".
   await lookup(p, "77083");
-  const others = await p.locator(".other-zips .ziplist a").count();
-  check(
-    "other ZIPs in the county: max 40 + “and N more”",
-    others === 40 && /and \d+ more/.test(await text(p, ".more-zips")),
+  await toTool(p);
+  const tabs = await p.$$eval("#cside-tab-details, #cside-tab-zips", (els) =>
+    els.map((e) => e.textContent.replace(/\s+/g, " ").trim()),
   );
-  await p.click('.other-zips a[data-zip="77005"]');
-  await p.waitForSelector(box("77005"));
+  const count = Number(
+    await p.getAttribute("#cside-tab-zips .count", "data-zips-count"),
+  );
   check(
-    "other-ZIP link → looked up in place, URL follows",
-    p.url().endsWith("?zip=77005") &&
-      (await p.inputValue("#county-zip")) === "77005",
+    "tabs: County details | Other ZIPs in {county} (N)",
+    tabs[0] === "County details" &&
+      new RegExp(
+        `^Other ZIPs in .+ County ${count.toLocaleString("en-US")}$`,
+      ).test(tabs[1]) &&
+      count > 100,
+    tabs.join(" / "),
+  );
+  const exportsOf = (sel) =>
+    p.$$eval(`${sel} [data-export]`, (els) =>
+      els.map((e) => e.dataset.export).join(","),
+    );
+  check(
+    "details tab: Copy result, Map PNG, Share link",
+    (await exportsOf("#cside-panel-details")) === "copy-result,png,share",
+    await exportsOf("#cside-panel-details"),
+  );
+  const noScroll = () =>
+    p.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          ".countytool .split-right .split-body, .countytool .side-panel:not([hidden])",
+        ),
+      ]
+        .map((el) => el.scrollHeight - el.clientHeight)
+        .reduce((a, b) => Math.max(a, b), 0),
+    );
+  // Also ZIPs in 3 counties (77546) and a long county name (06103, CT), 1280 + 1440 px.
+  for (const w of [1280, 1440]) {
+    await p.setViewportSize({ width: w, height: 1000 });
+    for (const zip of ["77083", "77546", "06103"]) {
+      await lookup(p, zip);
+      const over = await noScroll();
+      check(
+        `${w}px details tab ${zip}: no inner scroll`,
+        over <= 0,
+        `${over}px`,
+      );
+    }
+  }
+  await p.setViewportSize({ width: 1440, height: 1000 });
+  await lookup(p, "77083");
+  await p.click("#cside-tab-zips");
+  const chips = await p.locator("#cside-panel-zips .ziplist a").count();
+  check(
+    "Other ZIPs tab: the full list as chips (no “and N more”)",
+    chips === count && !(await p.$("#cside-panel-zips .more-zips")),
+    `${chips} of ${count}`,
+  );
+  check(
+    "Other ZIPs tab: Excel, CSV, Copy ZIPs, Map PNG, Share link",
+    (await exportsOf("#cside-panel-zips")) === "xlsx,csv,copy,png,share",
+    await exportsOf("#cside-panel-zips"),
+  );
+  check(
+    "Other ZIPs tab: no panel scroll (list scrolls)",
+    (await noScroll()) <= 0,
+  );
+  const zcsv = await download(p, "#cside-panel-zips", "csv");
+  const zlines = zcsv.buf
+    .toString("utf8")
+    .replace("﻿", "")
+    .trim()
+    .split(/\r\n/);
+  check(
+    "Other ZIPs CSV: one row per chip, county FIPS",
+    /^areazips-zips-in-\d{5}\.csv$/.test(zcsv.name) &&
+      zlines.length === count + 1 &&
+      zlines[0].startsWith("ZIP code,Type,"),
+    `${zcsv.name} ${zlines.length}`,
   );
   await p.evaluate(() => navigator.clipboard.writeText(""));
-  await p.click('button:has-text("Copy result")');
+  await p.click('#cside-panel-zips [data-export="copy"]');
+  await p.waitForFunction(async () =>
+    /^\d{5}(, \d{5})+$/.test(await navigator.clipboard.readText()),
+  );
+  check("Other ZIPs: Copy ZIPs = comma list", true);
+  await p.click('#cside-panel-zips a[data-zip="77005"]');
+  await p.waitForSelector(box("77005"));
+  check(
+    "ZIP chip → looked up in place, details tab, URL follows",
+    p.url().endsWith("?zip=77005") &&
+      (await p.inputValue("#county-zip")) === "77005" &&
+      (await p.getAttribute("#cside-tab-details", "aria-selected")) === "true",
+  );
+  await p.evaluate(() => navigator.clipboard.writeText(""));
+  await p.click('#cside-panel-details [data-export="copy-result"]');
   await p.waitForFunction(async () =>
     (await navigator.clipboard.readText()).startsWith(
       "77005: Harris County, TX (FIPS 48201)",

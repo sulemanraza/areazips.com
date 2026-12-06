@@ -23,6 +23,8 @@ export type MapHandle = {
 export type MapEvents = {
   /** Mouse over a ZIP (null = none) at a screen point: tooltip + table row. */
   onHover: (zip: string | null, clientX: number, clientY: number) => void;
+  /** Mouse over a numbered line marker (bulk distance; null = none): tooltip + table row. */
+  onHoverLine: (n: number | null, clientX: number, clientY: number) => void;
   /** Click on a ZIP. */
   onTapZip: (zip: string) => void;
   /** Click on the map where there is no ZIP (or any click in "pick a point" mode). */

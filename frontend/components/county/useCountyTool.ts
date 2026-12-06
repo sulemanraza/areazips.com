@@ -10,6 +10,7 @@ import {
   lookupZips,
   type StateCountySplits,
 } from "@/lib/data/loaders";
+import { readBulkHash } from "@/lib/search/bulk-link";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import {
   closestZipNumber,
@@ -175,13 +176,15 @@ export function useCountyTool() {
       .get("zip")
       ?.slice(0, MAX_QUERY_LENGTH);
     // Browser-only values (URL): read after mount so the server HTML matches.
-    const bulk = window.location.hash === "#bulk";
+    const bulk = readBulkHash(window.location.hash);
     if (bulk) modeRef.current = "bulk";
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void lookup(zip || COUNTY_EXAMPLE_ZIP);
     if (bulk) {
+      const list = bulk.list ?? COUNTY_BULK_EXAMPLE;
       setModeState("bulk");
-      void lookupBulk(COUNTY_BULK_EXAMPLE);
+      setBulkText(list);
+      void lookupBulk(list);
     }
   }, [lookup, lookupBulk]);
 

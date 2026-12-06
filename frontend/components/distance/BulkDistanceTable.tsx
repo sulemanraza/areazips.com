@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { BulkLoadError } from "@/components/ui/BulkLoadError";
-import { TableExportBar } from "@/components/ui/TableExportBar";
-import type { TableExports } from "@/components/ui/useTableExports";
+import type { ReactNode } from "react";
 import { fromMiles } from "@/lib/search/geo";
 import { formatCount, formatDecimal } from "@/lib/search/totals";
 import { BULK_LIMIT, TABLE_PAGE_SIZE } from "@/lib/site";
@@ -12,11 +11,21 @@ import type { BulkResult } from "./useDistanceTool";
 type Props = {
   result: BulkResult;
   status: string;
-  exports: TableExports;
+  /** Line under the mouse here or on the map (shared, so both highlight it). */
+  hoverLine: number | null;
+  onHoverLine: (n: number | null) => void;
+  /** The shared export bar (Excel / CSV / copy / picture / link). */
+  exportBar: ReactNode;
 };
 
 /** Bulk distances: one row per line (problems in place), plus Excel / CSV / copy. */
-export function BulkDistanceTable({ result, status, exports }: Props) {
+export function BulkDistanceTable({
+  result,
+  status,
+  hoverLine,
+  onHoverLine,
+  exportBar,
+}: Props) {
   const [more, setMore] = useState({ of: result, limit: TABLE_PAGE_SIZE });
   const limit = more.of === result ? more.limit : TABLE_PAGE_SIZE;
   const rows = result?.rows ?? [];
@@ -68,7 +77,13 @@ export function BulkDistanceTable({ result, status, exports }: Props) {
                   </td>
                 </tr>
               ) : (
-                <tr key={r.line} data-line={r.line}>
+                <tr
+                  key={r.line}
+                  data-line={r.line}
+                  className={r.line === hoverLine ? "hl" : undefined}
+                  onMouseEnter={() => onHoverLine(r.line)}
+                  onMouseLeave={() => onHoverLine(null)}
+                >
                   <td className="num">{r.line}</td>
                   <td className="zip">{r.from}</td>
                   <td className="zip">{r.to}</td>
@@ -106,11 +121,7 @@ export function BulkDistanceTable({ result, status, exports }: Props) {
           </button>
         ) : null}
       </div>
-      <TableExportBar
-        exports={exports}
-        label="Download the distances"
-        note="Exports have the lines with a distance; ZIP codes stay text in Excel."
-      />
+      {exportBar}
     </div>
   );
 }

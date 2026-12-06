@@ -132,8 +132,19 @@ export function streetMapData(
           [l.to.lng, l.to.lat],
         ],
       },
-      {},
+      { n: l.n ?? 0 },
     ),
+  );
+  // Numbered marker at the "To" end of each bulk line (MapLibre hides the ones that overlap).
+  const lineMarkers = scene.lines.flatMap((l) =>
+    l.n === undefined
+      ? []
+      : [
+          feature(
+            { type: "Point", coordinates: [l.to.lng, l.to.lat] },
+            { n: l.n, label: String(l.n) },
+          ),
+        ],
   );
   const lineLabels = scene.lines.flatMap((l) =>
     l.label
@@ -169,6 +180,7 @@ export function streetMapData(
     centers: fc(centers),
     lines: fc(lines),
     lineLabels: fc(lineLabels),
+    lineMarkers: fc(lineMarkers),
   };
 }
 
@@ -184,5 +196,6 @@ export const STREET_SOURCES = [
   "centers",
   "lines",
   "lineLabels",
+  "lineMarkers",
 ] as const;
 export type StreetMapData = ReturnType<typeof streetMapData>;

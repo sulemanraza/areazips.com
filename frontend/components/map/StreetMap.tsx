@@ -26,7 +26,8 @@ import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
 import type { MapEvents } from "./mapHandle";
 import { fixStreetStyle } from "@/lib/map/street-style-fix";
 import { addOverlay, setSelected } from "./streetLayers";
-import { bindEvents, useHighlight } from "./streetEvents";
+import { setLineHighlight } from "./streetLines";
+import { bindEvents, isAbortError, useHighlight } from "./streetEvents";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/js/vendor/). */
 const WORKER_URL = `/js/vendor/maplibre-gl-worker-${MAPLIBRE_VERSION}.mjs`;
@@ -53,6 +54,8 @@ type Props = MapEvents & {
   hl: string | null;
   /** ZIP with the yellow outline, or null. */
   selected: string | null;
+  /** Bulk distance line drawn thicker (table line number), or null. */
+  hlLine: number | null;
   /** "Pick a point" mode: every click reports a point. */
   picking: boolean;
   /** Screen reader name of the map. */
@@ -67,9 +70,9 @@ type Props = MapEvents & {
 const transformStyle: TransformStyleFunction = (prev, next) =>
   fixStreetStyle(prev, next as never) as StyleSpecification;
 
-/** Swallow MapLibre's AbortError (a replaced / cancelled update); other errors still surface. */
+/** Swallow MapLibre's AbortError (a replaced / cancelled update); log other errors, never leave the promise rejected. */
 function ignoreAbort(e: unknown) {
-  if (!(e instanceof Error && e.name === "AbortError")) throw e;
+  if (!isAbortError(e)) console.error(e);
 }
 
 const duration = () => (prefersReducedMotion() ? 0 : MOVE_MS);
@@ -188,6 +191,11 @@ export default function StreetMap({ ref, ...p }: Props) {
     if (ready && map) setSelected(map, p.selected);
   }, [ready, p.selected]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (ready && map) setLineHighlight(map, p.hlLine);
+  }, [ready, p.hlLine]);
+
   // A new search shows its home box. Not on the first run: the map was just
   // created at the home box or at the camera it was opened with.
   const homeKey = p.homeKey;
@@ -214,6 +222,7 @@ export default function StreetMap({ ref, ...p }: Props) {
     <div
       className="street-map"
       data-status={failed ? "error" : ready ? "ready" : "loading"}
+      data-hl-line={p.hlLine ?? ""}
       data-detail={p.detailFiles}
       data-zoom={p.view?.zoom.toFixed(2)}
       data-bbox={p.view?.bbox.map((n) => n.toFixed(5)).join(",")}

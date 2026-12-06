@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BulkLoadError } from "@/components/ui/BulkLoadError";
-import { TableExportBar } from "@/components/ui/TableExportBar";
-import type { TableExports } from "@/components/ui/useTableExports";
 import { formatCount } from "@/lib/search/totals";
 import { BULK_LIMIT, TABLE_PAGE_SIZE } from "@/lib/site";
 import { formatShare, othersText } from "@/lib/us/county-shares";
@@ -12,7 +10,8 @@ import type { BulkCountyResult, BulkCountyRow } from "./useCountyTool";
 type Props = {
   result: BulkCountyResult;
   status: string;
-  exports: TableExports;
+  /** The shared export bar (Excel / CSV / copy / map / share). */
+  exportBar: ReactNode;
 };
 
 /** One table row: the county answer, or "not found" in place. */
@@ -41,7 +40,7 @@ function Row({ r }: { r: BulkCountyRow }) {
 }
 
 /** Bulk county lookup: one row per ZIP (not found in place), invalid pieces, exports. */
-export function BulkCountyTable({ result, status, exports }: Props) {
+export function BulkCountyTable({ result, status, exportBar }: Props) {
   const [more, setMore] = useState({ of: result, limit: TABLE_PAGE_SIZE });
   const limit = more.of === result ? more.limit : TABLE_PAGE_SIZE;
   const rows = result?.rows ?? [];
@@ -116,11 +115,7 @@ export function BulkCountyTable({ result, status, exports }: Props) {
           </button>
         ) : null}
       </div>
-      <TableExportBar
-        exports={exports}
-        label="Download the county lookup"
-        note="Share = share of the ZIP’s addresses in its main county (HUD). ZIP and FIPS stay text in Excel."
-      />
+      {exportBar}
     </div>
   );
 }

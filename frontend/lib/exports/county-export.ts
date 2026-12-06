@@ -6,7 +6,7 @@ import type { ZipRecord } from "@/lib/search/inclusion";
 import { countyAnswer, othersText } from "@/lib/us/county-shares";
 import { DATA_CREDITS } from "@/lib/site";
 import type { ExcelTable } from "./export-excel";
-import { EXPORT_DISCLAIMER, exportDay } from "./export-rows";
+import { EXPORT_DISCLAIMER, exportDay, TYPE_LABEL } from "./export-rows";
 
 /** One looked-up ZIP of the bulk list (record null = not in the data). */
 export type CountyExportInput = {
@@ -83,6 +83,44 @@ export function countyExportTable(
       missing
         ? `${missing} entr${missing === 1 ? "y" : "ies"} not found or not a ZIP code are not in this file (see the table on the page).`
         : "Every ZIP code was found.",
+      DATA_CREDITS,
+      EXPORT_DISCLAIMER,
+    ],
+  };
+}
+
+/** Columns of the "Other ZIPs in this county" list export. */
+export const COUNTY_ZIPS_HEADER: readonly string[] = [
+  LABELS.postalCode,
+  "Type",
+  LABELS.place,
+  LABELS.region,
+  LABELS.subregion,
+  LABELS.subregionCode,
+];
+
+/** The ZIP codes of one county (main county = largest address share) as an Excel table. */
+export function countyZipsExportTable(
+  county: { name: string; fips: string },
+  zips: readonly ZipRecord[],
+  date: Date,
+): ExcelTable {
+  return {
+    header: COUNTY_ZIPS_HEADER,
+    rows: zips.map((z) => [
+      z.zip,
+      TYPE_LABEL[z.type],
+      z.city,
+      z.state,
+      county.name,
+      county.fips,
+    ]),
+    widths: [12, 16, 22, 8, 26, 12],
+    textColumns: [0, 5],
+    notes: [
+      `Made with the AreaZips county by ZIP code tool (areazips.com/county-by-zip-code/) on ${exportDay(date)}.`,
+      `ZIP codes whose main county is ${county.name} (FIPS ${county.fips}): the county with the largest share of the ZIP's addresses (HUD-USPS ZIP–County crosswalk); for ZIPs not in that file, the GeoNames county or the county with the largest land part.`,
+      "A ZIP code can reach into other counties too; the page shows its address shares.",
       DATA_CREDITS,
       EXPORT_DISCLAIMER,
     ],

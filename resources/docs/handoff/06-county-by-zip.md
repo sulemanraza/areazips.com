@@ -53,3 +53,7 @@ Type a ZIP: its county, county FIPS and state; HUD address shares and Census lan
 
 ## Lighthouse
 See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
+
+## 2026-12-06 Fixes before Step 4
+- Right panel tabs "County details" | "Other ZIPs in {county} (N)" (`CountySide.tsx`). The list tab shows every ZIP whose main county it is, as chips (click → look up, back to details), with Excel / CSV / Copy ZIPs (`countyZipsExportTable`, notes say the main-county rule). No inner scroll: tool height 840 px, tighter card (checked with 77083, 77546, 06103 at 1280 + 1440).
+- Export bar = the shared `components/ui/ExportBar.tsx` (`useCountyExports.ts`): details → Copy result, Map PNG, Share link; other ZIPs and bulk → Excel, CSV, Copy, Map PNG, Share link. A bulk share link carries the list (`#bulk&list=…`).

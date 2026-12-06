@@ -55,3 +55,8 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 
 ## Also fixed this session
 - "Runtime AbortError: signal is aborted without reason" (seen by SR in dev): MapLibre 6 `GeoJSONSource.setData()` returns a promise that rejects with an AbortError when a newer update replaces it or the street map closes. `StreetMap.tsx` now catches **only** AbortError (`ignoreAbort`); other errors still surface.
+
+## 2026-12-06 Fixes before Step 4
+- Bulk map: numbered marker (= table line) at each "To" ZIP on both maps; numbers that would overlap are hidden (lower line wins), more show when zoomed in. Hover a marker: card with line, ZIPs, city, mi + km; the table row lights up. Hover a row: that line is drawn thick with its marker. ZIP labels when zoomed in. Code: `components/map/LineMarkers.tsx`, `lib/map/line-markers.ts`, `components/map/streetLines.ts`, `components/distance/useLineTooltip.tsx`.
+- Export bar = the shared `components/ui/ExportBar.tsx`: single → Copy result, Map PNG, Share link; bulk → Excel, CSV, Copy table, Map PNG, Share link (`useDistanceExports.ts`). A bulk share link carries the list and the "From" ZIP (`#bulk&list=…&from=…`, max 1,500 chars).
+- AbortError: MapLibre "error" events are handled (AbortError skipped), see HANDOFF.md.

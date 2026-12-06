@@ -5,6 +5,7 @@ import type { Map as MapLibreMap, MapLayerMouseEvent } from "maplibre-gl";
 import { useEffect } from "react";
 import type { MapEvents } from "./mapHandle";
 import { ZIP_LAYERS } from "./streetLayers";
+import { LINE_MARKER_LAYER } from "./streetLines";
 
 /** What the events read: the latest callbacks and "pick a point" mode. */
 type Latest = { current: MapEvents & { picking: boolean } };
@@ -20,6 +21,13 @@ export function bindEvents(map: MapLibreMap, latest: Latest) {
   };
   map.on("load", report);
   map.on("moveend", report);
+  // MapLibre cancels tile / data work it no longer needs (fast moves, new
+  // data, map removed) with an AbortError. With no "error" listener it logs
+  // every one with console.error, which Next.js dev shows as "Runtime
+  // AbortError". Cancelled work is not a failure: skip it, log the rest.
+  map.on("error", (e) => {
+    if (!isAbortError(e.error)) console.error(e.error);
+  });
   // A few road shields of the base style have no picture in its sprite (e.g.
   // "us-interstate_5"); MapLibre then warns on every draw. A blank 1×1 image
   // draws the same (nothing) without the warning.
@@ -50,6 +58,16 @@ export function bindEvents(map: MapLibreMap, latest: Latest) {
       if (zip && !latest.current.picking) latest.current.onTapZip(zip);
     });
   }
+  // Numbered line markers (bulk distance), after the ZIP layers: the line's
+  // card replaces the card of the ZIP under the marker.
+  map.on("mousemove", LINE_MARKER_LAYER, (e) => {
+    const n = Number(e.features?.[0]?.properties?.n);
+    const { clientX, clientY } = e.originalEvent;
+    latest.current.onHoverLine(n > 0 ? n : null, clientX, clientY);
+  });
+  map.on("mouseleave", LINE_MARKER_LAYER, () =>
+    latest.current.onHoverLine(null, 0, 0),
+  );
   // A click on no ZIP (or any click in "pick a point" mode) reports the point.
   map.on("click", (e) => {
     const onZip = map.queryRenderedFeatures(e.point, {
@@ -76,4 +94,13 @@ export function useHighlight(
       if (map.getSource("shapes")) map.setFeatureState(target, { hl: false });
     };
   }, [mapRef, ready, hl]);
+}
+
+/** True for a cancelled request / update (DOMException or Error named "AbortError"). */
+export function isAbortError(e: unknown): boolean {
+  return (
+    typeof e === "object" &&
+    e !== null &&
+    (e as { name?: unknown }).name === "AbortError"
+  );
 }

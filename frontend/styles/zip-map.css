@@ -134,6 +134,36 @@
   .dline-lbl {
     fill: var(--brand);
   }
+  /* Bulk distance: hovered line (table row or marker) and the numbered markers (line number at the "To" ZIP). */
+  .dline-hl {
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .lmark {
+    cursor: default;
+  }
+  .lmark rect {
+    fill: var(--surface-raised);
+    stroke: var(--brand);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .lmark text {
+    fill: var(--brand-ink);
+    font-family: var(--mono);
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .lmark.hl rect {
+    fill: var(--ink);
+    stroke: var(--surface-raised);
+  }
+  .lmark.hl text {
+    fill: var(--surface-raised);
+  }
   /* Region borders (states) under the ZIPs. */
   .ol {
     fill: color-mix(in srgb, var(--map-zip) 55%, var(--map-land));

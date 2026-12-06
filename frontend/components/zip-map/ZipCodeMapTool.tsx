@@ -86,9 +86,12 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
 
   const exports = useMapExports({
     inView,
+    shapes: data.shapes,
     state: tool.state,
     stateName: tool.state ? (stateNames[tool.state] ?? "") : "",
+    stateNames,
     acsLabel,
+    mapRef,
     toast,
   });
   const stateOptions = useMemo(

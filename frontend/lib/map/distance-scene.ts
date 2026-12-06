@@ -1,6 +1,7 @@
 /**
  * The distance tool as a MapScene: the two ends (ZIP shapes or points, pins)
- * and the straight line with its distance label; in bulk, every pair.
+ * and the straight line with its distance label; in bulk, every pair with a
+ * numbered marker (table line number) at its "To" end.
  */
 
 import type { LatLng, Polygon } from "@/lib/search/geo";
@@ -32,6 +33,8 @@ export type DistancePair = {
   to: { point: LatLng; record: ZipRecord | null };
   /** Line label, e.g. "1,234.5 mi" (null in bulk: too many). */
   label: string | null;
+  /** Bulk: table line number (numbered marker at the "To" end). */
+  n?: number;
 };
 
 /** Scene for one or many pairs; `key` changes when the map should fit again. */
@@ -82,9 +85,11 @@ export function distanceScene(
       from: p.from.point,
       to: p.to.point,
       label: p.label,
+      n: p.n,
     })),
     outlines: NO_OUTLINES,
-    labels: pairs.length === 1,
+    // ZIP labels when zoomed in (bulk too: tells the dots apart).
+    labels: true,
     home,
     homeKey: pairs.length ? key : "",
   };

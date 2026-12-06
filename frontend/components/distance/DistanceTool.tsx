@@ -1,18 +1,16 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { MapLegend, type LegendItem } from "@/components/map/MapLegend";
 import { useStateOutlines } from "@/components/map/useStateOutlines";
 import { zipCountyTooltip } from "@/components/map/zipCountyTooltip";
-import { ZipMap } from "@/components/map/ZipMap";
+import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
+import { ExportBar } from "@/components/ui/ExportBar";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
 import { useInView } from "@/components/ui/useInView";
-import { useTableExports } from "@/components/ui/useTableExports";
 import { loadDetailForPrefixes } from "@/lib/data/loaders";
-import { copyText } from "@/lib/exports/clipboard";
-import { distanceExportTable } from "@/lib/exports/distance-export";
 import {
   distanceScene,
   FROM_PAINT,
@@ -26,7 +24,9 @@ import { formatCount, formatDecimal } from "@/lib/search/totals";
 import { BulkDistanceTable } from "./BulkDistanceTable";
 import { DistancePanel } from "./DistancePanel";
 import { DistanceResult } from "./DistanceResult";
+import { useDistanceExports } from "./useDistanceExports";
 import { useDistanceTool } from "./useDistanceTool";
+import { useLineTooltip } from "./useLineTooltip";
 
 const IGNORE = () => {};
 
@@ -35,6 +35,7 @@ export function DistanceTool() {
   const t = useDistanceTool();
   const [unit, setUnit] = useState<Unit>(COUNTRY.defaultUnit);
   const [hoverZip, setHoverZip] = useState<string | null>(null);
+  const [hoverLine, setHoverLine] = useState<number | null>(null);
   const { message, show: toast } = useToast();
   const single = t.mode === "single";
   const toolRef = useRef<HTMLElement>(null);
@@ -60,6 +61,7 @@ export function DistanceTool() {
               from: { point: r.fromRecord, record: r.fromRecord },
               to: { point: r.toRecord, record: r.toRecord },
               label: null,
+              n: r.line,
             },
           ]
         : [],
@@ -109,16 +111,22 @@ export function DistanceTool() {
     [single, t.single],
   );
 
-  const exports = useTableExports({
-    table: () => distanceExportTable(t.bulk?.rows ?? [], new Date()),
-    fileBase: "areazips-distances",
-    noun: "distance",
-    toast,
-  });
-  const onCopy = useCallback(
-    async (text: string) =>
-      toast((await copyText(text)) ? "Result copied" : "Copy failed"),
-    [toast],
+  const lineTooltip = useLineTooltip(t.bulk);
+  const mapRef = useRef<ZipMapHandle>(null);
+  const exports = useDistanceExports(t, mapRef, toast);
+  const exportBar = (
+    <ExportBar
+      exports={exports}
+      label={single ? "Share this distance" : "Export the distances"}
+      notes={
+        single ? null : (
+          <p className="exports-note">
+            Exports have the lines with a distance; ZIP codes stay text in
+            Excel.
+          </p>
+        )
+      }
+    />
   );
 
   const miles = t.single
@@ -147,14 +155,22 @@ export function DistanceTool() {
       left={<DistancePanel t={t} unit={unit} onUnit={setUnit} />}
       center={(layoutKey) => (
         <ZipMap
+          ref={mapRef}
           scene={scene}
           off={NO_ZIP_SET}
           hoverZip={hoverZip}
           onHoverZip={setHoverZip}
           onTapZip={IGNORE}
           tooltip={zipCountyTooltip}
+          hoverLine={single ? null : hoverLine}
+          onHoverLine={setHoverLine}
+          lineTooltip={lineTooltip}
           legend={<MapLegend items={legend} title="Map key" />}
-          note="Straight line between the ZIP code locations"
+          note={
+            single
+              ? "Straight line between the ZIP code locations"
+              : "Numbers = table lines (hover for details)"
+          }
           label="Map with the ZIP codes and the straight line between them. The result panel has the same numbers."
           fitLabel="Show both ends"
           layoutKey={layoutKey}
@@ -167,13 +183,15 @@ export function DistanceTool() {
               result={t.single}
               unit={unit}
               status={t.singleStatus}
-              onCopy={onCopy}
+              exportBar={exportBar}
             />
           ) : (
             <BulkDistanceTable
               result={t.bulk}
               status={t.bulkStatus}
-              exports={exports}
+              hoverLine={hoverLine}
+              onHoverLine={setHoverLine}
+              exportBar={exportBar}
             />
           )}
         </div>

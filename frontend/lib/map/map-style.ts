@@ -15,3 +15,7 @@ export const RING_LABEL_PX = 12;
 export const RING_LABEL_GAP_PX = 4;
 /** ZIP labels appear from this web-map zoom on (both maps, same zoom scale). */
 export const LABEL_MIN_ZOOM = 9.5;
+/** Numbered line marker (distance bulk): text size, height, side padding. */
+export const LINE_MARKER_PX = 11;
+export const LINE_MARKER_H = 16;
+export const LINE_MARKER_PAD = 4;

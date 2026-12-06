@@ -182,21 +182,22 @@ describe("distanceScene", () => {
     expect(n).toBeGreaterThan(HOUSTON.lat);
     expect(s.homeKey).toBe("k");
   });
-  it("bulk: points only, one pin per start, no labels", () => {
-    const pair = (a: ZipRecord, b: ZipRecord) => ({
+  it("bulk: points only, one pin per start, numbered lines, ZIP labels", () => {
+    const pair = (a: ZipRecord, b: ZipRecord, n: number) => ({
       from: { point: a, record: a },
       to: { point: b, record: b },
       label: null,
+      n,
     });
     const s = distanceScene(
-      [pair(HOUSTON, NYC), pair(HOUSTON, BOSTON)],
+      [pair(HOUSTON, NYC, 1), pair(HOUSTON, BOSTON, 3)],
       null,
       "b",
     );
     expect(s.pointsOnly).toBe(true);
     expect(s.pins).toHaveLength(1);
-    expect(s.lines).toHaveLength(2);
-    expect(s.labels).toBe(false);
+    expect(s.lines.map((l) => l.n)).toEqual([1, 3]);
+    expect(s.labels).toBe(true);
   });
   it("no pairs: no auto-fit", () => {
     expect(distanceScene([], null, "x").homeKey).toBe("");

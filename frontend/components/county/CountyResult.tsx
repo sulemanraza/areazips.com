@@ -1,15 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
 import { CountyShareBars } from "@/components/us/CountyShareBars";
 import { Icon } from "@/components/ui/Icon";
-import { formatCount } from "@/lib/search/totals";
 import { distanceLink, mapLink, radiusLink } from "@/lib/search/tool-links";
-import { COUNTY_OTHER_ZIPS_MAX, MAP_RADIUS_LINK_MILES } from "@/lib/site";
+import { MAP_RADIUS_LINK_MILES } from "@/lib/site";
 import {
   formatShare,
   othersText,
-  zipsInCounty,
   type CountyAnswer,
 } from "@/lib/us/county-shares";
 import type { CountyResult as Result } from "./useCountyTool";
@@ -38,30 +35,10 @@ type Props = {
   result: Result;
   status: string;
   stateName: string;
-  onPickZip: (zip: string) => void;
-  onCopy: (text: string) => void;
 };
 
-/** Main county (big), FIPS + state, the two share lists, other ZIPs, links. */
-export function CountyResult({
-  result,
-  status,
-  stateName,
-  onPickZip,
-  onCopy,
-}: Props) {
-  // The whole state's ZIP list is filtered and sorted: once per result, not on every map hover.
-  const others = useMemo(
-    () =>
-      result
-        ? zipsInCounty(
-            result.stateZips,
-            result.answer.county.fips,
-            result.record.zip,
-          )
-        : [],
-    [result],
-  );
+/** Main county (big), FIPS + state, the two share lists, links. */
+export function CountyResult({ result, status, stateName }: Props) {
   if (!result) {
     return (
       <div className="resultbox" data-status={status}>
@@ -76,7 +53,6 @@ export function CountyResult({
   const z = result.record;
   const split = result.splits.zips.get(z.zip) ?? null;
   const a = result.answer;
-  const shown = others.slice(0, COUNTY_OTHER_ZIPS_MAX);
   return (
     <div
       className="resultbox countybox"
@@ -117,39 +93,6 @@ export function CountyResult({
         hudVersion={result.splits.hudVersion}
         note={result.splits.note}
       />
-      {others.length ? (
-        <div className="nb other-zips">
-          <h3 className="shares-title">
-            Other ZIP codes in {a.county.name}{" "}
-            <span>{formatCount(others.length)}</span>
-          </h3>
-          <ul
-            className="ziplist"
-            aria-label={`Other ZIP codes in ${a.county.name}`}
-          >
-            {shown.map((o) => (
-              <li key={o.zip}>
-                <a
-                  href={`?zip=${o.zip}`}
-                  data-zip={o.zip}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onPickZip(o.zip);
-                  }}
-                >
-                  {o.zip}
-                </a>
-              </li>
-            ))}
-          </ul>
-          {others.length > shown.length ? (
-            <p className="hint more-zips">
-              and {formatCount(others.length - shown.length)} more (main county
-              only)
-            </p>
-          ) : null}
-        </div>
-      ) : null}
       <div className="dact">
         <a className="btn btn-brand" href={mapLink(z.zip)}>
           <Icon name="map" size={16} />
@@ -163,14 +106,6 @@ export function CountyResult({
           <Icon name="distance" size={16} />
           Distance from {z.zip} to another ZIP
         </a>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => onCopy(countyResultText(z.zip, z.state, a))}
-        >
-          <Icon name="copy" size={16} />
-          Copy result
-        </button>
       </div>
     </div>
   );

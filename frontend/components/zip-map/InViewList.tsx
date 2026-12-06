@@ -7,8 +7,7 @@ import type { ZipRecord } from "@/lib/search/inclusion";
 import { formatCount } from "@/lib/search/totals";
 import { sortZips, type ZipSortKey } from "@/lib/search/zip-facts";
 import { TABLE_PAGE_SIZE } from "@/lib/site";
-import { TableExportBar } from "@/components/ui/TableExportBar";
-import type { TableExports } from "@/components/ui/useTableExports";
+import { ExportBar, type ExportBarState } from "@/components/ui/ExportBar";
 
 const COLUMNS: { key: ZipSortKey; label: string; num?: boolean }[] = [
   { key: "zip", label: LABELS.postalCodeShort },
@@ -24,7 +23,7 @@ type Props = {
   hoverZip: string | null;
   onHover: (zip: string | null) => void;
   onSelect: (zip: string) => void;
-  exports: TableExports;
+  exports: ExportBarState;
 };
 
 /** "ZIPs in view" tab: sortable table of the visible ZIPs, plus Excel / CSV / copy. */
@@ -130,10 +129,15 @@ export function InViewList(p: Props) {
           </button>
         ) : null}
       </div>
-      <TableExportBar
+      <ExportBar
         exports={p.exports}
-        label="Download the ZIP codes in view"
-        copyLabel="Copy ZIPs"
+        label="Export the ZIP codes in view"
+        labels={{ copy: "Copy ZIPs" }}
+        notes={
+          <p className="exports-note">
+            Exports: the ZIP codes in view. Ad lists never include PO Box ZIPs.
+          </p>
+        }
       />
     </div>
   );

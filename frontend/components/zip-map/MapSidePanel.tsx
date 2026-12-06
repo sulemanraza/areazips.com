@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
-import type { TableExports } from "@/components/ui/useTableExports";
+import type { ExportBarState } from "@/components/ui/ExportBar";
 import { DATA_ERROR } from "@/lib/data/loaders";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { formatCount } from "@/lib/search/totals";
@@ -15,7 +15,7 @@ type Props = {
   data: MapToolData;
   acsLabel: string;
   inView: readonly ZipRecord[];
-  exports: TableExports;
+  exports: ExportBarState;
   hoverZip: string | null;
   onHover: (zip: string | null) => void;
   /** Click on a ZIP in the list (same as a click on the map). */

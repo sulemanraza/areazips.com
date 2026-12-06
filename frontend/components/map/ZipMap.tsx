@@ -68,6 +68,11 @@ type Props = {
   onView?: (view: MapView) => void;
   /** Hover card text of a ZIP. */
   tooltip: (zip: SceneZip) => ReactNode;
+  /** Bulk distance: line (table line number) under the mouse in the table or on the map. */
+  hoverLine?: number | null;
+  onHoverLine?: (n: number | null) => void;
+  /** Hover card text of a numbered line marker. */
+  lineTooltip?: (n: number) => ReactNode;
   /** Map key over the map (MapLegend). */
   legend: ReactNode;
   /** Hint at the bottom left, e.g. "Click a ZIP to see its details". */
@@ -129,16 +134,29 @@ export function ZipMap({ ref, ...p }: Props) {
     [street],
   );
 
-  const { onHoverZip, onTapZip, tooltip } = p;
+  const { onHoverZip, onTapZip, tooltip, lineTooltip } = p;
   const onTapPoint = p.onTapPoint ?? IGNORE;
   const onView = p.onView ?? IGNORE;
+  const onHoverLine = p.onHoverLine ?? IGNORE;
+  // Line marker under the mouse: its card wins over the ZIP card below it.
+  const lineOn = useRef<number | null>(null);
   const events = useMemo<MapEvents>(
     () => ({
       onHover(zip, x, y) {
         const hit = zip ? byZip.get(zip) : undefined;
-        if (hit) tipRef.current?.show(tooltip(hit), x, y);
-        else tipRef.current?.hide();
+        if (lineOn.current === null) {
+          if (hit) tipRef.current?.show(tooltip(hit), x, y);
+          else tipRef.current?.hide();
+        }
         onHoverZip(hit ? hit.zip.zip : null);
+      },
+      onHoverLine(n, x, y) {
+        const was = lineOn.current;
+        lineOn.current = n;
+        if (n !== null && lineTooltip)
+          tipRef.current?.show(lineTooltip(n), x, y);
+        else if (was !== null) tipRef.current?.hide();
+        if (n !== was) onHoverLine(n);
       },
       onTapZip(zip) {
         if (byZip.has(zip)) onTapZip(zip);
@@ -150,7 +168,17 @@ export function ZipMap({ ref, ...p }: Props) {
       },
       onView,
     }),
-    [byZip, onHoverZip, onTapZip, tooltip, onTapPoint, onView, pick],
+    [
+      byZip,
+      onHoverZip,
+      onHoverLine,
+      onTapZip,
+      tooltip,
+      lineTooltip,
+      onTapPoint,
+      onView,
+      pick,
+    ],
   );
 
   useImperativeHandle(
@@ -217,6 +245,7 @@ export function ZipMap({ ref, ...p }: Props) {
     off: p.off,
     hl: p.hoverZip ?? shownZip,
     selected: p.selected ?? null,
+    hlLine: p.hoverLine ?? null,
     picking: pick.on,
     label: p.label,
     ...events,

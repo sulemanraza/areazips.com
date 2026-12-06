@@ -1,5 +1,6 @@
 // Dev mode: every page loads with no Next.js dev issue (overlay badge), no console
-// error / warning and no unhandled promise rejection. On every tool page the
+// error / warning and no unhandled promise rejection, also after fast actions
+// (FAST_ACTIONS: rapid lookups, street map on/off, tab switches while loading). On every tool page the
 // street map is turned on and used (ZIP map: searches in two states, distance
 // and county: the #bulk tab), and the SVG map under it must not be painted. Uses a running `next dev`
 // on DEV_URL (default http://localhost:3000) – Next allows one per folder – or
@@ -97,6 +98,80 @@ async function tryStreetMap(p, path) {
   await p.click("button[data-street]");
 }
 
+// Fast actions (no waiting between steps), so MapLibre and the data loaders
+// cancel work half-way: rapid lookups with the street map on, street map on /
+// off quickly, single ↔ bulk tab switches while a list is still loading.
+const nap = (p, ms = 60) => p.waitForTimeout(ms);
+async function rapidLookups(p, input, zips) {
+  for (const zip of zips) {
+    await p.fill(input, zip);
+    await p.press(input, "Enter");
+    await nap(p);
+  }
+}
+async function flickerStreet(p) {
+  for (let i = 0; i < 4; i++) {
+    await p.click("button[data-street]");
+    await nap(p, 150);
+  }
+}
+async function flickerTabs(p, prefix) {
+  for (let i = 0; i < 3; i++) {
+    await p.click(`#${prefix}-tab-bulk`);
+    await nap(p);
+    await p.click(`#${prefix}-tab-single`);
+    await nap(p);
+  }
+}
+const FAST_ACTIONS = {
+  "/county-by-zip-code/": async (p) => {
+    await p.click("button[data-street]");
+    await p.waitForSelector('.street-map[data-status="ready"]', {
+      timeout: 60000,
+    });
+    await rapidLookups(p, "#county-zip", [
+      "77447",
+      "21111",
+      "77447",
+      "68864",
+      "90210",
+      "77447",
+    ]);
+    await flickerStreet(p);
+    await flickerTabs(p, "cmode");
+    await rapidLookups(p, "#county-zip", ["10001", "77447"]);
+    await p.click("button[data-street]");
+  },
+  "/county-by-zip-code/#bulk": async (p) => {
+    await flickerTabs(p, "cmode");
+    await p.click("#cmode-tab-bulk");
+    await p.click("button[data-street]");
+    await nap(p, 300);
+    await p.click("#cmode-tab-single");
+    await flickerStreet(p);
+  },
+  "/zip-code-distance/#bulk": async (p) => {
+    await p.click("button[data-street]");
+    await nap(p, 400);
+    await flickerTabs(p, "dmode");
+    await p.click("#dmode-tab-bulk");
+    await p.fill(
+      "#bulk-lines",
+      ["77002, 99501", "10001, 99502", "94103, 33101"].join("\n"),
+    );
+    await p.click("form:has(#bulk-lines) button[type=submit]");
+    await nap(p);
+    await p.click("#dmode-tab-single");
+    await flickerStreet(p);
+    await rapidLookups(p, "#to", ["77584", "21111", "68864"]);
+  },
+  "/zip-code-map/": async (p) => {
+    await p.click("button[data-street]");
+    await rapidLookups(p, "#map-search", ["21111", "68864", "99501", "77002"]);
+    await flickerStreet(p);
+  },
+};
+
 const b = await chromium.launch();
 try {
   for (const path of PAGES) {
@@ -122,6 +197,10 @@ try {
       });
     // Every tool page: use the street map.
     if (await p.$("button[data-street]")) await tryStreetMap(p, path);
+    if (FAST_ACTIONS[path]) {
+      await FAST_ACTIONS[path](p);
+      await p.waitForTimeout(4000); // let late answers and cancels land
+    }
     await p.waitForTimeout(2500);
     const issues = await p.evaluate(() => {
       const t =
