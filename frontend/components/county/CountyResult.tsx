@@ -93,18 +93,34 @@ export function CountyResult({ result, status, stateName }: Props) {
         hudVersion={result.splits.hudVersion}
         note={result.splits.note}
       />
-      <div className="dact">
-        <a className="btn btn-brand" href={mapLink(z.zip)}>
-          <Icon name="map" size={16} />
-          See {z.zip} on the ZIP code map
+      {/* Compact links: short text; the rest of the sentence for screen readers and on hover. */}
+      <div className="dact dact-row">
+        <a
+          className="btn sm btn-brand"
+          href={mapLink(z.zip)}
+          title={`See ${z.zip} on the ZIP code map`}
+        >
+          <Icon name="map" size={15} />
+          ZIP map
+          <span className="sr-only">: see {z.zip} on the ZIP code map</span>
         </a>
-        <a className="btn" href={radiusLink(z.zip)}>
-          <Icon name="radius" size={16} />
-          ZIP codes within {MAP_RADIUS_LINK_MILES} miles of {z.zip}
+        <a
+          className="btn sm"
+          href={radiusLink(z.zip)}
+          title={`ZIP codes within ${MAP_RADIUS_LINK_MILES} miles of ${z.zip}`}
+        >
+          <Icon name="radius" size={15} />
+          {MAP_RADIUS_LINK_MILES} mi radius
+          <span className="sr-only">: ZIP codes near {z.zip}</span>
         </a>
-        <a className="btn" href={distanceLink(z.zip)}>
-          <Icon name="distance" size={16} />
-          Distance from {z.zip} to another ZIP
+        <a
+          className="btn sm"
+          href={distanceLink(z.zip)}
+          title={`Distance from ${z.zip} to another ZIP`}
+        >
+          <Icon name="distance" size={15} />
+          Distance
+          <span className="sr-only"> from {z.zip} to another ZIP</span>
         </a>
       </div>
     </div>

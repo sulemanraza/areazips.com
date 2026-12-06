@@ -34,21 +34,24 @@ export function useDistanceExports(
   toast: (text: string) => void,
 ) {
   const ok = (t.bulk?.rows ?? []).filter((r) => r.miles !== null).length;
+  const shareUrl = () => {
+    if (t.mode === "single") return window.location.href;
+    const hash = bulkHash(t.bulkText, t.bulkFrom);
+    return hash ? pageLink(hash) : null;
+  };
   const shared: ExportHandlers = {
-    png: pngHandler(
-      mapRef,
-      () =>
+    png: pngHandler({
+      map: mapRef,
+      summary: () =>
         t.mode === "single" && t.single
           ? resultText(t.single.from, t.single.to).replace(/ Source:.*/, "")
           : `${formatCount(ok)} straight-line distances`,
-      FILE_BASE,
+      fileBase: FILE_BASE,
       toast,
-    ),
-    share: shareHandler(() => {
-      if (t.mode === "single") return window.location.href;
-      const hash = bulkHash(t.bulkText, t.bulkFrom);
-      return hash ? pageLink(hash) : null;
+      shareUrl,
+      fitAll: t.mode === "bulk",
     }),
+    share: shareHandler(shareUrl),
   };
   const single = t.single;
   const handlers: ExportHandlers =

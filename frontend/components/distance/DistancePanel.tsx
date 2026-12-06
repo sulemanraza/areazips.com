@@ -1,5 +1,6 @@
 "use client";
 
+import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
 import { Icon } from "@/components/ui/Icon";
 import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
@@ -141,7 +142,7 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
           <label className="cap" htmlFor="bulk-lines">
             One pair per line
           </label>
-          <textarea
+          <NumberedTextarea
             id="bulk-lines"
             className="input"
             rows={9}

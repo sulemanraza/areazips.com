@@ -43,23 +43,26 @@ const FILE_BASE = "areazips-county-by-zip";
 export function useCountyExports({ t, tab, others, mapRef, toast }: Args) {
   const r = t.result;
   const found = (t.bulk?.rows ?? []).filter((row) => row.record).length;
+  const shareUrl = () => {
+    if (t.mode === "single") return window.location.href;
+    const hash = bulkHash(t.bulkText);
+    return hash
+      ? `${window.location.origin}${window.location.pathname}${hash}`
+      : null;
+  };
   const shared: ExportHandlers = {
-    png: pngHandler(
-      mapRef,
-      () =>
+    png: pngHandler({
+      map: mapRef,
+      summary: () =>
         t.mode === "single" && r
           ? `ZIP ${r.record.zip} is in ${r.answer.county.name}, ${r.record.state}`
           : `${formatCount(found)} ZIP codes by county`,
-      FILE_BASE,
+      fileBase: FILE_BASE,
       toast,
-    ),
-    share: shareHandler(() => {
-      if (t.mode === "single") return window.location.href;
-      const hash = bulkHash(t.bulkText);
-      return hash
-        ? `${window.location.origin}${window.location.pathname}${hash}`
-        : null;
+      shareUrl,
+      fitAll: t.mode === "bulk",
     }),
+    share: shareHandler(shareUrl),
   };
   let handlers: ExportHandlers;
   if (t.mode === "bulk") {

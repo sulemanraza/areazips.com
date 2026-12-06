@@ -1,5 +1,6 @@
 "use client";
 
+import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
 import { Icon } from "@/components/ui/Icon";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import { formatCount } from "@/lib/search/totals";
@@ -91,7 +92,7 @@ export function CountyPanel({ t }: { t: CountyTool }) {
           <label className="cap" htmlFor="county-bulk">
             ZIP codes (any separator)
           </label>
-          <textarea
+          <NumberedTextarea
             id="county-bulk"
             className="input"
             rows={9}

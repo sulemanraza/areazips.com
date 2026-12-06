@@ -128,7 +128,9 @@ await expectBar(
 // Map PNG works on the county map too.
 const [dl] = await Promise.all([
   p.waitForEvent("download"),
-  p.click('.countytool [data-export="png"]'),
+  p
+    .click('.countytool [data-export="png"]')
+    .then(() => p.click(".png-pop:popover-open [data-png-download]")),
 ]);
 check(
   "county Map PNG downloads",

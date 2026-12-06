@@ -1,5 +1,6 @@
 "use client";
 
+import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { DATA_ERROR, lookupZips } from "@/lib/data/loaders";
@@ -61,7 +62,7 @@ export function PastePanel({ centers, unit }: Props) {
       <label className="cap" htmlFor="paste-in">
         ZIP codes (any separator, up to {formatCount(BULK_LIMIT)})
       </label>
-      <textarea
+      <NumberedTextarea
         id="paste-in"
         className="input"
         rows={6}

@@ -23,6 +23,7 @@ import {
   toKml,
 } from "@/lib/exports/export-text";
 import type { ZipHit, ZipType } from "@/lib/search/inclusion";
+import { DEFAULT_PNG_OPTIONS, type PngOptions } from "@/lib/map/png-layout";
 import { GOOGLE_ADS_PASTE_LIMIT } from "@/lib/site";
 import { formatCount } from "@/lib/search/totals";
 
@@ -49,7 +50,7 @@ export type ExportInput = {
   ctx: ExportContext;
   stateName: (code: string) => string;
   /** Makes the map picture (canvas code is loaded by the caller on click). */
-  makePng: (summary: string) => Promise<Blob>;
+  makePng: (summary: string, opts: PngOptions) => Promise<Blob>;
   toast: (text: string) => void;
 };
 
@@ -61,6 +62,8 @@ type Job = ExportInput & {
   /** Google Ads paste batch: index (0-based) and count. */
   batch: { index: number; total: number };
   file: (ext: string) => string;
+  /** Map PNG options from its popover. */
+  png: PngOptions;
 };
 
 const zips = (count: number) =>
@@ -121,7 +124,7 @@ const ACTIONS: Record<ExportKind, (j: Job) => Promise<string> | string> = {
     j.toast("Preparing the map picture…");
     const { centers, rings, unit } = j.ctx;
     const summary = `${zips(j.rows.length)} within ${rings[rings.length - 1]} ${unit} of ${centers[0] ?? ""}`;
-    downloadFile(j.file("png"), await j.makePng(summary));
+    downloadFile(j.file("png"), await j.makePng(summary, j.png));
     return "Map picture saved";
   },
 };
@@ -149,7 +152,7 @@ export function useExports(p: ExportInput) {
   const next = batchState.of === ads ? batchState.next : 0;
 
   const run = useCallback(
-    async (kind: ExportKind) => {
+    async (kind: ExportKind, png: PngOptions = DEFAULT_PNG_OPTIONS) => {
       const rows = buildExportRows(
         p.tab === "po" ? p.po : p.area,
         p.excluded,
@@ -170,6 +173,7 @@ export function useExports(p: ExportInput) {
         ads: google ? batchSlice(ads, GOOGLE_ADS_PASTE_LIMIT, next) : ads,
         batch: { index: next, total },
         file: (ext) => exportFileName(p.ctx, ext, p.tab),
+        png,
       };
       setState({ kind, status: "working" });
       try {

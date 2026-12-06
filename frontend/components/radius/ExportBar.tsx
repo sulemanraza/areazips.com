@@ -4,6 +4,7 @@ import {
   ExportBar as SharedExportBar,
   type ExportAction,
 } from "@/components/ui/ExportBar";
+import type { PngOptions } from "@/lib/map/png-layout";
 import { GOOGLE_ADS_PASTE_LIMIT } from "@/lib/site";
 import { formatCount } from "@/lib/search/totals";
 import type { ExportKind, ExportStatus } from "./useExports";
@@ -15,7 +16,7 @@ type Props = {
   status: ExportStatus;
   /** Next Google Ads paste batch (0-based) and how many there are. */
   googleBatch: { next: number; total: number };
-  onExport: (kind: ExportKind) => void;
+  onExport: (kind: ExportKind, png?: PngOptions) => void;
   onShare: () => void;
 };
 
@@ -48,7 +49,8 @@ export function ExportBar({
       exports={{
         actions: ACTIONS,
         // Every action but "share" is an ExportKind of useExports.
-        run: (a) => (a === "share" ? onShare() : onExport(a as ExportKind)),
+        run: (a, png) =>
+          a === "share" ? onShare() : onExport(a as ExportKind, png),
         status,
         kind,
       }}

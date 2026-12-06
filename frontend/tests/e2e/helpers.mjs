@@ -80,7 +80,13 @@ export async function screenOf(p, sel, [lng, lat]) {
 export async function download(p, scope, kind) {
   const [dl] = await Promise.all([
     p.waitForEvent("download"),
-    p.click(`${scope} [data-export="${kind}"]`),
+    p
+      .click(`${scope} [data-export="${kind}"]`)
+      .then(
+        () =>
+          kind === "png" &&
+          p.click(".png-pop:popover-open [data-png-download]"),
+      ),
   ]);
   await p.waitForSelector(
     `${scope} .exports-box[data-status="done"][data-kind="${kind}"]`,

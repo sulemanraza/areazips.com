@@ -20,6 +20,7 @@ import {
 import type { Camera, MapView } from "@/lib/map/map-view";
 import type { MapEvents, MapHandle } from "./mapHandle";
 import { MapControls } from "./MapControls";
+import { takePicture, type MapPicture } from "./mapPicture";
 import { MapTooltip, type MapTooltipHandle } from "./MapTooltip";
 import { StreetMapLayer } from "./StreetMapLayer";
 import { StreetToggle } from "./StreetToggle";
@@ -30,17 +31,13 @@ export type ZipMapHandle = {
   /** Zoom to one ZIP (and these other ZIPs, e.g. its neighbors). */
   showZip: (zip: string, withZips?: readonly string[]) => void;
   /**
-   * The SVG for the PNG export, showing what the user sees now: with the
-   * street map on, the SVG map first moves to the street map's camera.
+   * The SVG for the PNG export, showing what the user sees now (with the
+   * street map on, the SVG map first moves to its camera). `fitAll` (bulk
+   * results): every result fitted and labelled. Call `done` once the picture
+   * is made: the map goes back to the user's view.
    */
-  getPictureSvg: () => Promise<SVGSVGElement | null>;
+  getPicture: (opts: { fitAll: boolean }) => Promise<MapPicture | null>;
 };
-
-/** Wait for React to draw a state change (two animation frames). */
-const nextPaint = () =>
-  new Promise<void>((done) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => done())),
-  );
 
 /** "Move center" mode of the radius tool: the next click places a center. */
 export type PickMode = {
@@ -127,6 +124,8 @@ export function ZipMap({ ref, ...p }: Props) {
   // Street map (MapLibre) is off until the user asks for it. It opens at the
   // SVG map's camera, and the SVG map takes the street map's camera back.
   const [street, setStreet] = useState(false);
+  // PNG of a bulk result: every result labelled while the picture is made.
+  const [picture, setPicture] = useState(false);
   const [streetStart, setStreetStart] = useState<Camera | null>(null);
   const full = useFullscreen(boxRef);
   const active = useCallback(
@@ -188,14 +187,16 @@ export function ZipMap({ ref, ...p }: Props) {
         setShown({ zip, of: scene.homeKey });
         active()?.showZip(zip, withZips);
       },
-      async getPictureSvg() {
-        const cam = street ? streetMap.current?.getCamera() : null;
-        if (cam) {
-          svgMap.current?.setCamera(cam);
-          await nextPaint();
-        }
-        return svgMap.current?.getSvg() ?? null;
-      },
+      getPicture: ({ fitAll }) =>
+        takePicture({
+          svgMap: svgMap.current,
+          streetCamera: street
+            ? (streetMap.current?.getCamera() ?? null)
+            : null,
+          fitAll,
+          setPicture,
+          mapBox: boxRef.current,
+        }),
     }),
     [active, scene.homeKey, street],
   );
@@ -246,6 +247,7 @@ export function ZipMap({ ref, ...p }: Props) {
     hl: p.hoverZip ?? shownZip,
     selected: p.selected ?? null,
     hlLine: p.hoverLine ?? null,
+    picture,
     picking: pick.on,
     label: p.label,
     ...events,

@@ -17,7 +17,12 @@ import {
 import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
 import { PAINTS, STREET_MAX_FILL } from "@/lib/map/map-paint";
 import { drawIcon, ICON_RATIO, LABEL_FONT } from "./streetDraw";
-import { addLineMarkers, addLines, lineMarkerImages } from "./streetLines";
+import {
+  addLineMarkers,
+  addLines,
+  LINE_MARKER_CLUSTER,
+  lineMarkerImages,
+} from "./streetLines";
 
 /** Edge of the selected PO Box square (px), like the SVG map. */
 const SELECTED_PO_LINE = 3;
@@ -124,6 +129,7 @@ export function addOverlay(map: MapLibreMap, data: StreetMapData) {
       data: data[id] as GeoJSON.GeoJSON,
       // ZIP code as feature id: hover outline via feature-state (no re-render).
       ...(id === "shapes" || id === "points" ? { promoteId: "zip" } : {}),
+      ...(id === "lineMarkers" ? LINE_MARKER_CLUSTER : {}),
     });
   }
   const off = ["get", "off"] as ExpressionSpecification;
@@ -266,6 +272,19 @@ function addRingsAndMarkers(
       "icon-anchor": "bottom",
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
+      // The pin's ZIP (distance tool) above it, like the SVG map.
+      "text-field": ["get", "label"],
+      "text-font": LABEL_FONT,
+      "text-size": RING_LABEL_PX,
+      "text-anchor": "bottom",
+      "text-offset": [0, -2.9],
+      "text-allow-overlap": true,
+      "text-ignore-placement": true,
+    },
+    paint: {
+      "text-color": pal.ink,
+      "text-halo-color": pal.halo,
+      "text-halo-width": 2,
     },
   });
 }

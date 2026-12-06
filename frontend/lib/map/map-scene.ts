@@ -38,10 +38,16 @@ export type SceneLine = {
   to: LatLng;
   label: string | null;
   n?: number;
+  /** ZIP at the "to" end (marker label "1 · 77005"). */
+  zip?: string;
 };
 
-/** A center pin; paint null = brand color. */
-export type ScenePin = { point: LatLng; paint: PaintToken | null };
+/** A center pin; paint null = brand color; label = text above it (e.g. the From ZIP). */
+export type ScenePin = {
+  point: LatLng;
+  paint: PaintToken | null;
+  label?: string;
+};
 
 export type MapScene = {
   /** Origin of the SVG map's flat projection (shapes are least distorted near it). */

@@ -140,7 +140,9 @@ const streetOn = async (p) => {
   const st = await cam(p, ".street-map");
   const [dl] = await Promise.all([
     p.waitForEvent("download"),
-    p.click('[data-export="png"]'),
+    p
+      .click('[data-export="png"]')
+      .then(() => p.click(".png-pop:popover-open [data-png-download]")),
   ]);
   const buf = await readFile(await dl.path());
   const svg = await cam(p, ".zmap");
@@ -150,8 +152,19 @@ const streetOn = async (p) => {
     `street ${fmt(st)} / svg ${fmt(svg)}`,
   );
   check(
-    "PNG (street on): real 1600px image",
-    buf.subarray(1, 4).toString() === "PNG" && buf.readUInt32BE(16) === 1600,
+    "PNG (street on): real image, 2× the map width",
+    buf.subarray(1, 4).toString() === "PNG" &&
+      buf.readUInt32BE(16) ===
+        Math.min(
+          2400,
+          Math.round(
+            2 *
+              (await p.evaluate(
+                () =>
+                  document.querySelector(".zmap").getBoundingClientRect().width,
+              )),
+          ),
+        ),
   );
   await ctx.close();
 }
@@ -163,7 +176,9 @@ const streetOn = async (p) => {
   const before = await cam(p, ".zmap");
   await Promise.all([
     p.waitForEvent("download"),
-    p.click('[data-export="png"]'),
+    p
+      .click('[data-export="png"]')
+      .then(() => p.click(".png-pop:popover-open [data-png-download]")),
   ]);
   check("PNG (SVG map): view unchanged", same(before, await cam(p, ".zmap")));
   await ctx.close();

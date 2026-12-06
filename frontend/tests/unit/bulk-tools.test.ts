@@ -1,8 +1,14 @@
 /** Bulk share links, numbered line markers (both maps' data) and the county ZIP list export. */
 import { describe, expect, it } from "vitest";
 import { bulkHash, readBulkHash } from "@/lib/search/bulk-link";
-import { markerWidth, spacedMarkers } from "@/lib/map/line-markers";
+import {
+  groupLabel,
+  groupMarkers,
+  markerLabel,
+  markerWidth,
+} from "@/lib/map/line-markers";
 import { distanceScene } from "@/lib/map/distance-scene";
+import { LINE_MARKER_H } from "@/lib/map/map-style";
 import { streetMapData } from "@/lib/map/street-map-data";
 import { NO_ZIP_SET } from "@/lib/map/map-scene";
 import { countyZipsExportTable } from "@/lib/exports/county-export";
@@ -50,37 +56,69 @@ describe("bulk share link", () => {
 });
 
 describe("numbered line markers", () => {
-  it("width grows with the digits, never narrower than tall", () => {
-    expect(markerWidth(1)).toBe(markerWidth(9));
-    expect(markerWidth(1000)).toBeGreaterThan(markerWidth(10));
+  const m = (n: number, x: number, y = 0) => ({ n, zip: `7700${n}`, x, y });
+  it("label = line number + ZIP; group label = range", () => {
+    expect(markerLabel(3, "77005")).toBe("3 · 77005");
+    expect(groupLabel([1, 2, 3, 4])).toBe("1–4");
+    expect(groupLabel([4, 1])).toBe("1, 4");
+    expect(groupLabel([1, 3, 9])).toBe("1, 3, 9");
+    expect(groupLabel([1, 2, 5, 9])).toBe("1–9 (4)");
+    expect(markerWidth("1000 · 77005")).toBeGreaterThan(markerWidth("1"));
   });
-  it("hides overlapping numbers, lower line numbers win", () => {
-    const shown = spacedMarkers(
-      [
-        { n: 2, x: 0, y: 0 },
-        { n: 1, x: 5, y: 0 },
-        { n: 3, x: 200, y: 0 },
-      ],
-      1,
-    );
-    expect(shown.map((m) => m.n)).toEqual([1, 3]);
+  it("overlapping markers join one group, lower line numbers first", () => {
+    const g = groupMarkers([m(2, 0), m(1, 5), m(3, 400)], 1);
+    expect(g.map((x) => [x.ns, x.label])).toEqual([
+      [[1, 2], "1–2"],
+      [[3], "3 · 77003"],
+    ]);
+    expect(g[0].x).toBe(5); // the group stays where line 1 is
   });
-  it("zoomed in (smaller scale): both fit", () => {
-    const two = [
-      { n: 1, x: 0, y: 0 },
-      { n: 2, x: 5, y: 0 },
-    ];
-    expect(spacedMarkers(two, 1)).toHaveLength(1);
-    expect(spacedMarkers(two, 0.1)).toHaveLength(2);
+  it("zoomed in (smaller scale) the group splits", () => {
+    const two = [m(1, 0), m(2, 20)];
+    expect(groupMarkers(two, 1)).toHaveLength(1);
+    expect(groupMarkers(two, 0.1)).toHaveLength(2);
   });
-  it("1,000 markers on one spot: one number shows, quickly", () => {
-    const many = Array.from({ length: 1000 }, (_, i) => ({
-      n: i + 1,
-      x: (i % 10) * 0.01,
-      y: 0,
+  it("picture mode: every line its own label, stacked below, none overlap", () => {
+    const g = groupMarkers([m(1, 0), m(2, 1), m(3, 2)], 1, true);
+    expect(g.map((x) => x.label)).toEqual([
+      "1 · 77001",
+      "2 · 77002",
+      "3 · 77003",
+    ]);
+    expect(g[1].y - g[0].y).toBeGreaterThanOrEqual(LINE_MARKER_H);
+    expect(g[2].y - g[1].y).toBeGreaterThanOrEqual(LINE_MARKER_H);
+  });
+  it("picture mode: more than 8 on one spot still group (no endless column)", () => {
+    const many = Array.from({ length: 20 }, (_, i) => m(i + 1, 0));
+    const g = groupMarkers(many, 1, true);
+    expect(g.length).toBeLessThan(20);
+    expect(g.flatMap((x) => x.ns)).toHaveLength(20);
+  });
+  it("no two final labels overlap, even after a group label grew", () => {
+    const pts = Array.from({ length: 400 }, (_, i) => ({
+      n: i * 3 + 1, // gaps → wide "a–b (n)" labels
+      zip: "77005",
+      x: (i * 37) % 900,
+      y: (i * 53) % 300,
     }));
+    const g = groupMarkers(pts, 1);
+    for (let i = 0; i < g.length; i++)
+      for (let j = i + 1; j < g.length; j++) {
+        const a = g[i];
+        const b = g[j];
+        const apart =
+          Math.abs(a.x - b.x) >=
+            (markerWidth(a.label) + markerWidth(b.label)) / 2 ||
+          Math.abs(a.y - b.y) >= LINE_MARKER_H;
+        expect(apart, `${a.label} / ${b.label}`).toBe(true);
+      }
+    expect(g.flatMap((x) => x.ns)).toHaveLength(400);
+  });
+  it("1,000 markers on one spot: one group 1–1000, quickly", () => {
+    const many = Array.from({ length: 1000 }, (_, i) => m(i + 1, i % 10));
     const t0 = performance.now();
-    expect(spacedMarkers(many, 1).map((m) => m.n)).toEqual([1]);
+    const g = groupMarkers(many, 1);
+    expect(g.map((x) => x.label)).toEqual(["1–1000"]);
     expect(performance.now() - t0).toBeLessThan(200);
   });
   it("street map data: one marker per numbered line at its To end", () => {
@@ -101,10 +139,13 @@ describe("numbered line markers", () => {
         f.geometry.coordinates,
       ]),
     ).toEqual([
-      ["1", [b.lng, b.lat]],
-      ["4", [c.lng, c.lat]],
+      ["1 · 77005", [b.lng, b.lat]],
+      ["4 · 77030", [c.lng, c.lat]],
     ]);
     expect(data.lines.features.map((f) => f.properties?.n)).toEqual([1, 4]);
+    expect(data.centers.features.map((f) => f.properties?.label)).toEqual([
+      "77002",
+    ]);
   });
 });
 

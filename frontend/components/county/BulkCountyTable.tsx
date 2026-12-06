@@ -2,6 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import { BulkLoadError } from "@/components/ui/BulkLoadError";
+import {
+  ColumnsMenu,
+  useColumns,
+  type ColumnOption,
+} from "@/components/ui/ColumnsMenu";
 import { formatCount } from "@/lib/search/totals";
 import { BULK_LIMIT, TABLE_PAGE_SIZE } from "@/lib/site";
 import { formatShare, othersText } from "@/lib/us/county-shares";
@@ -14,14 +19,25 @@ type Props = {
   exportBar: ReactNode;
 };
 
+/** Always shown: ZIP, County, Share (keeps the map large). The rest on request. */
+const OPTIONAL: readonly ColumnOption[] = [
+  { id: "city", label: "City" },
+  { id: "fips", label: "FIPS" },
+  { id: "others", label: "Other counties" },
+];
+const NONE: readonly string[] = [];
+
 /** One table row: the county answer, or "not found" in place. */
-function Row({ r }: { r: BulkCountyRow }) {
+function Row({ r, has }: { r: BulkCountyRow; has: (id: string) => boolean }) {
   const a = r.answer;
   if (!r.record || !a) {
     return (
       <tr className="bad" data-zip={r.zip}>
         <td className="zip">{r.zip}</td>
-        <td colSpan={5} className="line-err">
+        <td
+          colSpan={2 + OPTIONAL.filter((o) => has(o.id)).length}
+          className="line-err"
+        >
           Not found in the ZIP code data
         </td>
       </tr>
@@ -30,11 +46,15 @@ function Row({ r }: { r: BulkCountyRow }) {
   return (
     <tr data-zip={r.zip} data-fips={a.county.fips}>
       <td className="zip">{r.zip}</td>
-      <td>{r.record.city}</td>
+      {has("city") ? <td>{r.record.city}</td> : null}
       <td>{a.county.name}</td>
-      <td className="zip">{a.county.fips}</td>
+      {has("fips") ? <td className="zip">{a.county.fips}</td> : null}
       <td className="num">{a.share === null ? "–" : formatShare(a.share)}</td>
-      <td className="others">{a.others.length ? othersText(a.others) : "–"}</td>
+      {has("others") ? (
+        <td className="others">
+          {a.others.length ? othersText(a.others) : "–"}
+        </td>
+      ) : null}
     </tr>
   );
 }
@@ -42,6 +62,8 @@ function Row({ r }: { r: BulkCountyRow }) {
 /** Bulk county lookup: one row per ZIP (not found in place), invalid pieces, exports. */
 export function BulkCountyTable({ result, status, exportBar }: Props) {
   const [more, setMore] = useState({ of: result, limit: TABLE_PAGE_SIZE });
+  const cols = useColumns("az-cols-county", OPTIONAL, NONE);
+  const width = 3 + cols.shown.length;
   const limit = more.of === result ? more.limit : TABLE_PAGE_SIZE;
   const rows = result?.rows ?? [];
   const ok = rows.filter((r) => r.record).length;
@@ -55,13 +77,16 @@ export function BulkCountyTable({ result, status, exportBar }: Props) {
       data-missing={missing}
       data-invalid={invalid.length}
     >
-      <p className="bulk-sum" aria-live="polite">
-        <b>{formatCount(ok)}</b> ZIP code{ok === 1 ? "" : "s"} found
-        {missing ? ` · ${formatCount(missing)} not found` : ""}
-        {result?.truncated
-          ? ` · only the first ${formatCount(BULK_LIMIT)} ZIP codes were used`
-          : ""}
-      </p>
+      <div className="bulk-head">
+        <p className="bulk-sum" aria-live="polite">
+          <b>{formatCount(ok)}</b> ZIP code{ok === 1 ? "" : "s"} found
+          {missing ? ` · ${formatCount(missing)} not found` : ""}
+          {result?.truncated
+            ? ` · only the first ${formatCount(BULK_LIMIT)} ZIP codes were used`
+            : ""}
+        </p>
+        <ColumnsMenu options={OPTIONAL} has={cols.has} onToggle={cols.toggle} />
+      </div>
       {invalid.length ? (
         <p
           className="line-err bulk-invalid"
@@ -75,26 +100,30 @@ export function BulkCountyTable({ result, status, exportBar }: Props) {
       ) : null}
       {status === "error" ? <BulkLoadError hasOldRows={!!rows.length} /> : null}
       <div className="tbl-wrap">
-        <table aria-label="County lookup results" className="ctable">
+        <table
+          aria-label="County lookup results"
+          className="ctable"
+          data-cols={width}
+        >
           <thead>
             <tr>
               <th scope="col">ZIP</th>
-              <th scope="col">City</th>
+              {cols.has("city") ? <th scope="col">City</th> : null}
               <th scope="col">County</th>
-              <th scope="col">FIPS</th>
+              {cols.has("fips") ? <th scope="col">FIPS</th> : null}
               <th scope="col" className="num">
                 Share
               </th>
-              <th scope="col">Other counties</th>
+              {cols.has("others") ? <th scope="col">Other counties</th> : null}
             </tr>
           </thead>
           <tbody>
             {rows.slice(0, limit).map((r) => (
-              <Row key={r.zip} r={r} />
+              <Row key={r.zip} r={r} has={cols.has} />
             ))}
             {!rows.length ? (
               <tr>
-                <td colSpan={6} className="empty">
+                <td colSpan={width} className="empty">
                   {status === "loading"
                     ? "Looking up…"
                     : "Paste ZIP codes and press “Look up all”."}

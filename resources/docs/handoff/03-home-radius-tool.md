@@ -142,3 +142,8 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - Limits / defaults: `lib/site.ts` (`MAX_CENTERS`, `MAX_RINGS`, `RADIUS_*`, `BULK_LIMIT`, `DEFAULT_CENTER_QUERY`, `MAP_SHAPE_LIMIT`, `TABLE_PAGE_SIZE`).
 - Home texts and FAQ: `components/home/content.ts`.
 - Map colors: tokens `--c1…--c10`, `--map-*` in `styles/tokens.css`; classes `r0–r2` / `k0–k9` in `styles/radius-tool.css`.
+
+## 2026-12-06 UX pass
+- The totals bar is now the shared `components/ui/StatsBar.tsx`, used by all 4 tools.
+- The paste list has a line-number gutter (`NumberedTextarea`).
+- Map PNG: options popover (`PngButton`): Screen view (2× the map, at most 2,400 px wide), Letter portrait 1275×1650, Letter landscape 1650×1275 or A4 portrait 1240×1754 (150 dpi), an optional title and a "Show map key" checkbox. The footer has the logo, "Map by AreaZips", the data credits, the ZCTA note and a QR code with the share link (`uqr` 0.1.3, MIT, no dependencies, loaded only when a PNG is made via `lib/map/png-draw.ts`). Layout code: `lib/map/png-layout.ts`.

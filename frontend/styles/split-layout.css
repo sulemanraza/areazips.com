@@ -45,6 +45,14 @@
     flex: 1 1 auto;
     min-width: 0;
   }
+  /* Stats bar above the map (components/map/MapColumn); the map takes the rest. */
+  .map-col {
+    display: flex;
+    flex-direction: column;
+  }
+  .map-col > .mapbox {
+    flex: 1 1 auto;
+  }
   .split-right {
     grid-column: 3;
     grid-row: 2;

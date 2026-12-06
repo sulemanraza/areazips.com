@@ -4,15 +4,9 @@
  * Browser only (canvas); runs on click.
  */
 
-import { cssVars } from "@/lib/ui/browser-prefs";
-import { DATA_CREDITS, ZCTA_NOTE } from "@/lib/site";
-
-/** Width of the picture in pixels; the height follows the map's shape. */
-const PNG_WIDTH = 1600;
-const FOOTER_HEIGHT = 96;
-/** Taller or flatter maps are clamped so the picture stays a normal shape. */
-const MIN_ASPECT = 0.5;
-const MAX_ASPECT = 1.25;
+import { drawFooter, drawLegend, drawTitle, type PngLegend } from "./png-draw";
+import type { ViewBox } from "./map-view";
+import { fitViewBox, pngLayout, type PngOptions } from "./png-layout";
 
 /** CSS properties the SVG needs once it leaves the page's stylesheet. */
 const PAINT_PROPS = [
@@ -34,14 +28,14 @@ const PAINT_PROPS = [
   "display",
 ] as const;
 
-export const PNG_CREDITS = `${ZCTA_NOTE} ${DATA_CREDITS}`;
-
 /** Copy of the SVG with every color written on the elements (the image has no CSS). */
 function standaloneSvg(
   svg: SVGSVGElement,
   width: number,
   height: number,
+  fit?: (aspect: number) => ViewBox | null,
 ): string {
+  const vb = svg.viewBox.baseVal;
   const clone = svg.cloneNode(true) as SVGSVGElement;
   const from = svg.querySelectorAll<SVGElement>("*");
   const to = clone.querySelectorAll<SVGElement>("*");
@@ -55,6 +49,12 @@ function standaloneSvg(
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
+  // Bulk results: every result fitted to the picture's shape. Otherwise the
+  // same middle, more map at the sides (never less than on screen).
+  const box =
+    fit?.(width / height) ??
+    fitViewBox([vb.x, vb.y, vb.width, vb.height], width / height);
+  clone.setAttribute("viewBox", box.map((n) => n.toFixed(2)).join(" "));
   clone.removeAttribute("class");
   return new XMLSerializer().serializeToString(clone);
 }
@@ -70,63 +70,44 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 /** The brand "A" monogram (same file as the favicon). */
 const ICON_URL = "/icon.svg";
-const ICON_SIZE = 48;
 
-/** Footer band: mark, brand, summary and credits, in the page's colors. */
-function drawFooter(
-  ctx: CanvasRenderingContext2D,
-  top: number,
-  summary: string,
-  icon: HTMLImageElement | null,
-) {
-  const color = cssVars();
-  const font = getComputedStyle(document.body).fontFamily;
-  ctx.fillStyle = color("--surface-raised");
-  ctx.fillRect(0, top, PNG_WIDTH, FOOTER_HEIGHT);
-  ctx.fillStyle = color("--line");
-  ctx.fillRect(0, top, PNG_WIDTH, 1);
-  if (icon) ctx.drawImage(icon, 28, top + 24, ICON_SIZE, ICON_SIZE);
-  ctx.fillStyle = color("--ink");
-  ctx.font = `800 26px ${font}`;
-  ctx.fillText("Map by AreaZips", 92, top + 44);
-  ctx.fillStyle = color("--brand");
-  ctx.font = `700 18px ${font}`;
-  ctx.fillText("areazips.com", 92, top + 70);
-  ctx.fillStyle = color("--ink-muted");
-  ctx.font = `600 18px ${font}`;
-  ctx.textAlign = "right";
-  ctx.fillText(summary, PNG_WIDTH - 28, top + 44);
-  ctx.font = `14px ${font}`;
-  ctx.fillText(PNG_CREDITS, PNG_WIDTH - 28, top + 70);
-  ctx.textAlign = "left";
-}
+/** What the picture shows besides the map. */
+export type PngInfo = {
+  options: PngOptions;
+  /** One line about the result, e.g. "135 ZIP codes within 10 mi of 77002". */
+  summary: string;
+  /** Link the QR code opens (the share link of this view). */
+  shareUrl: string;
+  /** Map key read from the page, or null. */
+  legend: PngLegend | null;
+  /** Bulk results: the view with every result for a picture shape. */
+  box?: (aspect: number) => ViewBox | null;
+};
 
-/** Render the map (current view) plus footer to a PNG Blob. */
+/** Render the map plus title, key and footer to a PNG Blob (sizes: png-layout.ts). */
 export async function mapToPng(
   svg: SVGSVGElement,
-  summary: string,
+  info: PngInfo,
 ): Promise<Blob> {
-  const box = svg.getBoundingClientRect();
-  const aspect = Math.min(
-    MAX_ASPECT,
-    Math.max(MIN_ASPECT, box.height / box.width || 0.6),
-  );
-  const mapH = Math.round(PNG_WIDTH * aspect);
+  const screen = svg.getBoundingClientRect();
+  const L = pngLayout(info.options, { w: screen.width, h: screen.height });
   const canvas = document.createElement("canvas");
-  canvas.width = PNG_WIDTH;
-  canvas.height = mapH + FOOTER_HEIGHT;
+  canvas.width = L.width;
+  canvas.height = L.height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no canvas");
-  const svgText = standaloneSvg(svg, PNG_WIDTH, mapH);
+  const svgText = standaloneSvg(svg, L.width, L.mapH, info.box);
   const img = await loadImage(
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`,
   );
   ctx.fillStyle = getComputedStyle(svg.parentElement ?? svg).backgroundColor;
-  ctx.fillRect(0, 0, PNG_WIDTH, mapH);
-  ctx.drawImage(img, 0, 0, PNG_WIDTH, mapH);
+  ctx.fillRect(0, L.top, L.width, L.mapH);
+  ctx.drawImage(img, 0, L.top, L.width, L.mapH);
   const icon = await loadImage(ICON_URL).catch(() => null);
   await document.fonts.ready;
-  drawFooter(ctx, mapH, summary, icon);
+  drawTitle(ctx, L, info.options.title);
+  if (info.options.legend && info.legend) drawLegend(ctx, L, info.legend);
+  drawFooter(ctx, L, { summary: info.summary, shareUrl: info.shareUrl, icon });
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error("png failed"))),

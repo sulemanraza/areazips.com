@@ -178,7 +178,13 @@ const done = (kind) =>
 async function download(kind) {
   const [dl] = await Promise.all([
     page.waitForEvent("download"),
-    page.click(`[data-export="${kind}"]`),
+    page
+      .click(`[data-export="${kind}"]`)
+      .then(
+        () =>
+          kind === "png" &&
+          page.click(".png-pop:popover-open [data-png-download]"),
+      ),
   ]);
   await done(kind);
   const path = await dl.path();
@@ -296,8 +302,20 @@ const sig = png.buf.subarray(1, 4).toString();
 const pw = png.buf.readUInt32BE(16),
   ph = png.buf.readUInt32BE(20);
 check(
-  "PNG: real image 1600px wide",
-  sig === "PNG" && pw === 1600 && ph > 600,
+  "PNG: real image, 2× the map width",
+  sig === "PNG" &&
+    pw ===
+      Math.min(
+        2400,
+        Math.round(
+          2 *
+            (await page.evaluate(
+              () =>
+                document.querySelector(".zmap").getBoundingClientRect().width,
+            )),
+        ),
+      ) &&
+    ph > 600,
   `${pw}x${ph}`,
 );
 await (await import("node:fs/promises")).writeFile("export-map.png", png.buf);

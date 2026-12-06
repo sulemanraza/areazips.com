@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { PngOptions } from "@/lib/map/png-layout";
 import type { ExportAction } from "./ExportBar";
 
 /** "working" while a file is made; tests and the button state read it. */
 export type ExportStatus = "idle" | "working" | "done" | "error";
 
-/** Does one export; returns the toast text ("" = no toast). */
-export type ExportHandler = () => Promise<string> | string;
+/** Does one export; returns the toast text ("" = no toast). Map PNG gets its options. */
+export type ExportHandler = (png?: PngOptions) => Promise<string> | string;
 export type ExportHandlers = Partial<Record<ExportAction, ExportHandler>>;
 
 /**
@@ -28,12 +29,12 @@ export function useExportActions(
     latest.current = handlers;
   });
   const run = useCallback(
-    async (kind: ExportAction) => {
+    async (kind: ExportAction, png?: PngOptions) => {
       const handler = latest.current[kind];
       if (!handler) return;
       setState({ kind, status: "working" });
       try {
-        const message = await handler();
+        const message = await handler(png);
         if (message) toast(message);
         setState({ kind, status: "done" });
       } catch {

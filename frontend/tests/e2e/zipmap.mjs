@@ -480,7 +480,12 @@ async function screenOf(p, sel, [lng, lat]) {
   const download = async (k) => {
     const [dl] = await Promise.all([
       p.waitForEvent("download"),
-      p.click(`.maptool [data-export="${k}"]`),
+      p
+        .click(`.maptool [data-export="${k}"]`)
+        .then(
+          () =>
+            k === "png" && p.click(".png-pop:popover-open [data-png-download]"),
+        ),
     ]);
     await done(k);
     return {

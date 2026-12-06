@@ -1,5 +1,7 @@
 "use client";
 
+import { MapColumn } from "@/components/map/MapColumn";
+import { ZipStats } from "./ZipStats";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
 import { MapLegend } from "@/components/map/MapLegend";
@@ -131,28 +133,38 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
         />
       }
       center={(layoutKey) => (
-        <ZipMap
-          ref={mapRef}
-          scene={scene}
-          off={off}
-          selected={tool.selected}
-          hoverZip={hoverZip}
-          onHoverZip={setHoverZip}
-          onTapZip={onTapZip}
-          onTapPoint={onTapPoint}
-          onReset={clearSelection}
-          onView={onView}
-          tooltip={zipMapTooltip}
-          legend={<MapLegend {...legend} />}
-          note={
-            tool.state
-              ? "Click a ZIP to see its details"
-              : "Click a state or search to load ZIP codes"
+        <MapColumn
+          stats={
+            <ZipStats
+              record={tool.selected ? (byZip.get(tool.selected) ?? null) : null}
+              inView={inView}
+              acsLabel={acsLabel}
+            />
           }
-          label="Map of US ZIP code areas. Click a ZIP to see its details; the list of ZIP codes in view has the same ZIPs."
-          fitLabel="Show the whole area"
-          layoutKey={layoutKey}
-        />
+        >
+          <ZipMap
+            ref={mapRef}
+            scene={scene}
+            off={off}
+            selected={tool.selected}
+            hoverZip={hoverZip}
+            onHoverZip={setHoverZip}
+            onTapZip={onTapZip}
+            onTapPoint={onTapPoint}
+            onReset={clearSelection}
+            onView={onView}
+            tooltip={zipMapTooltip}
+            legend={<MapLegend {...legend} />}
+            note={
+              tool.state
+                ? "Click a ZIP to see its details"
+                : "Click a state or search to load ZIP codes"
+            }
+            label="Map of US ZIP code areas. Click a ZIP to see its details; the list of ZIP codes in view has the same ZIPs."
+            fitLabel="Show the whole area"
+            layoutKey={layoutKey}
+          />
+        </MapColumn>
       )}
       right={
         <MapSidePanel

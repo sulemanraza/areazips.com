@@ -22,9 +22,11 @@
     flex-direction: column;
     gap: 20px;
   }
+  /* Stats bar above the map (components/ui/StatsBar), every tool: one column per figure. */
   .totals {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     margin: 0;
     border-bottom: 1px solid var(--line);
     background: var(--surface-raised);
@@ -52,6 +54,11 @@
   }
   .totals > div:first-child dd {
     color: var(--brand);
+  }
+  /* Words (county, city): smaller, may wrap. */
+  .totals dd.txt {
+    font: 700 15px/20px var(--sans);
+    overflow-wrap: break-word;
   }
   .totals dd small {
     display: block;
@@ -91,10 +98,11 @@
     .mapbox {
       border-right: 0;
     }
-    .totals {
+    .totals[data-n="5"] {
+      grid-auto-flow: row;
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .totals > div:nth-child(n + 4) {
+    .totals[data-n="5"] > div:nth-child(n + 4) {
       border-top: 1px solid var(--line);
     }
   }
@@ -107,6 +115,7 @@
       min-height: 420px;
     }
     .totals {
+      grid-auto-flow: row;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .totals > div:nth-child(even) {
@@ -115,7 +124,7 @@
     .totals > div:nth-child(n + 3) {
       border-top: 1px solid var(--line);
     }
-    .totals > div:last-child {
+    .totals[data-n="5"] > div:last-child {
       grid-column: span 2;
     }
   }
@@ -230,6 +239,37 @@
     font-family: var(--mono);
     font-size: 14.5px;
     resize: vertical;
+  }
+  /* Bulk lists (components/ui/NumberedTextarea): line numbers in a grey
+     gutter that scrolls with the text; lines never wrap. */
+  .numta {
+    position: relative;
+  }
+  .numta > textarea.input {
+    padding-left: 50px;
+    line-height: 22px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .numta-gutter {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    left: 1px;
+    width: 40px;
+    overflow: hidden;
+    padding: 8px 6px 8px 0;
+    border-right: 1px solid var(--line);
+    border-radius: var(--r-md) 0 0 var(--r-md);
+    background: var(--surface-sunken);
+    color: var(--ink-subtle);
+    font: 500 12px/22px var(--mono);
+    text-align: right;
+    pointer-events: none;
+    user-select: none;
+  }
+  .numta-gutter span {
+    display: block;
   }
   .err {
     margin: -2px 0 8px 18px;

@@ -173,7 +173,13 @@ describe("distanceScene", () => {
     ]);
     expect(s.pins).toHaveLength(2);
     expect(s.lines).toEqual([
-      { from: HOUSTON, to: PEARLAND, label: "14.7 mi" },
+      {
+        from: HOUSTON,
+        to: PEARLAND,
+        label: "14.7 mi",
+        n: undefined,
+        zip: "77584",
+      },
     ]);
     const [w, so, e, n] = s.home;
     expect(w).toBeLessThan(HOUSTON.lng);

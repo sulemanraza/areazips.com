@@ -157,6 +157,14 @@
     text-anchor: middle;
     dominant-baseline: central;
   }
+  /* Group of markers that overlap ("1–4"): filled, so it reads as "more inside". */
+  .lmark.grp rect {
+    fill: var(--brand);
+    stroke: var(--surface-raised);
+  }
+  .lmark.grp text {
+    fill: var(--surface-raised);
+  }
   .lmark.hl rect {
     fill: var(--ink);
     stroke: var(--surface-raised);
@@ -235,6 +243,14 @@
   }
   .ring-lbl {
     fill: var(--hit);
+  }
+  .pin-lbl {
+    fill: var(--ink);
+  }
+  /* PNG of a bulk result: ZIP label next to every point. */
+  .pic-lbl {
+    fill: var(--ink);
+    text-anchor: start;
   }
   .pin-body {
     fill: #fff;

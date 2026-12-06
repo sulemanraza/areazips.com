@@ -52,16 +52,21 @@ export function distanceScene(
   const all = [...zips.values()];
   const area = all.filter((s) => s.zip.type === "area");
   const ends = pairs.flatMap((p) => [p.from.point, p.to.point]);
-  const pins = new Map<string, { point: LatLng; paint: string }>();
+  const pins = new Map<
+    string,
+    { point: LatLng; paint: string; label?: string }
+  >();
   for (const p of pairs) {
     pins.set(`${p.from.point.lat},${p.from.point.lng}`, {
       point: p.from.point,
       paint: FROM_PAINT,
+      label: p.from.record?.zip,
     });
     if (pairs.length === 1)
       pins.set(`${p.to.point.lat},${p.to.point.lng}`, {
         point: p.to.point,
         paint: TO_PAINT,
+        label: p.to.record?.zip,
       });
   }
   const box = unionBox(
@@ -86,6 +91,7 @@ export function distanceScene(
       to: p.to.point,
       label: p.label,
       n: p.n,
+      zip: p.to.record?.zip,
     })),
     outlines: NO_OUTLINES,
     // ZIP labels when zoomed in (bulk too: tells the dots apart).

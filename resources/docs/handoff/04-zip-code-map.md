@@ -108,3 +108,7 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 - Page texts / FAQ: `components/zip-map/content.ts`, `ZipMapSections.tsx`.
 - Data: `build_neighbors.py`, `build_outline.py` (`OUTLINE_SIMPLIFY_PERCENT`), `build_names.py` – each runs alone, also part of `run_all.py`.
 - Lighthouse re-check (idle PC): `cd frontend && npm run build`, serve `out/` (`node tests/e2e/serve.mjs out 4180`), then `npx lighthouse http://localhost:4180/zip-code-map/ --form-factor=mobile`.
+
+## 2026-12-06 UX pass
+- Stats bar above the map (`components/zip-map/ZipStats.tsx`): selected ZIP = ZIP · city | County | Population | Land area. With nothing selected it shows the totals in view: ZIPs | Counties | Population | Land area.
+- Map PNG options popover (shared `components/ui/PngButton.tsx`, see 05).

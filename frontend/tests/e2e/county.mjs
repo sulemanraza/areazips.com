@@ -186,22 +186,27 @@ const TX = await zipPoints("tx");
     (await p.getAttribute("#county-zip", "aria-invalid")) === "true",
   );
 
-  // Right panel tabs: "County details" | "Other ZIPs in {county} (N)".
+  // Right panel tabs: short, one line: "Details" | "Other ZIPs · N".
   await lookup(p, "77083");
   await toTool(p);
   const tabs = await p.$$eval("#cside-tab-details, #cside-tab-zips", (els) =>
     els.map((e) => e.textContent.replace(/\s+/g, " ").trim()),
   );
   const count = Number(
-    await p.getAttribute("#cside-tab-zips .count", "data-zips-count"),
+    await p.getAttribute(
+      "#cside-tab-zips [data-zips-count]",
+      "data-zips-count",
+    ),
+  );
+  const oneLine = await p.$$eval("#cside-tab-details, #cside-tab-zips", (els) =>
+    els.every((e) => e.getBoundingClientRect().height < 48),
   );
   check(
-    "tabs: County details | Other ZIPs in {county} (N)",
-    tabs[0] === "County details" &&
-      new RegExp(
-        `^Other ZIPs in .+ County ${count.toLocaleString("en-US")}$`,
-      ).test(tabs[1]) &&
-      count > 100,
+    "tabs: Details | Other ZIPs · N (one line each)",
+    tabs[0] === "Details" &&
+      tabs[1] === `Other ZIPs · ${count.toLocaleString("en-US")}` &&
+      count > 100 &&
+      oneLine,
     tabs.join(" / "),
   );
   const exportsOf = (sel) =>
@@ -371,11 +376,51 @@ const TX = await zipPoints("tx");
     "CT row: FIPS 09110",
     (await p.getAttribute('tr[data-zip="06103"]', "data-fips")) === "09110",
   );
+  const heads = () =>
+    p.$$eval(".bulk-out thead th", (els) =>
+      els.map((e) => e.textContent.trim()).join(","),
+    );
   check(
-    "split row: share + other counties",
-    /61\.7%/.test(await text(p, 'tr[data-zip="77083"]')) &&
-      /Fort Bend County \(38\.3%\)/.test(await text(p, 'tr[data-zip="77083"]')),
+    "bulk table default columns: ZIP, County, Share",
+    (await heads()) === "ZIP,County,Share",
+    await heads(),
   );
+  check(
+    "split row: share shown, other counties hidden by default",
+    /61\.7%/.test(await text(p, 'tr[data-zip="77083"]')) &&
+      !/Fort Bend/.test(await text(p, 'tr[data-zip="77083"]')),
+  );
+  await p.click(".bulk-out .cols-menu summary");
+  await p.check('.bulk-out [data-col="others"]');
+  check(
+    "Columns menu: Other counties on → shown",
+    /Fort Bend County \(38\.3%\)/.test(await text(p, 'tr[data-zip="77083"]')),
+  );
+  await p.reload();
+  await p.waitForSelector('.bulk-out[data-status="ready"]');
+  check(
+    "Columns choice remembered after reload (localStorage)",
+    (await heads()) === "ZIP,County,Share,Other counties",
+    await heads(),
+  );
+  await p.click(".bulk-out .cols-menu summary");
+  await p.uncheck('.bulk-out [data-col="others"]');
+  await p.click(".bulk-out .cols-menu summary");
+  const panelW = await p.$eval(".countytool .side", (e) => e.clientWidth);
+  await p.click(".bulk-out .cols-menu summary");
+  for (const c of ["city", "fips", "others"])
+    await p.check(`.bulk-out [data-col="${c}"]`);
+  check(
+    "all columns on: panel width unchanged, table wraps (no side scroll)",
+    (await p.$eval(".countytool .side", (e) => e.clientWidth)) === panelW &&
+      (await p.$eval(
+        ".bulk-out .tbl-wrap",
+        (e) => e.scrollWidth <= e.clientWidth + 1,
+      )),
+  );
+  for (const c of ["city", "fips", "others"])
+    await p.uncheck(`.bulk-out [data-col="${c}"]`);
+  await p.click(".bulk-out .cols-menu summary");
   const run = async (value, rows) => {
     await p.fill("#county-bulk", value);
     await p.click('button:has-text("Look up all")');

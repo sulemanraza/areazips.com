@@ -8,15 +8,8 @@ import { zipCountyTooltip } from "@/components/map/zipCountyTooltip";
 import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
 import { ExportBar } from "@/components/ui/ExportBar";
 import { Toast, useToast } from "@/components/ui/Toast";
-import { useAsyncValue } from "@/components/ui/useAsyncValue";
 import { useInView } from "@/components/ui/useInView";
-import { loadDetailForPrefixes } from "@/lib/data/loaders";
-import {
-  distanceScene,
-  FROM_PAINT,
-  TO_PAINT,
-  type DistancePair,
-} from "@/lib/map/distance-scene";
+import { FROM_PAINT, TO_PAINT } from "@/lib/map/distance-scene";
 import { NO_ZIP_SET } from "@/lib/map/map-scene";
 import { COUNTRY } from "@/lib/data/country";
 import { distanceMiles, fromMiles, type Unit } from "@/lib/search/geo";
@@ -25,8 +18,11 @@ import { BulkDistanceTable } from "./BulkDistanceTable";
 import { DistancePanel } from "./DistancePanel";
 import { DistanceResult } from "./DistanceResult";
 import { useDistanceExports } from "./useDistanceExports";
+import { useDistanceScene } from "./useDistanceScene";
 import { useDistanceTool } from "./useDistanceTool";
 import { useLineTooltip } from "./useLineTooltip";
+import { DistanceStats } from "./DistanceStats";
+import { MapColumn } from "@/components/map/MapColumn";
 
 const IGNORE = () => {};
 
@@ -41,59 +37,7 @@ export function DistanceTool() {
   const toolRef = useRef<HTMLElement>(null);
   const mapInView = useInView(toolRef, ".mapbox");
 
-  const pairs = useMemo<DistancePair[]>(() => {
-    if (single) {
-      const r = t.single;
-      if (!r) return [];
-      const mi = distanceMiles(r.from.point, r.to.point);
-      return [
-        {
-          from: r.from,
-          to: r.to,
-          label: `${formatDecimal(fromMiles(mi, unit))} ${unit}`,
-        },
-      ];
-    }
-    return (t.bulk?.rows ?? []).flatMap((r) =>
-      r.fromRecord && r.toRecord
-        ? [
-            {
-              from: { point: r.fromRecord, record: r.fromRecord },
-              to: { point: r.toRecord, record: r.toRecord },
-              label: null,
-              n: r.line,
-            },
-          ]
-        : [],
-    );
-  }, [single, t.single, t.bulk, unit]);
-
-  // Detailed shapes of the two ZIPs (two small ZIP3 files), loaded in idle time.
-  const prefixes = single
-    ? [
-        ...new Set(
-          pairs
-            .flatMap((p) => [p.from.record, p.to.record])
-            .flatMap((r) => (r?.type === "area" ? [r.zip.slice(0, 3)] : [])),
-        ),
-      ]
-    : [];
-  // Only once the map is near the screen (phones: below the result).
-  const shapeKey =
-    mapInView && prefixes.length ? prefixes.sort().join(",") : null;
-  const shapes = useAsyncValue(
-    shapeKey,
-    () => loadDetailForPrefixes(prefixes),
-    { idle: true },
-  );
-
-  const key = single
-    ? `s|${t.single?.from.label}|${t.single?.to.label}`
-    : `b|${t.bulk?.run ?? 0}`;
-  const lineScene = useMemo(
-    () => distanceScene(pairs, single ? shapes.value : null, key),
-    [pairs, single, shapes.value, key],
-  );
+  const lineScene = useDistanceScene(t, unit, mapInView);
   const scene = useStateOutlines(lineScene, mapInView);
   const legend = useMemo<LegendItem[]>(
     () => [
@@ -121,8 +65,8 @@ export function DistanceTool() {
       notes={
         single ? null : (
           <p className="exports-note">
-            Exports have the lines with a distance; ZIP codes stay text in
-            Excel.
+            Excel, CSV and Copy have all columns and every line with a distance;
+            ZIP codes stay text in Excel.
           </p>
         )
       }
@@ -154,27 +98,29 @@ export function DistanceTool() {
       }}
       left={<DistancePanel t={t} unit={unit} onUnit={setUnit} />}
       center={(layoutKey) => (
-        <ZipMap
-          ref={mapRef}
-          scene={scene}
-          off={NO_ZIP_SET}
-          hoverZip={hoverZip}
-          onHoverZip={setHoverZip}
-          onTapZip={IGNORE}
-          tooltip={zipCountyTooltip}
-          hoverLine={single ? null : hoverLine}
-          onHoverLine={setHoverLine}
-          lineTooltip={lineTooltip}
-          legend={<MapLegend items={legend} title="Map key" />}
-          note={
-            single
-              ? "Straight line between the ZIP code locations"
-              : "Numbers = table lines (hover for details)"
-          }
-          label="Map with the ZIP codes and the straight line between them. The result panel has the same numbers."
-          fitLabel="Show both ends"
-          layoutKey={layoutKey}
-        />
+        <MapColumn stats={<DistanceStats t={t} />}>
+          <ZipMap
+            ref={mapRef}
+            scene={scene}
+            off={NO_ZIP_SET}
+            hoverZip={hoverZip}
+            onHoverZip={setHoverZip}
+            onTapZip={IGNORE}
+            tooltip={zipCountyTooltip}
+            hoverLine={single ? null : hoverLine}
+            onHoverLine={setHoverLine}
+            lineTooltip={lineTooltip}
+            legend={<MapLegend items={legend} title="Map key" />}
+            note={
+              single
+                ? "Straight line between the ZIP code locations"
+                : "Numbers = table lines (hover for details)"
+            }
+            label="Map with the ZIP codes and the straight line between them. The result panel has the same numbers."
+            fitLabel="Show both ends"
+            layoutKey={layoutKey}
+          />
+        </MapColumn>
       )}
       right={
         <div className="side" data-mode={t.mode}>

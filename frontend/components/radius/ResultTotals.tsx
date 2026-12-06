@@ -1,3 +1,4 @@
+import { StatsBar } from "@/components/ui/StatsBar";
 import {
   formatCount,
   formatPopulation,
@@ -14,35 +15,23 @@ type Props = {
 export function ResultTotals({ totals, acsLabel }: Props) {
   const missing = totals.populationMissing;
   return (
-    <dl className="totals">
-      <div>
-        <dt>ZIP codes</dt>
-        <dd>{formatCount(totals.zips)}</dd>
-      </div>
-      <div>
-        <dt>Cities</dt>
-        <dd>{formatCount(totals.cities)}</dd>
-      </div>
-      <div>
-        <dt>Counties</dt>
-        <dd>{formatCount(totals.counties)}</dd>
-      </div>
-      <div>
-        <dt>States</dt>
-        <dd>{totals.states}</dd>
-      </div>
-      <div>
-        <dt>Population</dt>
-        <dd>
-          {formatPopulation(totals.population)}
-          <small>
-            ZCTA population estimate, {acsLabel}
-            {missing
+    <StatsBar
+      label="Search totals"
+      items={[
+        { label: "ZIP codes", value: formatCount(totals.zips) },
+        { label: "Cities", value: formatCount(totals.cities) },
+        { label: "Counties", value: formatCount(totals.counties) },
+        { label: "States", value: totals.states },
+        {
+          label: "Population",
+          value: formatPopulation(totals.population),
+          note: `ZCTA population estimate, ${acsLabel}${
+            missing
               ? ` (${missing} ZIP${missing > 1 ? "s" : ""} without estimate)`
-              : ""}
-          </small>
-        </dd>
-      </div>
-    </dl>
+              : ""
+          }`,
+        },
+      ]}
+    />
   );
 }

@@ -16,7 +16,29 @@ type BarListProps = {
   kind: "hud" | "land";
 };
 
-/** One labelled list of county bars (the bar is an SVG rect, no inline styles). */
+/**
+ * One share bar, the same for HUD and Census: track and fill are rounded
+ * rects in real pixels (no stretched viewBox), so both ends stay round at any
+ * width; the fill grows from 0 (CSS, see .share-fill). No inline styles.
+ */
+function ShareBar({ share, kind }: { share: number; kind: "hud" | "land" }) {
+  // At least the round end itself, so a tiny share still shows as a dot.
+  const pct = Math.max(1.5, share * 100).toFixed(2);
+  return (
+    <svg
+      className={`share-bar ${kind}`}
+      width="100%"
+      height="8"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect className="share-track" width="100%" height="8" rx="4" />
+      <rect className="share-fill" width={`${pct}%`} height="8" rx="4" />
+    </svg>
+  );
+}
+
+/** One labelled list of county bars. */
 function BarList({ id, title, source, shares, kind }: BarListProps) {
   return (
     <div className="shares" data-kind={kind}>
@@ -28,21 +50,7 @@ function BarList({ id, title, source, shares, kind }: BarListProps) {
           <li key={c.fips} data-fips={c.fips} data-share={c.share.toFixed(4)}>
             <span className="share-name">{c.name}</span>
             <b className="share-pct">{formatShare(c.share)}</b>
-            <svg
-              className={`share-bar ${kind}`}
-              viewBox="0 0 100 8"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect className="share-track" width="100" height="8" rx="4" />
-              <rect
-                className="share-fill"
-                width={Math.max(1, c.share * 100)}
-                height="8"
-                rx="4"
-              />
-            </svg>
+            <ShareBar share={c.share} kind={kind} />
           </li>
         ))}
       </ul>

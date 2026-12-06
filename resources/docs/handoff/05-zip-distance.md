@@ -60,3 +60,10 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 - Bulk map: numbered marker (= table line) at each "To" ZIP on both maps; numbers that would overlap are hidden (lower line wins), more show when zoomed in. Hover a marker: card with line, ZIPs, city, mi + km; the table row lights up. Hover a row: that line is drawn thick with its marker. ZIP labels when zoomed in. Code: `components/map/LineMarkers.tsx`, `lib/map/line-markers.ts`, `components/map/streetLines.ts`, `components/distance/useLineTooltip.tsx`.
 - Export bar = the shared `components/ui/ExportBar.tsx`: single → Copy result, Map PNG, Share link; bulk → Excel, CSV, Copy table, Map PNG, Share link (`useDistanceExports.ts`). A bulk share link carries the list and the "From" ZIP (`#bulk&list=…&from=…`, max 1,500 chars).
 - AbortError: MapLibre "error" events are handled (AbortError skipped), see HANDOFF.md.
+
+## 2026-12-06 UX pass
+- Stats bar above the map (`DistanceStats.tsx`, shared `components/ui/StatsBar.tsx`): single = Miles | Kilometers | Direction | From → To; bulk = Distances | Shortest | Longest | From.
+- Markers read "3 · 77005". Markers that would overlap join one group marker ("1–4", "1, 4", "2, 5, 9", "1–9 (5)") that splits when zoomed in: SVG `groupMarkers` (grid + merge of grown groups), street map MapLibre clustering (`LINE_MARKER_CLUSTER`, same labels from min / max / sum). The From pin shows its ZIP.
+- Textarea with a line-number gutter (`components/ui/NumberedTextarea.tsx`); the same numbers are used in the table and on the map.
+- Table: Line, To, Mi, Direction; "Columns" menu adds From, City, Km (saved in localStorage `az-cols-distance`). Excel / CSV / Copy always have all columns. The panel no longer widens in bulk mode, so the map keeps its size and fits every line.
+- Map PNG: options popover (size, title, map key). Bulk PNG = every line fitted to the picture's shape, every marker labelled (labels stack under each other instead of grouping, up to 8 deep).

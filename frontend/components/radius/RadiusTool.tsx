@@ -1,6 +1,7 @@
 "use client";
 
 import { useInView } from "@/components/ui/useInView";
+import type { PngOptions } from "@/lib/map/png-layout";
 import { replaceUrl } from "@/lib/ui/replace-url";
 import {
   useCallback,
@@ -174,12 +175,29 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
     }),
     [search.centers, search.rings, s.unit, s.mode, acsLabel],
   );
-  const makePng = useCallback(async (summary: string) => {
-    const svg = await mapRef.current?.getPictureSvg();
-    if (!svg) throw new Error("map not ready");
-    const { mapToPng } = await import("@/lib/map/map-png");
-    return mapToPng(svg, summary);
-  }, []);
+  const makePng = useCallback(
+    async (summary: string, options: PngOptions) => {
+      const pic = await mapRef.current?.getPicture({ fitAll: false });
+      if (!pic) throw new Error("map not ready");
+      try {
+        const { mapToPng } = await import("@/lib/map/map-png");
+        // The QR code opens this search (same link as "Share link").
+        const shareUrl = new URL(
+          encodeShareState(toShareState(s)),
+          window.location.href,
+        ).href;
+        return await mapToPng(pic.svg, {
+          options,
+          summary,
+          shareUrl,
+          legend: pic.legend,
+        });
+      } finally {
+        pic.done();
+      }
+    },
+    [s],
+  );
   const exports = useExports({
     area: search.area,
     po: search.po,

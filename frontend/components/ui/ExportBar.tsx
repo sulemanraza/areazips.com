@@ -2,13 +2,16 @@
 
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import type { PngOptions } from "@/lib/map/png-layout";
+import { PngButton } from "./PngButton";
 import type { ExportStatus } from "./useExportActions";
 
 /** What the bar needs from a tool's export hook (useExportActions or its own). */
 export type ExportBarState = {
   /** The buttons this tool offers (shown in EXPORT_ORDER). */
   actions: readonly ExportAction[];
-  run: (action: ExportAction) => void;
+  /** Map PNG passes the options picked in its popover. */
+  run: (action: ExportAction, png?: PngOptions) => void;
   status: ExportStatus;
   /** Action running or last run (data-kind, for tests). */
   kind: ExportAction | null;
@@ -95,20 +98,29 @@ export function ExportBar({ exports, label, labels, notes }: Props) {
     <div className="exports-box" data-status={status} data-kind={kind ?? ""}>
       {notes}
       <div className="exports" role="group" aria-label={label} aria-busy={busy}>
-        {shown.map((a) => (
-          <button
-            key={a}
-            type="button"
-            className={a === "xlsx" ? "btn btn-amber" : "btn"}
-            title={BUTTONS[a].title}
-            disabled={busy && a !== "share"}
-            data-export={a}
-            onClick={() => run(a)}
-          >
-            <Icon name={BUTTONS[a].icon} size={16} />
-            {labels?.[a] ?? BUTTONS[a].label}
-          </button>
-        ))}
+        {shown.map((a) =>
+          a === "png" ? (
+            <PngButton
+              key={a}
+              label={labels?.png ?? BUTTONS.png.label}
+              disabled={busy}
+              onDownload={(opts) => run("png", opts)}
+            />
+          ) : (
+            <button
+              key={a}
+              type="button"
+              className={a === "xlsx" ? "btn btn-amber" : "btn"}
+              title={BUTTONS[a].title}
+              disabled={busy && a !== "share"}
+              data-export={a}
+              onClick={() => run(a)}
+            >
+              <Icon name={BUTTONS[a].icon} size={16} />
+              {labels?.[a] ?? BUTTONS[a].label}
+            </button>
+          ),
+        )}
       </div>
     </div>
   );

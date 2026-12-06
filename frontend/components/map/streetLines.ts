@@ -52,6 +52,7 @@ export function lineMarkerImages(map: MapLibreMap, pal: Palette) {
   };
   map.addImage("az-lmark", pill(pal.halo, pal.line), opts);
   map.addImage("az-lmark-hl", pill(pal.ink, pal.halo), opts);
+  map.addImage("az-lmark-grp", pill(pal.line, pal.halo), opts);
 }
 
 /** Distance lines (dashed, brand color) with their label in the middle, and the hovered line. */
@@ -95,8 +96,45 @@ export function addLines(map: MapLibreMap, pal: Palette) {
   });
 }
 
+/**
+ * Source options of the markers: MapLibre groups markers closer than the
+ * radius (px) into one, keeping the lowest and highest line number of the
+ * group for its label ("1–4"); zooming in splits them, like the SVG map.
+ */
+export const LINE_MARKER_CLUSTER = {
+  cluster: true,
+  clusterRadius: 34,
+  clusterMaxZoom: 16,
+  clusterProperties: {
+    min: ["min", ["get", "n"]],
+    max: ["max", ["get", "n"]],
+    // With min and max, the sum gives the middle number of a 3-line group.
+    sum: ["+", ["get", "n"]],
+  },
+} as const;
+
+const MIN: ExpressionSpecification = ["to-string", ["get", "min"]];
+const MAX: ExpressionSpecification = ["to-string", ["get", "max"]];
+const COUNT: ExpressionSpecification = ["get", "point_count"];
+const MID: ExpressionSpecification = [
+  "to-string",
+  ["-", ["get", "sum"], ["+", ["get", "min"], ["get", "max"]]],
+];
+
+/** "1–4", "1, 4", "2, 5, 9" or "1–9 (5)": the same as groupLabel. */
+const GROUP_LABEL: ExpressionSpecification = [
+  "case",
+  ["==", COUNT, ["+", ["-", ["get", "max"], ["get", "min"]], 1]],
+  ["concat", MIN, "–", MAX],
+  ["==", COUNT, 2],
+  ["concat", MIN, ", ", MAX],
+  ["==", COUNT, 3],
+  ["concat", MIN, ", ", MID, ", ", MAX],
+  ["concat", MIN, "–", MAX, " (", ["to-string", COUNT], ")"],
+];
+
 const markerLayout: SymbolLayerSpecification["layout"] = {
-  "text-field": ["get", "label"],
+  "text-field": ["case", ["has", "point_count"], GROUP_LABEL, ["get", "label"]],
   "text-font": LABEL_FONT,
   "text-size": LINE_MARKER_PX,
   "icon-text-fit": "both",
@@ -115,15 +153,22 @@ export function addLineMarkers(map: MapLibreMap, pal: Palette) {
     source: "lineMarkers",
     layout: {
       ...markerLayout,
-      "icon-image": "az-lmark",
-      "symbol-sort-key": ["get", "n"],
+      "icon-image": [
+        "case",
+        ["has", "point_count"],
+        "az-lmark-grp",
+        "az-lmark",
+      ],
+      "symbol-sort-key": ["coalesce", ["get", "min"], ["get", "n"]],
     },
-    paint: { "text-color": pal.brandInk },
+    paint: {
+      "text-color": ["case", ["has", "point_count"], pal.halo, pal.brandInk],
+    },
   });
   map.addLayer({
     id: "line-markers-hl",
     type: "symbol",
-    source: "lineMarkers",
+    source: "lineMarkerPts",
     filter: lineIs(null),
     layout: {
       ...markerLayout,

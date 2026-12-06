@@ -226,6 +226,16 @@ export const RingsAndPins = memo(function RingsAndPins({
             <path d={PIN_PATH} className="pin-body" />
             <circle cx={0} cy={-20} r={6.5} className="pin-ring" />
             <circle cx={0} cy={-20} r={3.5} className="pin-dot" />
+            {pin.label ? (
+              <text
+                y={-38}
+                fontSize={RING_LABEL_PX}
+                strokeWidth={3}
+                className="lbl pin-lbl"
+              >
+                {pin.label}
+              </text>
+            ) : null}
           </g>
         );
       })}

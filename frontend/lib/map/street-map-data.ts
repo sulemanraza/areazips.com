@@ -4,6 +4,7 @@
  * is tested and the heavy map library stays out of this module.
  */
 
+import { markerLabel } from "./line-markers";
 import {
   MILES_PER_DEG_LAT,
   type LatLng,
@@ -120,7 +121,7 @@ export function streetMapData(
   const centers = scene.pins.map((pin) =>
     feature(
       { type: "Point", coordinates: [pin.point.lng, pin.point.lat] },
-      { paint: pin.paint ?? "" },
+      { paint: pin.paint ?? "", label: pin.label ?? "" },
     ),
   );
   const lines = scene.lines.map((l) =>
@@ -135,14 +136,14 @@ export function streetMapData(
       { n: l.n ?? 0 },
     ),
   );
-  // Numbered marker at the "To" end of each bulk line (MapLibre hides the ones that overlap).
+  // Marker "1 · 77005" at the "To" end of each bulk line (MapLibre groups the ones that overlap).
   const lineMarkers = scene.lines.flatMap((l) =>
     l.n === undefined
       ? []
       : [
           feature(
             { type: "Point", coordinates: [l.to.lng, l.to.lat] },
-            { n: l.n, label: String(l.n) },
+            { n: l.n, label: markerLabel(l.n, l.zip ?? "") },
           ),
         ],
   );
@@ -181,6 +182,8 @@ export function streetMapData(
     lines: fc(lines),
     lineLabels: fc(lineLabels),
     lineMarkers: fc(lineMarkers),
+    // Same points, never grouped: the hovered line's marker.
+    lineMarkerPts: fc(lineMarkers),
   };
 }
 
@@ -197,5 +200,6 @@ export const STREET_SOURCES = [
   "lines",
   "lineLabels",
   "lineMarkers",
+  "lineMarkerPts",
 ] as const;
 export type StreetMapData = ReturnType<typeof streetMapData>;

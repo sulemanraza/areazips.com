@@ -41,7 +41,7 @@ export function CountySide({ t, tab, onTab, others, ...p }: Props) {
               notes={
                 <p className="exports-note">
                   Share = share of the ZIP’s addresses in its main county (HUD).
-                  ZIP and FIPS stay text in Excel.
+                  Excel, CSV and Copy have all columns; ZIP and FIPS stay text.
                 </p>
               }
             />
@@ -55,13 +55,13 @@ export function CountySide({ t, tab, onTab, others, ...p }: Props) {
     <div className="side" data-mode="single" data-tab={tab}>
       <Tabs
         items={[
-          { id: "details", label: "County details" },
+          { id: "details", label: "Details" },
           {
             id: "zips",
             label: (
               <>
-                Other ZIPs in {county}{" "}
-                <span className="count" data-zips-count={others.length}>
+                Other ZIPs ·{" "}
+                <span data-zips-count={others.length}>
                   {formatCount(others.length)}
                 </span>
               </>

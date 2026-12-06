@@ -57,3 +57,9 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 ## 2026-12-06 Fixes before Step 4
 - Right panel tabs "County details" | "Other ZIPs in {county} (N)" (`CountySide.tsx`). The list tab shows every ZIP whose main county it is, as chips (click → look up, back to details), with Excel / CSV / Copy ZIPs (`countyZipsExportTable`, notes say the main-county rule). No inner scroll: tool height 840 px, tighter card (checked with 77083, 77546, 06103 at 1280 + 1440).
 - Export bar = the shared `components/ui/ExportBar.tsx` (`useCountyExports.ts`): details → Copy result, Map PNG, Share link; other ZIPs and bulk → Excel, CSV, Copy, Map PNG, Share link. A bulk share link carries the list (`#bulk&list=…`).
+
+## 2026-12-06 UX pass
+- Stats bar above the map (`CountyStats.tsx`): County | FIPS | ZIP code | Split (bulk: ZIPs found | Counties | Split ZIPs | Not found).
+- Tabs are short and on one line: "Details" | "Other ZIPs · N". Details = share bars, 3 compact link buttons and one export row; only the shares box scrolls when a ZIP has many counties (checked with 77083, 77447, 77336, 90007, 07410 and 33133 at 1280 and 1440).
+- Share bars (`components/us/CountyShareBars.tsx`, `ShareBar`): SVG track + fill with the same rounded ends, and the fill grows from 0 in 400 ms (CSS `@starting-style`; no animation with reduced motion). HUD and Census use the same bar.
+- Bulk: textarea with line numbers. Table columns ZIP, County, Share; "Columns" adds City, FIPS, Other counties (`az-cols-county`). The table wraps text, so the panel does not grow. Bulk PNG fits every ZIP, and every ZIP is labelled (`PictureLabels.tsx`, `lib/map/picture-labels.ts`).

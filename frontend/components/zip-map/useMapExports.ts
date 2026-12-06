@@ -92,12 +92,13 @@ export function useMapExports(a: Args) {
         downloadFile(`${fileBase}.geojson`, text, MIME.geojson);
         return `GeoJSON saved: ${zips(a.inView.length)}`;
       },
-      png: pngHandler(
-        a.mapRef,
-        () => `${zips(a.inView.length)} in view · ${where}`,
+      png: pngHandler({
+        map: a.mapRef,
+        summary: () => `${zips(a.inView.length)} in view · ${where}`,
         fileBase,
-        a.toast,
-      ),
+        toast: a.toast,
+        shareUrl: () => window.location.href,
+      }),
       share: shareHandler(() => window.location.href),
     },
     a.toast,

@@ -10,11 +10,13 @@ import {
 } from "react";
 import {
   cameraOfView,
+  fitView,
   makeProjection,
   polygonsToPath,
   viewOfCamera,
   type Bounds,
   type Projection,
+  type ViewBox,
 } from "@/lib/map/map-view";
 import { focusBox, type MapScene } from "@/lib/map/map-scene";
 import type { LngLatBox } from "@/lib/search/geo";
@@ -30,11 +32,16 @@ import {
   ZipShapes,
 } from "./MapLayers";
 import { LineHighlight, LineMarkers, lineOf } from "./LineMarkers";
+import { PictureLabels } from "./PictureLabels";
 import { useMapView, zipOf, type Pt } from "./useMapView";
 import { useSvgDetail } from "./useSvgDetail";
 
 /** The SVG map's handle: the shared MapHandle plus the SVG for the PNG export. */
-export type SvgMapHandle = MapHandle & { getSvg: () => SVGSVGElement | null };
+export type SvgMapHandle = MapHandle & {
+  getSvg: () => SVGSVGElement | null;
+  /** The "fit" view (all results) for a picture of this shape, or null. */
+  homeBox: (aspect: number) => ViewBox | null;
+};
 
 export type MapLayerProps = MapEvents & {
   scene: MapScene;
@@ -46,6 +53,8 @@ export type MapLayerProps = MapEvents & {
   selected: string | null;
   /** Line (table line number) drawn thicker, from table or marker hover; null = none. */
   hlLine: number | null;
+  /** Making a PNG of a bulk result: every marker alone, every ZIP labelled. */
+  picture?: boolean;
   /** "Pick a point" mode: every click reports a point. */
   picking: boolean;
   /** Screen reader name of the map. */
@@ -175,6 +184,8 @@ export function SvgMap({
         map.jump(viewOfCamera(cam, px, proj));
       },
       getSvg: () => svgRef.current,
+      homeBox: (aspect) =>
+        scene.homeKey ? fitView(home, aspect, homePad) : null,
     }),
     [map, fit, home, homePad, scene, proj, drawShapes],
   );
@@ -250,7 +261,15 @@ export function SvgMap({
           zoom={detail.zoom}
         />
       ) : null}
-      <LineMarkers lines={scene.lines} proj={proj} scale={map.scale} />
+      {p.picture ? (
+        <PictureLabels scene={scene} proj={proj} scale={map.scale} />
+      ) : null}
+      <LineMarkers
+        lines={scene.lines}
+        proj={proj}
+        scale={map.scale}
+        all={!!p.picture}
+      />
       <LineHighlight line={hlLine} proj={proj} scale={map.scale} />
     </svg>
   );

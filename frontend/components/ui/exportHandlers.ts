@@ -6,6 +6,7 @@ import { copyText } from "@/lib/exports/clipboard";
 import { downloadFile, MIME } from "@/lib/exports/download";
 import type { ExcelTable } from "@/lib/exports/export-excel";
 import { cellsToCsv } from "@/lib/exports/export-text";
+import { DEFAULT_PNG_OPTIONS } from "@/lib/map/png-layout";
 import { formatCount } from "@/lib/search/totals";
 import type { ExportHandler } from "./useExportActions";
 
@@ -73,23 +74,41 @@ export function tableHandlers(p: TableInput): {
   };
 }
 
+type PngInput = {
+  map: { current: ZipMapHandle | null };
+  summary: () => string;
+  fileBase: string;
+  toast: (text: string) => void;
+  /** Share link of this view (QR code on the picture); null = the page URL. */
+  shareUrl: () => string | null;
+  /** Bulk results: every result fitted and labelled, not just the view. */
+  fitAll?: boolean;
+};
+
 /**
- * "Map PNG": the SVG map as the user sees it (street map camera included),
- * with the AreaZips footer and a summary line. Canvas code loads on click.
+ * "Map PNG": the SVG map as the user sees it (street map camera included), or
+ * every bulk result, at the chosen size with title, key and the AreaZips
+ * footer (QR code to the share link). Canvas and QR code load on click.
  */
-export function pngHandler(
-  map: { current: ZipMapHandle | null },
-  summary: () => string,
-  fileBase: string,
-  toast: (text: string) => void,
-): ExportHandler {
-  return async () => {
-    toast("Preparing the map picture…");
+export function pngHandler(p: PngInput): ExportHandler {
+  return async (opts = DEFAULT_PNG_OPTIONS) => {
+    p.toast("Preparing the map picture…");
     // Read at click time (the map handle is set after the first render).
-    const svg = (await map.current?.getPictureSvg()) ?? null;
-    if (!svg) throw new Error("map not ready");
-    const { mapToPng } = await import("@/lib/map/map-png");
-    downloadFile(`${fileBase}-map.png`, await mapToPng(svg, summary()));
+    const pic = await p.map.current?.getPicture({ fitAll: !!p.fitAll });
+    if (!pic) throw new Error("map not ready");
+    try {
+      const { mapToPng } = await import("@/lib/map/map-png");
+      const blob = await mapToPng(pic.svg, {
+        options: opts,
+        summary: p.summary(),
+        shareUrl: p.shareUrl() ?? window.location.href,
+        legend: pic.legend,
+        box: pic.box,
+      });
+      downloadFile(`${p.fileBase}-map.png`, blob);
+    } finally {
+      pic.done();
+    }
     return "Map picture saved";
   };
 }
