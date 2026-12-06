@@ -112,3 +112,6 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 ## 2026-12-06 UX pass
 - Stats bar above the map (`components/zip-map/ZipStats.tsx`): selected ZIP = ZIP · city | County | Population | Land area. With nothing selected it shows the totals in view: ZIPs | Counties | Population | Land area.
 - Map PNG options popover (shared `components/ui/PngButton.tsx`, see 05).
+
+## 2026-12-06 Smart height
+- Smart height: detail card follows the screen height; compact: population / neighbor notes in "?" tips, units next to the numbers, split line "Split across N counties ?", smaller chips + links; panel hint + foot via `HelpLine`.

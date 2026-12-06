@@ -1,6 +1,7 @@
 // Collapsible panels: hide/show each side, map wider + refit, remembered after reload,
 // focus moves to the partner button, phones unchanged. Plus street map in dark mode.
 import { chromium } from "playwright-core";
+import { ALLOWED_SCROLL, fitProblems } from "./fit-check.mjs";
 
 const BASE = "http://localhost:4173/";
 const results = [];
@@ -208,77 +209,169 @@ for (const w of [1280, 1100]) {
   );
   await p.close();
 }
-// Tool height fits the screen (SR 2026-12-06): 100svh − header (68) − 16,
-// at least 600 px, at most the tool's own height. Panels open / closed and
-// full screen never change it or move the page; nothing sticks out.
-const FIT_TOOLS = [
-  ["", 885],
-  ["zip-code-map/#zip=77002", 856],
-  ["zip-code-distance/", 760],
-  ["county-by-zip-code/?zip=77447", 920],
+// Smart tool height (SR 2026-12-06), ≥1024 px: tool = clamp(560, screen −
+// gap, 860), gap = clamp(24, 4% of the screen, 40). Real browser areas (not
+// full screen sizes). Every control fully visible inside the tool without
+// scrolling (only result lists / tables may scroll); panels open / closed
+// and full screen keep the size and the page; the header never covers it.
+const FIT_SIZES = [
+  [1280, 570, "light"],
+  [1366, 620, "dark"],
+  [1536, 710, "light"],
+  [1920, 920, "dark"],
+  [1024, 700, "dark"],
+  [1180, 750, "light"],
 ];
-const fitBox = (p) =>
-  p.evaluate(() => {
-    const tool = document.querySelector("[data-tool]");
+const FIT_STATES = [
+  ["radius", "", []],
+  [
+    "radius 3 rings + 3 centers",
+    "",
+    ["text=3 rings", "text=Add another center", "text=Add another center"],
+  ],
+  ["ZIP map details", "zip-code-map/#zip=77002", []],
+  ["ZIP map split ZIP", "zip-code-map/#zip=77447", []],
+  ["ZIP map list", "zip-code-map/#zip=77002", ["#side-tab-list"]],
+  ["distance", "zip-code-distance/", []],
+  ["distance bulk", "zip-code-distance/#bulk", []],
+  ["county 77447", "county-by-zip-code/?zip=77447", []],
+  ["county other ZIPs", "county-by-zip-code/?zip=77447", ["#cside-tab-zips"]],
+  ["county bulk", "county-by-zip-code/#bulk", []],
+];
+/** Panels closed + full screen are checked on these (one per tool). */
+const FIT_MAIN = ["radius", "ZIP map details", "distance", "county 77447"];
+const wantH = (h) =>
+  Math.round(
+    Math.min(860, Math.max(560, h - Math.min(40, Math.max(24, h * 0.04)))),
+  );
+/** Scroll the tool to the middle of the screen (like the jump links), wait for the header. */
+async function toToolCenter(p) {
+  await p.evaluate(() => {
     document.documentElement.style.scrollBehavior = "auto";
-    scrollTo(0, tool.getBoundingClientRect().top + scrollY - 70);
-    const t = tool.getBoundingClientRect();
-    const inside = [".mapbox", ".split-left", ".split-right", ".split-top"]
-      .map((s) => tool.querySelector(s)?.getBoundingClientRect())
-      .every((r) => !r || (r.bottom <= t.bottom + 1 && r.top >= t.top - 1));
-    return { h: Math.round(t.height), bottom: t.bottom, inside, y: scrollY };
+    const t = document.querySelector("[data-tool]").getBoundingClientRect();
+    scrollTo(0, t.top + scrollY - Math.max(0, (innerHeight - t.height) / 2));
   });
-for (const [w, h] of [
-  [1366, 768],
-  [1440, 900],
-  [1920, 1080],
-]) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h } });
+  await p.waitForTimeout(350);
+}
+const toolState = (p) =>
+  p.evaluate(() => {
+    const t = document.querySelector("[data-tool]").getBoundingClientRect();
+    const hdr = document.querySelector(".hdr");
+    const hr = hdr.getBoundingClientRect();
+    return {
+      h: Math.round(t.height),
+      top: Math.round(t.top),
+      bottom: Math.round(t.bottom),
+      y: scrollY,
+      // Hidden (moved up) or above the tool.
+      headerClear: hdr.hasAttribute("data-hidden") || hr.bottom <= t.top + 1,
+    };
+  });
+async function panelsAndFullScreen(p, w, h, name, want, st) {
+  // Panels closed: same size, same page position, still nothing cut.
+  await p.click(".split-hide-left");
+  await p.click(".split-hide-right");
+  await settled(p);
+  const closed = await toolState(p);
+  const closedProbs = await p.evaluate(fitProblems, ALLOWED_SCROLL);
+  await p.click(".split-left .split-show");
+  await p.click(".split-right .split-show");
+  await settled(p);
+  check(
+    `${w}×${h} ${name}: panels closed keep size + page, nothing cut`,
+    Math.abs(closed.h - want) <= 1 &&
+      Math.abs(closed.y - st.y) < 2 &&
+      closedProbs.length === 0,
+    JSON.stringify({ closed, closedProbs }),
+  );
+  // Full screen map: fills the screen, the tool is back to its size after.
+  await p.getByRole("button", { name: "Full screen" }).click();
+  await p.waitForFunction(() => !!document.fullscreenElement);
+  const fs = await p.evaluate(
+    () => document.fullscreenElement.getBoundingClientRect().height,
+  );
+  await p.getByRole("button", { name: "Exit full screen" }).click();
+  await p.waitForFunction(() => !document.fullscreenElement);
+  await p.waitForTimeout(300);
+  const after = await toolState(p);
+  check(
+    `${w}×${h} ${name}: full screen map fills the screen, tool size back after`,
+    Math.abs(fs - h) <= 1 && Math.abs(after.h - want) <= 1,
+    `${fs} / ${after.h}`,
+  );
+}
+for (const [w, h, scheme] of FIT_SIZES) {
+  const ctx = await b.newContext({
+    viewport: { width: w, height: h },
+    colorScheme: scheme,
+  });
   const p = await ctx.newPage();
-  for (const [path, max] of FIT_TOOLS) {
+  const want = wantH(h);
+  for (const [name, path, clicks] of FIT_STATES) {
     await p.goto(BASE + path);
     await p.waitForSelector("[data-tool] .mapbox");
     await p.waitForTimeout(800);
-    const want = Math.min(max, Math.max(600, h - 68 - 16));
-    const open = await fitBox(p);
-    await p.click(".split-hide-left");
-    await p.click(".split-hide-right");
-    await settled(p);
-    const yClosed = await p.evaluate(() => scrollY); // before fitBox scrolls
-    const closed = await fitBox(p);
-    await p.click(".split-left .split-show");
-    await p.click(".split-right .split-show");
-    await settled(p);
+    for (const c of clicks) await p.click(c);
+    await toToolCenter(p);
+    const st = await toolState(p);
+    const probs = await p.evaluate(fitProblems, ALLOWED_SCROLL);
     check(
-      `${w}×${h} ${path || "home"}: tool ${want}px, fits the screen, nothing sticks out, panels keep size + page`,
-      Math.abs(open.h - want) <= 1 &&
-        Math.abs(closed.h - want) <= 1 &&
-        open.bottom <= h + 1 &&
-        open.inside &&
-        closed.inside &&
-        Math.abs(yClosed - open.y) < 2,
-      JSON.stringify({ open, closed, want }),
+      `${w}×${h} ${scheme} ${name}: tool ${want}px on screen, every control visible, header clear`,
+      Math.abs(st.h - want) <= 1 &&
+        st.top >= -1 &&
+        st.bottom <= h + 1 &&
+        st.headerClear &&
+        probs.length === 0,
+      JSON.stringify({ ...st, probs: probs.slice(0, 3) }),
     );
-    // Full screen map: fills the screen, the tool is back to its size after.
-    await p.getByRole("button", { name: "Full screen" }).click();
-    await p.waitForFunction(() => !!document.fullscreenElement);
-    const fs = await p.evaluate(
-      () => document.fullscreenElement.getBoundingClientRect().height,
-    );
-    await p.getByRole("button", { name: "Exit full screen" }).click();
-    await p.waitForFunction(() => !document.fullscreenElement);
-    await p.waitForTimeout(300);
-    const after = await fitBox(p);
-    check(
-      `${w}×${h} ${path || "home"}: full screen map fills the screen, tool size back after`,
-      Math.abs(fs - h) <= 1 && Math.abs(after.h - want) <= 1,
-      `${fs} / ${after.h}`,
-    );
-    if (path === "county-by-zip-code/?zip=77447" && w === 1366)
-      await p.screenshot({ path: "fit-county-1366x768.png" });
-    if (path === "" && w === 1440)
-      await p.screenshot({ path: "fit-radius-1440x900.png" });
+    if (!FIT_MAIN.includes(name)) continue;
+    await p.screenshot({
+      path: `fit-${w}x${h}-${name.replace(/\W+/g, "-")}.png`,
+    });
+    await panelsAndFullScreen(p, w, h, name, want, st);
   }
+  await ctx.close();
+}
+
+// "?" tips (compact mode): helper text hidden, the tip opens it; normal
+// screens show the text and no "?".
+{
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 570 } });
+  const p = await ctx.newPage();
+  await p.goto(BASE);
+  await p.waitForSelector("[data-tool] .mapbox");
+  await toToolCenter(p);
+  const hintHidden = await p.$eval(
+    ".center-list ~ .hint",
+    (e) => !e.offsetHeight,
+  );
+  await p.click('button.help-q[aria-label="About the center point"]');
+  const tip = await p.textContent(".help-pop:popover-open");
+  const inScreen = await p.$eval(".help-pop:popover-open", (e) => {
+    const r = e.getBoundingClientRect();
+    return (
+      r.left >= 0 &&
+      r.right <= innerWidth &&
+      r.top >= 0 &&
+      r.bottom <= innerHeight
+    );
+  });
+  await p.keyboard.press("Escape");
+  const closed = !(await p.$(".help-pop:popover-open"));
+  check(
+    'compact: helper text moves into a "?" tip that opens on screen and closes with Esc',
+    hintHidden && /Type a ZIP/.test(tip ?? "") && inScreen && closed,
+    tip ?? "",
+  );
+  await p.setViewportSize({ width: 1920, height: 920 });
+  await p.waitForTimeout(200);
+  check(
+    'normal height: helper text shown, no "?"',
+    (await p.$eval(".center-list ~ .hint", (e) => e.offsetHeight > 0)) &&
+      (await p.$$eval(".panel .help-q", (els) =>
+        els.every((e) => !e.offsetWidth),
+      )),
+  );
   await ctx.close();
 }
 

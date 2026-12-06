@@ -39,10 +39,13 @@ describe("headerVisible", () => {
     expect(headerVisible({ ...base, dir: 1 })).toBe(false);
     expect(headerVisible({ ...base, visible: false, dir: -1 })).toBe(true);
   });
-  it("does not appear while a tool box is on screen", () => {
+  it("is never shown while a tool box is on screen", () => {
     expect(
       headerVisible({ ...base, visible: false, dir: -1, toolInView: true }),
     ).toBe(false);
+    // Also when it was visible before the tool came into view.
+    expect(headerVisible({ ...base, dir: -1, toolInView: true })).toBe(false);
+    expect(headerVisible({ ...base, dir: 0, toolInView: true })).toBe(false);
   });
   it("never sits over a tool box, unless focused", () => {
     expect(headerVisible({ ...base, dir: -1, toolUnderHeader: true })).toBe(

@@ -1,3 +1,4 @@
+import { HelpTip } from "@/components/ui/HelpTip";
 import type { ReactNode } from "react";
 
 /** One figure of the stats bar. */
@@ -17,21 +18,31 @@ export type Stat = {
  */
 export function StatsBar({ items, label }: { items: Stat[]; label: string }) {
   return (
-    <dl className="totals" data-n={items.length} aria-label={label}>
-      {items.map((s) => (
-        <div key={s.label} data-stat={s.label}>
-          <dt>{s.label}</dt>
-          <dd className={s.text ? "txt" : undefined}>
-            <span
-              className="val"
-              title={typeof s.value === "string" ? s.value : undefined}
-            >
-              {s.value ?? "–"}
-            </span>
-            {s.note ? <small>{s.note}</small> : null}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    // The name goes on a group: a <dl> itself should not carry aria-label.
+    <div role="group" aria-label={label}>
+      <dl className="totals" data-n={items.length}>
+        {items.map((s) => (
+          <div key={s.label} data-stat={s.label}>
+            <dt>
+              {s.label}
+              {s.note ? (
+                <HelpTip label={`About ${s.label.toLowerCase()}`}>
+                  {s.note}
+                </HelpTip>
+              ) : null}
+            </dt>
+            <dd className={s.text ? "txt" : undefined}>
+              <span
+                className="val"
+                title={typeof s.value === "string" ? s.value : undefined}
+              >
+                {s.value ?? "–"}
+              </span>
+              {s.note ? <small className="help-full">{s.note}</small> : null}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

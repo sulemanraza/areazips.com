@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dispatch } from "react";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
 import type { Unit } from "@/lib/search/geo";
@@ -70,7 +71,12 @@ export function SearchOptions({
         />
       </fieldset>
       <fieldset className="fs">
-        <legend className="cap">Include a ZIP when</legend>
+        <legend className="cap">
+          Include a ZIP when{" "}
+          <HelpTip label="About the include options">
+            {MODES.map((m) => `${m.title}: ${m.note}.`).join(" ")}
+          </HelpTip>
+        </legend>
         <div className="modes">
           {MODES.map((m) => (
             <label key={m.value} className="mode">
@@ -85,14 +91,14 @@ export function SearchOptions({
                 <Icon name={m.icon} size={22} />
                 <span className="mode-text">
                   {m.title}
-                  <small>{m.note}</small>
+                  <small className="help-full">{m.note}</small>
                 </span>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
-      <div>
+      <div className="state-field">
         <label className="cap" htmlFor="state-filter">
           State filter
         </label>

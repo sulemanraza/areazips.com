@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpLine } from "@/components/ui/HelpLine";
 import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
 import { Icon } from "@/components/ui/Icon";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
@@ -74,9 +75,11 @@ export function CountyPanel({ t }: { t: CountyTool }) {
             </p>
           ) : null}
         </div>
-        <p className="hint" id="county-hint">
-          Try 77083 or 77546 – both cross a county line.
-        </p>
+        <HelpLine
+          id="county-hint"
+          label="Examples"
+          text="Try 77083 or 77546 – both cross a county line."
+        />
       </form>
       <form
         {...tabPanelProps("cmode", "bulk")}
@@ -115,10 +118,11 @@ export function CountyPanel({ t }: { t: CountyTool }) {
           Look up all
         </button>
       </form>
-      <p className="panel-foot">
-        Address shares: HUD-USPS ZIP–County file. Land shares: Census 2020. They
-        measure different things and are shown separately.
-      </p>
+      <HelpLine
+        foot
+        label="About the shares"
+        text="Address shares: HUD-USPS ZIP–County file. Land shares: Census 2020. They measure different things and are shown separately."
+      />
     </div>
   );
 }

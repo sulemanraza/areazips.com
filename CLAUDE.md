@@ -160,5 +160,19 @@ areazips.com/          ← repo root
 3. Tell SR in Urdu what was done and remind him he can run `/simplify`, `/code-review` and `/security-review` before the commit.
 4. Commit with a clear message (small commits). Ask before force-push or deleting branches.
 
+**Handoff rule (permanent, SR 2026-12-06):** every change updates, **in the same commit**, the matching handoff file in `resources/docs/handoff/` and – if SR decided something – the "Final decisions" table in `resources/docs/HANDOFF.md` (what, values, date). A cleanup (e.g. `/simplify`) must not undo a recorded decision.
+
+**Quality checklist for every step (permanent, SR 2026-12-06)** – all must pass before the commit:
+| Check | How |
+|---|---|
+| HTML valid | `npm run validate:html` (html-validate on every page in `out/`): 0 errors |
+| TypeScript + ESLint | `npm run typecheck`, `npm run lint`: clean (both in `npm run check`) |
+| Semantic HTML | `main` / `nav` / `section` / `header` / `footer`, exactly one `h1`, headings in order (no skipped levels) |
+| SEO | unique title + meta description, absolute canonical with trailing slash, JSON-LD schema (CLAUDE.md §7) |
+| Static answers | key answers (numbers, ZIP lists, FAQ) in the static HTML, not only after JavaScript – for AI answers and bots |
+| Accessibility | Lighthouse Accessibility 100; everything works with the keyboard; visible focus |
+| Console | no console errors or warnings (e2e suites check this) |
+| Tests | `npm run check` and `npm run test:e2e` green |
+
 ## 10. When unsure
 Check `resources/previews/` (how it should look and behave), `resources/docs/PAGES.md` (what each page contains), `resources/brief/BRIEF.md` (original spec). If still unsure, ask SR one short question in Urdu.

@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Icon } from "@/components/ui/Icon";
 import type { CountySplit } from "@/lib/data/loaders";
 import type { ZipRecord } from "@/lib/search/inclusion";
@@ -22,11 +23,15 @@ type Props = {
 };
 
 /** HUD split text: "Harris County 92% · Fort Bend County 8%", only for split ZIPs. */
-function splitText(split: CountySplit | null): string | null {
+function splitText(
+  split: CountySplit | null,
+  hudVersion: string | null | undefined,
+): string | null {
   if (!split || split.hud.length < 2) return null;
-  return split.hud
+  const list = split.hud
     .map((c) => `${c.name} ${Math.round(c.share * 100)}%`)
     .join(" · ");
+  return `Split across counties: ${list} of addresses${hudVersion ? ` (HUD ${hudVersion})` : ""}.`;
 }
 
 /** Detail card of one ZIP: place, county, population, land, density, neighbors, links. */
@@ -40,7 +45,7 @@ export function ZipCard({
 }: Props) {
   const isPo = z.type === "po";
   const dens = density(z);
-  const shares = splitText(split);
+  const shares = splitText(split, hudVersion);
   return (
     <div className="zcard" data-zip={z.zip}>
       <div className="dz">
@@ -53,10 +58,13 @@ export function ZipCard({
         {z.city}, {z.state} · {z.county}
       </p>
       {shares ? (
-        <p className="dsplit">
-          Split across counties: {shares} of addresses
-          {hudVersion ? ` (HUD ${hudVersion})` : ""}.
-        </p>
+        <>
+          <p className="dsplit help-full">{shares}</p>
+          <p className="dsplit help-short">
+            Split across {split!.hud.length} counties{" "}
+            <HelpTip label="Address shares by county">{shares}</HelpTip>
+          </p>
+        </>
       ) : null}
       {isPo ? (
         <p className="dnote-sm">
@@ -66,31 +74,41 @@ export function ZipCard({
       ) : (
         <dl className="stats">
           <div>
-            <dt>Population</dt>
+            <dt>
+              Population
+              <HelpTip label="About the population">
+                {acsLabel} estimate
+              </HelpTip>
+            </dt>
             <dd>
               {z.pop === null ? "–" : formatCount(z.pop)}
-              <small>{acsLabel} estimate</small>
+              <small className="help-full">{acsLabel} estimate</small>
             </dd>
           </div>
           <div>
             <dt>Land area</dt>
             <dd>
               {z.landSqMi === null ? "–" : z.landSqMi.toFixed(1)}
-              <small>sq mi</small>
+              <small className="unit">sq mi</small>
             </dd>
           </div>
           <div>
             <dt>Density</dt>
             <dd>
               {dens === null ? "–" : formatCount(Math.round(dens))}
-              <small>people per sq mi</small>
+              <small className="unit">people per sq mi</small>
             </dd>
           </div>
           <div>
-            <dt>Neighbors</dt>
+            <dt>
+              Neighbors
+              <HelpTip label="About neighbors">
+                ZIPs that share a border
+              </HelpTip>
+            </dt>
             <dd>
               {neighbors ? neighbors.length : "–"}
-              <small>ZIPs that share a border</small>
+              <small className="help-full">ZIPs that share a border</small>
             </dd>
           </div>
         </dl>

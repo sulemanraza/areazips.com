@@ -77,9 +77,20 @@
   /* Comfortable line length for long text (leads, intros, FAQ answers). */
   --measure: 720px;
   --header-h: 68px;
-  /* Tool box height on wide screens (styles/tool-layout.css). */
-  --tool-min-h: 600px;
-  --tool-margin: 16px;
+  /* Smart tool height (≥1024 px wide, styles/tool-layout.css; SR 2026-12-06):
+     the tool fills the screen minus a gap; the smart header is hidden while a
+     tool is in view, so its height is not subtracted. */
+  --tool-gap: clamp(24px, 4svh, 40px);
+  --tool-h: clamp(560px, calc(100svh - var(--tool-gap)), 860px);
+  /* Fluid tool sizes (used only in ≥1024 px rules): full size on a ~920 px
+     tall screen, shrinking to the minimum on a ~600 px one. Big things
+     shrink most; controls stay ≥ 32 px (hit area ≥ 24 px). */
+  --fl-pad: clamp(12px, calc(2.6svh - 4px), 20px);
+  --fl-gap: clamp(8px, calc(2.6svh - 6px), 18px);
+  --fl-ctl: clamp(32px, calc(2.2svh + 20px), 40px);
+  --fl-stat: clamp(18px, calc(1.6svh + 9px), 24px);
+  --fl-big: clamp(30px, calc(5svh + 4px), 56px);
+  --fl-title: clamp(22px, calc(2.6svh + 7px), 30px);
 
   --sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;

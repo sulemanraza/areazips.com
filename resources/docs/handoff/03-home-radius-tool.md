@@ -147,3 +147,6 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - The totals bar is now the shared `components/ui/StatsBar.tsx`, used by all 4 tools.
 - The paste list has a line-number gutter (`NumberedTextarea`).
 - Map PNG: options popover (`PngButton`): Screen view (2× the map, at most 2,400 px wide), Letter portrait 1275×1650, Letter landscape 1650×1275 or A4 portrait 1240×1754 (150 dpi), an optional title and a "Show map key" checkbox. The footer has the logo, "Map by AreaZips", the data credits, the ZCTA note and a QR code with the share link (`uqr` 0.1.3, MIT, no dependencies, loaded only when a PNG is made via `lib/map/png-draw.ts`). Layout code: `lib/map/png-layout.ts`.
+
+## 2026-12-06 Smart height
+- Smart height (≥1024 px): the tool fills the screen (`--tool-h`); fluid sizes; compact mode (< 790 px high): center hint, include-option notes and the panel foot in "?" tips, slimmer options, state filter on one line, map key folded. 2+ centers: the center list scrolls inside (one row high). Checked by `tests/e2e/panels.mjs` (6 browser sizes).

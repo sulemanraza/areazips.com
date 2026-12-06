@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { usePopoverPlace } from "@/components/ui/usePopoverPlace";
 import {
   DEFAULT_PNG_OPTIONS,
   PNG_SIZES,
@@ -16,10 +17,8 @@ type Props = {
   onDownload: (opts: PngOptions) => void;
 };
 
-/** Room the popover needs above the button before it opens below instead (px). */
-const POP_H = 360;
-const POP_W = 300;
-const EDGE = 8;
+/** Popover size (px): room it needs next to the button. */
+const POP_SIZE = { w: 300, h: 360 };
 
 /**
  * "Map PNG" button with a small options popover: size, optional title, map
@@ -33,27 +32,7 @@ export function PngButton({ label, disabled, onDownload }: Props) {
   const pop = useRef<HTMLDivElement>(null);
   const [opts, setOpts] = useState<PngOptions>(DEFAULT_PNG_OPTIONS);
 
-  useEffect(() => {
-    const el = pop.current;
-    if (!el) return;
-    const place = (e: Event) => {
-      if ((e as ToggleEvent).newState !== "open" || !btn.current) return;
-      const r = btn.current.getBoundingClientRect();
-      const left = Math.min(
-        Math.max(EDGE, r.left),
-        window.innerWidth - POP_W - EDGE,
-      );
-      const below = r.top < POP_H + EDGE;
-      el.style.setProperty("--pop-left", `${left}px`);
-      el.style.setProperty(
-        "--pop-top",
-        below ? `${r.bottom + EDGE}px` : `${r.top - EDGE}px`,
-      );
-      el.dataset.side = below ? "below" : "above";
-    };
-    el.addEventListener("beforetoggle", place);
-    return () => el.removeEventListener("beforetoggle", place);
-  }, []);
+  usePopoverPlace(btn, pop, POP_SIZE);
 
   const set = (o: Partial<PngOptions>) => setOpts((v) => ({ ...v, ...o }));
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpLine } from "@/components/ui/HelpLine";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { ColorMode } from "@/lib/map/choropleth";
 import type { MapOptions } from "./useMapScene";
@@ -71,9 +72,11 @@ export function MapToolPanel(p: Props) {
             {p.error}
           </p>
         ) : null}
-        <p className="hint map-hint">
-          Try 77002, Pasadena, TX or Fort Bend County.
-        </p>
+        <HelpLine
+          className="map-hint"
+          label="Examples"
+          text="Try 77002, Pasadena, TX or Fort Bend County."
+        />
       </form>
       <div>
         <label className="cap" htmlFor="map-state">
@@ -136,10 +139,11 @@ export function MapToolPanel(p: Props) {
           </label>
         </div>
       </fieldset>
-      <p className="panel-foot">
-        Drag to move, scroll or pinch to zoom, Esc to clear. Labels show when
-        zoomed in.
-      </p>
+      <HelpLine
+        foot
+        label="How to use the map"
+        text="Drag to move, scroll or pinch to zoom, Esc to clear. Labels show when zoomed in."
+      />
     </div>
   );
 }

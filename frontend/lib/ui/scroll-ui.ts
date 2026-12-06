@@ -42,16 +42,18 @@ export type HeaderState = {
 };
 
 /**
- * Smart header: scrolls away going down, comes back going up, but never
- * appears while a tool box is on screen and never sits over a tool box.
- * Focus in the header always shows it (keyboard users).
+ * Smart header: scrolls away going down, comes back going up, but is never
+ * shown while a tool box is on screen (the tools use the whole screen height,
+ * SR 2026-12-06) and never sits over a tool box. At the very top of the page
+ * it is in its own place; focus in the header always shows it (keyboard).
  */
 export function headerVisible(s: HeaderState): boolean {
   if (s.pinned) return true;
   if (s.toolUnderHeader) return false;
   if (s.y <= s.headerH) return true; // header is (nearly) in its own place
+  if (s.toolInView) return false;
   if (s.dir > 0) return false;
-  if (s.dir < 0) return s.toolInView ? s.visible : true;
+  if (s.dir < 0) return true;
   return s.visible;
 }
 

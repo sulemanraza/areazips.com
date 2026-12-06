@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpLine } from "@/components/ui/HelpLine";
 import { useState, type Dispatch } from "react";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import type { ToolAction, ToolState } from "@/lib/search/tool-state";
@@ -8,6 +9,8 @@ import { PastePanel } from "./PastePanel";
 import { RingControls } from "./RingControls";
 import { SearchOptions } from "./SearchOptions";
 import type { ZipSearch } from "./useZipSearch";
+
+const FOOT = "Results update right away. Your searches stay in your browser.";
 
 type Pane = "radius" | "paste";
 const PANES = [
@@ -77,9 +80,7 @@ export function ToolPanel({
       <div {...tabPanelProps("pane", "paste")} hidden={pane !== "paste"}>
         <PastePanel centers={search.centers} unit={s.unit} />
       </div>
-      <p className="panel-foot">
-        Results update right away. Your searches stay in your browser.
-      </p>
+      <HelpLine foot label="About this tool" text={FOOT} />
     </div>
   );
 }

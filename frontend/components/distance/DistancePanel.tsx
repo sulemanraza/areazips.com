@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpLine } from "@/components/ui/HelpLine";
 import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
 import { Icon } from "@/components/ui/Icon";
 import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
@@ -126,7 +127,10 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
           <Icon name="distance" size={16} />
           Find distance
         </button>
-        <p className="hint">You can also type a city, like “Pearland, TX”.</p>
+        <HelpLine
+          label="Examples"
+          text="You can also type a city, like “Pearland, TX”."
+        />
       </form>
       <form
         {...tabPanelProps("dmode", "bulk")}
@@ -174,10 +178,11 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
           Calculate all
         </button>
       </form>
-      <p className="panel-foot">
-        Straight-line distance between ZIP code locations – not driving
-        distance.
-      </p>
+      <HelpLine
+        foot
+        label="About the distance"
+        text="Straight-line distance between ZIP code locations – not driving distance."
+      />
     </div>
   );
 }

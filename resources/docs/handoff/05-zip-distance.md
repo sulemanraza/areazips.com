@@ -67,3 +67,6 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 - Textarea with a line-number gutter (`components/ui/NumberedTextarea.tsx`); the same numbers are used in the table and on the map.
 - Table: Line, To, Mi, Direction; "Columns" menu adds From, City, Km (saved in localStorage `az-cols-distance`). Excel / CSV / Copy always have all columns. The panel no longer widens in bulk mode, so the map keeps its size and fits every line.
 - Map PNG: options popover (size, title, map key). Bulk PNG = every line fitted to the picture's shape, every marker labelled (labels stack under each other instead of grouping, up to 8 deep).
+
+## 2026-12-06 Smart height
+- Smart height: result card padding + big number fluid; hint + panel foot via `HelpLine` ("?" in compact).

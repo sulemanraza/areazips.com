@@ -15,7 +15,7 @@
     min-height: 0;
   }
 
-  @media (max-width: 1200px) {
+  @media (max-width: 1023px) {
     .results {
       border-top: 1px solid var(--line);
     }
@@ -191,5 +191,40 @@
     width: 8px;
     height: 8px;
     margin-right: 6px;
+  }
+  /* Smart height (≥1024 px): more centers scroll inside their own list, so
+     the panel keeps its size (up to MAX_CENTERS fields). */
+  @media (min-width: 1024px) {
+    .center-list {
+      max-height: calc(var(--fl-ctl) + 8px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+  /* Compact mode (see tool-layout.css): slimmer include options. */
+  @media (min-width: 1024px) and (max-height: 789px) {
+    .mode-box {
+      padding-block: 5px;
+    }
+    .mode-box svg {
+      width: 18px;
+      height: 18px;
+    }
+    .modes {
+      gap: 4px;
+    }
+    .ring-row {
+      margin-top: 4px;
+    }
+    /* "STATE FILTER [All states]" on one line. */
+    .state-field {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .state-field .cap {
+      flex: none;
+      margin: 0;
+    }
   }
 }

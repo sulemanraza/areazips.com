@@ -17,7 +17,7 @@ import {
 const POP = ".png-pop:popover-open";
 const labels = (p, scope) =>
   p.$$eval(`${scope} .totals dt`, (els) =>
-    els.map((e) => e.textContent.trim()).join(","),
+    els.map((e) => e.firstChild.textContent.trim()).join(","),
   );
 /** The stats bar sits right above the map. */
 /** Stats bar right above the map, as wide as map + right panel (like radius), values on one line. */

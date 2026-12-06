@@ -42,7 +42,7 @@ function ShareBar({ share, kind }: { share: number; kind: "hud" | "land" }) {
 function BarList({ id, title, source, shares, kind }: BarListProps) {
   return (
     <div className="shares" data-kind={kind}>
-      <h3 className="shares-title" id={id}>
+      <h3 className="shares-title" id={id} title={`${title} – ${source}`}>
         {title} <span>{source}</span>
       </h3>
       <ul className="share-list" aria-labelledby={id}>
@@ -74,7 +74,11 @@ export function CountyShareBars({ zip, isPo, split, hudVersion, note }: Props) {
   const hud = split?.hud ?? [];
   const land = split?.land ?? [];
   return (
-    <div className="share-box">
+    // data-many: only a ZIP in 4+ counties may scroll here (smart height).
+    <div
+      className="share-box"
+      data-many={Math.max(hud.length, land.length) >= 4 ? "" : undefined}
+    >
       {hud.length ? (
         <BarList
           id="hud-shares"

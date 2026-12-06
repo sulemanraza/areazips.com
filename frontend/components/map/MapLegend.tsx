@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { MAP_KEY_STORAGE_KEY } from "@/lib/site";
+import { COMPACT_QUERY, MAP_KEY_STORAGE_KEY } from "@/lib/site";
 import { readStored, writeStored } from "@/lib/ui/browser-prefs";
 
 /** One row of the map key. */
@@ -22,7 +22,12 @@ type Props = {
   note?: string;
 };
 
-const readOpen = () => readStored(MAP_KEY_STORAGE_KEY) !== "closed";
+/** Saved choice; nothing saved: open, except folded in compact mode (short screens). */
+function readOpen(): boolean {
+  const saved = readStored(MAP_KEY_STORAGE_KEY);
+  if (saved) return saved !== "closed";
+  return !window.matchMedia(COMPACT_QUERY).matches;
+}
 const saveOpen = (open: boolean) =>
   writeStored(MAP_KEY_STORAGE_KEY, open ? "open" : "closed");
 

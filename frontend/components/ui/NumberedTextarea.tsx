@@ -43,7 +43,6 @@ export function NumberedTextarea({ value, onScroll, ...rest }: Props) {
       <textarea
         {...rest}
         value={value}
-        wrap="off"
         onScroll={(e) => {
           if (gutter.current)
             gutter.current.scrollTop = e.currentTarget.scrollTop;
