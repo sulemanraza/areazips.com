@@ -1,6 +1,6 @@
 /**
  * Fill colors of ZIPs on both maps, by token. The SVG map uses the token as a CSS
- * class (styles/zip-map.css, radius-tool.css: --hit, --mix, --edge); the street map
+ * class (styles/tool-layout.css: --hit, --mix, --edge); the street map
  * reads the same values from this table (tests/unit/map-paint.test.ts keeps the CSS
  * and this table in step).
  *

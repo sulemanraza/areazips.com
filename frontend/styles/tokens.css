@@ -77,7 +77,7 @@
   /* Comfortable line length for long text (leads, intros, FAQ answers). */
   --measure: 720px;
   --header-h: 68px;
-  /* Tool box height on wide screens (styles/split-layout.css). */
+  /* Tool box height on wide screens (styles/tool-layout.css). */
   --tool-min-h: 600px;
   --tool-margin: 16px;
 

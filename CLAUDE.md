@@ -75,6 +75,23 @@ areazips.com/          ← repo root
 | Build helper scripts | `scripts/` |
 | Data pipeline | `resources/scripts/` (another country later → `resources/scripts/{cc}/`) |
 
+**Which CSS goes where** (`frontend/styles/`, imported in this order by `app/globals.css`; SR 2026-12-06)
+| File | What goes in it |
+|---|---|
+| `tokens.css` | Design tokens only: colors (light + dark), spacing, radius, shadows, fonts, tool-height tokens |
+| `base.css` | Element defaults (html, body, headings, links, focus, reduced motion) |
+| `layout.css` | Site frame: header, nav, footer, `.wrap` |
+| `components.css` | Small site-wide parts: buttons, cards, inputs, FAQ, CTA, breadcrumbs |
+| `tool-layout.css` | Everything **2 or more tools share**: panel layout (PanelLayout), stats bar, panel forms, map engine (SVG + street map, controls, key, tooltip, paint classes), tables, export bar + PNG popover, toast, result card, bulk tables, Columns menu |
+| `radius.css` | Radius tool only (home tool, `components/radius`) |
+| `zip-map.css` | ZIP code map tool + its page sections only |
+| `distance.css` | ZIP distance tool + its page sections only |
+| `county.css` | County by ZIP tool + its page sections only (incl. `components/us` share bars) |
+| `home.css` | Home page sections (not the radius tool) |
+| `pages.css` | Location + text pages (state / city pages, about …) |
+- A rule used by one tool goes in that tool's file; as soon as a second tool uses it, move it to `tool-layout.css` (never copy it).
+- No other CSS files. A new tool gets its own `{tool}.css`, imported after `county.css`.
+
 ## 4. Design (approved, keep it)
 - The approved look is in `resources/previews/` (green "emerald" design). Port it; do not redesign.
 - Tokens: `resources/design/tokens-green.json` → CSS variables (light + `[data-theme=dark]`, default from `prefers-color-scheme`, saved in localStorage key `az-theme`).

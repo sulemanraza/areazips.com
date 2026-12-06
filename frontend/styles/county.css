@@ -1,0 +1,252 @@
+/* County by ZIP tool + page only (/county-by-zip-code/, components/county, components/us). */
+
+@layer components {
+  .countytool {
+    --tool-max-h: 920px;
+  }
+  @media (min-width: 1201px) {
+    /* County: the right panel has tabs; each tab panel (.side-panel) handles its own height. */
+    .countytool .split-right .split-body {
+      overflow: hidden;
+    }
+  }
+  .big.big-name {
+    font: 800 clamp(28px, 3.2vw, 36px) / 1.15 var(--sans);
+    letter-spacing: -0.02em;
+  }
+  .ct-note {
+    border-color: color-mix(in srgb, var(--amber) 55%, var(--line));
+    background: var(--amber-soft);
+    color: var(--amber-ink);
+  }
+
+  /* County "Details" tab: the card fills the tab; when a ZIP reaches many
+     counties the shares area scrolls first. Only on a very short screen
+     (shares already at their minimum) does the tab scroll as a whole. */
+  .countytool .side-panel:has(> .countybox) {
+    overflow-y: auto;
+  }
+  .countybox {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 14px 18px;
+  }
+  .countybox > * {
+    flex: none;
+  }
+  .countybox > .share-box {
+    flex: 0 1 auto;
+    min-height: 96px;
+    overflow-y: auto;
+  }
+  .countybox .big-name {
+    font-size: 30px;
+  }
+  .countybox .ends {
+    margin: 10px 0 12px;
+  }
+  .countybox .ends > div {
+    padding: 10px 12px;
+  }
+  .countybox .shares {
+    margin-bottom: 10px;
+  }
+  .countybox .share-list {
+    gap: 6px;
+  }
+  /* The three links as one row of small buttons. */
+  .dact.dact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .dact.dact-row .btn {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .countytool .side-panel > .exports-box {
+    flex: none;
+  }
+
+  /* ---------- County shares (components/us/CountyShareBars) ---------- */
+  .share-box {
+    margin: 0 0 14px;
+  }
+  .shares {
+    margin: 0 0 14px;
+  }
+  .shares-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .shares-title span {
+    color: var(--ink-subtle);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .share-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .share-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    align-items: baseline;
+    font-size: 14px;
+  }
+  .share-pct {
+    font: 700 14px var(--mono);
+  }
+  .share-bar {
+    display: block;
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .share-track {
+    fill: var(--surface-sunken);
+  }
+  /* The fill grows from 0 to its share when the bar appears (CSS only). */
+  .share-fill {
+    transition: width 400ms ease-out;
+  }
+  @starting-style {
+    .share-fill {
+      width: 0;
+    }
+  }
+  .share-bar.hud .share-fill {
+    fill: var(--brand);
+  }
+  .share-bar.land .share-fill {
+    fill: var(--indigo);
+  }
+  @media (forced-colors: active) {
+    .share-bar .share-fill {
+      fill: CanvasText;
+    }
+  }
+
+  /* ---------- ZIP code lists (result, county cards) ---------- */
+  .ziplist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ziplist a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--surface-sunken);
+    color: var(--ink);
+    font: 600 13px var(--mono);
+    text-decoration: none;
+  }
+  .ziplist a:hover {
+    border-color: var(--brand);
+    color: var(--brand-ink);
+  }
+  .more-zips {
+    margin: 8px 0 0;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+  }
+  /* County: "Other ZIPs in {county}" tab. The chips scroll, the export bar stays at the bottom. */
+  .county-zips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .county-zips-body {
+    flex: 1 1 0;
+    min-height: 160px;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .county-zips-body .hint {
+    margin: 0 0 12px;
+  }
+  .county-zips .exports-box,
+  .countytool .side-panel > .exports-box {
+    margin-top: auto;
+  }
+  .bulk-invalid {
+    margin: 0;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bulk-out td.others {
+    min-width: 200px;
+    max-width: 260px;
+    white-space: normal;
+  }
+  .bulk-out td.others > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* ---------- County cards (county page) ---------- */
+  /* 5 cards: 3 + 2 centered on desktop, 2 + 2 + 1 on tablets, 1 column on
+     phones – never 4 + 1 with one card alone. */
+  .bycounty {
+    --cols: 3;
+    --gap: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--gap);
+  }
+  @media (max-width: 1023px) {
+    .bycounty {
+      --cols: 2;
+    }
+  }
+  @media (max-width: 640px) {
+    .bycounty {
+      --cols: 1;
+    }
+  }
+  .bycounty > .card {
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    min-width: 0;
+    padding: 18px 20px;
+  }
+  .bycounty h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 16.5px;
+  }
+  .bycounty h3 span {
+    color: var(--brand);
+    font: 700 14px var(--mono);
+  }
+  .bycounty > .card > p:first-of-type {
+    margin: 0 0 10px;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+  }
+}

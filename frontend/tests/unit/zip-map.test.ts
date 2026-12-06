@@ -120,7 +120,7 @@ describe("county colors", () => {
 });
 
 describe("paint table matches the CSS classes", () => {
-  const css = ["styles/zip-map.css", "styles/radius-tool.css"]
+  const css = ["styles/tool-layout.css"]
     .map((f) => readFileSync(join(process.cwd(), f), "utf8"))
     .join("\n");
   it.each(Object.keys(PAINTS))("%s", (token) => {
