@@ -29,6 +29,7 @@ export function useFitSteps(box: RefObject<HTMLElement | null>): void {
     if (!el) return;
     const wide = window.matchMedia(WIDE_QUERY);
     let frame = 0;
+    let live = true;
     const run = () => {
       frame = 0;
       // Looked up each time: React may replace the panel elements.
@@ -38,7 +39,7 @@ export function useFitSteps(box: RefObject<HTMLElement | null>): void {
       }
     };
     const later = () => {
-      if (!frame) frame = requestAnimationFrame(run);
+      if (live && !frame) frame = requestAnimationFrame(run);
     };
     const resize = new ResizeObserver(later);
     resize.observe(el);
@@ -53,6 +54,12 @@ export function useFitSteps(box: RefObject<HTMLElement | null>): void {
       attributes: true,
       attributeFilter: ["hidden"],
     });
+    // Opening a panel animates the grid columns (250 ms) without resizing
+    // the box: the first fit sees a half-open panel, so fit again at the end.
+    const columnsDone = (e: TransitionEvent) => {
+      if (e.target === el) later();
+    };
+    el.addEventListener("transitionend", columnsDone);
     wide.addEventListener("change", later);
     // Web fonts change text heights without a DOM change: fit again then.
     // A font used later (the mono digits) loads later: "loadingdone".
@@ -61,7 +68,9 @@ export function useFitSteps(box: RefObject<HTMLElement | null>): void {
     window.addEventListener("load", later);
     run();
     return () => {
+      live = false;
       cancelAnimationFrame(frame);
+      el.removeEventListener("transitionend", columnsDone);
       resize.disconnect();
       content.disconnect();
       wide.removeEventListener("change", later);

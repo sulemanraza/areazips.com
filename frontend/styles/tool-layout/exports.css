@@ -72,8 +72,9 @@
     color: var(--ink);
     box-shadow: var(--shadow-pop);
   }
-  .png-pop[data-side="above"] {
-    transform: translateY(-100%);
+  /* Hidden for the moment it is measured (usePopoverPlace). */
+  .png-pop[data-placing] {
+    visibility: hidden;
   }
   .png-form {
     display: grid;

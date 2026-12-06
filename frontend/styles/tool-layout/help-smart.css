@@ -49,8 +49,9 @@
   .help-pop:popover-open {
     display: block;
   }
-  .help-pop[data-side="above"] {
-    transform: translateY(-100%);
+  /* Hidden for the moment it is measured (usePopoverPlace). */
+  .help-pop[data-placing] {
+    visibility: hidden;
   }
 
   /* ---------- Smart height (≥1024 px, SR 2026-12-06) ----------

@@ -46,6 +46,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* The unit belongs to the value: always shown, a bit smaller. */
+  .totals dd .val .unit {
+    display: inline;
+    margin-left: 4px;
+    color: var(--ink-subtle);
+    font: 600 max(12px, 0.62em) var(--sans);
+  }
   .totals dd small {
     display: block;
     margin-top: 2px;

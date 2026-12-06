@@ -11,15 +11,16 @@ import {
   type Ref,
 } from "react";
 import { useFullscreen } from "@/components/ui/useFullscreen";
-import { roundPoint, type LatLng } from "@/lib/search/geo";
+import type { LatLng } from "@/lib/search/geo";
 import {
   sceneZipIndex,
   type MapScene,
   type SceneZip,
 } from "@/lib/map/map-scene";
 import type { Camera, MapView } from "@/lib/map/map-view";
-import type { MapEvents, MapHandle } from "./mapHandle";
+import type { MapHandle } from "./mapHandle";
 import { MapControls } from "./MapControls";
+import { useMapEvents } from "./useMapEvents";
 import { useRefitOnResize } from "./useRefitOnResize";
 import { takePicture, type MapPicture } from "./mapPicture";
 import { MapTooltip, type MapTooltipHandle } from "./MapTooltip";
@@ -153,49 +154,18 @@ export function ZipMap({ ref, ...p }: Props) {
     },
     [keepView, onViewProp],
   );
-  const onHoverLine = p.onHoverLine ?? IGNORE;
-  // Line marker under the mouse: its card wins over the ZIP card below it.
-  const lineOn = useRef<number | null>(null);
-  const events = useMemo<MapEvents>(
-    () => ({
-      onHover(zip, x, y) {
-        const hit = zip ? byZip.get(zip) : undefined;
-        if (lineOn.current === null) {
-          if (hit) tipRef.current?.show(tooltip(hit), x, y);
-          else tipRef.current?.hide();
-        }
-        onHoverZip(hit ? hit.zip.zip : null);
-      },
-      onHoverLine(n, x, y) {
-        const was = lineOn.current;
-        lineOn.current = n;
-        if (n !== null && lineTooltip)
-          tipRef.current?.show(lineTooltip(n), x, y);
-        else if (was !== null) tipRef.current?.hide();
-        if (n !== was) onHoverLine(n);
-      },
-      onTapZip(zip) {
-        if (byZip.has(zip)) onTapZip(zip);
-      },
-      onTapPoint(point) {
-        if (!pick.on) return onTapPoint(point);
-        pick.onPick(roundPoint(point));
-        pick.onMode(false);
-      },
-      onView,
-    }),
-    [
-      byZip,
-      onHoverZip,
-      onHoverLine,
-      onTapZip,
-      tooltip,
-      lineTooltip,
-      onTapPoint,
-      onView,
-      pick,
-    ],
-  );
+  const events = useMapEvents({
+    byZip,
+    tipRef,
+    tooltip,
+    lineTooltip,
+    onHoverZip,
+    onHoverLine: p.onHoverLine ?? IGNORE,
+    onTapZip,
+    onTapPoint,
+    onView,
+    pick,
+  });
 
   useImperativeHandle(
     ref,

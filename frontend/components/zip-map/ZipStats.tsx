@@ -44,7 +44,7 @@ export function ZipStats({ record: z, inView, acsLabel }: Props) {
       {
         label: "Land area",
         value: z.landSqMi === null ? null : formatDecimal(z.landSqMi),
-        note: "sq mi",
+        unit: "sq mi",
       },
     ];
   } else {
@@ -62,7 +62,7 @@ export function ZipStats({ record: z, inView, acsLabel }: Props) {
       {
         label: "Land area",
         value: any ? formatCount(Math.round(sums.land)) : null,
-        note: "sq mi",
+        unit: "sq mi",
       },
     ];
   }

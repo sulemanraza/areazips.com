@@ -86,7 +86,7 @@ areazips.com/          ← repo root
 | `radius.css` | Radius tool only (home tool, `components/radius`) |
 | `zip-map.css` | ZIP code map tool + its page sections only |
 | `distance.css` | ZIP distance tool + its page sections only |
-| `county.css` | County by ZIP tool + its page sections only (incl. `components/us` share bars) |
+| `county.css` | County by ZIP tool + its page sections only (incl. `components/us` share bars); its compact-by-need steps in `county-fit.css` (imported right after; same for `zip-map-fit.css`) |
 | `home.css` | Home page sections (not the radius tool) |
 | `pages.css` | Location + text pages (state / city pages, about …) |
 - A rule used by one tool goes in that tool's file; as soon as a second tool uses it, move it to the matching `tool-layout/` file (never copy it).

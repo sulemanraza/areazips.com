@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -88,6 +89,11 @@ export function PanelLayout({ sectionRef, panelsRef, ...p }: Props) {
   const { open, toggle, show } = usePanels(p.id);
   const box = useRef<HTMLElement | null>(null);
   useFitSteps(box);
+  // Stable callback: an inline one is detached / re-attached on every render.
+  const setSection = useCallback(
+    (el: HTMLElement | null) => setRefs(el, box, sectionRef),
+    [sectionRef],
+  );
   useImperativeHandle(
     panelsRef,
     () => ({
@@ -157,7 +163,7 @@ export function PanelLayout({ sectionRef, panelsRef, ...p }: Props) {
 
   return (
     <section
-      ref={(el) => setRefs(el, box, sectionRef)}
+      ref={setSection}
       id={p.id}
       className={`split ${p.className ?? ""}`}
       {...{ [TOOL_BOX_ATTR]: "" }}

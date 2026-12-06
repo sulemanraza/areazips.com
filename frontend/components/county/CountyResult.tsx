@@ -69,18 +69,19 @@ export function CountyResult({ result, status, stateName }: Props) {
       <p className="sub" data-split={a.others.length ? "yes" : "no"}>
         {shareLine(a)}
       </p>
-      {/* dup: FIPS and ZIP are in the stats bar too (hidden when space is short). */}
-      <div className="ends dup">
+      {/* dup: only the county FIPS and the ZIP (both in the stats bar) may go
+          when space is short; the state, city and PO Box label always stay. */}
+      <div className="ends">
         <div>
-          <i>County FIPS</i>
-          <b className="fips">{a.county.fips}</b>
+          <i className="dup">County FIPS</i>
+          <b className="fips dup">{a.county.fips}</b>
           <span>
             {stateName} (state FIPS {a.county.fips.slice(0, 2)})
           </span>
         </div>
         <div>
-          <i>ZIP code</i>
-          <b>{z.zip}</b>
+          <i className="dup">ZIP code</i>
+          <b className="dup">{z.zip}</b>
           <span>
             {z.city}, {z.state}
             {z.type === "po" ? " · PO Box / unique" : ""}

@@ -30,10 +30,15 @@ export function DistanceStats({ t }: { t: DistanceTool }) {
     const r = t.single;
     const mi = r ? distanceMiles(r.from.point, r.to.point) : null;
     items = [
-      { label: "Miles", value: mi === null ? null : formatDecimal(mi) },
+      {
+        label: "Miles",
+        value: mi === null ? null : formatDecimal(mi),
+        unit: "mi",
+      },
       {
         label: "Kilometers",
         value: mi === null ? null : formatDecimal(fromMiles(mi, "km")),
+        unit: "km",
       },
       {
         label: "Direction",

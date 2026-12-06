@@ -18,6 +18,7 @@ const SUITES = [
   "mobile",
   "nearme",
   "panels",
+  "panels-fit",
   "table",
   "labelsize",
   "svgdetail",

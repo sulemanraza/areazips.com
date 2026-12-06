@@ -1,0 +1,59 @@
+/* ZIP code map: compact-by-need steps (data-fit, lib/ui/fit-steps.ts).
+   Imported right after zip-map.css. */
+
+@layer components {
+  /* Compact by need (lib/ui/fit-steps.ts). space: tighter card, units next
+     to the numbers; dup: population + land cells go (stats bar); text:
+     smaller figures and links (≥ 13 px, labels 12 px). */
+  [data-fit~="space"] .detail {
+    padding: var(--fl-pad);
+  }
+  [data-fit~="space"] .dz b {
+    font-size: var(--fl-title);
+  }
+  [data-fit~="space"] .dsplit {
+    margin-bottom: 8px;
+  }
+  [data-fit~="space"] .dplace {
+    margin: 2px 0 8px;
+  }
+  [data-fit~="space"] .stats {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  [data-fit~="space"] .stats > div {
+    padding: 5px 10px;
+  }
+  [data-fit~="space"] .stats dd small.unit {
+    display: inline;
+    margin-left: 4px;
+    font-size: 12px;
+  }
+  [data-fit~="space"] .nb {
+    margin-bottom: 8px;
+  }
+  [data-fit~="space"] .chips button {
+    min-height: 26px;
+    padding-block: 2px;
+  }
+  [data-fit~="space"] .dact {
+    gap: 4px;
+  }
+  [data-fit~="space"] .dact .btn {
+    min-height: 30px;
+    padding-block: 4px;
+  }
+  [data-fit~="text"] .dplace {
+    font-size: 14px;
+  }
+  [data-fit~="text"] .stats dt {
+    font-size: 12px;
+  }
+  [data-fit~="text"] .stats dd {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  [data-fit~="text"] .dact .btn {
+    font-size: 13px;
+  }
+}

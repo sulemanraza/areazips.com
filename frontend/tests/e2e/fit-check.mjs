@@ -148,3 +148,24 @@ export function loneTips() {
   }
   return out;
 }
+
+/** Node side: wait until the panel grid animation is done (map width still for 8 frames). */
+export async function gridSettled(p) {
+  // grid animation done: map width unchanged for 8 frames
+  await p.waitForFunction(
+    () =>
+      new Promise((r) => {
+        const el = document.querySelector(".mapbox");
+        let last = -1,
+          same = 0;
+        const tick = () => {
+          const w = el.getBoundingClientRect().width;
+          same = w === last ? same + 1 : 0;
+          last = w;
+          if (same >= 8) r(true);
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}

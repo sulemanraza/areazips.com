@@ -6,7 +6,9 @@ export type Stat = {
   label: string;
   /** null = no value yet: shown as "–". */
   value: ReactNode | null;
-  /** Small line under the value (e.g. the source). */
+  /** Unit, part of the value and always shown: "12.3 sq mi". */
+  unit?: string;
+  /** Small line under the value (e.g. the source); a "?" on short screens. */
   note?: ReactNode;
   /** Words, not a number: smaller sans-serif text that may wrap. */
   text?: boolean;
@@ -34,9 +36,16 @@ export function StatsBar({ items, label }: { items: Stat[]; label: string }) {
             <dd className={s.text ? "txt" : undefined}>
               <span
                 className="val"
-                title={typeof s.value === "string" ? s.value : undefined}
+                title={
+                  typeof s.value === "string"
+                    ? `${s.value}${s.unit ? ` ${s.unit}` : ""}`
+                    : undefined
+                }
               >
                 {s.value ?? "–"}
+                {s.value !== null && s.unit ? (
+                  <small className="unit">{s.unit}</small>
+                ) : null}
               </span>
               {s.note ? <small className="help-full">{s.note}</small> : null}
             </dd>
