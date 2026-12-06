@@ -73,7 +73,8 @@ export function ZipCard({
         </p>
       ) : (
         <dl className="stats">
-          <div>
+          {/* dup: population + land are in the stats bar too (hidden when space is short). */}
+          <div className="dup">
             <dt>
               Population
               <HelpTip label="About the population">
@@ -85,7 +86,7 @@ export function ZipCard({
               <small className="help-full">{acsLabel} estimate</small>
             </dd>
           </div>
-          <div>
+          <div className="dup">
             <dt>Land area</dt>
             <dd>
               {z.landSqMi === null ? "–" : z.landSqMi.toFixed(1)}

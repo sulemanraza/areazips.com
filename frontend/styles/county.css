@@ -247,77 +247,94 @@
     font-size: 13.5px;
   }
 
-  /* Smart height (≥1024 px, see tool-layout/help-smart.css). Compact mode: the FIPS /
-     ZIP cards go (the stats bar shows both), each share is one line
-     (name · bar · %), links and exports one row each. */
-  @media (min-width: 1024px) {
-    .countybox {
-      padding: var(--fl-pad);
-    }
-    .countybox .big-name {
-      font-size: var(--fl-title);
-    }
+  /* Compact by need (lib/ui/fit-steps.ts). space: tighter card, each share
+     on one line (name · bar · %), title + source on one line (full text on
+     hover); dup: the FIPS / ZIP cards go (stats bar); text: smaller text
+     (≥ 13 px, labels 12 px). */
+  [data-fit~="space"] .countybox {
+    padding: var(--fl-pad);
   }
-  @media (min-width: 1024px) and (max-height: 789px) {
-    .countybox .ends {
-      display: none;
-    }
-    .countybox .sub {
-      margin-bottom: 8px;
-      font-size: 14px;
-      line-height: 20px;
-    }
-    .shares,
-    .countybox .shares {
-      margin-bottom: 8px;
-    }
-    .shares-title {
-      overflow: hidden;
-      margin-bottom: 4px;
-      font-size: 13.5px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .shares-title span {
-      font-size: 11.5px;
-    }
-    .share-list,
-    .countybox .share-list {
-      gap: 3px;
-    }
-    .share-list li {
-      grid-template-areas: "name bar pct";
-      grid-template-columns: minmax(0, 1fr) minmax(60px, 34%) 52px;
-      align-items: center;
-      font-size: 13px;
-      line-height: 18px;
-    }
-    .share-name {
-      grid-area: name;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .share-bar {
-      grid-area: bar;
-      grid-column: auto;
-    }
-    .share-pct {
-      grid-area: pct;
-      font-size: 13px;
-      text-align: right;
-    }
-    .dact.dact-row {
-      gap: 4px;
-    }
-    .dact.dact-row .btn {
-      min-height: 30px;
-      padding-inline: 7px;
-      font-size: 12.5px;
-    }
-    .countytool .side-panel > .exports-box .btn {
-      padding-inline: 7px;
-      font-size: 12.5px;
-    }
+  [data-fit~="space"] .countybox .big-name {
+    font-size: var(--fl-title);
+  }
+  [data-fit~="space"] .countybox .sub {
+    margin-bottom: 8px;
+  }
+  /* The FIPS / ZIP cards get slim before they may go (step dup). */
+  [data-fit~="space"] .countybox .ends {
+    gap: 6px;
+    margin: 6px 0 8px;
+  }
+  [data-fit~="space"] .countybox .ends > div {
+    padding: 5px 10px;
+  }
+  /* Label and value on one line: "COUNTY FIPS 48201". */
+  [data-fit~="space"] .countybox .ends b {
+    display: inline;
+    margin-left: 6px;
+    font-size: 16px;
+    line-height: 20px;
+  }
+  [data-fit~="space"] .countybox .ends span {
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-fit~="space"] .shares,
+  [data-fit~="space"] .countybox .shares {
+    margin-bottom: 8px;
+  }
+  [data-fit~="space"] .shares-title {
+    overflow: hidden;
+    margin-bottom: 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-fit~="space"] .share-list,
+  [data-fit~="space"] .countybox .share-list {
+    gap: 3px;
+  }
+  [data-fit~="space"] .share-list li {
+    grid-template-areas: "name bar pct";
+    grid-template-columns: minmax(0, 1fr) minmax(60px, 34%) 52px;
+    align-items: center;
+    line-height: 18px;
+  }
+  [data-fit~="space"] .share-name {
+    grid-area: name;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-fit~="space"] .share-bar {
+    grid-area: bar;
+    grid-column: auto;
+  }
+  [data-fit~="space"] .share-pct {
+    grid-area: pct;
+    text-align: right;
+  }
+  [data-fit~="space"] .dact.dact-row {
+    gap: 4px;
+  }
+  [data-fit~="space"] .dact.dact-row .btn,
+  .countytool [data-fit~="space"] .side-panel > .exports-box .btn {
+    min-height: 30px;
+    padding-inline: 8px;
+  }
+  [data-fit~="text"] .countybox .sub,
+  [data-fit~="text"] .shares-title {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  [data-fit~="text"] .shares-title span {
+    font-size: 12px;
+  }
+  [data-fit~="text"] .share-list li,
+  [data-fit~="text"] .share-pct,
+  [data-fit~="text"] .dact.dact-row .btn {
+    font-size: 13px;
   }
 }

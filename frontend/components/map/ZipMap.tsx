@@ -20,6 +20,7 @@ import {
 import type { Camera, MapView } from "@/lib/map/map-view";
 import type { MapEvents, MapHandle } from "./mapHandle";
 import { MapControls } from "./MapControls";
+import { useRefitOnResize } from "./useRefitOnResize";
 import { takePicture, type MapPicture } from "./mapPicture";
 import { MapTooltip, type MapTooltipHandle } from "./MapTooltip";
 import { StreetMapLayer } from "./StreetMapLayer";
@@ -135,7 +136,18 @@ export function ZipMap({ ref, ...p }: Props) {
 
   const { onHoverZip, onTapZip, tooltip, lineTooltip } = p;
   const onTapPoint = p.onTapPoint ?? IGNORE;
-  const onView = p.onView ?? IGNORE;
+  const onViewProp = p.onView ?? IGNORE;
+  // Resized while showing the whole home area: fit it to the new size.
+  const keepView = useRefitOnResize(boxRef, scene.home, () =>
+    active()?.fitHome(false),
+  );
+  const onView = useCallback(
+    (v: MapView) => {
+      keepView(v);
+      onViewProp(v);
+    },
+    [keepView, onViewProp],
+  );
   const onHoverLine = p.onHoverLine ?? IGNORE;
   // Line marker under the mouse: its card wins over the ZIP card below it.
   const lineOn = useRef<number | null>(null);

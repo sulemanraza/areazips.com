@@ -241,3 +241,23 @@ export function zipBox(
     Math.max(b[3], s[3]),
   ];
 }
+
+/**
+ * True when the visible box still shows all of `inner` (lng/lat boxes
+ * [w, s, e, n]); `tol` = allowed shortfall as a share of inner's size. Used to
+ * tell "still the whole area" (refit on resize) from "the user zoomed in".
+ */
+export function boxContains(
+  outer: readonly [number, number, number, number],
+  inner: readonly [number, number, number, number],
+  tol = 0.02,
+): boolean {
+  const dx = (inner[2] - inner[0]) * tol;
+  const dy = (inner[3] - inner[1]) * tol;
+  return (
+    outer[0] <= inner[0] + dx &&
+    outer[1] <= inner[1] + dy &&
+    outer[2] >= inner[2] - dx &&
+    outer[3] >= inner[3] - dy
+  );
+}

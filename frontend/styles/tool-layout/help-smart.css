@@ -54,31 +54,10 @@
   }
 
   /* ---------- Smart height (≥1024 px, SR 2026-12-06) ----------
-     The tool fills the screen (--tool-h). Sizes follow the screen height
-     (--fl-* in tokens.css): paddings, gaps and big numbers shrink first,
-     controls only a little. */
+     The tool fills the screen (--tool-h). The stats bar and the room for
+     result tables follow the screen height; the panels keep the normal
+     design and only shrink by need (below). */
   @media (min-width: 1024px) {
-    .panel,
-    .pane-form {
-      gap: var(--fl-gap);
-    }
-    .panel {
-      padding: var(--fl-pad);
-    }
-    .cap {
-      margin-bottom: clamp(4px, calc(1svh - 1px), 8px);
-    }
-    .input {
-      min-height: var(--fl-ctl);
-      padding-block: 4px;
-    }
-    .seg span,
-    .seg-tabs button {
-      padding-block: calc((var(--fl-ctl) - 26px) / 2);
-    }
-    .btn.sm {
-      min-height: calc(var(--fl-ctl) - 4px);
-    }
     .totals > div {
       padding: clamp(7px, calc(1.6svh - 1px), 14px) clamp(12px, 1.3vw, 18px);
     }
@@ -93,41 +72,77 @@
     .tbl-wrap {
       min-height: clamp(120px, 24svh, 300px);
     }
-    .exports-box {
-      padding: clamp(6px, 1.2svh, 10px) 14px clamp(8px, 1.4svh, 12px);
-    }
-    .exports > .btn {
-      min-height: calc(var(--fl-ctl) - 4px);
-    }
-    .resultbox {
-      padding: var(--fl-pad);
-    }
-    .big {
-      font-size: var(--fl-big);
-    }
   }
-  /* Compact mode (tool shorter than ~760 px, screen < 790 px): helper texts
-     move into "?" tips (also the notes under the stats), the map key starts
-     folded. Same height as COMPACT_QUERY in lib/site.ts. */
+
+  /* Stats bar notes ("ACS 5-year …") go into their "?" on short screens
+     (COMPACT_QUERY in lib/site.ts). Not by panel need: the stats bar height
+     changes the panels' room, that would loop. */
   @media (min-width: 1024px) and (max-height: 789px) {
-    .tool .help-full {
+    .split-top .help-full {
       display: none;
     }
-    .tool .help-q {
+    .split-top .help-q {
       display: inline-flex;
     }
-    .tool .help-short {
-      display: block;
-    }
-    .panel-foot {
-      padding-top: 2px;
-    }
-    .totals dt {
-      font-size: 11px;
-      line-height: 14px;
-    }
-    .totals dd {
-      margin-top: 2px;
-    }
+  }
+
+  /* ---------- Compact by need (lib/ui/fit-steps.ts, SR 2026-12-06) ----------
+     A panel (.split-body) gets data-fit="space help dup text" one step at a
+     time, only while its content does not fit. */
+  /* While a panel is measured (fitPanel), nothing animates. */
+  .split-body[data-fitting] * {
+    transition: none;
+  }
+  /* 1 · space: paddings, gaps, control heights (--fl-* follow the screen). */
+  [data-fit~="space"] .panel,
+  [data-fit~="space"] .pane-form {
+    gap: var(--fl-gap);
+  }
+  [data-fit~="space"] .panel,
+  [data-fit~="space"] .resultbox {
+    padding: var(--fl-pad);
+  }
+  [data-fit~="space"] .cap {
+    margin-bottom: clamp(4px, calc(1svh - 1px), 8px);
+  }
+  [data-fit~="space"] .input {
+    min-height: var(--fl-ctl);
+    padding-block: 4px;
+  }
+  [data-fit~="space"] .seg span,
+  [data-fit~="space"] .seg-tabs button {
+    padding-block: calc((var(--fl-ctl) - 26px) / 2);
+  }
+  [data-fit~="space"] .btn.sm,
+  [data-fit~="space"] .exports > .btn {
+    min-height: calc(var(--fl-ctl) - 4px);
+  }
+  [data-fit~="space"] .exports-box {
+    padding: clamp(6px, 1.2svh, 10px) 14px clamp(8px, 1.4svh, 12px);
+  }
+  [data-fit~="space"] .big {
+    font-size: var(--fl-big);
+  }
+  [data-fit~="space"] .panel-foot {
+    padding-top: 6px;
+  }
+  /* 2 · help: helper texts move into "?" tips next to a short label. */
+  [data-fit~="help"] .help-full {
+    display: none;
+  }
+  [data-fit~="help"] .help-q {
+    display: inline-flex;
+  }
+  [data-fit~="help"] .help-short {
+    display: revert;
+  }
+  /* 3 · dup: hide what the stats bar above already shows. */
+  [data-fit~="dup"] .dup {
+    display: none;
+  }
+  /* 4 · text: smaller text, never below 13 px (small labels 12 px). */
+  [data-fit~="text"] .hint,
+  [data-fit~="text"] .panel-foot {
+    font-size: 13px;
   }
 }

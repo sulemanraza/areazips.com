@@ -10,6 +10,7 @@ import {
 import { flushSync } from "react-dom";
 import { Icon } from "@/components/ui/Icon";
 import { TOOL_BOX_ATTR } from "@/lib/ui/scroll-ui";
+import { useFitSteps } from "./useFitSteps";
 import { usePanels, type PanelSide } from "./usePanels";
 
 type Props = {
@@ -44,6 +45,17 @@ export type PanelLayoutHandle = {
   show: (side: PanelSide) => void;
 };
 
+/** Gives the section element to our own ref and the caller's (object or callback). */
+function setRefs(
+  el: HTMLElement | null,
+  own: { current: HTMLElement | null },
+  outer?: Ref<HTMLElement>,
+) {
+  own.current = el;
+  if (typeof outer === "function") outer(el);
+  else if (outer) outer.current = el;
+}
+
 /** Panel animation (250 ms, styles/tool-layout/panels.css) plus the map's refit. */
 const HOLD_SCROLL_MS = 600;
 let holdTimer = 0;
@@ -74,6 +86,8 @@ function holdScroll() {
  */
 export function PanelLayout({ sectionRef, panelsRef, ...p }: Props) {
   const { open, toggle, show } = usePanels(p.id);
+  const box = useRef<HTMLElement | null>(null);
+  useFitSteps(box);
   useImperativeHandle(
     panelsRef,
     () => ({
@@ -143,7 +157,7 @@ export function PanelLayout({ sectionRef, panelsRef, ...p }: Props) {
 
   return (
     <section
-      ref={sectionRef}
+      ref={(el) => setRefs(el, box, sectionRef)}
       id={p.id}
       className={`split ${p.className ?? ""}`}
       {...{ [TOOL_BOX_ATTR]: "" }}

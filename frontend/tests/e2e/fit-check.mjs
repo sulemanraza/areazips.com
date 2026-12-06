@@ -72,6 +72,86 @@ export function toolNumbers() {
   return {
     tool: Math.round(tool.getBoundingClientRect().height),
     map: Math.round(map.getBoundingClientRect().height),
-    compact: matchMedia("(min-width: 1024px) and (max-height: 789px)").matches,
+    /** Compact steps per panel (left / right), "-" = normal design. */
+    steps: [...tool.querySelectorAll(".split-body")]
+      .map((p) => p.dataset.fit || "-")
+      .join(" | "),
   };
+}
+
+/**
+ * In-page: visible UI text smaller than 12 px inside the tool (map drawing
+ * labels in the SVG / street map are not UI text and are skipped).
+ */
+export function smallText() {
+  const tool = document.querySelector("[data-tool]");
+  const out = [];
+  for (const el of tool.querySelectorAll("*")) {
+    if (el.closest(".zmap, .street-map, [popover]:not(:popover-open)"))
+      continue;
+    const own = [...el.childNodes].some(
+      (n) => n.nodeType === 3 && n.textContent.trim(),
+    );
+    if (!own) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue; // hidden / screen reader only
+    const cs = getComputedStyle(el);
+    if (cs.visibility === "hidden") continue;
+    const px = parseFloat(cs.fontSize);
+    if (px < 12)
+      out.push(
+        `${px}px "${el.textContent.trim().slice(0, 24)}" (${el.tagName.toLowerCase()}.${el.className})`,
+      );
+  }
+  return out;
+}
+
+/**
+ * In-page: panels that hide content (compact steps help / dup) while a free
+ * stretch of more than 80 px is left in them (they should show it then).
+ */
+export function hiddenWithRoom() {
+  const out = [];
+  for (const panel of document.querySelectorAll("[data-tool] .split-body")) {
+    const steps = panel.dataset.fit ?? "";
+    if (panel.hidden || !/help|dup/.test(steps)) continue;
+    const top = panel.getBoundingClientRect().top;
+    const spans = [...panel.querySelectorAll("*")]
+      .filter(
+        (e) =>
+          !e.children.length ||
+          e.matches("button, input, select, textarea, svg"),
+      )
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 1 && r.height > 1)
+      .map((r) => [r.top - top, r.bottom - top])
+      .sort((a, b) => a[0] - b[0]);
+    let end = 0;
+    let gap = 0;
+    for (const [a, b] of spans) {
+      gap = Math.max(gap, a - end);
+      end = Math.max(end, b);
+    }
+    gap = Math.max(gap, panel.clientHeight - end);
+    if (gap > 80)
+      out.push(`${panel.id} [${steps}] has ${Math.round(gap)} px free`);
+  }
+  return out;
+}
+
+/** In-page: visible "?" tips without a visible label next to them (same parent). */
+export function loneTips() {
+  const out = [];
+  for (const q of document.querySelectorAll("[data-tool] .help-q")) {
+    if (!q.offsetWidth) continue;
+    const label = [...q.parentElement.childNodes]
+      .filter(
+        (n) => n !== q && !(n instanceof Element && n.matches("[popover]")),
+      )
+      .filter((n) => (n instanceof Element ? n.offsetWidth > 0 : true))
+      .map((n) => n.textContent.trim())
+      .join("");
+    if (!label) out.push(`lone "?": ${q.getAttribute("aria-label")}`);
+  }
+  return out;
 }

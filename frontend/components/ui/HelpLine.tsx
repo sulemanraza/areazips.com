@@ -1,8 +1,9 @@
 import { HelpTip } from "@/components/ui/HelpTip";
 
 /**
- * Helper text with its compact form: the full text normally, only a "?" tip
- * in compact mode (short screens, see .help-full in styles/tool-layout/help-smart.css).
+ * Helper text with its compact form: the full text normally; when the panel
+ * is short of space (data-fit "help", styles/tool-layout/help-smart.css) a
+ * short label with a "?" tip next to it.
  * `foot`: the panel's last line (.panel-foot); otherwise a hint (.hint).
  */
 export function HelpLine({
@@ -26,6 +27,8 @@ export function HelpLine({
       id={id}
     >
       <span className="help-full">{text}</span>
+      {/* Compact: a short label with its "?" right next to it. */}
+      <span className="help-short">{label}</span>
       <HelpTip label={label}>{text}</HelpTip>
     </p>
   );

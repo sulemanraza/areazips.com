@@ -1,6 +1,7 @@
 /** State fit box (outline, date line) and the street style filter repair. */
 import { describe, expect, it } from "vitest";
 import { boxOfPolygons } from "@/lib/map/map-scene";
+import { boxContains } from "@/lib/map/map-view";
 import {
   fixStreetStyle,
   nullSafeComparisons,
@@ -68,5 +69,16 @@ describe("street style filter repair", () => {
     expect(out.layers[0]).toEqual({ id: "a" });
     expect(out.layers[1].filter).toEqual(nullSafeComparisons(shield));
     expect(style.layers[1].filter).toBe(shield); // input not changed
+  });
+});
+
+describe("boxContains (refit on resize only while the whole area shows)", () => {
+  const us: [number, number, number, number] = [-125, 24, -66, 50];
+  it("the home view and anything bigger contain the area", () => {
+    expect(boxContains([-126, 23, -65, 51], us)).toBe(true);
+    expect(boxContains([-124.5, 24.2, -66.3, 49.8], us)).toBe(true); // 2% slack
+  });
+  it("a zoomed-in view does not", () => {
+    expect(boxContains([-106, 26, -93, 37], us)).toBe(false);
   });
 });

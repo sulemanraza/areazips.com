@@ -1,7 +1,13 @@
 // Collapsible panels: hide/show each side, map wider + refit, remembered after reload,
 // focus moves to the partner button, phones unchanged. Plus street map in dark mode.
 import { chromium } from "playwright-core";
-import { ALLOWED_SCROLL, fitProblems } from "./fit-check.mjs";
+import {
+  ALLOWED_SCROLL,
+  fitProblems,
+  hiddenWithRoom,
+  loneTips,
+  smallText,
+} from "./fit-check.mjs";
 
 const BASE = "http://localhost:4173/";
 const results = [];
@@ -314,9 +320,14 @@ for (const [w, h, scheme] of FIT_SIZES) {
     for (const c of clicks) await p.click(c);
     await toToolCenter(p);
     const st = await toolState(p);
-    const probs = await p.evaluate(fitProblems, ALLOWED_SCROLL);
+    const probs = [
+      ...(await p.evaluate(fitProblems, ALLOWED_SCROLL)),
+      ...(await p.evaluate(smallText)),
+      ...(await p.evaluate(hiddenWithRoom)),
+      ...(await p.evaluate(loneTips)),
+    ];
     check(
-      `${w}×${h} ${scheme} ${name}: tool ${want}px on screen, every control visible, header clear`,
+      `${w}×${h} ${scheme} ${name}: tool ${want}px on screen, every control visible, text ≥ 12 px, nothing hidden while room is left, every "?" next to its label, header clear`,
       Math.abs(st.h - want) <= 1 &&
         st.top >= -1 &&
         st.bottom <= h + 1 &&
@@ -330,6 +341,47 @@ for (const [w, h, scheme] of FIT_SIZES) {
     });
     await panelsAndFullScreen(p, w, h, name, want, st);
   }
+  await ctx.close();
+}
+
+// ZIP map US view fills the map (≥ 88 % of its width or height) at every
+// size, panels open / closed, and again after the window is resized.
+const usFill = (p) =>
+  p.evaluate(() => {
+    const m = document.querySelector(".zmap").getBoundingClientRect();
+    const boxes = [...document.querySelectorAll(".zmap path.ol")]
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width < m.width * 0.6 && r.left > m.left - 50);
+    const l = Math.min(...boxes.map((r) => r.left));
+    const r = Math.max(...boxes.map((b) => b.right));
+    const t = Math.min(...boxes.map((b) => b.top));
+    const bt = Math.max(...boxes.map((b) => b.bottom));
+    return Math.max((r - l) / m.width, (bt - t) / m.height);
+  });
+for (const [w, h] of FIT_SIZES) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h } });
+  const p = await ctx.newPage();
+  await p.goto(BASE + "zip-code-map/");
+  await p.waitForSelector(".zmap path.ol");
+  await p.waitForTimeout(1200);
+  const open = await usFill(p);
+  if (w === 1920) await p.screenshot({ path: "fit-zipmap-us-1920x920.png" });
+  await p.click(".split-hide-left");
+  await p.click(".split-hide-right");
+  await settled(p);
+  await p.waitForTimeout(600);
+  const closed = await usFill(p);
+  await p.click(".split-left .split-show");
+  await p.click(".split-right .split-show");
+  await settled(p);
+  await p.setViewportSize({ width: w, height: h + 250 });
+  await p.waitForTimeout(1200);
+  const resized = await usFill(p);
+  check(
+    `${w}×${h} ZIP map: US view fills the map (open / closed / after resize)`,
+    open >= 0.88 && closed >= 0.88 && resized >= 0.88,
+    [open, closed, resized].map((f) => f.toFixed(2)).join(" / "),
+  );
   await ctx.close();
 }
 

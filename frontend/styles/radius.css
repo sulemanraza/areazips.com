@@ -89,7 +89,11 @@
     background: var(--surface-raised);
     color: var(--ink-muted);
     cursor: pointer;
-    transition: all 0.15s;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      color 0.15s,
+      box-shadow 0.15s;
   }
   .mode-box:hover {
     border-color: var(--line-strong);
@@ -201,30 +205,35 @@
       overscroll-behavior: contain;
     }
   }
-  /* Compact mode (see tool-layout/help-smart.css): slimmer include options. */
-  @media (min-width: 1024px) and (max-height: 789px) {
-    .mode-box {
-      padding-block: 5px;
-    }
-    .mode-box svg {
-      width: 18px;
-      height: 18px;
-    }
-    .modes {
-      gap: 4px;
-    }
-    .ring-row {
-      margin-top: 4px;
-    }
-    /* "STATE FILTER [All states]" on one line. */
-    .state-field {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    .state-field .cap {
-      flex: none;
-      margin: 0;
-    }
+  /* Compact by need, step "space" (lib/ui/fit-steps.ts): slimmer include
+     options, closer ring rows, state filter on one line. */
+  [data-fit~="space"] .mode-box {
+    padding-block: 5px;
+  }
+  [data-fit~="space"] .mode-box svg {
+    width: 18px;
+    height: 18px;
+  }
+  [data-fit~="space"] .modes {
+    gap: 4px;
+  }
+  [data-fit~="space"] .ring-row {
+    margin-top: 4px;
+  }
+  [data-fit~="space"] .state-field {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  [data-fit~="space"] .state-field .cap {
+    flex: none;
+    margin: 0;
+  }
+  [data-fit~="text"] .mode-text {
+    font-size: 13px;
+    line-height: 16px;
+  }
+  [data-fit~="text"] .panel-foot {
+    padding-top: 2px;
   }
 }

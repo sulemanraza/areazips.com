@@ -69,7 +69,8 @@ export function CountyResult({ result, status, stateName }: Props) {
       <p className="sub" data-split={a.others.length ? "yes" : "no"}>
         {shareLine(a)}
       </p>
-      <div className="ends">
+      {/* dup: FIPS and ZIP are in the stats bar too (hidden when space is short). */}
+      <div className="ends dup">
         <div>
           <i>County FIPS</i>
           <b className="fips">{a.county.fips}</b>
