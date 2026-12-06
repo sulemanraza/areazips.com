@@ -111,6 +111,10 @@ def rules() -> dict:
             if (counties := city_counties(city))
         },
         "city_center": "GeoNames cities15000 point of the city, unless listed as a manual override",
+        "state_biggest_city": "Largest GeoNames cities15000 place of the state (GeoNames population); "
+        "state pages measure 'miles from' that city's point",
+        "downtown_zip": "Area ZIP with population > 0 and land area > 0.0 sq mi nearest to the city center (not building or "
+        "government ZIPs without residents)",
         "city_center_overrides": {
             city["slug"]: {**city["center"], "type": MANUAL_CENTER} for city in cities if "center" in city
         },

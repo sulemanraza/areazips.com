@@ -1,0 +1,35 @@
+/* State / city page tool only (/zip-codes/{st}/, /zip-codes/{st}/{city}/,
+   components/location). Grid and shared parts in tool-layout/. */
+
+@layer components {
+  /* Filters are short, the list needs room: narrow left, wide right panel. */
+  .loctool {
+    --split-left: 264px;
+    --split-right: 440px;
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .loctool {
+      --split-left: clamp(232px, 21vw, 264px);
+      --split-right: clamp(320px, 33vw, 440px);
+    }
+  }
+  .loctool tbody tr.sel {
+    background: var(--brand-soft);
+  }
+  .loclist .exports-box {
+    margin-top: auto;
+  }
+  /* Long city / county names end with "…" (full name on hover). */
+  .loclist td.cut {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .loclist .share {
+    color: var(--ink-subtle);
+    font: 500 12px var(--mono);
+  }
+  .locpanel .panel-foot {
+    margin-top: auto;
+  }
+}

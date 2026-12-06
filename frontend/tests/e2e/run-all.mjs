@@ -32,6 +32,8 @@ const SUITES = [
   "county",
   "exportbars",
   "uxpass",
+  "hub",
+  "location",
   // Dev mode (uses a running `next dev` on :3000 or starts one): no Next.js issues.
   "devcheck",
 ];

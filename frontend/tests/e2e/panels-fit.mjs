@@ -48,9 +48,19 @@ const FIT_STATES = [
   ["county 77447", "county-by-zip-code/?zip=77447", []],
   ["county other ZIPs", "county-by-zip-code/?zip=77447", ["#cside-tab-zips"]],
   ["county bulk", "county-by-zip-code/#bulk", []],
+  ["state TX", "zip-codes/tx/", []],
+  ["city Houston", "zip-codes/tx/houston/", []],
+  ["city Houston details", "zip-codes/tx/houston/#zip=77083", []],
+  ["city NYC borough", "zip-codes/ny/new-york/#c=36061", []],
 ];
 /** Panels closed + full screen are checked on these (one per tool). */
-const FIT_MAIN = ["radius", "ZIP map details", "distance", "county 77447"];
+const FIT_MAIN = [
+  "radius",
+  "ZIP map details",
+  "distance",
+  "county 77447",
+  "city Houston",
+];
 const wantH = (h) =>
   Math.round(
     Math.min(860, Math.max(560, h - Math.min(40, Math.max(24, h * 0.04)))),

@@ -151,3 +151,6 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 ## 2026-12-06 Smart height
 - Smart height (≥1024 px): the tool fills the screen (`--tool-h`); fluid sizes; compact mode (< 790 px high): center hint, include-option notes and the panel foot in "?" tips, slimmer options, state filter on one line, map key folded. 2+ centers: the center list scrolls inside (one row high). Checked by `tests/e2e/panels.mjs` (6 browser sizes).
 - Compact by need (2026-12-06): steps on each panel only while it overflows (`lib/ui/fit-steps.ts`); radius `space` = slimmer options, ring rows, state filter on one line; `text` = 13 px option titles.
+
+## 2026-12-06 Step 4
+- Shared stats bar fix: with 5 figures it now uses 2 columns at ≤ 820 px (before, the `[data-n="5"]` 3-column rule won by specificity and labels broke inside words at 360 px). `ColumnsMenu` `useColumns` takes optional `defaults` (bulk tables unchanged: none).

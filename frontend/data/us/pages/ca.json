@@ -1,6 +1,12 @@
 {
   "code": "ca",
   "name": "California",
+  "biggest_city": {
+    "name": "Los Angeles",
+    "lat": 34.05223,
+    "lng": -118.24368,
+    "source": "GeoNames 5368361"
+  },
   "zips": 2593,
   "area_zips": 1802,
   "po_zips": 791,

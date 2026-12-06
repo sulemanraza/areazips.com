@@ -1,0 +1,76 @@
+# Handoff – Location pages (Step 4): hub, 5 states, 15 cities
+
+| | |
+|---|---|
+| Route / scope | `/zip-codes/` (hub), `/zip-codes/{st}/` (CA, TX, FL, NY, NJ), `/zip-codes/{st}/{city}/` (15 cities) – `frontend/app/(us)/zip-codes/`, `components/location/`, `components/hub/`, `components/us/StateNote.tsx`, `lib/us/location-*.ts`, `lib/data/build-locations.ts` |
+| Status | done (not pushed) |
+| Last updated | 2026-12-06, step 4 |
+
+## What it does (2–4 lines, plain English)
+Every state and city page shows, in the static HTML: H1, an answer box with the key numbers, 6 fact cards, the first 100 ZIP rows, ZIPs by county (NYC: borough), cities (state) or nearby cities (city), an FAQ written from that page's own numbers, data date + sources, and a CTA to the radius tool at the city center. The tool (same PanelLayout / map engine as the other tools) has filters (search, ZIP type, county / borough), a stats bar, the map (page ZIPs colored by county, grey context around a city, center pin, PO Box squares) and a sortable list with Columns menu and exports. The hub has a search box (→ ZIP code map), a US tile map, the A–Z list, city pills and 4 FAQs.
+
+## Files
+| File | Purpose |
+|---|---|
+| `app/(us)/zip-codes/page.tsx` | hub: hero + `HubSearch`, `StateTiles`, `StateList`, ad, city pills, FAQ (4), CTA |
+| `app/(us)/zip-codes/[st]/page.tsx`, `[st]/[city]/page.tsx` | load the page content at build time (`loadStatePage` / `loadCityPage`), metadata (title with ZIP count, noindex flag), compose `LocationPageView` |
+| `components/location/LocationPageView.tsx` | page order: breadcrumb, H1, answer box, facts, tool, data note, state note, ad, by county, cities / nearby, ad, FAQ (+ FAQPage), updated line, CTA |
+| `components/location/LocationFacts.tsx` | answer box + 6 fact cards |
+| `components/location/CountyCards.tsx` | by-county cards (chips `#zip=…`, "show all" `#c=…`); state: 12 cards × 24 chips + one line per other county |
+| `components/location/LocationSections.tsx`, `AllPlaces.tsx` | `PlacesSection` (state: city pages + 48 place cards; "All N places" is made from the state's ZIP file when opened), `NearbySection` (city: 8 nearest places), `UpdatedLine` |
+| `components/location/LocationTool.tsx` | client root: `PanelLayout` (filters · stats · map · list / details) |
+| `components/location/useLocationTool.ts` | filters, sort, picked ZIP, tab; hash `#q=&t=&c=&zip=` read on load + hashchange (scrolls to the tool), written with `replaceUrl` |
+| `components/location/useLocationData.ts` | state ZIP file at once; county splits idle; neighbors + shapes only when the map is in view (state: `shapes/{st}.json`; city: ZIP3 detail files ≤ `DETAIL_MAX_KB`) |
+| `components/location/useLocationView.ts` | filtered + sorted rows, totals, scene, grey set, map key |
+| `components/location/LocationPanel.tsx`, `LocationStats.tsx`, `LocationSide.tsx`, `LocationTable.tsx`, `LocationRow.tsx`, `useLocationExports.ts`, `types.ts` | left panel, stats bar, right tabs (list / `ZipCard` details), table, exports |
+| `components/hub/HubSearch.tsx`, `HubSections.tsx` | hub search (`hubSearchTarget`), tile map, A–Z list |
+| `components/us/StateNote.tsx` | Connecticut note (from the county file's `note`); shown on any location page of a state that has one – ready for CT, no launch state has one |
+| `lib/us/location-facts.ts` | page file types, `needsNoindex`, `downtownZip`, `countyGroups`, `nearbyPlaces`, `splitFacts`, sums |
+| `lib/us/location-faq.ts` | `stateFaq`, `cityFaq` from a `LocationSummary` |
+| `lib/us/location-page.ts` | `statePage`, `cityPage`: everything a page shows (pure), `placeHref` |
+| `lib/us/hub-faq.ts`, `lib/us/state-tiles.ts` | hub FAQ from `states.json`; 12 × 8 tile grid |
+| `lib/search/location-list.ts`, `location-url.ts` | rows (miles, HUD split), filter, sort, totals, `describeFilter`; hash state |
+| `lib/exports/location-export.ts` | columns (all, ZIP text), About notes, file names `areazips-{st}[-{slug}]-zip-codes` |
+| `lib/map/location-scene.ts` | `locationScene`, `contextZips` |
+| `lib/data/build-locations.ts` | reads `data/us/pages/*.json` + `public/data/us/{zips,county}/{st}.json` at build time |
+| `styles/location.css` | tool widths (left 264, right 440), list cells |
+| `styles/pages.css`, `styles/pages-hub.css` | answer box, facts, places, updated line; hub tiles + A–Z; moved here: `.ziplist`, `.bycounty` (from county.css) |
+| `styles/tool-layout/detail-card.css` | ZIP detail card, moved from `zip-map.css` + `zip-map-fit.css` (pure move; now used by 2 tools) |
+| `tests/unit/location-pages.test.ts`, `location-tool.test.ts` | 23 tests |
+| `tests/e2e/hub.mjs`, `tests/e2e/location.mjs` | new suites; `edges`, `devcheck`, `panels-fit` include the new pages |
+
+## Data it uses
+- Build time: `data/us/pages/{st}.json`, `{st}-{slug}.json` (pipeline `build_pages.py`), `public/data/us/zips/{st}.json`, `county/{st}.json`, `states.json`, `sources.json` (`generated_at` → "Data updated December 2026").
+- **New field (pipeline):** `biggest_city` in state page files = largest GeoNames cities15000 place of the state (TX Houston, CA Los Angeles, FL Jacksonville, NY New York City, NJ Newark). Only `build_pages.py` + `write_sources.py` re-run (no `run_all.py`); other values unchanged. `sources.json → rules` got `state_biggest_city` and `downtown_zip`.
+- Browser: `zips/{st}.json` on load, `county/{st}.json` idle, `neighbors/{st}.json` + shapes when the map is on screen, `states-outline.json`.
+
+## How it works (key logic only)
+- Membership = the page file's `zip_list` (NYC = 5 borough counties, from the pipeline).
+- **Downtown ZIP** (`downtownZip`): nearest area ZIP to the center with population > 0 **and** land > 0.0 sq mi. Results: Houston 77002, NYC 10007, Chicago 60602, Atlanta 30303 (30334 skipped), Seattle 98101 (98164 skipped: 292 people in one tower, 0.0 sq mi), Dallas / San Diego skip 75270 / 92132. The FAQ says when a closer ZIP was skipped.
+- Miles column: city = city center (Chicago State & Madison); state = biggest city's point.
+- Stats bar follows the filters (state: ZIPs | Area / PO | Counties | Population | Land; city: … | Downtown ZIP). Until the list file loads, the build-time totals (same numbers).
+- Map: page ZIPs colored by county (touching counties differ, via neighbors); filters grey out the rest; city pages draw other ZIPs of the state around the city in grey; pin at the center. Key: ≤ 6 counties by name, else "N counties – touching counties differ". Home view = box of the ZIP points (never jumps when shapes arrive).
+- List: first 100 rows (ZIP order) in the HTML; full list after the state file loads; "Show more" in steps of 300. Columns: ZIP, County (+ HUD share for split ZIPs), People always; City / Type / Sq mi / Mi in the Columns menu (state default City + Mi, city default Sq mi + Mi; `az-cols-state` / `az-cols-city`).
+- Nearby cities: places of the same state, distance to the middle of their ZIP points, 8 nearest; link to a city page if one exists, else `/zip-code-map/#q=Name, ST`.
+
+## Decisions and why
+- **State page size:** TX had 254 county cards + 1,469 place links = 1 MB HTML (126 KB gzip). Now 12 county cards × 24 chips + one line per other county, 48 place cards; the other places load when "All N places" is opened (not in the HTML) → TX 268 KB / 40 KB gzip, Houston 124 KB / 20 KB gzip. Both orders use `placeCounts` (most ZIPs, then name). `content-visibility: auto` was tried and dropped: Lighthouse A11y fell to 94 (contrast not measurable).
+- **Downtown ZIP also needs land > 0.0 sq mi** – SR's list of ZIPs to avoid included 98164 (it has 292 residents, so "population > 0" alone keeps it). **SR to confirm.**
+- Hub has BreadcrumbList only (PAGES.md); state and city pages BreadcrumbList + FAQPage.
+- Connecticut note component is generic (`StateNote`, data-driven); appears automatically when CT gets a page.
+- Bug fixed on the way (shared): stats bar with 5 figures stayed 3 columns on phones (≤ 820 px) because `[data-n="5"]` was more specific → now 2 columns (labels no longer break inside words). Affects the radius tool too.
+
+## Tests and checks
+- `npm run check`: Prettier, ESLint, typecheck, 303 Vitest, build, html-validate 0 errors.
+- e2e: `hub` 20 checks, `location` 91 checks (TX, NJ, NYC, Chicago, Houston: static HTML, filters, map grey-out, sort, Columns, county card links, map click, "All places", Excel / CSV / copy / PNG / share, panels, CTA, 360 / 1440 light + dark, console). `edges` (hub, TX, Houston, NYC at 360–1920 light / dark), `devcheck` (+ Houston #zip, NYC, NJ), `panels-fit` (TX, Houston, Houston details, NYC borough at 6 sizes; Houston panels closed + full screen).
+- Lighthouse mobile (production build, 2 runs each). With gzip (like Cloudflare; scratch gzip server): `/zip-codes/tx/` 98 / 99, `/zip-codes/tx/houston/` 100 / 100; A11y 100, BP 100, CLS 0, FCP ≈ 1.1 s. With the repo's `serve.mjs` (no compression): TX 87–91 (the 268 KB document is sent uncompressed), Houston 98. SEO 63 only from the planned site-wide noindex.
+
+## Known issues / TODO
+- Pages with < 5 ZIPs or missing facts get `noindex` (`needsNoindex`): none of the 20 launch pages does.
+- Nearby cities are same-state only (NYC does not list Jersey City).
+- State maps draw 610 (TX) PO Box squares at the state view – same as the ZIP code map.
+
+## How to change common things
+- Add a state / city: add it to `data/us/launch.json`, run `build_pages.py`, build. No code.
+- Card / place limits: `CARD_LIMITS` (`CountyCards.tsx`), `TOP_PLACES`, `NEARBY_PLACES`, `STATIC_ROWS` (`lib/us/location-page.ts`).
+- FAQ wording: `lib/us/location-faq.ts`, `lib/us/hub-faq.ts`.

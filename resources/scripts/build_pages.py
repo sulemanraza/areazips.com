@@ -52,12 +52,23 @@ def area_facts(records: list, names: dict) -> dict:
     }
 
 
-def state_page(code: str, records: list, names: dict, state_names: dict) -> dict:
+def biggest_city(code: str, centers: dict) -> dict | None:
+    """Largest GeoNames cities15000 place of the state (GeoNames population): the state
+    page measures "miles from {city}" from its point."""
+    found = [(name, c) for (st, name), c in centers.items() if st == code.upper()]
+    if not found:
+        return None
+    name, c = max(found, key=lambda f: f[1]["population"])
+    return {"name": name, "lat": c["lat"], "lng": c["lng"], "source": f"GeoNames {c['geonameid']}"}
+
+
+def state_page(code: str, records: list, names: dict, state_names: dict, centers: dict) -> dict:
     """Facts for /zip-codes/{st}/ incl. all place names with their ZIP counts."""
     cities = Counter(r["city"] for r in records if r["city"])
     return {
         "code": code,
         "name": state_names[code.upper()]["name"],
+        "biggest_city": biggest_city(code, centers),
         **area_facts(records, names),
         "cities": [{"name": c, "zips": n} for c, n in cities.most_common()],
     }
@@ -116,9 +127,11 @@ def main() -> None:
     by_state = records_by_state(load_merged()["records"])
     names, state_names = load_county_names(), load_states()
     launch = load_launch()
-    for code in launch["states"]:
-        write_json(OUT_DIR / f"{code}.json", state_page(code, by_state[code], names, state_names), False)
     centers = load_city_centers()
+    for code in launch["states"]:
+        page = state_page(code, by_state[code], names, state_names, centers)
+        write_json(OUT_DIR / f"{code}.json", page, False)
+        print(f"  {page['name']}: biggest city {(page['biggest_city'] or {}).get('name')}")
     for city in launch["cities"]:
         code, name = city["state"], city["name"]
         page = city_page(city, by_state[code], names, centers)

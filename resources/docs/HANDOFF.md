@@ -35,6 +35,10 @@
 | "?" tip placement | Popovers ("?" tips, Map PNG options) are placed with their real height, measured when they open: below if it fits, else above, else pinned inside the screen – never cut off (`components/ui/usePopoverPlace.ts`). – SR 2026-12-06 |
 | Tall, narrow ZIP map | When the map box is tall and narrow (e.g. 1024×700 with panels open) the US view fills the width (≥ 88 %) and leaves room above / below; it is not cropped to fill the height. – SR 2026-12-06 |
 | What may scroll inside a tool | Only long result lists / tables (`.tbl-wrap`, county ZIP chips, paste results), county shares when a ZIP is in 4+ counties, and the radius center list when 2+ centers are added (up to 10 fields cannot fit). Controls, tabs, stats and export bars never scroll or get cut (`tests/e2e/fit-check.mjs`). – SR 2026-12-06 |
+| Downtown ZIP (location pages) | Nearest area ZIP to the city center with population > 0 **and land > 0.0 sq mi** (98164 Seattle has 292 people in one tower) – `downtownZip` in `lib/us/location-facts.ts`; FAQ names a closer skipped ZIP. Claude 2026-12-06 from SR's rule of 2026-12-05 – **SR to confirm the land part**. |
+| State "miles from" | State pages measure from the state's biggest city (largest GeoNames cities15000 place: TX Houston, CA Los Angeles, FL Jacksonville, NY New York City, NJ Newark) – `biggest_city` in `data/us/pages/{st}.json` (build_pages.py), rule in `sources.json`. 2026-12-06 |
+| State page size | Static HTML of a state: first 100 list rows, 12 county cards × 24 ZIP chips + one line per other county, 48 place cards + the other places as plain text (TX 313 KB / 56 KB gzip). City pages: every county / borough card, 60 chips each. 2026-12-06 |
+| Stats bar on phones | ≤ 820 px always 2 columns (5 figures: last one full width) – the 3-column rule no longer wins by specificity (all tools). 2026-12-06 |
 | Smart header | Hides on scroll down, shows on scroll up, **never shows while a tool box is in view** (`headerVisible` in `lib/ui/scroll-ui.ts`); sticky + transform by design. – SR 2026-12-06 |
 
 ## What the previews are (and are not)
@@ -75,7 +79,7 @@
 | 3 | ZIP code map | Part A done 2026-12-05 (Lighthouse to re-check on idle PC) | `handoff/04-zip-code-map.md` |
 | 3 | ZIP code distance | done 2026-12-05 (Lighthouse ≥ 95 not reached in every run – see note) | `handoff/05-zip-distance.md` |
 | 3 | County by ZIP | done 2026-12-05 (Lighthouse ≥ 95 not reached in every run – see note) | `handoff/06-county-by-zip.md` |
-| 4 | Hub / state / city pages | not started | `handoff/20-…`, `21-…`, `22-…` |
+| 4 | Hub / state / city pages | done 2026-12-06 (not pushed) | `handoff/07-location-pages.md` |
 | 5 | Text pages, SEO, sitemap, robots, llms.txt | not started | `handoff/30-…`, `40-…` |
 | 6 | Checks + deploy | not started | `handoff/50-deploy.md` |
 
@@ -138,6 +142,8 @@
 - **2026-12-06 /simplify of smart height.** One rules file `lib/ui/fit-rules.json` (app + e2e); fitPanel starts from the panel's current steps (1–3 checks per run instead of up to 9) and walks only boxes outside scroll boxes; new step `notes` between `help` and `dup`; `transition: all` → color-only transitions (`.btn`, `.seg`, toast), so the `data-fitting` workaround is gone; `--scroll-pad` token shared by html scroll-padding and the tool jump; `WIDE_QUERY` / `COMPACT_QUERY` from constants; `HelpLine` takes `short` + `className` (also CT note, ZIP split line); one refit hook (`useRefitOnResize`: layout change always, other resizes only at the home view).
 
 - **2026-12-06 Code-review fixes + SR decisions.** Reopened panels refit after the column animation (`transitionend`), no fit after unmount, stable section ref. Stats units in the value; county `dup` = figures only; popovers placed by measured height. Files over ~300 lines split (pure move): `styles/county.css` → + `county-fit.css`, `styles/zip-map.css` → + `zip-map-fit.css` (compact steps, imported right after), `components/map/ZipMap.tsx` → `useMapEvents.ts`, `tests/e2e/panels.mjs` → + `panels-fit.mjs` (smart height suite; `gridSettled` shared in `fit-check.mjs`). New e2e: close + reopen each panel at 1440×900 keeps the steps, stats units visible at 1366×620, county PO Box label at every size.
+
+- **2026-12-06 Step 4 done: hub, 5 state pages, 15 city pages** (`handoff/07-location-pages.md`). Everything from data: answer box, 6 facts, first 100 list rows, by-county cards (NYC boroughs), cities / nearby cities, FAQ per page (no repeated answers – unit test), BreadcrumbList + FAQPage, title with ZIP count, noindex for < 5 ZIPs / missing facts (none of the 20). Tool reuses PanelLayout, ZipMap (both maps, lazy shapes, state outlines), StatsBar, ExportBar (Excel / CSV / copy / PNG / share), ColumnsMenu, Tabs, ZipCard, HelpLine. Pipeline: `build_pages.py` adds `biggest_city` to state files (+ `write_sources.py` rules); no `run_all.py`. CSS: `location.css`, `pages-hub.css`, `tool-layout/detail-card.css` (moved), `.ziplist` / `.bycounty` → `pages.css`; `zip-map-fit.css` removed (moved). Shared fix: stats bar 2 columns on phones. 303 Vitest, html-validate 0 errors, e2e 22 suites, 1,040 checks green. Lighthouse with gzip: TX 98–99, Houston 100. Not pushed.
 
 ## Data rebuild rule (SR 2026-12-05)
 - **Rebuild the data (`run_all.py`) at most once per quarter** (new ACS / HUD release), not for small code changes: `public/data/us/` is in git (shapes-detail alone ~50 MB) and every rebuild adds a full copy to the repo history.

@@ -135,36 +135,6 @@
     }
   }
 
-  /* ---------- ZIP code lists (result, county cards) ---------- */
-  .ziplist {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ziplist a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 28px;
-    padding: 2px 9px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    background: var(--surface-sunken);
-    color: var(--ink);
-    font: 600 13px var(--mono);
-    text-decoration: none;
-  }
-  .ziplist a:hover {
-    border-color: var(--brand);
-    color: var(--brand-ink);
-  }
-  .more-zips {
-    margin: 8px 0 0;
-    color: var(--ink-muted);
-    font-size: 13.5px;
-  }
   /* County: "Other ZIPs in {county}" tab. The chips scroll, the export bar stays at the bottom. */
   .county-zips {
     display: flex;
@@ -201,49 +171,5 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-  }
-
-  /* ---------- County cards (county page) ---------- */
-  /* 5 cards: 3 + 2 centered on desktop, 2 + 2 + 1 on tablets, 1 column on
-     phones – never 4 + 1 with one card alone. */
-  .bycounty {
-    --cols: 3;
-    --gap: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: flex-start;
-    gap: var(--gap);
-  }
-  @media (max-width: 1023px) {
-    .bycounty {
-      --cols: 2;
-    }
-  }
-  @media (max-width: 640px) {
-    .bycounty {
-      --cols: 1;
-    }
-  }
-  .bycounty > .card {
-    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
-    min-width: 0;
-    padding: 18px 20px;
-  }
-  .bycounty h3 {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    margin: 0 0 4px;
-    font-size: 16.5px;
-  }
-  .bycounty h3 span {
-    color: var(--brand);
-    font: 700 14px var(--mono);
-  }
-  .bycounty > .card > p:first-of-type {
-    margin: 0 0 10px;
-    color: var(--ink-muted);
-    font-size: 13.5px;
   }
 }

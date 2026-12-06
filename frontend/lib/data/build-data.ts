@@ -6,7 +6,10 @@
 import { buildDataFile, publicDataFile, readJsonFile } from "./country-files";
 import type { StateInfo } from "./loaders";
 
-type SourcesFile = { sources: { id: string; version?: string }[] };
+type SourcesFile = {
+  generated_at: string;
+  sources: { id: string; version?: string }[];
+};
 
 // Read once per build; paths come from COUNTRY (data/{country}/, public/data/{country}/).
 const sources = readJsonFile<SourcesFile>(buildDataFile("sources.json"));
@@ -33,4 +36,20 @@ export function stateNameMap(): Record<string, string> {
 /** ZIP counts of one state (lowercase code), or undefined. */
 export function stateInfo(code: string): StateInfo | undefined {
   return states.states.find((s) => s.code === code);
+}
+
+/** Month the data files were made, e.g. "December 2026" (sources.json generated_at). */
+export function dataUpdated(): string {
+  const [y, m] = sources.generated_at.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+
+/** All 50 states + DC with their ZIP counts (states.json). */
+export function allStates(): readonly StateInfo[] {
+  return states.states;
 }

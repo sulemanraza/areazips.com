@@ -1,6 +1,12 @@
 {
   "code": "ny",
   "name": "New York",
+  "biggest_city": {
+    "name": "New York City",
+    "lat": 40.71427,
+    "lng": -74.00597,
+    "source": "GeoNames 5128581"
+  },
   "zips": 2154,
   "area_zips": 1826,
   "po_zips": 328,

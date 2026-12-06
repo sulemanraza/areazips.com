@@ -82,13 +82,14 @@ areazips.com/          ← repo root
 | `base.css` | Element defaults (html, body, headings, links, focus, reduced motion) |
 | `layout.css` | Site frame: header, nav, footer, `.wrap` |
 | `components.css` | Small site-wide parts: buttons, cards, inputs, FAQ, CTA, breadcrumbs |
-| `tool-layout/` (folder, files ≤ ~300 lines, imported in this order: panels, forms, map-shapes, map-ui, tables, exports, side-panels, bulk, help-smart) | Everything **2 or more tools share**: panel layout (PanelLayout), stats bar, panel forms, map engine (SVG + street map, controls, key, tooltip, paint classes), tables, export bar + PNG popover, toast, result card, bulk tables, Columns menu |
+| `tool-layout/` (folder, files ≤ ~300 lines, imported in this order: panels, forms, map-shapes, map-ui, tables, exports, side-panels, detail-card, bulk, help-smart) | Everything **2 or more tools share**: panel layout (PanelLayout), stats bar, panel forms, map engine (SVG + street map, controls, key, tooltip, paint classes), tables, export bar + PNG popover, toast, result card, ZIP detail card (ZIP map + location pages), bulk tables, Columns menu |
 | `radius.css` | Radius tool only (home tool, `components/radius`) |
 | `zip-map.css` | ZIP code map tool + its page sections only |
 | `distance.css` | ZIP distance tool + its page sections only |
-| `county.css` | County by ZIP tool + its page sections only (incl. `components/us` share bars); its compact-by-need steps in `county-fit.css` (imported right after; same for `zip-map-fit.css`) |
+| `county.css` | County by ZIP tool + its page sections only (incl. `components/us` share bars); its compact-by-need steps in `county-fit.css` (imported right after) |
 | `home.css` | Home page sections (not the radius tool) |
-| `pages.css` | Location + text pages (state / city pages, about …) |
+| `location.css` | State / city page tool (`components/location`: filters, list, map) |
+| `pages.css` | Location + text pages (hub, answer box, facts, places, about …) and page sections shared with tool pages (ZIP chip lists, county cards); the hub's tile map + A–Z list in `pages-hub.css` (imported right after) |
 - A rule used by one tool goes in that tool's file; as soon as a second tool uses it, move it to the matching `tool-layout/` file (never copy it).
 - No other CSS files. A new tool gets its own `{tool}.css`, imported after `county.css`.
 

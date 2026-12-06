@@ -1,17 +1,16 @@
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Cta } from "@/components/ui/Cta";
-import { PageIntro } from "@/components/layout/PageIntro";
+import { LocationPageView } from "@/components/location/LocationPageView";
+import { dataUpdated } from "@/lib/data/build-data";
+import { loadCityPage } from "@/lib/data/build-locations";
+import { cityMeta, pageMetadata } from "@/lib/seo";
 import {
   LAUNCH_CITIES,
   cityPath,
   getCity,
   getState,
   hasStatePage,
-  stateAbbr,
   statePath,
 } from "@/lib/us/locations";
-import { cityMeta, pageMetadata } from "@/lib/seo";
 
 // Only launch cities are built; anything else is a 404 (required for static export).
 export const dynamicParams = false;
@@ -23,47 +22,41 @@ export function generateStaticParams() {
 function loadCity(st: string, slug: string) {
   const city = getCity(st, slug);
   const state = getState(st);
-  if (!city || !state) notFound();
-  return { city, state };
+  const page = city ? loadCityPage(st, slug) : null;
+  if (!city || !state || !page) notFound();
+  return { city, state, page };
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/zip-codes/[st]/[city]">) {
   const { st, city: slug } = await params;
-  const { city } = loadCity(st, slug);
-  return pageMetadata(cityMeta(city, cityPath(city)));
+  const { city, page } = loadCity(st, slug);
+  return pageMetadata(
+    cityMeta(city, cityPath(city), page.summary.zips, page.noindex),
+  );
 }
 
-// Step 4 adds the answer box, facts, map, ZIP list, counties, nearby cities and FAQ from data.
+/** City page: answer box, facts, map + list, counties, nearby cities, FAQ – all from data. */
 export default async function CityPage({
   params,
 }: PageProps<"/zip-codes/[st]/[city]">) {
   const { st, city: slug } = await params;
-  const { city, state } = loadCity(st, slug);
-  const place = `${city.name}, ${stateAbbr(city.state)}`;
+  const { city, state, page } = loadCity(st, slug);
   return (
-    <>
-      <Breadcrumbs
-        crumbs={[
-          { name: "Home", path: "/" },
-          { name: "ZIP codes", path: "/zip-codes/" },
-          // States without their own page yet are shown as plain text.
-          {
-            name: state.name,
-            path: hasStatePage(st) ? statePath(st) : undefined,
-          },
-          { name: city.name },
-        ]}
-      />
-      <PageIntro title={`${place} ZIP codes: `} highlight="map and full list" />
-      <Cta
-        id="cta"
-        title={`ZIP codes within a radius of ${city.name}?`}
-        highlight="Open the radius tool."
-        href="/#tool"
-        label={`ZIP codes near ${city.name}`}
-      />
-    </>
+    <LocationPageView
+      page={page}
+      updated={dataUpdated()}
+      crumbs={[
+        { name: "Home", path: "/" },
+        { name: "ZIP codes", path: "/zip-codes/" },
+        // States without their own page yet are shown as plain text.
+        {
+          name: state.name,
+          path: hasStatePage(st) ? statePath(st) : undefined,
+        },
+        { name: city.name, path: cityPath(city) },
+      ]}
+    />
   );
 }

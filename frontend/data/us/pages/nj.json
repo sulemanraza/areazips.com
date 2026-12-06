@@ -1,6 +1,12 @@
 {
   "code": "nj",
   "name": "New Jersey",
+  "biggest_city": {
+    "name": "Newark",
+    "lat": 40.73566,
+    "lng": -74.17237,
+    "source": "GeoNames 5101798"
+  },
   "zips": 723,
   "area_zips": 598,
   "po_zips": 125,

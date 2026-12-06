@@ -67,3 +67,6 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 ## 2026-12-06 Smart height
 - Smart height: compact hides the FIPS / ZIP code cards (both in the stats bar), share rows on one line (name · bar · %), title + source on one line (full text on hover); shares scroll only with 4+ counties (`data-many`). Hint + panel foot via `HelpLine`.
 - Compact by need: `space` slims the FIPS / ZIP cards (label + value on one line) and share rows; `dup` hides the cards; CT note goes into "State data note ?" in step `help`.
+
+## 2026-12-06 Step 4 (location pages)
+- `.ziplist`, `.more-zips`, `.bycounty` moved (pure move) from `styles/county.css` to `styles/pages.css`: the state / city pages use the same county cards (see 07).

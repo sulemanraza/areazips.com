@@ -1,6 +1,12 @@
 {
   "code": "fl",
   "name": "Florida",
+  "biggest_city": {
+    "name": "Jacksonville",
+    "lat": 30.33218,
+    "lng": -81.65565,
+    "source": "GeoNames 4160021"
+  },
   "zips": 1473,
   "area_zips": 1013,
   "po_zips": 460,

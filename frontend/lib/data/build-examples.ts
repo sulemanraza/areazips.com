@@ -22,11 +22,13 @@ function cached<T>(load: (code: string) => T): (code: string) => T {
   };
 }
 
-const stateZips = cached((code): ZipRecord[] =>
+/** All ZIPs of a state file (decoded once per build). */
+export const stateZips = cached((code): ZipRecord[] =>
   decodeStateZips(readJsonFile<RawStateZips>(publicDataFile("zips", `${code}.json`))),
 );
 
-const stateSplits = cached((code): StateCountySplits =>
+/** HUD + Census county splits of a state file (decoded once per build). */
+export const stateSplits = cached((code): StateCountySplits =>
   decodeCountySplits(
     readJsonFile<Parameters<typeof decodeCountySplits>[0]>(publicDataFile("county", `${code}.json`)),
   ),

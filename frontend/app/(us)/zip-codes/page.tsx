@@ -1,33 +1,58 @@
-import Link from "next/link";
+import { HubSearch } from "@/components/hub/HubSearch";
+import { StateList, StateTiles } from "@/components/hub/HubSections";
+import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { CityPills } from "@/components/ui/CityPills";
 import { Cta } from "@/components/ui/Cta";
-import { PageIntro } from "@/components/layout/PageIntro";
-import { getLaunchStates, statePath } from "@/lib/us/locations";
+import { Faq } from "@/components/ui/Faq";
+import { allStates } from "@/lib/data/build-data";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
+import { hubFaq } from "@/lib/us/hub-faq";
+import { LAUNCH_STATE_CODES } from "@/lib/us/locations";
 
-export const metadata = pageMetadata(PAGE_META.hub);
+const meta = PAGE_META.hub;
+export const metadata = pageMetadata(meta);
 
-// Step 4 adds the search box, US tile map, A–Z list, city pills and FAQ.
+/** Hub: search → ZIP code map, US tile map, A–Z list, city pills, FAQ (4), CTA. */
 export default function ZipCodesHubPage() {
+  const states = allStates();
   return (
     <>
       <Breadcrumbs
-        crumbs={[{ name: "Home", path: "/" }, { name: "ZIP codes by state" }]}
+        crumbs={[
+          { name: "Home", path: "/" },
+          { name: "ZIP codes by state", path: meta.path },
+        ]}
       />
-      <PageIntro
-        title="ZIP codes by state: "
-        highlight="maps and full lists"
-        lead="Pick a state to see every ZIP code on a map with its city, county and population, and download the list as Excel. We are adding states in batches; the first five are ready."
+      <section className="hero hero-sm">
+        <div>
+          <span className="badge">Maps · Full lists · Excel</span>
+          <h1>
+            ZIP codes by state: <em>maps and full lists</em>
+          </h1>
+          <p className="lead">
+            Pick a state to see every ZIP code on a map with its city, county
+            and population, and download the list as Excel. We are adding states
+            in batches; the first {LAUNCH_STATE_CODES.length} are ready.
+          </p>
+        </div>
+        <div className="hero-meta">
+          <HubSearch />
+        </div>
+      </section>
+      <StateTiles states={states} />
+      <StateList states={states} />
+      <AdSlot index={1} />
+      <section className="sec" aria-labelledby="hub-cities">
+        <span className="eyebrow">Cities</span>
+        <h2 id="hub-cities">ZIP code maps for popular cities</h2>
+        <CityPills title="City ZIP code pages" />
+      </section>
+      <Faq
+        id="faq"
+        title="ZIP codes by state questions"
+        items={hubFaq(states, LAUNCH_STATE_CODES)}
       />
-      <ul className="flex flex-wrap gap-2">
-        {getLaunchStates().map((state) => (
-          <li key={state.code}>
-            <Link className="btn" href={statePath(state.code)}>
-              {state.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
       <Cta
         id="cta"
         title="Looking for ZIPs around one place?"

@@ -4,7 +4,13 @@ import { MAX_CENTERS, OG_IMAGE_PATH, SITE_NAME, SITE_URL } from "./site";
 import type { City, State } from "@/lib/us/locations";
 import { stateAbbr } from "@/lib/us/locations";
 
-export type PageMeta = { title: string; description: string; path: string };
+export type PageMeta = {
+  title: string;
+  description: string;
+  path: string;
+  /** Keep this page out of search results (e.g. a city page with < 5 ZIPs). */
+  noindex?: boolean;
+};
 
 /** Absolute URL for a site path ("/about/" → "https://areazips.com/about/"). */
 export function absoluteUrl(path: string): string {
@@ -15,10 +21,16 @@ export function absoluteUrl(path: string): string {
  * Next.js metadata for one page: title, description, canonical and Open Graph.
  * Titles are used as written (they already end with "| AreaZips").
  */
-export function pageMetadata({ title, description, path }: PageMeta): Metadata {
+export function pageMetadata({
+  title,
+  description,
+  path,
+  noindex,
+}: PageMeta): Metadata {
   const url = absoluteUrl(path);
   return {
     title: { absolute: title },
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
     description,
     alternates: { canonical: url },
     openGraph: {
@@ -98,23 +110,32 @@ export const PAGE_META = {
 } as const satisfies Record<string, PageMeta>;
 
 /** Metadata fields for a state page. */
-export function stateMeta(state: State, path: string): PageMeta {
+export function stateMeta(
+  state: State,
+  path: string,
+  noindex = false,
+): PageMeta {
   return {
     path,
+    noindex,
     title: `${state.name} ZIP Codes – Map and Full List by County and City | AreaZips`,
     description: `${state.name} ZIP codes on a map and in a full list with city, county, land area and population. Filter by county and download to Excel.`,
   };
 }
 
-/**
- * Metadata fields for a city page. The ZIP count is added in Step 4
- * once real data exists (title pattern "... Full List ({N} ZIPs)").
- */
-export function cityMeta(city: City, path: string): PageMeta {
+/** Metadata fields for a city page, with its ZIP count from the data. */
+export function cityMeta(
+  city: City,
+  path: string,
+  zips: number,
+  noindex = false,
+): PageMeta {
   const place = `${city.name}, ${stateAbbr(city.state)}`;
+  const n = zips.toLocaleString("en-US");
   return {
     path,
-    title: `${place} ZIP Codes – Map and Full List | AreaZips`,
-    description: `All ${place} ZIP codes on a map and in a full list with county, land area and population. Filter, sort and download to Excel.`,
+    noindex,
+    title: `${place} ZIP Codes – Map and Full List (${n} ZIPs) | AreaZips`,
+    description: `All ${n} ${place} ZIP codes on a map and in a full list with county, land area and population. Filter, sort and download to Excel.`,
   };
 }

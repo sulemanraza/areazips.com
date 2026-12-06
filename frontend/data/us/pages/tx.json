@@ -1,6 +1,12 @@
 {
   "code": "tx",
   "name": "Texas",
+  "biggest_city": {
+    "name": "Houston",
+    "lat": 29.76328,
+    "lng": -95.36327,
+    "source": "GeoNames 4699066"
+  },
   "zips": 2600,
   "area_zips": 1990,
   "po_zips": 610,

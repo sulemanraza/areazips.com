@@ -116,3 +116,6 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 ## 2026-12-06 Smart height
 - Smart height: detail card follows the screen height; compact: population / neighbor notes in "?" tips, units next to the numbers, split line "Split across N counties ?", smaller chips + links; panel hint + foot via `HelpLine`.
 - Compact by need: ZIP card `space` / `dup` (population + land cells, in the stats bar) / `text`. US view refits after a window resize while not zoomed in (`useRefitOnResize`).
+
+## 2026-12-06 Step 4 (location pages)
+- Detail card CSS moved (pure move) from `styles/zip-map.css` + `zip-map-fit.css` to `styles/tool-layout/detail-card.css`; `zip-map-fit.css` removed. `ZipCard` and `zipMapTooltip` are reused by the state / city pages (see 07).

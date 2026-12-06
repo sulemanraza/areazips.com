@@ -165,6 +165,8 @@ export const MAP_KEY_STORAGE_KEY = "az-map-key";
 export const COLUMNS_STORAGE_KEY = {
   county: "az-cols-county",
   distance: "az-cols-distance",
+  state: "az-cols-state",
+  city: "az-cols-city",
 } as const;
 
 /* ---------- ZIP code distance and county lookup ---------- */
