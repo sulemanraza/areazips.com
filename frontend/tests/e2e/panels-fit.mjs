@@ -1,6 +1,7 @@
 // Smart tool height (SR 2026-12-06): tool size at real browser areas, every
 // control visible, compact steps only by need, "?" tips next to their
-// labels, US view of the ZIP map. Split from panels.mjs (same checks).
+// labels. Split from panels.mjs (same checks); map fill (US view, state /
+// city pages, both maps) is in map-fill.mjs.
 import { chromium } from "playwright-core";
 import {
   ALLOWED_SCROLL,
@@ -9,8 +10,9 @@ import {
   hiddenWithRoom,
   ROOM_ARGS,
   loneTips,
-  mapFill,
+  press,
   smallText,
+  toToolCenter,
 } from "./fit-check.mjs";
 
 const BASE = "http://localhost:4173/";
@@ -66,15 +68,6 @@ const wantH = (h) =>
   Math.round(
     Math.min(860, Math.max(560, h - Math.min(40, Math.max(24, h * 0.04)))),
   );
-/** Scroll the tool to the middle of the screen (like the jump links), wait for the header. */
-async function toToolCenter(p) {
-  await p.evaluate(() => {
-    document.documentElement.style.scrollBehavior = "auto";
-    const t = document.querySelector("[data-tool]").getBoundingClientRect();
-    scrollTo(0, t.top + scrollY - Math.max(0, (innerHeight - t.height) / 2));
-  });
-  await p.waitForTimeout(350);
-}
 const toolState = (p) =>
   p.evaluate(() => {
     const t = document.querySelector("[data-tool]").getBoundingClientRect();
@@ -89,8 +82,6 @@ const toolState = (p) =>
       headerClear: hdr.hasAttribute("data-hidden") || hr.bottom <= t.top + 1,
     };
   });
-/** Click without Playwright's scroll-into-view (the page must stay put). */
-const press = (p, sel) => p.$eval(sel, (b) => b.click());
 async function panelsAndFullScreen(p, w, h, name, want, st) {
   // Panels closed: same size, same page position, still nothing cut.
   // DOM clicks: Playwright's click may scroll the page first (a moving
@@ -160,75 +151,6 @@ for (const [w, h, scheme] of FIT_SIZES) {
       path: `fit-${w}x${h}-${name.replace(/\W+/g, "-")}.png`,
     });
     await panelsAndFullScreen(p, w, h, name, want, st);
-  }
-  await ctx.close();
-}
-
-// ZIP map US view fills the map (≥ 88 % of its width or height) at every
-// size, panels open / closed, and again after the window is resized.
-const usFill = (p) =>
-  p.evaluate(() => {
-    const m = document.querySelector(".zmap").getBoundingClientRect();
-    const boxes = [...document.querySelectorAll(".zmap path.ol")]
-      .map((e) => e.getBoundingClientRect())
-      .filter((r) => r.width < m.width * 0.6 && r.left > m.left - 50);
-    const l = Math.min(...boxes.map((r) => r.left));
-    const r = Math.max(...boxes.map((b) => b.right));
-    const t = Math.min(...boxes.map((b) => b.top));
-    const bt = Math.max(...boxes.map((b) => b.bottom));
-    return Math.max((r - l) / m.width, (bt - t) / m.height);
-  });
-for (const [w, h] of FIT_SIZES) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h } });
-  const p = await ctx.newPage();
-  await p.goto(BASE + "zip-code-map/");
-  await p.waitForSelector(".zmap path.ol");
-  await p.waitForTimeout(1200);
-  const open = await usFill(p);
-  if (w === 1920) await p.screenshot({ path: "fit-zipmap-us-1920x920.png" });
-  await p.click(".split-hide-left");
-  await p.click(".split-hide-right");
-  await gridSettled(p);
-  await p.waitForTimeout(600);
-  const closed = await usFill(p);
-  await p.click(".split-left .split-show");
-  await p.click(".split-right .split-show");
-  await gridSettled(p);
-  await p.setViewportSize({ width: w, height: h + 250 });
-  await p.waitForTimeout(1200);
-  const resized = await usFill(p);
-  check(
-    `${w}×${h} ZIP map: US view fills the map (open / closed / after resize)`,
-    open >= 0.88 && closed >= 0.88 && resized >= 0.88,
-    [open, closed, resized].map((f) => f.toFixed(2)).join(" / "),
-  );
-  await ctx.close();
-}
-
-// State / city pages: the page's ZIP shapes fill the map (≥ 88 % of its
-// width or height) at every size, panels open and closed.
-for (const [w, h] of FIT_SIZES) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h } });
-  const p = await ctx.newPage();
-  for (const path of ["zip-codes/tx/", "zip-codes/tx/houston/"]) {
-    await p.goto(BASE + path);
-    await toToolCenter(p);
-    await p.waitForSelector(".zmap path.zp.on", { timeout: 30000 });
-    await p.waitForTimeout(1500);
-    const open = await mapFill(p);
-    await press(p, ".split-hide-left");
-    await press(p, ".split-hide-right");
-    await gridSettled(p);
-    await p.waitForTimeout(600);
-    const closed = await mapFill(p);
-    check(
-      `${w}×${h} ${path}: page fills the map (open / closed)`,
-      open >= 0.88 && closed >= 0.88,
-      `${open.toFixed(2)} / ${closed.toFixed(2)}`,
-    );
-    await press(p, ".split-left .split-show");
-    await press(p, ".split-right .split-show");
-    await gridSettled(p);
   }
   await ctx.close();
 }

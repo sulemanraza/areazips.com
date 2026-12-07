@@ -10,7 +10,12 @@ import {
   type Ref,
 } from "react";
 import { focusBox } from "@/lib/map/map-scene";
-import type { Camera, MapView } from "@/lib/map/map-view";
+import {
+  FOCUS_ROOM,
+  homeRoom,
+  type Camera,
+  type MapView,
+} from "@/lib/map/map-view";
 import { FOCUS_MARGIN_MI } from "@/lib/site";
 import { streetMapData } from "@/lib/map/street-map-data";
 import type { MapHandle } from "./mapHandle";
@@ -47,7 +52,8 @@ export function StreetMapLayer({ ref, scene, off, onView, ...p }: Props) {
     ref,
     () => ({
       zoomBy: (factor) => street.current?.zoomBy(factor),
-      fitHome: (smooth = true) => street.current?.fit(scene.home, smooth),
+      fitHome: (smooth = true) =>
+        street.current?.fit(scene.home, smooth, homeRoom(scene.homePadding)),
       showZip(zip, withZips = []) {
         const box = focusBox(
           scene,
@@ -56,7 +62,7 @@ export function StreetMapLayer({ ref, scene, off, onView, ...p }: Props) {
           shapesInUse,
           FOCUS_MARGIN_MI,
         );
-        if (box) street.current?.fit(box, true);
+        if (box) street.current?.fit(box, true, FOCUS_ROOM);
       },
       getCamera: () => street.current?.getCamera() ?? null,
       setCamera: (cam) => street.current?.setCamera(cam),
@@ -77,6 +83,8 @@ export function StreetMapLayer({ ref, scene, off, onView, ...p }: Props) {
         data={data}
         home={scene.home}
         homeKey={scene.homeKey}
+        homeRoom={homeRoom(scene.homePadding)}
+        origin={scene.origin}
         onView={(v) => {
           setView(v);
           onView(v);

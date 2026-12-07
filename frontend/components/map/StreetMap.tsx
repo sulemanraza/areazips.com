@@ -20,7 +20,14 @@ import {
   useState,
   type Ref,
 } from "react";
-import type { Camera, LngLatBox, MapView } from "@/lib/map/map-view";
+import {
+  fitCamera,
+  type Camera,
+  type FitRoom,
+  type LngLatBox,
+  type MapView,
+} from "@/lib/map/map-view";
+import type { LatLng } from "@/lib/search/geo";
 import { STREET_MAP_STYLES } from "@/lib/site";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
 import type { MapEvents } from "./mapHandle";
@@ -32,13 +39,13 @@ import { bindEvents, isAbortError, useHighlight } from "./streetEvents";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/js/vendor/). */
 const WORKER_URL = `/js/vendor/maplibre-gl-worker-${MAPLIBRE_VERSION}.mjs`;
-const FIT_PADDING_PX = 24;
 const MOVE_MS = 250;
 
 /** Camera moves the parent can ask for. */
 export type StreetHandle = {
   zoomBy: (factor: number) => void;
-  fit: (box: LngLatBox, smooth: boolean) => void;
+  /** Fit `box` with `room` – the same rule as the SVG map (fitCamera). */
+  fit: (box: LngLatBox, smooth: boolean, room: FitRoom) => void;
   getCamera: () => Camera | null;
   setCamera: (cam: Camera) => void;
 };
@@ -46,9 +53,12 @@ export type StreetHandle = {
 type Props = MapEvents & {
   ref?: Ref<StreetHandle>;
   data: StreetMapData;
-  /** Box to show when `homeKey` changes (a new search). */
+  /** Box to show when `homeKey` changes (a new search), with its room. */
   home: LngLatBox;
   homeKey: string;
+  homeRoom: FitRoom;
+  /** The SVG map's projection origin: both maps fit through the same view. */
+  origin: LatLng;
   /** Where to open (the SVG map's camera when switching), else the home box. */
   camera: Camera | null;
   /** ZIP with the dark outline (table hover or "show on map"), or null. */
@@ -151,14 +161,12 @@ export default function StreetMap({ ref, ...p }: Props) {
         if (zoomGoal.current === next) zoomGoal.current = null;
       });
     },
-    fit(box, smooth) {
+    fit(box, smooth, room) {
       const map = mapRef.current;
       if (!map) return;
       map.resize(); // the box may have changed size (panels, full screen)
-      map.fitBounds(box, {
-        padding: FIT_PADDING_PX,
-        duration: smooth ? duration() : 0,
-      });
+      const cam = cameraFor(map.getContainer(), box, room, latest.current);
+      map.easeTo({ ...lngLatCamera(cam), duration: smooth ? duration() : 0 });
     },
     getCamera() {
       const map = mapRef.current;
@@ -213,11 +221,14 @@ export default function StreetMap({ ref, ...p }: Props) {
       firstHome.current = false;
       return;
     }
-    if (!homeKey) return;
-    mapRef.current?.fitBounds(latest.current.home, {
-      padding: FIT_PADDING_PX,
-      duration: 0,
-    });
+    const map = mapRef.current;
+    if (!homeKey || !map) return;
+    const { home, homeRoom } = latest.current;
+    map.jumpTo(
+      lngLatCamera(
+        cameraFor(map.getContainer(), home, homeRoom, latest.current),
+      ),
+    );
   }, [homeKey]);
 
   useEffect(() => {
@@ -248,20 +259,39 @@ export default function StreetMap({ ref, ...p }: Props) {
   );
 }
 
-/** A new MapLibre map at the camera or home box, or null without WebGL2. */
+/** Camera that fits `box` in this map box: the SVG map's fit, as a camera. */
+function cameraFor(
+  el: HTMLElement,
+  box: LngLatBox,
+  room: FitRoom,
+  p: Pick<Props, "origin">,
+): Camera {
+  return fitCamera(
+    box,
+    { w: el.clientWidth, h: el.clientHeight },
+    room,
+    p.origin,
+  );
+}
+
+/** MapLibre camera options of a camera. */
+const lngLatCamera = (cam: Camera) => ({
+  center: [cam.center.lng, cam.center.lat] as [number, number],
+  zoom: cam.zoom,
+});
+
+/** A new MapLibre map at the camera (switching maps) or its home fit, or null without WebGL2. */
 function createMap(
   container: HTMLElement,
-  p: Pick<Props, "camera" | "home">,
+  p: Pick<Props, "camera" | "home" | "homeRoom" | "origin">,
 ): MapLibreMap | null {
-  const cam = p.camera;
+  const cam = p.camera ?? cameraFor(container, p.home, p.homeRoom, p);
   try {
     return new MapLibreMap({
       container,
       style: themeStyle(),
       transformStyle,
-      ...(cam
-        ? { center: [cam.center.lng, cam.center.lat], zoom: cam.zoom }
-        : { bounds: p.home, fitBoundsOptions: { padding: FIT_PADDING_PX } }),
+      ...lngLatCamera(cam),
       attributionControl: false,
     });
   } catch (e) {

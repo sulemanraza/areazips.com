@@ -11,18 +11,17 @@ import {
 import {
   cameraOfView,
   fitView,
+  homeRoom,
   makeProjection,
   polygonsToPath,
+  projectBox,
   viewOfCamera,
-  type Bounds,
-  type Projection,
   type ViewBox,
 } from "@/lib/map/map-view";
 import { focusBox, NO_ZIP_SET, type MapScene } from "@/lib/map/map-scene";
 import { PO_HALF_PX } from "@/lib/map/map-style";
 import { zipsUnderPins } from "@/lib/map/pin-clear";
-import type { LngLatBox } from "@/lib/search/geo";
-import { FOCUS_MARGIN_MI, MAP_FIT_PADDING } from "@/lib/site";
+import { FOCUS_MARGIN_MI } from "@/lib/site";
 import type { MapEvents, MapHandle } from "./mapHandle";
 import {
   Lines,
@@ -65,16 +64,6 @@ export type MapLayerProps = MapEvents & {
 };
 
 /** Projected bounds of a lng/lat box, grown around its middle by `pad`. */
-function projectBox(box: LngLatBox, proj: Projection, pad = 1): Bounds {
-  const [x0, y0] = proj.project([box[0], box[3]]);
-  const [x1, y1] = proj.project([box[2], box[1]]);
-  const cx = (x0 + x1) / 2;
-  const cy = (y0 + y1) / 2;
-  const hw = ((x1 - x0) / 2) * pad;
-  const hh = ((y1 - y0) / 2) * pad;
-  return { minX: cx - hw, minY: cy - hh, maxX: cx + hw, maxY: cy + hh };
-}
-
 /** Interactive SVG map of a scene (default map; drawing only, ZipMap owns the controls). */
 export function SvgMap({
   ref,
@@ -132,11 +121,12 @@ export function SvgMap({
     () => scene.outlines.map((polys) => polygonsToPath(polys, proj)),
     [scene.outlines, proj],
   );
-  const homePad = scene.homePadding;
+  // The one fit rule of both maps (lib/map/map-view.ts homeRoom).
+  const room = homeRoom(scene.homePadding);
+  const homePad = room.pad;
   const home = useMemo(
-    () =>
-      projectBox(scene.home, proj, homePad === undefined ? MAP_FIT_PADDING : 1),
-    [scene.home, proj, homePad],
+    () => projectBox(scene.home, proj, room.scale),
+    [scene.home, proj, room.scale],
   );
 
   // Fit when the scene asks for it (a new search), not when ZIPs turn grey.

@@ -15,12 +15,39 @@ import {
   failCount,
   open,
   screenOf,
+  settled,
+  streetOn,
   toTool,
   zipPoints,
 } from "./helpers.mjs";
-import { mapFill } from "./fit-check.mjs";
+import { mapFill, streetFill, svgShapeBox } from "./fit-check.mjs";
 
 const TOOL = ".loctool";
+
+/**
+ * The page's ZIPs fill BOTH maps the same way (≥ 94 %, nothing cut): SVG map,
+ * street map opened from it (shared camera), and the street map's Fit button.
+ */
+async function bothMapsFill(p, name) {
+  await p.waitForTimeout(1500);
+  const svg = await mapFill(p);
+  const box = await svgShapeBox(p);
+  check(`${name}: fills the SVG map (≥ 94 %)`, svg >= 0.94, svg.toFixed(3));
+  await streetOn(p);
+  await settled(p, ".street-map");
+  const opened = await streetFill(p, box);
+  await p.click('.mapbox button[aria-label^="Show all of"]');
+  await p.waitForTimeout(900);
+  await settled(p, ".street-map");
+  const fitted = await streetFill(p, box);
+  check(
+    `${name}: street map – same fit when opened and after Fit (≥ 94 %, nothing cut)`,
+    [opened, fitted].every((f) => f.fill >= 0.94 && f.inside),
+    JSON.stringify({ opened, fitted }),
+  );
+  await p.click("button[data-street]");
+  await p.waitForTimeout(400);
+}
 const READY = '.loclist[data-status="ready"]';
 const count = (p) => p.getAttribute(".loclist", "data-rows").then(Number);
 const stat = (p, label) =>
@@ -147,10 +174,8 @@ check("TX: HTML under 400 KB", txHtml.length < 400_000, String(txHtml.length));
     shares.length > 20 && bad.length === 0,
     `${shares.length} shares, bad: ${JSON.stringify(bad.slice(0, 3))}`,
   );
-  // State map fills the map box once the shapes are drawn.
-  await p.waitForTimeout(1500);
-  const fill = await mapFill(p);
-  check("TX: state fills the map (≥ 88 %)", fill >= 0.88, fill.toFixed(2));
+  // State map fills the map box once the shapes are drawn – on both maps.
+  await bothMapsFill(p, "TX");
   // Data files: only Texas files.
   const data = p.requests.filter((u) => u.includes("/data/us/"));
   const other = data.filter(
@@ -294,12 +319,7 @@ await staticChecks("zip-codes/tx/houston/", "Houston", 178);
   await p.click('button[aria-label="Hide list"]');
   await p.waitForTimeout(700);
   const w1 = await p.$eval(".mapbox", (e) => e.getBoundingClientRect().width);
-  const cityFill = await mapFill(p);
-  check(
-    "Houston: city fills the map, panels closed (≥ 88 %)",
-    cityFill >= 0.88,
-    cityFill.toFixed(2),
-  );
+  await bothMapsFill(p, "Houston (panels closed)");
   check(
     "Houston: hiding panels widens the map",
     w1 > w0 + 500,

@@ -170,6 +170,59 @@ export async function gridSettled(p) {
   );
 }
 
+/**
+ * lng/lat box [w, s, e, n] of the shapes `sel` on the SVG map (its flat
+ * projection: lng and lat are linear in x and y, data-bbox = the visible box).
+ */
+export const svgShapeBox = (p, sel = ".zmap path.zp.on") =>
+  p.evaluate((sel) => {
+    const svg = document.querySelector(".zmap");
+    const m = svg.getBoundingClientRect();
+    const [w, s, e, n] = svg.dataset.bbox.split(",").map(Number);
+    const r = [...document.querySelectorAll(sel)].map((x) =>
+      x.getBoundingClientRect(),
+    );
+    const lng = (x) => w + ((x - m.left) / m.width) * (e - w);
+    const lat = (y) => n - ((y - m.top) / m.height) * (n - s);
+    return [
+      lng(Math.min(...r.map((b) => b.left))),
+      lat(Math.max(...r.map((b) => b.bottom))),
+      lng(Math.max(...r.map((b) => b.right))),
+      lat(Math.min(...r.map((b) => b.top))),
+    ];
+  }, sel);
+
+/**
+ * How a lng/lat box sits in a map's visible box: `fill` = share of the
+ * map's width or height it covers (the larger), `inside` = not cut off.
+ * Street map: Mercator heights; SVG map: flat.
+ */
+export function fillOf(box, view, mercator) {
+  const y = mercator
+    ? (d) => Math.log(Math.tan(Math.PI / 4 + (d * Math.PI) / 360))
+    : (d) => d;
+  const [w, s, e, n] = view;
+  const fill = Math.max(
+    (box[2] - box[0]) / (e - w),
+    (y(box[3]) - y(box[1])) / (y(n) - y(s)),
+  );
+  const tol = 0.002 * (e - w);
+  const inside =
+    box[0] >= w - tol &&
+    box[2] <= e + tol &&
+    box[1] >= s - tol &&
+    box[3] <= n + tol;
+  return { fill, inside };
+}
+
+/** Fill of `box` on the street map now (its data-bbox is the visible box). */
+export async function streetFill(p, box) {
+  const view = (await p.getAttribute(".street-map", "data-bbox"))
+    .split(",")
+    .map(Number);
+  return fillOf(box, view, true);
+}
+
 /** Share of the map box (width or height) the shapes `sel` fill together (SVG map). */
 export const mapFill = (p, sel = ".zmap path.zp.on") =>
   p.evaluate((sel) => {
@@ -183,3 +236,16 @@ export const mapFill = (p, sel = ".zmap path.zp.on") =>
       Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top));
     return Math.max(w / m.width, h / m.height);
   }, sel);
+
+/** Scroll the tool to the middle of the screen (like the jump links), wait for the header. */
+export async function toToolCenter(p) {
+  await p.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const t = document.querySelector("[data-tool]").getBoundingClientRect();
+    scrollTo(0, t.top + scrollY - Math.max(0, (innerHeight - t.height) / 2));
+  });
+  await p.waitForTimeout(350);
+}
+
+/** Click without Playwright's scroll-into-view (the page must stay put). */
+export const press = (p, sel) => p.$eval(sel, (b) => b.click());

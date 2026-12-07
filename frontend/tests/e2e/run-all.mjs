@@ -19,6 +19,7 @@ const SUITES = [
   "nearme",
   "panels",
   "panels-fit",
+  "map-fill",
   "table",
   "labelsize",
   "svgdetail",

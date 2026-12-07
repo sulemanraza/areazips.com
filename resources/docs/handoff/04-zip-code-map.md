@@ -122,3 +122,6 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 
 ## 2026-12-07 /simplify
 - `ZipCard.tsx` + `ZipChips.tsx` moved to `components/ui/` and `zipMapTooltip` → `components/map/zipTooltip.tsx` (`zipTooltip`): the state / city pages use them too. `InViewList` uses the shared `SortTh` + `useShowMore`; legend rows via `swatch` / `PO_LEGEND_ITEM` (`MapLegend.tsx`); selected row style `.tool tbody tr.sel` in `tool-layout/tables.css`.
+
+## 2026-12-07 One fit rule (both maps)
+- `lib/map/map-view.ts`: `FitRoom`, `homeRoom`, `FOCUS_ROOM`, `projectBox` (moved from SvgMap), `fitBoxView`, `fitCamera`. `SvgMap` fits with `homeRoom(scene.homePadding)`; `StreetMap` gets `homeRoom` + `origin` props and turns every fit into a camera with `fitCamera` (first view, homeKey, Fit, showZip) – no MapLibre `fitBounds` / 24 px padding any more. e2e `map-fill`: US view ≥ 88 % and state / city ≥ 94 % on both maps.
