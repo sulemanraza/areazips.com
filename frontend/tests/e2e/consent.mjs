@@ -201,11 +201,25 @@ const gaConfigured = (p) =>
     accepted.findIndex((e) => e[0] === "consent") <
       accepted.findIndex((e) => e[0] === "config"),
   );
-  await p.reload();
+  // Returning visitor (Accept stored) on a URL with a typed ZIP: GA loads at
+  // once, and its first page view must still be clean.
+  await p.goto(`${BASE}zip-code-distance/?from=77002&to=77584#bulk`);
   await countryKnown(p);
+  await gaConfigured(p);
+  const back = await layer(p);
+  const firstSet = back.findIndex(
+    (e) => e[0] === "set" && e[1]?.page_location !== undefined,
+  );
+  check(
+    "DE: after Accept, clean page_location is set before GA's config",
+    firstSet !== -1 &&
+      firstSet < back.findIndex((e) => e[0] === "config") &&
+      !JSON.stringify(back).includes("77002"),
+    JSON.stringify(back[firstSet]),
+  );
   check(
     "DE: after Accept the head script grants analytics on load",
-    (await layer(p)).some(
+    back.some(
       (e) =>
         e[0] === "consent" &&
         e[1] === "update" &&

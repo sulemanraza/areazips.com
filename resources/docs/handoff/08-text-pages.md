@@ -125,3 +125,6 @@ Automated security review: after Reject / "Your privacy choices", page views sti
 - `startConsent` no longer sets the ga-disable switch (nothing loads for a stored "denied"); `saveConsent` still sets it for Reject after Accept on the same page.
 - `cleanUrl` only exported from `consent.ts` (re-export in `track.ts` removed). e2e `consent`: helpers `gaConfigured` + `GTAG_JS`, fixed waits 2 s → 0.5 s and 0.6 s → none.
 - Skipped: `gtag() !== null` in `analyticsAllowed` stays (no head script when GA is off); `!g` in `trackPageView` stays (type narrowing); region default in the head script stays (Google's own region check as a second guard).
+
+### 2026-12-07 Security review fix (returning visitor, raw URL)
+Automated security review: a visitor with a stored Accept got GA at once (`choice` known before the country check), but `setCleanPage()` only ran after the country check – GA's first page view could carry the raw URL (query string with typed ZIPs). Fix at the root: the store's `set()` calls `setCleanPage()` whenever `gaMayLoad` turns true, so every path (stored Accept, country check, Accept click) sets the clean page before gtag.js can load. e2e `consent` 40: new "DE: after Accept, clean page_location is set before GA's config" (returning visitor on `/zip-code-distance/?from=77002…`; fails on the old code, checked).

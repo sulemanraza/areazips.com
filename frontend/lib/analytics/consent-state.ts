@@ -48,7 +48,12 @@ const listeners = new Set<() => void>();
 const SERVER_STATE = state;
 
 function set(next: Partial<ConsentState>) {
+  const was = gaMayLoad(state);
   state = { ...state, ...next };
+  // gtag.js may load from now on (stored Accept, country check, Accept):
+  // its first page view must already carry the clean page. Every path goes
+  // through here, so none can send a URL with a query string (typed ZIPs).
+  if (!was && gaMayLoad(state)) setCleanPage();
   listeners.forEach((l) => l());
 }
 
@@ -113,14 +118,12 @@ export async function startConsent(): Promise<void> {
   set({ active: true, choice });
   const country = await detectCountry();
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-  const next = { ...state, checked: true, needs: needsConsent(country, tz) };
-  if (gaMayLoad(next)) setCleanPage();
-  set(next);
+  set({ checked: true, needs: needsConsent(country, tz) });
 }
 
 /**
- * Clean page for GA's first page view, set just before gtag.js loads (after
- * the country check or Accept): the page the visitor is on now, without
+ * Clean page for GA's first page view, set just before gtag.js may load (see
+ * set()): the page the visitor is on now, without
  * query string or hash (our URLs can hold typed ZIPs).
  */
 function setCleanPage() {
@@ -145,7 +148,6 @@ function clearGaCookies() {
 export function saveConsent(choice: ConsentChoice) {
   storageSet(localStorage, CONSENT_STORAGE_KEY, choice);
   gtag()?.("consent", "update", consentUpdate(choice));
-  if (choice === "granted") setCleanPage();
   setGaDisabled(choice === "denied");
   if (choice === "denied") clearGaCookies();
   set({ choice });
