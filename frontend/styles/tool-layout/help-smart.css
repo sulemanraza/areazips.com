@@ -144,4 +144,30 @@
   [data-fit~="text"] .panel-foot {
     font-size: 13px;
   }
+
+  /* Phones: a value is never cut – smaller figures, and words may go to a
+     second line at spaces (never inside a word); labels too. */
+  @media (max-width: 560px) {
+    .totals > div {
+      padding: 12px 14px;
+    }
+    .totals dt,
+    .totals dd > .val {
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    .totals dd {
+      font-size: 19px;
+      line-height: 24px;
+    }
+    .totals dd.txt {
+      font-size: 15px;
+      line-height: 20px;
+    }
+    .totals dd > .val {
+      overflow: visible;
+      white-space: normal;
+      text-overflow: clip;
+    }
+  }
 }

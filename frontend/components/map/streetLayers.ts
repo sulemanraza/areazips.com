@@ -262,6 +262,15 @@ function addRingsAndMarkers(
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
     },
+    // Under a center pin or its label: hidden (components/map/streetPins.ts).
+    paint: {
+      "icon-opacity": [
+        "case",
+        ["boolean", ["feature-state", "under"], false],
+        0,
+        1,
+      ],
+    },
   });
   map.addLayer({
     id: "centers",

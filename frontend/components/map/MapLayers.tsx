@@ -69,6 +69,8 @@ type PointProps = {
   /** Area ZIPs without a drawn shape (dots). */
   dots: readonly SceneZip[];
   off: ReadonlySet<string>;
+  /** PO squares under a center pin or its label: hidden, so the pin stays readable. */
+  underPins: ReadonlySet<string>;
   proj: Projection;
   scale: number;
 };
@@ -78,6 +80,7 @@ export const ZipPoints = memo(function ZipPoints({
   po,
   dots,
   off,
+  underPins,
   proj,
   scale,
 }: PointProps) {
@@ -98,7 +101,7 @@ export const ZipPoints = memo(function ZipPoints({
               height={2 * half}
               strokeWidth={1.5 * scale}
               data-z={z.zip}
-              className={`on po${grey}`}
+              className={`on po${grey}${underPins.has(z.zip) ? " under" : ""}`}
             />
           );
         }

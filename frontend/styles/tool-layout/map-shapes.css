@@ -273,6 +273,10 @@
     stroke: var(--surface-raised);
     cursor: pointer;
   }
+  /* Under a center pin or its label (lib/map/pin-clear.ts): out of the way. */
+  .po.under {
+    visibility: hidden;
+  }
   .po {
     fill: var(--map-pobox);
     stroke: var(--surface-raised);

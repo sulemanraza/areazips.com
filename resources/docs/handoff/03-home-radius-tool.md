@@ -154,3 +154,7 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 
 ## 2026-12-06 Step 4
 - Shared stats bar fix: with 5 figures it now uses 2 columns at ≤ 820 px (before, the `[data-n="5"]` 3-column rule won by specificity and labels broke inside words at 360 px). `ColumnsMenu` `useColumns` takes optional `defaults` (bulk tables unchanged: none).
+
+## 2026-12-07 Stats bar on phones + pins (all tools)
+- `styles/tool-layout/help-smart.css`: at ≤ 560 px the stats bar figures are 19 px (words 15 px) and may wrap at spaces; labels never break inside a word; nothing is cut.
+- Map: pins are drawn last (on top of squares and labels) in `SvgMap.tsx`; `ZipPoints` gets `underPins` (`lib/map/pin-clear.ts`) – squares under a pin / its label get `.po.under` (hidden). Street map: `components/map/streetPins.ts` sets feature state `under` (icon-opacity 0) after every move and data update; `.street-map[data-po-under]` lists them (tests).

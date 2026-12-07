@@ -18,7 +18,14 @@ import {
   type Projection,
   type ViewBox,
 } from "@/lib/map/map-view";
-import { focusBox, type MapScene } from "@/lib/map/map-scene";
+import {
+  focusBox,
+  NO_PINS,
+  NO_RINGS,
+  type MapScene,
+} from "@/lib/map/map-scene";
+import { PO_HALF_PX } from "@/lib/map/map-style";
+import { zipsUnderPins } from "@/lib/map/pin-clear";
 import type { LngLatBox } from "@/lib/search/geo";
 import { FOCUS_MARGIN_MI, MAP_FIT_PADDING } from "@/lib/site";
 import type { MapEvents, MapHandle } from "./mapHandle";
@@ -215,6 +222,22 @@ export function SvgMap({
     return z ? proj.project([z.zip.lng, z.zip.lat]) : null;
   }, [sel, selPath, scene.po, scene.area, proj]);
 
+  // PO squares under a pin or its label are hidden (screen px: units / scale).
+  const underPins = useMemo(() => {
+    const px = (lng: number, lat: number) => {
+      const [x, y] = proj.project([lng, lat]);
+      return { x: x / map.scale, y: y / map.scale };
+    };
+    return zipsUnderPins(
+      scene.po.map((s) => ({ zip: s.zip.zip, ...px(s.zip.lng, s.zip.lat) })),
+      scene.pins.map((pin) => ({
+        ...px(pin.point.lng, pin.point.lat),
+        label: pin.label ?? "",
+      })),
+      PO_HALF_PX,
+    );
+  }, [scene.po, scene.pins, proj, map.scale]);
+
   return (
     <svg
       ref={svgRef}
@@ -240,7 +263,7 @@ export function SvgMap({
       <Lines lines={scene.lines} proj={proj} scale={map.scale} />
       <RingsAndPins
         rings={scene.rings}
-        pins={scene.pins}
+        pins={NO_PINS}
         proj={proj}
         scale={map.scale}
       />
@@ -248,6 +271,7 @@ export function SvgMap({
         po={scene.po}
         dots={dots}
         off={p.off}
+        underPins={underPins}
         proj={proj}
         scale={map.scale}
       />
@@ -271,6 +295,13 @@ export function SvgMap({
         all={!!p.picture}
       />
       <LineHighlight line={hlLine} proj={proj} scale={map.scale} />
+      {/* Pins + labels last: on top of every ZIP, square and label. */}
+      <RingsAndPins
+        rings={NO_RINGS}
+        pins={scene.pins}
+        proj={proj}
+        scale={map.scale}
+      />
     </svg>
   );
 }

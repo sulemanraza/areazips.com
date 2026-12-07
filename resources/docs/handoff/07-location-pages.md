@@ -81,3 +81,7 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - **Map fills the box:** home = box of the page's ZIP **shapes** (refits once when they load; projection origin stays the points' middle), `homePadding` = `PAGE_VIEW_PADDING` 3 % per side (`lib/map/location-scene.ts`). TX and Houston fill 94 % at all 6 smart-height sizes, panels open and closed (`panels-fit`).
 - **Long lists folded:** "Show all 254 counties" and "Show all 1,469 places" are `<details>`; the text stays in the static HTML (SEO). The on-demand `AllPlaces.tsx` is removed (list back in the HTML, plain text).
 - Tests: `location` 96, `hub` 20, `panels-fit` 176 green; npm run check (303 Vitest, html-validate). Note: `location.mjs` (339) and `panels-fit.mjs` (358) are over the 300-line rule like the older e2e files – split them in the planned e2e clean-up.
+
+## 2026-12-07 Phones + pins (SR)
+- Downtown ZIP rule (population > 0 and land > 0.0 sq mi) confirmed by SR.
+- City / state pins stay readable: PO squares under the pin or its label are hidden on both maps (TX state view hides 109 around Houston; they show again when zoomed in). e2e `phones`.

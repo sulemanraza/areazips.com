@@ -27,6 +27,7 @@ import type { MapEvents } from "./mapHandle";
 import { fixStreetStyle } from "@/lib/map/street-style-fix";
 import { addOverlay, setSelected } from "./streetLayers";
 import { setLineHighlight } from "./streetLines";
+import { hidePoUnderPins } from "./streetPins";
 import { bindEvents, isAbortError, useHighlight } from "./streetEvents";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/js/vendor/). */
@@ -107,6 +108,7 @@ export default function StreetMap({ ref, ...p }: Props) {
     // Only the required credit; zoom / fit / move-center are AreaZips' own buttons.
     map.addControl(new AttributionControl({ compact: false }), "bottom-left");
     bindEvents(map, latest);
+    map.on("moveend", () => hidePoUnderPins(map, latest.current.data));
     // Overlay again after every style load (first load and theme switch).
     // After a lost WebGL context MapLibre restores its own copy of the style
     // (our sources included), so only add them when they are missing.
@@ -182,6 +184,7 @@ export default function StreetMap({ ref, ...p }: Props) {
       const source = map.getSource<GeoJSONSource>(id);
       void source?.setData(p.data[id] as GeoJSON.GeoJSON).catch(ignoreAbort);
     }
+    hidePoUnderPins(map, p.data);
   }, [p.data, ready]);
 
   useHighlight(mapRef, ready, p.hl);
