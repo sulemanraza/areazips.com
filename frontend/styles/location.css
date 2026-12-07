@@ -13,12 +13,6 @@
       --split-right: clamp(320px, 33vw, 440px);
     }
   }
-  .loctool tbody tr.sel {
-    background: var(--brand-soft);
-  }
-  .loclist .exports-box {
-    margin-top: auto;
-  }
   /* Long city / county names end with "…" (full name on hover). */
   .loclist td.cut {
     max-width: 150px;
@@ -41,8 +35,5 @@
     flex: none;
     color: var(--ink-subtle);
     font: 500 12px var(--mono);
-  }
-  .locpanel .panel-foot {
-    margin-top: auto;
   }
 }

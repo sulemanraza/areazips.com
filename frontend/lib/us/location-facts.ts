@@ -5,6 +5,7 @@
  */
 
 import type { StateCountySplits } from "@/lib/data/loaders";
+import { cityPoint } from "@/lib/search/centers";
 import { distanceMiles, type LatLng } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
 
@@ -111,21 +112,6 @@ export function smallestAreaZip(
   return best;
 }
 
-/** Land area sum (sq mi) and population sum of the area ZIPs. */
-export function areaSums(members: readonly ZipRecord[]): {
-  landSqMi: number;
-  population: number;
-} {
-  let landSqMi = 0;
-  let population = 0;
-  for (const z of members) {
-    if (z.type !== "area") continue;
-    landSqMi += z.landSqMi ?? 0;
-    population += z.pop ?? 0;
-  }
-  return { landSqMi, population };
-}
-
 /** One "by county" card: county (or borough) with its ZIPs and people. */
 export type CountyGroup = {
   fips: string;
@@ -188,12 +174,7 @@ export function nearbyPlaces(
     byPlace.set(z.city, list);
   }
   const places = [...byPlace].map(([name, zips]) => {
-    const area = zips.filter((z) => z.type === "area");
-    const pts = area.length ? area : zips;
-    const mid = {
-      lat: pts.reduce((s, z) => s + z.lat, 0) / pts.length,
-      lng: pts.reduce((s, z) => s + z.lng, 0) / pts.length,
-    };
+    const mid = cityPoint(zips)!; // a place in the map has at least one ZIP
     return { name, zips: zips.length, miles: distanceMiles(center, mid) };
   });
   return places

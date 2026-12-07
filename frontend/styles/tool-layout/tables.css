@@ -136,6 +136,10 @@
   .tool tbody tr:hover {
     background: var(--surface-sunken);
   }
+  /* Picked ZIP's row (ZIP map, state / city pages); wins over hover. */
+  .tool tbody tr.sel {
+    background: var(--brand-soft);
+  }
   .tool tbody tr.off td {
     color: var(--ink-subtle);
     text-decoration: line-through;

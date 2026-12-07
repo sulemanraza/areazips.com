@@ -13,12 +13,16 @@ type PointFeature = {
   geometry: unknown;
 };
 
+const NONE: ReadonlySet<string> = new Set();
 /** PO ZIPs hidden now, per map (to clear them when they are free again). */
-const hiddenNow = new WeakMap<MapLibreMap, Set<string>>();
+const hiddenNow = new WeakMap<MapLibreMap, ReadonlySet<string>>();
 
 /** Recompute which PO squares sit under a pin (after a move or new data). */
 export function hidePoUnderPins(map: MapLibreMap, data: StreetMapData) {
   if (!map.getSource("points")) return;
+  const before = hiddenNow.get(map) ?? NONE;
+  // No pins (most views): nothing to project, only clear what was hidden.
+  if (!data.centers.features.length && !before.size) return;
   // Both sources hold Point geometries (lib/map/street-map-data.ts).
   const at = (f: PointFeature) => {
     const { x, y } = map.project(
@@ -34,7 +38,6 @@ export function hidePoUnderPins(map: MapLibreMap, data: StreetMapData) {
     .filter((f) => f.properties.po)
     .map((f) => ({ zip: String(f.properties.zip), ...at(f) }));
   const next = zipsUnderPins(po, pins, PO_HALF_PX);
-  const before = hiddenNow.get(map) ?? new Set<string>();
   const set = (zip: string, under: boolean) =>
     map.setFeatureState({ source: "points", id: zip }, { under });
   for (const zip of before) if (!next.has(zip)) set(zip, false);

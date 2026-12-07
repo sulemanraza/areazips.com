@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { formatCount, formatDecimal } from "@/lib/search/totals";
+import { formatCount, formatDecimal, plural } from "@/lib/search/totals";
 import type { PlaceLink } from "@/lib/us/location-page";
 import { TOP_PLACES } from "@/lib/us/location-page";
-
-const zipsText = (n: number) => `${formatCount(n)} ZIP${n === 1 ? "" : "s"}`;
 
 /** State page: its city pages first, then every place name with its ZIP count. */
 export function PlacesSection({
@@ -44,7 +42,7 @@ export function PlacesSection({
           <li key={p.name}>
             <a className="card" href={p.href}>
               {p.name}
-              <span>{zipsText(p.zips)}</span>
+              <span>{plural(p.zips, "ZIP")}</span>
             </a>
           </li>
         ))}
@@ -94,7 +92,7 @@ export function NearbySection({
                 {p.miles === undefined
                   ? ""
                   : `${formatDecimal(p.miles, 0)} mi · `}
-                {zipsText(p.zips)}
+                {plural(p.zips, "ZIP")}
               </span>
             </a>
           </li>

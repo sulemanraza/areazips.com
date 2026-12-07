@@ -179,20 +179,14 @@ export const ZipLabels = memo(function ZipLabels({
   );
 });
 
-type RingProps = {
-  rings: readonly SceneRing[];
-  pins: readonly ScenePin[];
-  proj: Projection;
-  scale: number;
-};
+type LayerProps = { proj: Projection; scale: number };
 
-/** Ring circles with their distance label, and a pin at every center. */
-export const RingsAndPins = memo(function RingsAndPins({
+/** Ring circles with their distance label. */
+export const Rings = memo(function Rings({
   rings,
-  pins,
   proj,
   scale,
-}: RingProps) {
+}: LayerProps & { rings: readonly SceneRing[] }) {
   return (
     <g pointerEvents="none">
       {rings.map((ring, i) => {
@@ -218,6 +212,18 @@ export const RingsAndPins = memo(function RingsAndPins({
           </g>
         );
       })}
+    </g>
+  );
+});
+
+/** A pin at every center (drawn last: on top of ZIPs, squares and labels). */
+export const Pins = memo(function Pins({
+  pins,
+  proj,
+  scale,
+}: LayerProps & { pins: readonly ScenePin[] }) {
+  return (
+    <g pointerEvents="none">
       {pins.map((pin, i) => {
         const [x, y] = proj.project([pin.point.lng, pin.point.lat]);
         return (

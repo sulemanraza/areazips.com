@@ -3,7 +3,12 @@ import { pinClearBox, zipsUnderPins } from "@/lib/map/pin-clear";
 
 describe("pin clear area", () => {
   it("covers the pin and a label as wide as its text", () => {
-    const [l, t, r, b] = pinClearBox({
+    const {
+      left: l,
+      top: t,
+      right: r,
+      bottom: b,
+    } = pinClearBox({
       x: 100,
       y: 100,
       label: "New York City",
@@ -12,7 +17,7 @@ describe("pin clear area", () => {
     expect(t).toBeLessThan(100 - 45);
     expect(b).toBeGreaterThan(100);
     const small = pinClearBox({ x: 0, y: 0, label: "" });
-    expect(small[2] - small[0]).toBeGreaterThanOrEqual(22);
+    expect(small.right - small.left).toBeGreaterThanOrEqual(22);
   });
 
   it("hides only squares that touch a pin or its label", () => {

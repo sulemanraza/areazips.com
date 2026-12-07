@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, type Ref } from "react";
-import { MapLegend, type LegendItem } from "@/components/map/MapLegend";
+import {
+  MapLegend,
+  PO_LEGEND_ITEM,
+  type LegendItem,
+} from "@/components/map/MapLegend";
 import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
 import { radiusScene } from "@/lib/map/radius-scene";
 import type { SceneZip } from "@/lib/map/map-scene";
@@ -47,7 +51,7 @@ export function RadiusMap({ ref, search, excluded, unit, ...p }: Props) {
             label: `Ring ${i + 1} · ${ring.label}`,
             shape: "dot" as const,
           }))),
-      { cls: "po", label: "PO Box / unique", shape: "square" },
+      PO_LEGEND_ITEM,
     ],
     [colors, rings],
   );

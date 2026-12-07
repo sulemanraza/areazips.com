@@ -12,6 +12,7 @@ import {
   type Polygon,
 } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
+import { shapePrefixes } from "@/lib/map/county-scene";
 import { DATA_URL_BASE, LABELS } from "./country";
 import { topologyToShapes, type Topology } from "./topojson";
 
@@ -298,4 +299,21 @@ export async function lookupZips(
   const found = new Map<string, ZipRecord>();
   for (const z of all) if (wanted.has(z.zip)) found.set(z.zip, z);
   return found;
+}
+
+/**
+ * Detailed shapes for these ZIPs: the ZIP3 files they need, `first`'s file
+ * first, as many as fit in `maxKb` (gzip, from shapes-detail/index.json).
+ * ZIPs outside the loaded files stay points.
+ */
+export async function loadDetailShapesFor(
+  zips: readonly ZipRecord[],
+  first: string,
+  maxKb: number,
+): Promise<Map<string, Polygon[]>> {
+  const index = await loadDetailIndex();
+  const sizes = Object.fromEntries(
+    Object.entries(index).map(([p, e]) => [p, e[4]]),
+  );
+  return loadDetailForPrefixes(shapePrefixes(zips, first, sizes, maxKb));
 }

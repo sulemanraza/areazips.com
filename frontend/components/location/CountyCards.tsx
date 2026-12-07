@@ -1,11 +1,15 @@
 import { formatCount } from "@/lib/search/totals";
-import { COUNTY_CARD_MAX_ZIPS } from "@/lib/site";
+import {
+  COUNTY_CARD_MAX_ZIPS,
+  STATE_CARD_ZIPS,
+  STATE_COUNTY_CARDS,
+} from "@/lib/site";
 import type { CountyGroup } from "@/lib/us/location-facts";
 
 /** Cards and ZIP chips per card: all counties of a city, the biggest of a state. */
 export const CARD_LIMITS = {
   city: { cards: Infinity, zips: COUNTY_CARD_MAX_ZIPS },
-  state: { cards: 12, zips: 24 },
+  state: { cards: STATE_COUNTY_CARDS, zips: STATE_CARD_ZIPS },
 } as const;
 
 /** One county (or borough) card with its ZIP chips. */

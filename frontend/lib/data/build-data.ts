@@ -48,7 +48,6 @@ export function dataUpdated(): string {
   });
 }
 
-
 /** All 50 states + DC with their ZIP counts (states.json). */
 export function allStates(): readonly StateInfo[] {
   return states.states;

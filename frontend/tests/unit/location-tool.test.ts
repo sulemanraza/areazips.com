@@ -15,6 +15,7 @@ import {
   rowTotals,
   sortRows,
   toLocRows,
+  withSplits,
 } from "@/lib/search/location-list";
 import { decodeLocHash, encodeLocHash } from "@/lib/search/location-url";
 import { hubFaq } from "@/lib/us/hub-faq";
@@ -90,6 +91,23 @@ describe("location list", () => {
       "77494",
     ]);
     expect(sortRows(rows, "county", 1)[0].zip).toBe("77083");
+  });
+
+  it("sorts by ZIP both ways", () => {
+    expect(sortRows(rows, "zip", -1).map((r) => r.zip)).toEqual([
+      "77494",
+      "77201",
+      "77083",
+      "77002",
+    ]);
+  });
+
+  it("splits arriving later change only the split rows (same objects otherwise)", () => {
+    const base = toLocRows(records, null, null);
+    const next = withSplits(base, splits);
+    expect(next[0]).toBe(base[0]);
+    expect(next[1]).not.toBe(base[1]);
+    expect(next[1].share).toBe(0.6);
   });
 
   it("totals count area / PO, counties, people and land of the area ZIPs", () => {

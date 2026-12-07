@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { GroupCard } from "./GroupCard";
 import type { MapTool } from "./useMapTool";
 import type { MapToolData } from "./useMapToolData";
-import { ZipCard } from "./ZipCard";
+import { ZipCard } from "@/components/ui/ZipCard";
 
 type Props = {
   data: MapToolData;

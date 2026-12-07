@@ -1,9 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
-import { ZipCard } from "@/components/zip-map/ZipCard";
+import { ZipCard } from "@/components/ui/ZipCard";
 import { formatCount } from "@/lib/search/totals";
 import type { LocationData } from "./useLocationData";
 import type { LocationTool } from "./useLocationTool";
@@ -28,9 +28,14 @@ function Details({
   onPickZip,
   onCopy,
 }: Omit<Props, "list" | "count">) {
-  const record = t.selected
-    ? (data.stateZips?.find((z) => z.zip === t.selected) ?? null)
-    : null;
+  // Looked up once per pick (not on every hover re-render).
+  const record = useMemo(
+    () =>
+      t.selected
+        ? (data.stateZips?.find((z) => z.zip === t.selected) ?? null)
+        : null,
+    [t.selected, data.stateZips],
+  );
   if (!record) {
     return (
       <div className="detail-empty">

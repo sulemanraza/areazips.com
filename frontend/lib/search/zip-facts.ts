@@ -27,8 +27,10 @@ export type GroupTotals = {
   landSqMi: number;
 };
 
-/** Counts and sums for a city or county group. */
-export function groupTotals(zips: readonly ZipRecord[]): GroupTotals {
+/** Counts and sums for a city or county group (any rows with type, pop, land). */
+export function groupTotals(
+  zips: readonly Pick<ZipRecord, "type" | "pop" | "landSqMi">[],
+): GroupTotals {
   let area = 0;
   let population = 0;
   let landSqMi = 0;

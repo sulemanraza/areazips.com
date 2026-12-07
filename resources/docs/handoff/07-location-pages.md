@@ -85,3 +85,11 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 ## 2026-12-07 Phones + pins (SR)
 - Downtown ZIP rule (population > 0 and land > 0.0 sq mi) confirmed by SR.
 - City / state pins stay readable: PO squares under the pin or its label are hidden on both maps (TX state view hides 109 around Houston; they show again when zoomed in). e2e `phones`.
+
+## 2026-12-07 /simplify (no behavior change, except a fix)
+- Shared instead of copied: `plural` / `andList` / `slugify` (`lib/search/totals.ts`), `groupTotals` for list totals (`rowTotals`, page sums), `loadDetailShapesFor` (`lib/data/loaders.ts`, also county), `cityPoint` for nearby places, `zipsInBox` + `minSpanBox` for city context, `sharePercent`, `boxesOverlap` / `Box`, `encodeMapHash` for place links, `SortTh` + `useShowMore` (all result tables), legend `swatch` / `PO_LEGEND_ITEM`.
+- Constants in `lib/site.ts`: `CITY_CONTEXT_MARGIN`, `PAGE_VIEW_PADDING`, `STATE_COUNTY_CARDS`, `STATE_CARD_ZIPS`, `MIN_SPAN_DEG` (also county scene), `LEGEND_MAX` (also county tool), `HASH_WRITE_DELAY_MS`.
+- Faster: list search uses a normalized key cached per row; ZIP sort uses plain string compare and one `Intl.Collator`; HUD splits arriving later change only the split rows (`withSplits`); a state's shapes / neighbors no longer wait for its ZIP list; SVG pins project PO points once per scene (zoom frames only divide); street map pin check skips views without pins and hover-only updates; the hash follows the search box after typing pauses (300 ms).
+- `Rings` and `Pins` are separate SVG layers (pins last). `stateName` (unused) removed; `LocationToolData` is a `Pick` of `LocationPage`.
+- Fix found on the way: sorting the list by ZIP descending did not work (the ZIP column always sorted ascending).
+- Skipped: `URLSearchParams` for the page hash (it turns a broken "%" into "�" instead of ignoring it); street map `homePadding` (both-maps parity, for /code-review); `homeKey` refit mechanism and `data-po-under` test hook (deeper changes outside this diff); phone stats CSS stays in `help-smart.css` (`forms.css` would pass 300 lines).

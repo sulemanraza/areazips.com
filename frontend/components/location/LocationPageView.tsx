@@ -23,7 +23,6 @@ function toolData(p: LocationPage): LocationToolData {
   return {
     kind: p.kind,
     state: p.state,
-    stateName: p.stateName,
     slug: p.slug,
     name: p.name,
     place: p.place,

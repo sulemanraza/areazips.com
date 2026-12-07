@@ -6,7 +6,13 @@
 
 import type { LatLng, LngLatBox, Polygon } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
-import { MAP_FALLBACK_CENTER, MAP_SHAPE_LIMIT } from "@/lib/site";
+import {
+  MAP_FALLBACK_CENTER,
+  MAP_SHAPE_LIMIT,
+  MIN_SPAN_DEG,
+  PAGE_VIEW_PADDING,
+} from "@/lib/site";
+import { zipsInBox } from "@/lib/search/zip-facts";
 import { colorCounties } from "./choropleth";
 import { categoryPaint, PLAIN_PAINT } from "./map-paint";
 import {
@@ -39,15 +45,6 @@ export type LocationSceneInput = {
   /** Pin with its label ("Houston"), or null. */
   pin: (LatLng & { label: string }) | null;
 };
-
-/**
- * Room around the page's ZIPs when the map fits them (share per side): small,
- * so a state or city fills the map (≥ 88 % of its width or height, like the
- * ZIP code map's US view).
- */
-export const PAGE_VIEW_PADDING = 0.03;
-/** Smallest box side in degrees (a page with ZIPs at one point still shows an area). */
-const MIN_SPAN_DEG = 0.08;
 
 /** Scene + map key counties (most ZIPs first) of a location page. */
 export function locationScene(p: LocationSceneInput): {
@@ -120,15 +117,7 @@ export function contextZips(
   const box = boxOfZips(members, null);
   if (!box) return [];
   const own = new Set(members.map((z) => z.zip));
-  const dx = (box[2] - box[0]) * margin;
-  const dy = (box[3] - box[1]) * margin;
-  return stateZips.filter(
-    (z) =>
-      !own.has(z.zip) &&
-      z.type === "area" &&
-      z.lng >= box[0] - dx &&
-      z.lng <= box[2] + dx &&
-      z.lat >= box[1] - dy &&
-      z.lat <= box[3] + dy,
+  return zipsInBox(stateZips, minSpanBox(box, 0, margin)).filter(
+    (z) => !own.has(z.zip) && z.type === "area",
   );
 }

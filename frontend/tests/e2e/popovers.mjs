@@ -6,26 +6,23 @@
 import { BASE, browser, check, failCount, open } from "./helpers.mjs";
 
 /** Popover box vs screen (without scrollbar) and its tool box. */
-const where = (sel) =>
-  document.querySelector(sel)
-    ? (() => {
-        const el = document.querySelector(`${sel}:popover-open`);
-        if (!el) return { open: false };
-        const r = el.getBoundingClientRect();
-        const w = document.documentElement.clientWidth;
-        const h = document.documentElement.clientHeight;
-        const t = document.querySelector("[data-tool]").getBoundingClientRect();
-        return {
-          open: true,
-          inScreen: r.left >= 0 && r.top >= 0 && r.right <= w && r.bottom <= h,
-          inTool:
-            r.left >= t.left &&
-            r.right <= t.right &&
-            (r.top >= t.top || t.top < 0) &&
-            (r.bottom <= t.bottom || t.bottom > h),
-        };
-      })()
-    : { open: false };
+const where = (sel) => {
+  const el = document.querySelector(`${sel}:popover-open`);
+  if (!el) return { open: false };
+  const r = el.getBoundingClientRect();
+  const w = document.documentElement.clientWidth;
+  const h = document.documentElement.clientHeight;
+  const t = document.querySelector("[data-tool]").getBoundingClientRect();
+  return {
+    open: true,
+    inScreen: r.left >= 0 && r.top >= 0 && r.right <= w && r.bottom <= h,
+    inTool:
+      r.left >= t.left &&
+      r.right <= t.right &&
+      (r.top >= t.top || t.top < 0) &&
+      (r.bottom <= t.bottom || t.bottom > h),
+  };
+};
 
 async function popCase(p, name, openIt, sel) {
   await openIt();

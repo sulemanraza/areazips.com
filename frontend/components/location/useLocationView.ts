@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import type { LegendItem } from "@/components/map/MapLegend";
+import {
+  PO_LEGEND_ITEM,
+  swatch,
+  type LegendItem,
+} from "@/components/map/MapLegend";
 import { useStateOutlines } from "@/components/map/useStateOutlines";
 import { locationScene, type LocCounty } from "@/lib/map/location-scene";
 import { NO_ZIP_SET } from "@/lib/map/map-scene";
@@ -13,26 +17,19 @@ import {
   sortRows,
 } from "@/lib/search/location-list";
 import { formatCount } from "@/lib/search/totals";
+import { LEGEND_MAX } from "@/lib/site";
 import type { LocationToolData } from "./types";
 import type { LocationData } from "./useLocationData";
 import type { LocationTool } from "./useLocationTool";
 
-/** Counties named on the map key; with more, they share colors. */
-const LEGEND_MAX = 6;
-
 /** Map key: up to LEGEND_MAX counties by name, else what the colors mean. */
 function legendOf(counties: readonly LocCounty[], filtered: boolean) {
-  const swatch = (cls: string, label: string): LegendItem => ({
-    cls,
-    label,
-    shape: "swatch",
-  });
   const many = counties.length > LEGEND_MAX;
   const items: LegendItem[] = many
     ? [swatch(counties[0].paint, `${formatCount(counties.length)} counties`)]
     : counties.map((c) => swatch(c.paint, c.name));
   if (filtered) items.push(swatch("off", "Not in the list"));
-  items.push({ cls: "po", label: "PO Box / unique", shape: "square" });
+  items.push(PO_LEGEND_ITEM);
   return {
     items,
     note: many ? "Touching counties differ in color." : undefined,

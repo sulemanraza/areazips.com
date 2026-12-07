@@ -4,7 +4,12 @@
  */
 
 import type { FaqItem } from "@/lib/json-ld";
-import { formatCount, formatDecimal } from "@/lib/search/totals";
+import {
+  andList,
+  formatCount,
+  formatDecimal,
+  plural,
+} from "@/lib/search/totals";
 import { formatShare } from "./county-shares";
 import type {
   CountyGroup,
@@ -47,8 +52,6 @@ export type LocationSummary = {
   placeCount: number;
 };
 
-const plural = (n: number, one: string, many = `${one}s`) =>
-  `${formatCount(n)} ${n === 1 ? one : many}`;
 const sqmi = (n: number) => `${formatDecimal(n)} square miles`;
 /** "77044 (Ozona)" on state pages; the city page's own ZIPs need no place. */
 const zipAt = (s: LocationSummary, z: TopZip) =>
@@ -56,11 +59,11 @@ const zipAt = (s: LocationSummary, z: TopZip) =>
 
 /** "Harris County (229), Dallas County (157) and El Paso County (145)". */
 function listGroups(groups: readonly CountyGroup[], max: number): string {
-  const parts = groups
-    .slice(0, max)
-    .map((g) => `${g.label} (${formatCount(g.zips.length)})`);
-  if (parts.length < 2) return parts.join("");
-  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  return andList(
+    groups
+      .slice(0, max)
+      .map((g) => `${g.label} (${formatCount(g.zips.length)})`),
+  );
 }
 
 function countAnswer(s: LocationSummary): string {

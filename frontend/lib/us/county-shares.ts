@@ -7,9 +7,14 @@
 import type { CountyShare, CountySplit } from "@/lib/data/loaders";
 import type { ZipRecord } from "@/lib/search/inclusion";
 
+/** Share 0..1 as a percent with one decimal: 0.617 → 61.7 (exports, labels). */
+export function sharePercent(share: number): number {
+  return Math.round(share * 1000) / 10;
+}
+
 /** "61.7%" (one decimal). */
 export function formatShare(share: number): string {
-  return `${(Math.round(share * 1000) / 10).toFixed(1)}%`;
+  return `${sharePercent(share).toFixed(1)}%`;
 }
 
 export type CountyAnswer = {

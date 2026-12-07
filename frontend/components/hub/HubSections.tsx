@@ -61,20 +61,21 @@ export function StateList({ states }: { states: readonly StateInfo[] }) {
       <span className="eyebrow">All states</span>
       <h2 id="az-title">US states A–Z</h2>
       <ul className="statelist">
-        {sorted.map((s) => (
-          <li key={s.code} data-state={s.code}>
-            {hasStatePage(s.code) ? (
-              <Link href={statePath(s.code)}>{s.name}</Link>
-            ) : (
-              <span>{s.name}</span>
-            )}
-            <span className={hasStatePage(s.code) ? "mono subtle" : "soon"}>
-              {hasStatePage(s.code)
-                ? `${formatCount(s.zips)} ZIPs`
-                : "coming soon"}
-            </span>
-          </li>
-        ))}
+        {sorted.map((s) => {
+          const live = hasStatePage(s.code);
+          return (
+            <li key={s.code} data-state={s.code}>
+              {live ? (
+                <Link href={statePath(s.code)}>{s.name}</Link>
+              ) : (
+                <span>{s.name}</span>
+              )}
+              <span className={live ? "mono subtle" : "soon"}>
+                {live ? `${formatCount(s.zips)} ZIPs` : "coming soon"}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

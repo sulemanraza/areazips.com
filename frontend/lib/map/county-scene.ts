@@ -6,7 +6,7 @@
 
 import type { LatLng, Polygon } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
-import { MAP_FALLBACK_CENTER, MAP_SHAPE_LIMIT } from "@/lib/site";
+import { MAP_FALLBACK_CENTER, MAP_SHAPE_LIMIT, MIN_SPAN_DEG } from "@/lib/site";
 import { categoryPaint } from "./map-paint";
 import {
   boxOfZips,
@@ -26,9 +26,6 @@ import { US_BOX } from "./map-view";
 export type SceneCounty = { fips: string; name: string; paint: string };
 
 export type CountyScene = { scene: MapScene; counties: SceneCounty[] };
-
-/** Smallest box side in degrees, so one ZIP (or ZIPs at one point) never zooms in to nothing. */
-const MIN_SPAN_DEG = 0.08;
 
 /** Paint of each county, in the order given (main county first). */
 function countyPaints(

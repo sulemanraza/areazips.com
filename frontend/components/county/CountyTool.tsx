@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
-import { MapLegend, type LegendItem } from "@/components/map/MapLegend";
+import { MapLegend, swatch, type LegendItem } from "@/components/map/MapLegend";
 import { useStateOutlines } from "@/components/map/useStateOutlines";
 import { zipCountyTooltip } from "@/components/map/zipCountyTooltip";
 import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
@@ -10,6 +10,7 @@ import { Toast, useToast } from "@/components/ui/Toast";
 import { useInView } from "@/components/ui/useInView";
 import { NO_ZIP_SET } from "@/lib/map/map-scene";
 import { formatCount } from "@/lib/search/totals";
+import { LEGEND_MAX } from "@/lib/site";
 import { zipsInCounty } from "@/lib/us/county-shares";
 import { CountyPanel } from "./CountyPanel";
 import { CountyStats } from "./CountyStats";
@@ -17,9 +18,6 @@ import { CountySide } from "./CountySide";
 import { useCountyExports, type CountyTab } from "./useCountyExports";
 import { useCountyScene } from "./useCountyScene";
 import { useCountyTool } from "./useCountyTool";
-
-/** Counties listed on the map key; the rest are summed up in its note. */
-const LEGEND_MAX = 6;
 
 type Props = {
   /** Lowercase state code → name (all states in the data). */
@@ -38,12 +36,7 @@ export function CountyTool({ stateNames }: Props) {
   const scene = useStateOutlines(countyMap, mapInView);
 
   const legend = useMemo<LegendItem[]>(
-    () =>
-      counties.slice(0, LEGEND_MAX).map((c) => ({
-        cls: c.paint,
-        label: c.name,
-        shape: "swatch" as const,
-      })),
+    () => counties.slice(0, LEGEND_MAX).map((c) => swatch(c.paint, c.name)),
     [counties],
   );
   const extra = counties.length - LEGEND_MAX;

@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { SortTh } from "@/components/ui/SortTh";
+import { useShowMore } from "@/components/ui/useShowMore";
 import { LABELS } from "@/lib/data/country";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { formatCount } from "@/lib/search/totals";
 import { sortZips, type ZipSortKey } from "@/lib/search/zip-facts";
-import { TABLE_PAGE_SIZE } from "@/lib/site";
 import { ExportBar, type ExportBarState } from "@/components/ui/ExportBar";
 
 const COLUMNS: { key: ZipSortKey; label: string; num?: boolean }[] = [
@@ -29,8 +29,7 @@ type Props = {
 /** "ZIPs in view" tab: sortable table of the visible ZIPs, plus Excel / CSV / copy. */
 export function InViewList(p: Props) {
   const [sort, setSort] = useState<[ZipSortKey, 1 | -1]>(["zip", 1]);
-  const [more, setMore] = useState({ of: p.rows, limit: TABLE_PAGE_SIZE });
-  const limit = more.of === p.rows ? more.limit : TABLE_PAGE_SIZE;
+  const { limit, showMore } = useShowMore(p.rows);
   const sorted = useMemo(
     () => sortZips(p.rows, sort[0], sort[1]),
     [p.rows, sort],
@@ -41,34 +40,17 @@ export function InViewList(p: Props) {
         <table aria-labelledby="side-tab-list">
           <thead>
             <tr>
-              {COLUMNS.map((c) => {
-                const on = sort[0] === c.key;
-                return (
-                  <th
-                    key={c.key}
-                    scope="col"
-                    className={c.num ? "num" : undefined}
-                    aria-sort={
-                      on ? (sort[1] > 0 ? "ascending" : "descending") : "none"
-                    }
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSort([c.key, on ? (-sort[1] as 1 | -1) : 1])
-                      }
-                    >
-                      {c.label}
-                      {on ? (
-                        <Icon
-                          name={sort[1] > 0 ? "sort-up" : "sort-down"}
-                          size={12}
-                        />
-                      ) : null}
-                    </button>
-                  </th>
-                );
-              })}
+              {COLUMNS.map((c) => (
+                <SortTh
+                  key={c.key}
+                  col={c.key}
+                  sort={sort}
+                  onSort={setSort}
+                  num={c.num}
+                >
+                  {c.label}
+                </SortTh>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -118,13 +100,7 @@ export function InViewList(p: Props) {
           </tbody>
         </table>
         {p.rows.length > limit ? (
-          <button
-            type="button"
-            className="btn sm more-btn"
-            onClick={() =>
-              setMore({ of: p.rows, limit: limit + TABLE_PAGE_SIZE })
-            }
-          >
+          <button type="button" className="btn sm more-btn" onClick={showMore}>
             Show more ({formatCount(p.rows.length - limit)} left)
           </button>
         ) : null}

@@ -4,6 +4,7 @@
  * pixels; the pin's tip is at (x, y). Pure, shared by the SVG and street map.
  */
 
+import { boxesOverlap, type Box } from "@/lib/ui/scroll-ui";
 import { RING_LABEL_PX } from "./map-style";
 
 /** Pin drawing (map-style PIN_PATH): ±11 px wide, 31 px tall above the tip. */
@@ -17,10 +18,15 @@ const PAD = 4;
 export type ScreenPin = { x: number; y: number; label: string };
 export type ScreenPoint = { zip: string; x: number; y: number };
 
-/** Box [left, top, right, bottom] a pin and its label cover (px). */
-export function pinClearBox(pin: ScreenPin): [number, number, number, number] {
+/** Screen box a pin and its label cover (px). */
+export function pinClearBox(pin: ScreenPin): Box {
   const half = Math.max(PIN_HALF_W, (pin.label.length * CHAR_W) / 2) + PAD;
-  return [pin.x - half, pin.y - LABEL_TOP, pin.x + half, pin.y + PAD];
+  return {
+    left: pin.x - half,
+    top: pin.y - LABEL_TOP,
+    right: pin.x + half,
+    bottom: pin.y + PAD,
+  };
 }
 
 /** ZIPs of the points (PO squares, `halfPx` half size) that touch any pin's box. */
@@ -32,16 +38,14 @@ export function zipsUnderPins(
   const under = new Set<string>();
   if (!pins.length) return under;
   const boxes = pins.map(pinClearBox);
-  for (const p of points)
-    if (
-      boxes.some(
-        ([l, t, r, b]) =>
-          p.x + halfPx > l &&
-          p.x - halfPx < r &&
-          p.y + halfPx > t &&
-          p.y - halfPx < b,
-      )
-    )
-      under.add(p.zip);
+  for (const p of points) {
+    const square = {
+      left: p.x - halfPx,
+      top: p.y - halfPx,
+      right: p.x + halfPx,
+      bottom: p.y + halfPx,
+    };
+    if (boxes.some((b) => boxesOverlap(square, b))) under.add(p.zip);
+  }
   return under;
 }

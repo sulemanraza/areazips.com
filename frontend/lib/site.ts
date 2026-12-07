@@ -193,6 +193,22 @@ export const COUNTY_BULK_EXAMPLE = "77002\n77083\n02108\n06103\n90210\n99999";
 export const SAME_PLACE_MI = 0.05;
 /** Distances shown in the static example table. */
 export const DISTANCE_EXAMPLE_ROWS = 12;
+/* ---------- State / city pages (/zip-codes/) ---------- */
+
+/** Grey context around a city on its map: the city's box grown by this share per side. */
+export const CITY_CONTEXT_MARGIN = 0.2;
+/** Room around a state's / city's ZIPs when the map fits them (share per side): they fill ≥ 88 %. */
+export const PAGE_VIEW_PADDING = 0.03;
+/** County cards on a state page, and ZIP chips per card (a city shows every county). */
+export const STATE_COUNTY_CARDS = 12;
+export const STATE_CARD_ZIPS = 24;
+/** Smallest map box side in degrees, so ZIPs at one point still show an area. */
+export const MIN_SPAN_DEG = 0.08;
+/** The page hash follows the search box this long after typing stops. */
+export const HASH_WRITE_DELAY_MS = 300;
+/** Counties named on a map key; with more they share colors. */
+export const LEGEND_MAX = 6;
+
 /** ZIPs listed per county card before "and N more". */
 export const COUNTY_CARD_MAX_ZIPS = 60;
 /**

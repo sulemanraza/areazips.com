@@ -3,6 +3,7 @@
  * Always every column (the table may hide some); writers are shared.
  */
 
+import { sharePercent } from "@/lib/us/county-shares";
 import { LABELS } from "@/lib/data/country";
 import type { LocRow } from "@/lib/search/location-list";
 import { DATA_CREDITS, ZCTA_NOTE } from "@/lib/site";
@@ -43,7 +44,7 @@ export function locationCells(
     state,
     r.county,
     r.countyFips,
-    r.share === null ? "" : Math.round(r.share * 1000) / 10,
+    r.share === null ? "" : sharePercent(r.share),
     r.others,
     r.landSqMi ?? "",
     r.pop ?? "",

@@ -14,6 +14,20 @@ export type LegendItem = {
   shape: "dot" | "square" | "swatch";
 };
 
+/** An area fill row of the map key. */
+export const swatch = (cls: string, label: string): LegendItem => ({
+  cls,
+  label,
+  shape: "swatch",
+});
+
+/** The PO Box / unique square, the same on every map key. */
+export const PO_LEGEND_ITEM: LegendItem = {
+  cls: "po",
+  label: "PO Box / unique",
+  shape: "square",
+};
+
 type Props = {
   items: readonly LegendItem[];
   /** Small heading, e.g. "Population (ACS est.)". */

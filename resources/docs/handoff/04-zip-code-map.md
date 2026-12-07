@@ -119,3 +119,6 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 
 ## 2026-12-06 Step 4 (location pages)
 - Detail card CSS moved (pure move) from `styles/zip-map.css` + `zip-map-fit.css` to `styles/tool-layout/detail-card.css`; `zip-map-fit.css` removed. `ZipCard` and `zipMapTooltip` are reused by the state / city pages (see 07).
+
+## 2026-12-07 /simplify
+- `ZipCard.tsx` + `ZipChips.tsx` moved to `components/ui/` and `zipMapTooltip` → `components/map/zipTooltip.tsx` (`zipTooltip`): the state / city pages use them too. `InViewList` uses the shared `SortTh` + `useShowMore`; legend rows via `swatch` / `PO_LEGEND_ITEM` (`MapLegend.tsx`); selected row style `.tool tbody tr.sel` in `tool-layout/tables.css`.

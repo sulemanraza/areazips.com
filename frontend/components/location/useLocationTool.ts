@@ -7,6 +7,7 @@ import {
   type LocSortKey,
 } from "@/lib/search/location-list";
 import { decodeLocHash, encodeLocHash } from "@/lib/search/location-url";
+import { HASH_WRITE_DELAY_MS } from "@/lib/site";
 import { replaceUrl } from "@/lib/ui/replace-url";
 
 export type LocTab = "list" | "details";
@@ -50,18 +51,30 @@ export function useLocationTool(toolId: string) {
     return () => window.removeEventListener("hashchange", onHash);
   }, [toolId]);
 
-  const write = useCallback((f: LocFilter, zip: string | null) => {
-    const hash = encodeLocHash({ filter: f, zip });
-    written.current = hash;
-    replaceUrl(`${window.location.pathname}${window.location.search}${hash}`);
-  }, []);
+  // Typing in the search box writes the hash once it pauses (browsers limit
+  // history.replaceState calls); every other change writes it at once.
+  const timer = useRef(0);
+  const write = useCallback(
+    (f: LocFilter, zip: string | null, soon = false) => {
+      const hash = encodeLocHash({ filter: f, zip });
+      written.current = hash;
+      const put = () =>
+        replaceUrl(
+          `${window.location.pathname}${window.location.search}${hash}`,
+        );
+      window.clearTimeout(timer.current);
+      if (soon) timer.current = window.setTimeout(put, HASH_WRITE_DELAY_MS);
+      else put();
+    },
+    [],
+  );
 
   const setFilter = useCallback(
     (f: LocFilter) => {
       setFilterState(f);
-      write(f, selected);
+      write(f, selected, f.q !== filter.q);
     },
-    [selected, write],
+    [selected, filter.q, write],
   );
   const select = useCallback(
     (zip: string | null) => {

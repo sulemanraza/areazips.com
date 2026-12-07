@@ -1,16 +1,17 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   ColumnsMenu,
   useColumns,
   type ColumnOption,
 } from "@/components/ui/ColumnsMenu";
-import { Icon } from "@/components/ui/Icon";
+import { SortTh } from "@/components/ui/SortTh";
+import { useShowMore } from "@/components/ui/useShowMore";
 import { LABELS } from "@/lib/data/country";
 import type { LocRow, LocSortKey } from "@/lib/search/location-list";
 import { formatCount } from "@/lib/search/totals";
-import { COLUMNS_STORAGE_KEY, TABLE_PAGE_SIZE } from "@/lib/site";
+import { COLUMNS_STORAGE_KEY } from "@/lib/site";
 import { LocationRow } from "./LocationRow";
 import type { LocSort } from "./useLocationTool";
 
@@ -61,8 +62,7 @@ export function LocationTable(p: Props) {
     options,
     DEFAULTS[p.kind],
   );
-  const [more, setMore] = useState({ of: p.rows, limit: TABLE_PAGE_SIZE });
-  const limit = more.of === p.rows ? more.limit : TABLE_PAGE_SIZE;
+  const { limit, showMore } = useShowMore(p.rows);
   const columns: Col[] = [
     { key: "zip", label: LABELS.postalCodeShort },
     ...(cols.has("city")
@@ -97,7 +97,6 @@ export function LocationTable(p: Props) {
         ]
       : []),
   ];
-  const [key, dir] = p.sort;
   return (
     <div
       className="bulk-out loclist"
@@ -114,38 +113,19 @@ export function LocationTable(p: Props) {
         <table aria-labelledby="loc-tab-list">
           <thead>
             <tr>
-              {columns.map((c) => {
-                const on = key === c.key;
-                return (
-                  <th
-                    key={c.key}
-                    scope="col"
-                    className={c.num ? "num" : undefined}
-                    title={c.title}
-                    aria-sort={
-                      on ? (dir > 0 ? "ascending" : "descending") : "none"
-                    }
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        p.onSort([
-                          c.key,
-                          on ? (-dir as 1 | -1) : c.num ? -1 : 1,
-                        ])
-                      }
-                    >
-                      {c.label}
-                      {on ? (
-                        <Icon
-                          name={dir > 0 ? "sort-up" : "sort-down"}
-                          size={12}
-                        />
-                      ) : null}
-                    </button>
-                  </th>
-                );
-              })}
+              {columns.map((c) => (
+                <SortTh
+                  key={c.key}
+                  col={c.key}
+                  sort={p.sort}
+                  onSort={p.onSort}
+                  num={c.num}
+                  firstDir={c.num ? -1 : 1}
+                  title={c.title}
+                >
+                  {c.label}
+                </SortTh>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -171,13 +151,7 @@ export function LocationTable(p: Props) {
           </tbody>
         </table>
         {p.rows.length > limit ? (
-          <button
-            type="button"
-            className="btn sm more-btn"
-            onClick={() =>
-              setMore({ of: p.rows, limit: limit + TABLE_PAGE_SIZE })
-            }
-          >
+          <button type="button" className="btn sm more-btn" onClick={showMore}>
             Show more ({formatCount(p.rows.length - limit)} left)
           </button>
         ) : null}

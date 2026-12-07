@@ -5,13 +5,7 @@
 
 import type { StateInfo } from "@/lib/data/loaders";
 import type { FaqItem } from "@/lib/json-ld";
-import { formatCount } from "@/lib/search/totals";
-
-/** "California, Texas and Florida" */
-function andList(names: readonly string[]): string {
-  if (names.length < 2) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
+import { andList, formatCount } from "@/lib/search/totals";
 
 /** Four questions about ZIP codes by state, answered with the data's numbers. */
 export function hubFaq(

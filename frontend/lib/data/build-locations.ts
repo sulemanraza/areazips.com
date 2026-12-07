@@ -15,7 +15,7 @@ import {
   type LocationInput,
   type LocationPage,
 } from "@/lib/us/location-page";
-import { acsLabel, stateNameMap } from "./build-data";
+import { acsLabel } from "./build-data";
 import { stateSplits, stateZips } from "./build-examples";
 import { buildDataFile, readJsonFile } from "./country-files";
 
@@ -25,7 +25,6 @@ function inputFor(state: string): LocationInput {
   return {
     stateZips: stateZips(state),
     splits: stateSplits(state),
-    stateName: stateNameMap()[state] ?? state.toUpperCase(),
     acsLabel: acsLabel(),
   };
 }

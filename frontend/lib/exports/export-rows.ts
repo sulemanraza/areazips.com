@@ -11,6 +11,7 @@ import {
   type InclusionMode,
   type ZipHit,
 } from "@/lib/search/inclusion";
+import { slugify } from "@/lib/search/totals";
 import { DATA_CREDITS, ZCTA_NOTE } from "@/lib/site";
 
 export type ExportRow = {
@@ -125,14 +126,6 @@ export function exportNotes(ctx: ExportContext, date: Date): string[] {
   ];
 }
 
-function slug(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-}
-
 /**
  * File name like areazips-77002-10mi.xlsx (UX-RULES §4). A city center gives
  * "austin-tx"; a map point (numbers) gives "area". PO tab adds "-po-box".
@@ -143,7 +136,7 @@ export function exportFileName(
   tab: "area" | "po" = "area",
 ): string {
   const first = ctx.centers[0]?.trim() ?? "";
-  const name = /^[a-z]/i.test(first) ? slug(first) : first;
+  const name = /^[a-z]/i.test(first) ? slugify(first) : first;
   const where = /^\d{5}$/.test(name) || /^[a-z]/.test(name) ? name : "area";
   const radius = ctx.rings.length
     ? `-${ctx.rings[ctx.rings.length - 1]}${ctx.unit}`

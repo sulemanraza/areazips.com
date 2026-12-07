@@ -184,8 +184,13 @@ export default function StreetMap({ ref, ...p }: Props) {
       const source = map.getSource<GeoJSONSource>(id);
       void source?.setData(p.data[id] as GeoJSON.GeoJSON).catch(ignoreAbort);
     }
-    hidePoUnderPins(map, p.data);
   }, [p.data, ready]);
+
+  // Only when the squares or the pins change (not on hover / selection updates).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (ready && map) hidePoUnderPins(map, latest.current.data);
+  }, [p.data.points, p.data.centers, ready]);
 
   useHighlight(mapRef, ready, p.hl);
 

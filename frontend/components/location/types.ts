@@ -1,27 +1,26 @@
-import type { LocRow, LocTotals } from "@/lib/search/location-list";
-import type { LocationCenter } from "@/lib/us/location-page";
+import type { LocationPage } from "@/lib/us/location-page";
 
-/** What the state / city page gives its tool (plain data, built at build time). */
-export type LocationToolData = {
-  kind: "state" | "city";
-  /** Lowercase state code: the data files to load. */
-  state: string;
-  stateName: string;
-  slug: string | null;
-  /** "Texas", "Houston". */
-  name: string;
-  /** "Texas", "Houston, TX". */
-  place: string;
-  path: string;
-  center: LocationCenter | null;
-  /** The city's ZIPs; null = every ZIP of the state. */
-  members: string[] | null;
-  countyOptions: { fips: string; label: string }[];
+/**
+ * What the state / city page gives its tool (plain data, built at build time):
+ * the page's own fields, plus four values of its summary. Not the whole
+ * summary: its county groups hold every ZIP and would bloat the page's data.
+ */
+export type LocationToolData = Pick<
+  LocationPage,
+  | "kind"
+  | "state"
+  | "slug"
+  | "name"
+  | "place"
+  | "path"
+  | "center"
+  | "members"
+  | "countyOptions"
+  | "firstRows"
+  | "totals"
+> & {
   /** New York City: the county filter lists boroughs. */
   boroughs: boolean;
-  /** First rows (in the static HTML until the full list is loaded). */
-  firstRows: LocRow[];
-  totals: LocTotals;
   /** City pages: the downtown ZIP (stats bar). */
   downtownZip: string | null;
   acsLabel: string;

@@ -8,7 +8,7 @@ import {
   type Dispatch,
   type RefObject,
 } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { SortTh } from "@/components/ui/SortTh";
 import { LABELS } from "@/lib/data/country";
 import type { Unit } from "@/lib/search/geo";
 import type { ZipHit, ZipType } from "@/lib/search/inclusion";
@@ -121,42 +121,27 @@ export function ResultsTable({
               </label>
             </th>
             {COLUMNS.map((c) => {
-              const on = sort[0] === c.key;
               const labels = columnLabels(c.key, c.label, unit);
               const full = labels.full;
               const short = c.short ?? labels.short;
               return (
-                <th
+                <SortTh
                   key={c.key}
-                  scope="col"
-                  className={c.key === "miles" ? "num" : undefined}
-                  aria-sort={
-                    on ? (sort[1] > 0 ? "ascending" : "descending") : "none"
-                  }
+                  col={c.key}
+                  sort={sort}
+                  onSort={setSort}
+                  num={c.key === "miles"}
+                  ariaLabel={full}
                 >
-                  <button
-                    type="button"
-                    aria-label={full}
-                    onClick={() =>
-                      setSort([c.key, on ? (-sort[1] as SortDir) : 1])
-                    }
-                  >
-                    {short ? (
-                      <>
-                        <span className="th-full">{full}</span>
-                        <span className="th-short">{short}</span>
-                      </>
-                    ) : (
-                      full
-                    )}
-                    {on ? (
-                      <Icon
-                        name={sort[1] > 0 ? "sort-up" : "sort-down"}
-                        size={12}
-                      />
-                    ) : null}
-                  </button>
-                </th>
+                  {short ? (
+                    <>
+                      <span className="th-full">{full}</span>
+                      <span className="th-short">{short}</span>
+                    </>
+                  ) : (
+                    full
+                  )}
+                </SortTh>
               );
             })}
           </tr>

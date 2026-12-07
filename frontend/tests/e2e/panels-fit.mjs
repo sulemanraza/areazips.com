@@ -9,6 +9,7 @@ import {
   hiddenWithRoom,
   ROOM_ARGS,
   loneTips,
+  mapFill,
   smallText,
 } from "./fit-check.mjs";
 
@@ -206,18 +207,6 @@ for (const [w, h] of FIT_SIZES) {
 
 // State / city pages: the page's ZIP shapes fill the map (≥ 88 % of its
 // width or height) at every size, panels open and closed.
-const pageFill = (p) =>
-  p.evaluate(() => {
-    const m = document.querySelector(".zmap").getBoundingClientRect();
-    const r = [...document.querySelectorAll(".zmap path.zp.on")].map((e) =>
-      e.getBoundingClientRect(),
-    );
-    const w =
-      Math.max(...r.map((b) => b.right)) - Math.min(...r.map((b) => b.left));
-    const h =
-      Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top));
-    return Math.max(w / m.width, h / m.height);
-  });
 for (const [w, h] of FIT_SIZES) {
   const ctx = await b.newContext({ viewport: { width: w, height: h } });
   const p = await ctx.newPage();
@@ -226,19 +215,19 @@ for (const [w, h] of FIT_SIZES) {
     await toToolCenter(p);
     await p.waitForSelector(".zmap path.zp.on", { timeout: 30000 });
     await p.waitForTimeout(1500);
-    const open = await pageFill(p);
-    await p.click(".split-hide-left");
-    await p.click(".split-hide-right");
+    const open = await mapFill(p);
+    await press(p, ".split-hide-left");
+    await press(p, ".split-hide-right");
     await gridSettled(p);
     await p.waitForTimeout(600);
-    const closed = await pageFill(p);
+    const closed = await mapFill(p);
     check(
       `${w}×${h} ${path}: page fills the map (open / closed)`,
       open >= 0.88 && closed >= 0.88,
       `${open.toFixed(2)} / ${closed.toFixed(2)}`,
     );
-    await p.click(".split-left .split-show");
-    await p.click(".split-right .split-show");
+    await press(p, ".split-left .split-show");
+    await press(p, ".split-right .split-show");
     await gridSettled(p);
   }
   await ctx.close();

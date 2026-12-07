@@ -72,3 +72,23 @@ export function formatDecimal(n: number, digits = 1): string {
     maximumFractionDigits: digits,
   });
 }
+
+/** "3 ZIP codes", "1 county" (`many` for irregular plurals). */
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${formatCount(n)} ${n === 1 ? one : many}`;
+}
+
+/** "A", "A and B", "A, B and C". */
+export function andList(items: readonly string[]): string {
+  if (items.length < 2) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/** "Fort Bend, TX" → "fort-bend-tx" (file names, URL slugs), at most `max` chars. */
+export function slugify(text: string, max = 40): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, max);
+}

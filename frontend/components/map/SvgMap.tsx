@@ -18,12 +18,7 @@ import {
   type Projection,
   type ViewBox,
 } from "@/lib/map/map-view";
-import {
-  focusBox,
-  NO_PINS,
-  NO_RINGS,
-  type MapScene,
-} from "@/lib/map/map-scene";
+import { focusBox, NO_ZIP_SET, type MapScene } from "@/lib/map/map-scene";
 import { PO_HALF_PX } from "@/lib/map/map-style";
 import { zipsUnderPins } from "@/lib/map/pin-clear";
 import type { LngLatBox } from "@/lib/search/geo";
@@ -32,7 +27,8 @@ import type { MapEvents, MapHandle } from "./mapHandle";
 import {
   Lines,
   Outlines,
-  RingsAndPins,
+  Pins,
+  Rings,
   SelectedZip,
   ZipLabels,
   ZipPoints,
@@ -222,21 +218,28 @@ export function SvgMap({
     return z ? proj.project([z.zip.lng, z.zip.lat]) : null;
   }, [sel, selPath, scene.po, scene.area, proj]);
 
-  // PO squares under a pin or its label are hidden (screen px: units / scale).
+  // PO squares under a pin or its label are hidden. Points are projected once
+  // per scene (map units); each zoom step only divides by the scale (→ px).
+  const poAt = useMemo(
+    () =>
+      scene.pins.length
+        ? scene.po.map((s) => {
+            const [x, y] = proj.project([s.zip.lng, s.zip.lat]);
+            return { zip: s.zip.zip, x, y };
+          })
+        : null,
+    [scene.po, scene.pins, proj],
+  );
   const underPins = useMemo(() => {
-    const px = (lng: number, lat: number) => {
-      const [x, y] = proj.project([lng, lat]);
-      return { x: x / map.scale, y: y / map.scale };
-    };
-    return zipsUnderPins(
-      scene.po.map((s) => ({ zip: s.zip.zip, ...px(s.zip.lng, s.zip.lat) })),
-      scene.pins.map((pin) => ({
-        ...px(pin.point.lng, pin.point.lat),
-        label: pin.label ?? "",
-      })),
-      PO_HALF_PX,
-    );
-  }, [scene.po, scene.pins, proj, map.scale]);
+    if (!poAt) return NO_ZIP_SET;
+    const k = map.scale;
+    const pins = scene.pins.map((pin) => {
+      const [x, y] = proj.project([pin.point.lng, pin.point.lat]);
+      return { x: x / k, y: y / k, label: pin.label ?? "" };
+    });
+    const pts = poAt.map((q) => ({ zip: q.zip, x: q.x / k, y: q.y / k }));
+    return zipsUnderPins(pts, pins, PO_HALF_PX);
+  }, [poAt, scene.pins, proj, map.scale]);
 
   return (
     <svg
@@ -261,12 +264,7 @@ export function SvgMap({
       />
       {hlPath ? <path d={hlPath} className="zp-hl" /> : null}
       <Lines lines={scene.lines} proj={proj} scale={map.scale} />
-      <RingsAndPins
-        rings={scene.rings}
-        pins={NO_PINS}
-        proj={proj}
-        scale={map.scale}
-      />
+      <Rings rings={scene.rings} proj={proj} scale={map.scale} />
       <ZipPoints
         po={scene.po}
         dots={dots}
@@ -296,12 +294,7 @@ export function SvgMap({
       />
       <LineHighlight line={hlLine} proj={proj} scale={map.scale} />
       {/* Pins + labels last: on top of every ZIP, square and label. */}
-      <RingsAndPins
-        rings={NO_RINGS}
-        pins={scene.pins}
-        proj={proj}
-        scale={map.scale}
-      />
+      <Pins pins={scene.pins} proj={proj} scale={map.scale} />
     </svg>
   );
 }

@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { TOOL_BOX_ATTR } from "@/lib/ui/scroll-ui";
+import { TOOL_BOX_ATTR, type Box } from "@/lib/ui/scroll-ui";
 
 /** Gap between the button and its popover, and to the edges (px). */
 const EDGE = 8;
-
-type Box = { left: number; top: number; right: number; bottom: number };
 
 /**
  * Top (px) for a popover of height `h` next to a button box: below when it

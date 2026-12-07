@@ -2,12 +2,8 @@
 
 import { useMemo } from "react";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
-import { loadDetailForPrefixes, loadDetailIndex } from "@/lib/data/loaders";
-import {
-  countyBulkScene,
-  countySingleScene,
-  shapePrefixes,
-} from "@/lib/map/county-scene";
+import { loadDetailShapesFor } from "@/lib/data/loaders";
+import { countyBulkScene, countySingleScene } from "@/lib/map/county-scene";
 import { DETAIL_MAX_KB } from "@/lib/site";
 import type { CountyTool as Tool } from "./useCountyTool";
 
@@ -22,18 +18,12 @@ function countiesOf(r: NonNullable<Tool["result"]>) {
  * is in view. Until then the map shows the ZIPs as dots.
  */
 async function loadCountyShapes(r: NonNullable<Tool["result"]>) {
-  const index = await loadDetailIndex();
-  const sizes = Object.fromEntries(
-    Object.entries(index).map(([p, e]) => [p, e[4]]),
-  );
   // Same ZIPs as countySingleScene draws: the counties' ZIPs and the looked-up one.
   const fips = new Set(countiesOf(r).map((c) => c.fips));
   const zips = r.stateZips.filter(
     (z) => fips.has(z.countyFips) || z.zip === r.record.zip,
   );
-  return loadDetailForPrefixes(
-    shapePrefixes(zips, r.record.zip, sizes, DETAIL_MAX_KB),
-  );
+  return loadDetailShapesFor(zips, r.record.zip, DETAIL_MAX_KB);
 }
 
 /** Scene of the current mode: the looked-up ZIP's counties, or the bulk points. */

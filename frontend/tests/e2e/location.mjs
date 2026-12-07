@@ -18,6 +18,7 @@ import {
   toTool,
   zipPoints,
 } from "./helpers.mjs";
+import { mapFill } from "./fit-check.mjs";
 
 const TOOL = ".loctool";
 const READY = '.loclist[data-status="ready"]';
@@ -63,20 +64,6 @@ async function load(path, opts) {
   await p.waitForSelector(READY);
   return { ctx, p };
 }
-
-/** Share of the map box (width or height) the page's ZIP shapes fill. */
-const mapFill = (p) =>
-  p.evaluate(() => {
-    const m = document.querySelector(".zmap").getBoundingClientRect();
-    const r = [...document.querySelectorAll(".zmap path.zp.on")].map((e) =>
-      e.getBoundingClientRect(),
-    );
-    const w =
-      Math.max(...r.map((b) => b.right)) - Math.min(...r.map((b) => b.left));
-    const h =
-      Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top));
-    return Math.max(w / m.width, h / m.height);
-  });
 
 // ---------- Texas: big state ----------
 const txHtml = await staticChecks("zip-codes/tx/", "TX", 2600);
@@ -307,10 +294,11 @@ await staticChecks("zip-codes/tx/houston/", "Houston", 178);
   await p.click('button[aria-label="Hide list"]');
   await p.waitForTimeout(700);
   const w1 = await p.$eval(".mapbox", (e) => e.getBoundingClientRect().width);
+  const cityFill = await mapFill(p);
   check(
     "Houston: city fills the map, panels closed (≥ 88 %)",
-    (await mapFill(p)) >= 0.88,
-    (await mapFill(p)).toFixed(2),
+    cityFill >= 0.88,
+    cityFill.toFixed(2),
   );
   check(
     "Houston: hiding panels widens the map",

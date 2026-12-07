@@ -4,32 +4,15 @@ import { useMemo } from "react";
 import { useAsyncValue } from "@/components/ui/useAsyncValue";
 import {
   loadCountySplits,
-  loadDetailForPrefixes,
-  loadDetailIndex,
+  loadDetailShapesFor,
   loadNeighbors,
   loadStateShapes,
   loadStateZips,
 } from "@/lib/data/loaders";
 import { contextZips } from "@/lib/map/location-scene";
-import { shapePrefixes } from "@/lib/map/county-scene";
-import type { ZipRecord } from "@/lib/search/inclusion";
-import { toLocRows } from "@/lib/search/location-list";
-import { DETAIL_MAX_KB } from "@/lib/site";
+import { toLocRows, withSplits } from "@/lib/search/location-list";
+import { CITY_CONTEXT_MARGIN, DETAIL_MAX_KB } from "@/lib/site";
 import type { LocationToolData } from "./types";
-
-/** Grey context around a city: its box grown by this share per side. */
-const CITY_CONTEXT_MARGIN = 0.2;
-
-/** Detail shapes (ZIP3 files, within DETAIL_MAX_KB) for a city and its context. */
-async function loadCityShapes(zips: readonly ZipRecord[]) {
-  const index = await loadDetailIndex();
-  const sizes = Object.fromEntries(
-    Object.entries(index).map(([p, e]) => [p, e[4]]),
-  );
-  return loadDetailForPrefixes(
-    shapePrefixes(zips, zips[0]?.zip ?? "", sizes, DETAIL_MAX_KB),
-  );
-}
 
 /**
  * Data of a state / city page in the browser: the state's ZIP list at once
@@ -57,22 +40,29 @@ export function useLocationData(d: LocationToolData, mapInView: boolean) {
         : [],
     [d.members, zips.value, members],
   );
-  const mapKey = mapInView && members ? d.state : null;
+  // A state's files do not depend on its ZIP list: they load as soon as
+  // the map is on screen. A city needs its ZIPs to pick the detail files.
+  const mapKey = mapInView ? d.state : null;
   const neighbors = useAsyncValue(mapKey, () => loadNeighbors(d.state), {
     idle: true,
   });
+  const cityZips = d.members && members ? [...members, ...context] : null;
   const shapes = useAsyncValue(
-    mapKey,
+    d.members ? (mapInView && cityZips ? `city|${d.state}` : null) : mapKey,
     () =>
-      d.members
-        ? loadCityShapes([...members!, ...context])
+      cityZips
+        ? loadDetailShapesFor(cityZips, cityZips[0]?.zip ?? "", DETAIL_MAX_KB)
         : loadStateShapes(d.state),
     { idle: true },
   );
+  // Rows once per ZIP list; the HUD splits (idle) change only the split rows.
+  const base = useMemo(
+    () => (members ? toLocRows(members, d.center, null) : null),
+    [members, d.center],
+  );
   const rows = useMemo(
-    () =>
-      members ? toLocRows(members, d.center, splits.value?.zips ?? null) : null,
-    [members, d.center, splits.value],
+    () => (base && splits.value ? withSplits(base, splits.value.zips) : base),
+    [base, splits.value],
   );
   return {
     /** Every ZIP of the state (detail card lookups), null while loading. */

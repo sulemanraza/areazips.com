@@ -16,7 +16,7 @@ import {
   LOCATION_WIDTHS,
 } from "@/lib/exports/location-export";
 import { sortRows, type LocRow } from "@/lib/search/location-list";
-import { formatCount } from "@/lib/search/totals";
+import { plural } from "@/lib/search/totals";
 import type { LocationToolData } from "./types";
 
 type Args = {
@@ -28,9 +28,6 @@ type Args = {
   mapRef: RefObject<ZipMapHandle | null>;
   toast: (text: string) => void;
 };
-
-const zipsText = (n: number) =>
-  `${formatCount(n)} ZIP code${n === 1 ? "" : "s"}`;
 
 /**
  * Exports of a state / city page's list: Excel (ZIP as text) / CSV / copy of
@@ -74,7 +71,7 @@ export function useLocationExports({
       png: pngHandler({
         map: mapRef,
         summary: () =>
-          `${d.place}: ${zipsText(rows.length)}${filterText ? ` (${filterText})` : ""}`,
+          `${d.place}: ${plural(rows.length, "ZIP code")}${filterText ? ` (${filterText})` : ""}`,
         fileBase,
         toast,
       }),

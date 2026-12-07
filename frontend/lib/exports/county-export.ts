@@ -3,7 +3,7 @@
 import { LABELS } from "@/lib/data/country";
 import type { StateCountySplits } from "@/lib/data/loaders";
 import type { ZipRecord } from "@/lib/search/inclusion";
-import { countyAnswer, othersText } from "@/lib/us/county-shares";
+import { countyAnswer, othersText, sharePercent } from "@/lib/us/county-shares";
 import { DATA_CREDITS } from "@/lib/site";
 import type { ExcelTable } from "./export-excel";
 import { EXPORT_DISCLAIMER, exportDay, TYPE_LABEL } from "./export-rows";
@@ -42,7 +42,7 @@ export function countyExportRows(
         r.record.state,
         a.county.name,
         a.county.fips,
-        a.share === null ? "" : Math.round(a.share * 1000) / 10,
+        a.share === null ? "" : sharePercent(a.share),
         othersText(a.others),
       ],
     ];

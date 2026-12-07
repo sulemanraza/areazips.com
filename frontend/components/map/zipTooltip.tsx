@@ -1,8 +1,8 @@
 import type { SceneZip } from "@/lib/map/map-scene";
 import { formatCount } from "@/lib/search/totals";
 
-/** Hover card of a ZIP on the ZIP code map: place, population and land area. */
-export function zipMapTooltip({ zip: z }: SceneZip) {
+/** Hover card of a ZIP (ZIP code map, state / city pages): place, population and land area. */
+export function zipTooltip({ zip: z }: SceneZip) {
   return (
     <>
       <b>{z.zip}</b> · {z.city}, {z.state}

@@ -7,6 +7,9 @@ import type { StateCountySplits } from "@/lib/data/loaders";
 import type { FaqItem } from "@/lib/json-ld";
 import type { LatLng } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
+import { groupTotals } from "@/lib/search/zip-facts";
+import { encodeMapHash } from "@/lib/search/map-url";
+import { slugify } from "@/lib/search/totals";
 import {
   rowTotals,
   sortRows,
@@ -15,7 +18,6 @@ import {
   type LocTotals,
 } from "@/lib/search/location-list";
 import {
-  areaSums,
   countyGroups,
   downtownZip,
   nearbyPlaces,
@@ -57,7 +59,6 @@ export type PlaceLink = {
 export type LocationPage = {
   kind: "state" | "city";
   state: string;
-  stateName: string;
   slug: string | null;
   name: string;
   place: string;
@@ -85,24 +86,17 @@ export type LocationPage = {
 export type LocationInput = {
   stateZips: readonly ZipRecord[];
   splits: StateCountySplits;
-  stateName: string;
   acsLabel: string;
 };
-
-const slugOf = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 
 /** Link of a place: its launch city page if there is one, else the map search. */
 export function placeHref(name: string, state: string): string {
   const page = LAUNCH_CITIES.find(
-    (c) => c.state === state && (c.name === name || c.slug === slugOf(name)),
+    (c) => c.state === state && (c.name === name || c.slug === slugify(name)),
   );
   return page
     ? cityPath(page)
-    : `/zip-code-map/#q=${encodeURIComponent(`${name}, ${stateAbbr(state)}`)}`;
+    : `/zip-code-map/${encodeMapHash({ q: `${name}, ${stateAbbr(state)}` })}`;
 }
 
 type Common = {
@@ -122,6 +116,7 @@ type Common = {
 function summaryOf(c: Common, inp: LocationInput): LocationSummary {
   const f = c.file;
   const small = smallestAreaZip(c.members);
+  const sums = groupTotals(c.members);
   return {
     name: c.name,
     place: c.place,
@@ -132,7 +127,8 @@ function summaryOf(c: Common, inp: LocationInput): LocationSummary {
     range: f.zip_range ?? ["", ""],
     groups: countyGroups(c.members, c.boroughs),
     boroughs: !!c.boroughs,
-    ...areaSums(c.members),
+    landSqMi: sums.landSqMi,
+    population: sums.population,
     largest: f.largest_land!,
     smallest: small
       ? { zip: small.zip, value: small.landSqMi!, place: small.city }
@@ -198,7 +194,6 @@ export function statePage(
   return {
     kind: "state",
     state: file.code,
-    stateName: file.name,
     slug: null,
     name: file.name,
     place: file.name,
@@ -262,7 +257,6 @@ export function cityPage(file: CityPageFile, inp: LocationInput): LocationPage {
   return {
     kind: "city",
     state: file.state,
-    stateName: inp.stateName,
     slug: file.slug,
     name: file.name,
     place,

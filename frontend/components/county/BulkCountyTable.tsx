@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState, type ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { BulkLoadError } from "@/components/ui/BulkLoadError";
 import {
   ColumnsMenu,
@@ -8,7 +8,8 @@ import {
   type ColumnOption,
 } from "@/components/ui/ColumnsMenu";
 import { formatCount } from "@/lib/search/totals";
-import { BULK_LIMIT, COLUMNS_STORAGE_KEY, TABLE_PAGE_SIZE } from "@/lib/site";
+import { useShowMore } from "@/components/ui/useShowMore";
+import { BULK_LIMIT, COLUMNS_STORAGE_KEY } from "@/lib/site";
 import { formatShare, othersText } from "@/lib/us/county-shares";
 import type { BulkCountyResult, BulkCountyRow } from "./useCountyTool";
 
@@ -66,10 +67,9 @@ const Row = memo(function Row({ r, has, span }: RowProps) {
 
 /** Bulk county lookup: one row per ZIP (not found in place), invalid pieces, exports. */
 export function BulkCountyTable({ result, status, exportBar }: Props) {
-  const [more, setMore] = useState({ of: result, limit: TABLE_PAGE_SIZE });
+  const { limit, showMore } = useShowMore(result);
   const cols = useColumns(COLUMNS_STORAGE_KEY.county, OPTIONAL);
   const width = 3 + cols.shown.length;
-  const limit = more.of === result ? more.limit : TABLE_PAGE_SIZE;
   const rows = result?.rows ?? [];
   const ok = rows.filter((r) => r.record).length;
   const missing = rows.length - ok;
@@ -134,13 +134,7 @@ export function BulkCountyTable({ result, status, exportBar }: Props) {
           </tbody>
         </table>
         {rows.length > limit ? (
-          <button
-            type="button"
-            className="btn sm more-btn"
-            onClick={() =>
-              setMore({ of: result, limit: limit + TABLE_PAGE_SIZE })
-            }
-          >
+          <button type="button" className="btn sm more-btn" onClick={showMore}>
             Show more ({formatCount(rows.length - limit)} left)
           </button>
         ) : null}

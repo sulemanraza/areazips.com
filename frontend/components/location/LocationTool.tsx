@@ -7,7 +7,7 @@ import { ZipMap, type ZipMapHandle } from "@/components/map/ZipMap";
 import { ExportBar } from "@/components/ui/ExportBar";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { useInView } from "@/components/ui/useInView";
-import { zipMapTooltip } from "@/components/zip-map/zipMapTooltip";
+import { zipTooltip } from "@/components/map/zipTooltip";
 import { DATA_ERROR } from "@/lib/data/loaders";
 import { copyText } from "@/lib/exports/clipboard";
 import { formatCount } from "@/lib/search/totals";
@@ -55,6 +55,7 @@ export function LocationTool({ d }: { d: LocationToolData }) {
     },
     [select, data.neighbors],
   );
+  const onReset = useCallback(() => select(null), [select]);
   const onCopy = useCallback(
     async (zip: string) =>
       toast((await copyText(zip)) ? `Copied ${zip}` : "Copy failed"),
@@ -110,8 +111,8 @@ export function LocationTool({ d }: { d: LocationToolData }) {
           hoverZip={hoverZip}
           onHoverZip={setHoverZip}
           onTapZip={onTapZip}
-          onReset={() => select(null)}
-          tooltip={zipMapTooltip}
+          onReset={onReset}
+          tooltip={zipTooltip}
           legend={
             <MapLegend items={v.legend} title="County" note={v.legendNote} />
           }

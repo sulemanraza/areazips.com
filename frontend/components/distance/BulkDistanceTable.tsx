@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState, type ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { BulkLoadError } from "@/components/ui/BulkLoadError";
 import {
   ColumnsMenu,
@@ -10,7 +10,8 @@ import {
 import { fromMiles } from "@/lib/search/geo";
 import type { DistanceRow } from "@/lib/search/distance-bulk";
 import { formatCount, formatDecimal } from "@/lib/search/totals";
-import { BULK_LIMIT, COLUMNS_STORAGE_KEY, TABLE_PAGE_SIZE } from "@/lib/site";
+import { useShowMore } from "@/components/ui/useShowMore";
+import { BULK_LIMIT, COLUMNS_STORAGE_KEY } from "@/lib/site";
 import type { BulkResult } from "./useDistanceTool";
 
 type Props = {
@@ -85,9 +86,8 @@ export function BulkDistanceTable({
   onHoverLine,
   exportBar,
 }: Props) {
-  const [more, setMore] = useState({ of: result, limit: TABLE_PAGE_SIZE });
+  const { limit, showMore } = useShowMore(result);
   const cols = useColumns(COLUMNS_STORAGE_KEY.distance, OPTIONAL);
-  const limit = more.of === result ? more.limit : TABLE_PAGE_SIZE;
   const rows = result?.rows ?? [];
   const ok = rows.filter((r) => r.miles !== null).length;
   const bad = rows.length - ok;
@@ -154,13 +154,7 @@ export function BulkDistanceTable({
           </tbody>
         </table>
         {rows.length > limit ? (
-          <button
-            type="button"
-            className="btn sm more-btn"
-            onClick={() =>
-              setMore({ of: result, limit: limit + TABLE_PAGE_SIZE })
-            }
-          >
+          <button type="button" className="btn sm more-btn" onClick={showMore}>
             Show more ({formatCount(rows.length - limit)} left)
           </button>
         ) : null}

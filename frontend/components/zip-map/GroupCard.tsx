@@ -9,7 +9,7 @@ import { MAP_RADIUS_LINK_MILES } from "@/lib/site";
 import { LAUNCH_CITIES, cityPath } from "@/lib/us/locations";
 import { normalizeName } from "@/lib/us/zip-input";
 import { radiusLink } from "@/lib/search/tool-links";
-import { ZipChips } from "./ZipChips";
+import { ZipChips } from "@/components/ui/ZipChips";
 
 type Props = {
   group: ZipGroup;

@@ -169,3 +169,17 @@ export async function gridSettled(p) {
       }),
   );
 }
+
+/** Share of the map box (width or height) the shapes `sel` fill together (SVG map). */
+export const mapFill = (p, sel = ".zmap path.zp.on") =>
+  p.evaluate((sel) => {
+    const m = document.querySelector(".zmap").getBoundingClientRect();
+    const r = [...document.querySelectorAll(sel)].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    const w =
+      Math.max(...r.map((b) => b.right)) - Math.min(...r.map((b) => b.left));
+    const h =
+      Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top));
+    return Math.max(w / m.width, h / m.height);
+  }, sel);

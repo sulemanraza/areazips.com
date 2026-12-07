@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import type { LegendItem } from "@/components/map/MapLegend";
+import {
+  PO_LEGEND_ITEM,
+  swatch,
+  type LegendItem,
+} from "@/components/map/MapLegend";
 import {
   makeColorScale,
   paintForZip,
@@ -42,11 +46,6 @@ function legendOf(
   opts: MapOptions,
   group: string | null,
 ): { title: string; items: LegendItem[]; note?: string } {
-  const swatch = (cls: string, label: string): LegendItem => ({
-    cls,
-    label,
-    shape: "swatch",
-  });
   if (!scale) {
     return {
       title: "US states",
@@ -73,12 +72,7 @@ function legendOf(
     items.push(swatch(NO_DATA_PAINT, "No data"));
   }
   if (group) items.push(swatch("off", `Outside ${group}`));
-  if (opts.po)
-    items.push({
-      cls: "po",
-      label: "PO Box / unique",
-      shape: "square",
-    });
+  if (opts.po) items.push(PO_LEGEND_ITEM);
   return { title, items, note };
 }
 

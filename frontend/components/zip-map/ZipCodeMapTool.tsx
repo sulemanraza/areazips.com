@@ -18,7 +18,7 @@ import { useMapExports } from "./useMapExports";
 import { useMapScene, type MapOptions } from "./useMapScene";
 import { useMapTool } from "./useMapTool";
 import { useMapToolData } from "./useMapToolData";
-import { zipMapTooltip } from "./zipMapTooltip";
+import { zipTooltip } from "@/components/map/zipTooltip";
 
 type Props = {
   /** e.g. "ACS 5-year 2020–2024". */
@@ -150,7 +150,7 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
           onTapPoint={onTapPoint}
           onReset={clearSelection}
           onView={onView}
-          tooltip={zipMapTooltip}
+          tooltip={zipTooltip}
           legend={<MapLegend {...legend} />}
           note={
             tool.state
