@@ -10,12 +10,8 @@ import {
   type Ref,
 } from "react";
 import { focusBox } from "@/lib/map/map-scene";
-import {
-  FOCUS_ROOM,
-  homeRoom,
-  type Camera,
-  type MapView,
-} from "@/lib/map/map-view";
+import { type Camera, type MapView } from "@/lib/map/map-view";
+import { FOCUS_ROOM, homeRoom } from "@/lib/map/map-fit";
 import { FOCUS_MARGIN_MI } from "@/lib/site";
 import { streetMapData } from "@/lib/map/street-map-data";
 import type { MapHandle } from "./mapHandle";

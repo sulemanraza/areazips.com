@@ -17,6 +17,12 @@ const NONE: ReadonlySet<string> = new Set();
 /** PO ZIPs hidden now, per map (to clear them when they are free again). */
 const hiddenNow = new WeakMap<MapLibreMap, ReadonlySet<string>>();
 
+/** New sources (style reload, theme switch) carry no feature state: start over. */
+export function forgetPoUnderPins(map: MapLibreMap) {
+  hiddenNow.delete(map);
+  map.getContainer().closest(".street-map")?.setAttribute("data-po-under", "");
+}
+
 /** Recompute which PO squares sit under a pin (after a move or new data). */
 export function hidePoUnderPins(map: MapLibreMap, data: StreetMapData) {
   if (!map.getSource("points")) return;

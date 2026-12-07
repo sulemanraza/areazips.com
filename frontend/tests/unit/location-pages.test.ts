@@ -174,3 +174,28 @@ describe("location pages from the real data", () => {
     expect(tx.places.reduce((n, p) => n + p.zips, 0)).toBe(2600);
   });
 });
+
+describe("pages with missing facts (noindex) still build", () => {
+  it("leaves out the sentences and FAQ items it has no data for", async () => {
+    const { cityPage } = await import("@/lib/us/location-page");
+    const { stateSplits, stateZips } =
+      await import("@/lib/data/build-examples");
+    const { buildDataFile, readJsonFile } =
+      await import("@/lib/data/country-files");
+    const file = readJsonFile<import("@/lib/us/location-facts").CityPageFile>(
+      buildDataFile("pages", "tx-houston.json"),
+    );
+    const page = cityPage(
+      { ...file, largest_land: null, most_people: null, zip_range: null },
+      {
+        stateZips: stateZips("tx"),
+        splits: stateSplits("tx"),
+        acsLabel: "ACS 5-year 2020–2024",
+      },
+    );
+    expect(page.noindex).toBe(true);
+    const qs = page.faq.map((f) => f.question).join(" | ");
+    expect(qs).not.toMatch(/largest|most people/);
+    expect(page.faq.length).toBeGreaterThan(2);
+  });
+});

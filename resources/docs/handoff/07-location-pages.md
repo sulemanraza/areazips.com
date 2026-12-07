@@ -93,3 +93,13 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - `Rings` and `Pins` are separate SVG layers (pins last). `stateName` (unused) removed; `LocationToolData` is a `Pick` of `LocationPage`.
 - Fix found on the way: sorting the list by ZIP descending did not work (the ZIP column always sorted ascending).
 - Skipped: `URLSearchParams` for the page hash (it turns a broken "%" into "�" instead of ignoring it); street map `homePadding` (both-maps parity, for /code-review); `homeKey` refit mechanism and `data-po-under` test hook (deeper changes outside this diff); phone stats CSS stays in `help-smart.css` (`forms.css` would pass 300 lines).
+
+## 2026-12-07 /code-review fixes (approved by SR)
+- Missing facts: `LocationSummary.largest` / `mostPeople` / `range` may be null; `AnswerBox`, `FactCards` and the FAQ leave those parts out (page builds with noindex). Unit test.
+- Hash: `useLocationTool` cancels the delayed search-box hash write when a link changes the hash, and on unmount.
+- "Show more": `LocationTable` restarts on `listKey` (filters + sort, from `useLocationView`), not on a new rows array – the idle HUD splits no longer reset it.
+- Street map pins: `forgetPoUnderPins` (called on `style.load`) – after a theme switch the squares under the pin are hidden again.
+- Stats bar: `totals` null while a filter is on and the full list is not loaded → "Loading…" in each figure (`data-loading`, `aria-busy`); the downtown ZIP stays.
+- `slugify` (lib/search/totals.ts): cut to the length first, then trim dashes.
+- Files split (pure move): `lib/map/map-fit.ts` (fit rule), `components/map/MapMarkers.tsx` (Rings, Pins, Lines), `components/map/streetImages.ts` (PO squares, pins).
+- e2e `location-fixes` (Show more with held splits, link after typing, Loading… with a held ZIP file, theme switch on the street map).

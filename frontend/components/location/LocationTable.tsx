@@ -34,6 +34,11 @@ type Props = {
   kind: "state" | "city";
   /** The sorted, filtered rows. */
   rows: readonly LocRow[];
+  /**
+   * Filters + sort in one string: "Show more" starts over only when it
+   * changes (not when the HUD splits arrive and the rows are rebuilt).
+   */
+  listKey: string;
   sort: LocSort;
   onSort: (s: LocSort) => void;
   /** "Houston" – the miles column's title. */
@@ -62,7 +67,7 @@ export function LocationTable(p: Props) {
     options,
     DEFAULTS[p.kind],
   );
-  const { limit, showMore } = useShowMore(p.rows);
+  const { limit, showMore } = useShowMore(p.listKey);
   const columns: Col[] = [
     { key: "zip", label: LABELS.postalCodeShort },
     ...(cols.has("city")

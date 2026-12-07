@@ -86,9 +86,10 @@ export function andList(items: readonly string[]): string {
 
 /** "Fort Bend, TX" → "fort-bend-tx" (file names, URL slugs), at most `max` chars. */
 export function slugify(text: string, max = 40): string {
+  // Cut first, then trim dashes: a cut never leaves a trailing "-".
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, max);
+    .slice(0, max)
+    .replace(/^-+|-+$/g, "");
 }

@@ -34,11 +34,15 @@ export function useLocationTool(toolId: string) {
   const [tab, setTab] = useState<LocTab>("list");
   // The hash we wrote last: our own hashchange events are not links.
   const written = useRef("");
+  // Pending hash write of the search box (see `write`).
+  const timer = useRef(0);
 
   useEffect(() => {
     const read = (scroll: boolean) => {
       const hash = window.location.hash;
       if (hash === written.current) return;
+      // A link wins over a search-box write still waiting to happen.
+      window.clearTimeout(timer.current);
       const link = decodeLocHash(hash);
       setFilterState(link.filter);
       setSelected(link.zip);
@@ -48,12 +52,15 @@ export function useLocationTool(toolId: string) {
     read(false);
     const onHash = () => read(true);
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    const pending = timer;
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.clearTimeout(pending.current);
+    };
   }, [toolId]);
 
   // Typing in the search box writes the hash once it pauses (browsers limit
   // history.replaceState calls); every other change writes it at once.
-  const timer = useRef(0);
   const write = useCallback(
     (f: LocFilter, zip: string | null, soon = false) => {
       const hash = encodeLocHash({ filter: f, zip });

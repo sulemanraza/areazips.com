@@ -53,10 +53,11 @@ export function useLocationView(
     [all, filtered, t.filter],
   );
   const rows = useMemo(() => sortRows(shown, ...t.sort), [shown, t.sort]);
-  // Until the full list is loaded, the page's own totals (same numbers).
+  // Until the full list is loaded: the page's own totals (same numbers), or
+  // null while a filter (e.g. from a link) is on – the figures are not known yet.
   const totals = useMemo(
-    () => (data.rows ? rowTotals(shown) : d.totals),
-    [data.rows, shown, d.totals],
+    () => (data.rows ? rowTotals(shown) : filtered ? null : d.totals),
+    [data.rows, shown, filtered, d.totals],
   );
   const { scene: located, counties } = useMemo(
     () =>
@@ -82,9 +83,11 @@ export function useLocationView(
     [counties, filtered],
   );
   const county = d.countyOptions.find((c) => c.fips === t.filter.county);
+  const { q, type, county: fips } = t.filter;
   return {
     shown,
     rows,
+    listKey: `${q}|${type}|${fips}|${t.sort.join(" ")}`,
     totals,
     filtered,
     scene,

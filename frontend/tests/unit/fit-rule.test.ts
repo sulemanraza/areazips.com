@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  fitBoxView,
-  fitCamera,
-  FOCUS_ROOM,
-  homeRoom,
-  makeProjection,
-  viewOfCamera,
-} from "@/lib/map/map-view";
+import { fitBoxView, fitCamera, FOCUS_ROOM, homeRoom } from "@/lib/map/map-fit";
+import { makeProjection, viewOfCamera } from "@/lib/map/map-view";
 import { MAP_FIT_PADDING } from "@/lib/site";
 
 const TX: [number, number, number, number] = [-106.65, 25.84, -93.51, 36.5];

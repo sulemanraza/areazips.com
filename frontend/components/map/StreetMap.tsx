@@ -20,13 +20,8 @@ import {
   useState,
   type Ref,
 } from "react";
-import {
-  fitCamera,
-  type Camera,
-  type FitRoom,
-  type LngLatBox,
-  type MapView,
-} from "@/lib/map/map-view";
+import { type Camera, type LngLatBox, type MapView } from "@/lib/map/map-view";
+import { fitCamera, type FitRoom } from "@/lib/map/map-fit";
 import type { LatLng } from "@/lib/search/geo";
 import { STREET_MAP_STYLES } from "@/lib/site";
 import { STREET_SOURCES, type StreetMapData } from "@/lib/map/street-map-data";
@@ -34,7 +29,7 @@ import type { MapEvents } from "./mapHandle";
 import { fixStreetStyle } from "@/lib/map/street-style-fix";
 import { addOverlay, setSelected } from "./streetLayers";
 import { setLineHighlight } from "./streetLines";
-import { hidePoUnderPins } from "./streetPins";
+import { forgetPoUnderPins, hidePoUnderPins } from "./streetPins";
 import { bindEvents, isAbortError, useHighlight } from "./streetEvents";
 
 /** Our own copy of the MapLibre worker (scripts/copy-vendor.mjs puts it in public/js/vendor/). */
@@ -123,8 +118,10 @@ export default function StreetMap({ ref, ...p }: Props) {
     // After a lost WebGL context MapLibre restores its own copy of the style
     // (our sources included), so only add them when they are missing.
     map.on("style.load", () => {
-      if (!map.getSource(STREET_SOURCES[0]))
+      if (!map.getSource(STREET_SOURCES[0])) {
         addOverlay(map, latest.current.data);
+        forgetPoUnderPins(map);
+      }
       setReady(true);
     });
     // Lost context: MapLibre drops the style until it is restored; no updates meanwhile.

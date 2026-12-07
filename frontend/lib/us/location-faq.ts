@@ -28,15 +28,17 @@ export type LocationSummary = {
   zips: number;
   area: number;
   po: number;
-  range: [string, string];
+  /** Lowest and highest ZIP, or null when the page file has none (noindex). */
+  range: [string, string] | null;
   groups: readonly CountyGroup[];
   /** New York City: the groups are boroughs. */
   boroughs: boolean;
   landSqMi: number;
   population: number;
-  largest: TopZip;
+  /** Null when the page file has no such fact (the page is then noindex). */
+  largest: TopZip | null;
   smallest: TopZip | null;
-  mostPeople: TopZip;
+  mostPeople: TopZip | null;
   /** ZIPs whose addresses are in more than one county (HUD). */
   splitCount: number;
   splitExample: SplitExample | null;
@@ -68,17 +70,19 @@ function listGroups(groups: readonly CountyGroup[], max: number): string {
 
 function countAnswer(s: LocationSummary): string {
   const where = s.boroughs ? " in its five boroughs" : "";
-  return `${s.place} has ${plural(s.zips, "ZIP code")}${where}: ${plural(s.area, "area ZIP")} with a map shape and ${formatCount(s.po)} PO Box or unique ZIPs. They run from ${s.range[0]} to ${s.range[1]}.`;
+  return `${s.place} has ${plural(s.zips, "ZIP code")}${where}: ${plural(s.area, "area ZIP")} with a map shape and ${formatCount(s.po)} PO Box or unique ZIPs.${s.range ? ` They run from ${s.range[0]} to ${s.range[1]}.` : ""}`;
 }
 
-function largestAnswer(s: LocationSummary): string {
+function largestAnswer(s: LocationSummary): string | null {
+  if (!s.largest) return null;
   const small = s.smallest
     ? ` The smallest area ZIP is ${zipAt(s, s.smallest)} at ${sqmi(s.smallest.value)}.`
     : "";
   return `By land area, ${zipAt(s, s.largest)} is the largest at ${sqmi(s.largest.value)}.${small}`;
 }
 
-function peopleAnswer(s: LocationSummary): string {
+function peopleAnswer(s: LocationSummary): string | null {
+  if (!s.mostPeople) return null;
   return `${zipAt(s, s.mostPeople)}, with about ${formatCount(s.mostPeople.value)} people (${s.acsLabel} estimate). All ${plural(s.area, "area ZIP")} together have about ${formatCount(s.population)} people.`;
 }
 
@@ -110,6 +114,11 @@ function downtownAnswer(s: LocationSummary): string | null {
   return `${d.zip} is the residential area ZIP closest to ${s.centerLabel} (${formatDecimal(d.miles)} mi, straight line).${closer}`;
 }
 
+/** One FAQ item, or none when its answer is missing (no data for it). */
+function faqIf(question: string, answer: string | null): FaqItem[] {
+  return answer ? [{ question, answer }] : [];
+}
+
 function downloadAnswer(s: LocationSummary): string {
   const from = s.centerLabel ? ` and miles from ${s.centerLabel}` : "";
   return `Yes. The Excel and CSV buttons under the list save all ${formatCount(s.zips)} ${s.name} ZIP codes, or only the ones your filters show, with type, county, land area, population${from}. ZIP codes are saved as text.`;
@@ -123,14 +132,8 @@ export function cityFaq(s: LocationSummary): FaqItem[] {
       question: `How many ZIP codes does ${s.name} have?`,
       answer: countAnswer(s),
     },
-    {
-      question: `What is the largest ZIP code in ${s.name}?`,
-      answer: largestAnswer(s),
-    },
-    {
-      question: `Which ${s.name} ZIP code has the most people?`,
-      answer: peopleAnswer(s),
-    },
+    ...faqIf(`What is the largest ZIP code in ${s.name}?`, largestAnswer(s)),
+    ...faqIf(`Which ${s.name} ZIP code has the most people?`, peopleAnswer(s)),
     {
       question: s.boroughs
         ? `Which boroughs do New York City ZIP codes cover?`
@@ -168,14 +171,11 @@ export function stateFaq(s: LocationSummary): FaqItem[] {
       question: `How many ZIP codes are in ${s.name}?`,
       answer: countAnswer(s),
     },
-    {
-      question: `Which ${s.name} ZIP code covers the most land?`,
-      answer: largestAnswer(s),
-    },
-    {
-      question: `Which ${s.name} ZIP code has the most people?`,
-      answer: peopleAnswer(s),
-    },
+    ...faqIf(
+      `Which ${s.name} ZIP code covers the most land?`,
+      largestAnswer(s),
+    ),
+    ...faqIf(`Which ${s.name} ZIP code has the most people?`, peopleAnswer(s)),
     {
       question: `How many counties do ${s.name} ZIP codes cover?`,
       answer:

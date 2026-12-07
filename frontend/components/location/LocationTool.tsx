@@ -134,6 +134,7 @@ export function LocationTool({ d }: { d: LocationToolData }) {
             <LocationTable
               kind={d.kind}
               rows={v.rows}
+              listKey={v.listKey}
               sort={t.sort}
               onSort={t.setSort}
               centerLabel={d.center?.label ?? null}

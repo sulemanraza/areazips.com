@@ -35,6 +35,7 @@ const SUITES = [
   "uxpass",
   "hub",
   "location",
+  "location-fixes",
   "phones",
   "popovers",
   // Dev mode (uses a running `next dev` on :3000 or starts one): no Next.js issues.

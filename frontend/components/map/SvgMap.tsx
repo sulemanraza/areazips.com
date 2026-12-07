@@ -11,28 +11,25 @@ import {
 import {
   cameraOfView,
   fitView,
-  homeRoom,
   makeProjection,
   polygonsToPath,
-  projectBox,
   viewOfCamera,
   type ViewBox,
 } from "@/lib/map/map-view";
+import { homeRoom, projectBox } from "@/lib/map/map-fit";
 import { focusBox, NO_ZIP_SET, type MapScene } from "@/lib/map/map-scene";
 import { PO_HALF_PX } from "@/lib/map/map-style";
 import { zipsUnderPins } from "@/lib/map/pin-clear";
 import { FOCUS_MARGIN_MI } from "@/lib/site";
 import type { MapEvents, MapHandle } from "./mapHandle";
 import {
-  Lines,
   Outlines,
-  Pins,
-  Rings,
   SelectedZip,
   ZipLabels,
   ZipPoints,
   ZipShapes,
 } from "./MapLayers";
+import { Lines, Pins, Rings } from "./MapMarkers";
 import { LineHighlight, LineMarkers, lineOf } from "./LineMarkers";
 import { PictureLabels } from "./PictureLabels";
 import { useMapView, zipOf, type Pt } from "./useMapView";

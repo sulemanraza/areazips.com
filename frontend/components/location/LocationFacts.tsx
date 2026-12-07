@@ -25,9 +25,16 @@ export function AnswerBox({ s }: { s: LocationSummary }) {
       <p>
         {s.place} has <b>{`${formatCount(s.zips)} ZIP codes`}</b>
         {s.boroughs ? " in its five boroughs" : ""}: {formatCount(s.area)} area
-        ZIPs and {formatCount(s.po)} PO Box or unique ZIPs. They run from{" "}
-        <Zip z={s.range[0]} /> to <Zip z={s.range[1]} /> and lie in{" "}
-        {formatCount(s.groups.length)}{" "}
+        ZIPs and {formatCount(s.po)} PO Box or unique ZIPs.
+        {s.range ? (
+          <>
+            {" "}
+            They run from <Zip z={s.range[0]} /> to <Zip z={s.range[1]} /> and
+          </>
+        ) : (
+          " They"
+        )}{" "}
+        lie in {formatCount(s.groups.length)}{" "}
         {s.boroughs
           ? "boroughs"
           : s.groups.length === 1
@@ -37,12 +44,25 @@ export function AnswerBox({ s }: { s: LocationSummary }) {
         {s.kind === "state" && top
           ? `; ${top.label} has the most (${formatCount(top.zips.length)})`
           : ""}
-        . The largest by land is <Zip z={s.largest.zip} /> (
-        {s.kind === "state" ? `${s.largest.place}, ` : ""}
-        {formatDecimal(s.largest.value)} sq mi); the most people live in{" "}
-        <Zip z={s.mostPeople.zip} /> (
-        {s.kind === "state" ? `${s.mostPeople.place}, ` : ""}
-        {formatCount(s.mostPeople.value)}).
+        .
+        {s.largest ? (
+          <>
+            {" "}
+            The largest by land is <Zip z={s.largest.zip} /> (
+            {s.kind === "state" ? `${s.largest.place}, ` : ""}
+            {formatDecimal(s.largest.value)} sq mi)
+            {s.mostPeople ? "; the most people live in " : "."}
+          </>
+        ) : s.mostPeople ? (
+          " The most people live in "
+        ) : null}
+        {s.mostPeople ? (
+          <>
+            <Zip z={s.mostPeople.zip} /> (
+            {s.kind === "state" ? `${s.mostPeople.place}, ` : ""}
+            {formatCount(s.mostPeople.value)}).
+          </>
+        ) : null}
         {s.downtown ? (
           <>
             {" "}
@@ -67,7 +87,13 @@ export function FactCards({ s }: { s: LocationSummary }) {
           `most: ${s.groups[0]?.label ?? "–"}`,
         ]
       : ["Land area", formatCount(Math.round(s.landSqMi)), "sq mi (sum)"],
-    ["Largest ZIP", s.largest.zip, `${formatDecimal(s.largest.value)} sq mi`],
+    s.largest
+      ? [
+          "Largest ZIP",
+          s.largest.zip,
+          `${formatDecimal(s.largest.value)} sq mi`,
+        ]
+      : ["Largest ZIP", "–", "no land data"],
     ["Population", formatPopulation(s.population), "sum of ACS estimates"],
   ];
   return (
