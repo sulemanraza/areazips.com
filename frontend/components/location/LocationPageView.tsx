@@ -86,7 +86,6 @@ export function LocationPageView({
       />
       {p.kind === "state" ? (
         <PlacesSection
-          state={p.state}
           name={p.name}
           cityPages={p.cityPages}
           places={p.places}

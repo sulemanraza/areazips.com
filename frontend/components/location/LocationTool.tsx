@@ -94,6 +94,7 @@ export function LocationTool({ d }: { d: LocationToolData }) {
       top={
         <LocationStats
           kind={d.kind}
+          total={d.totals.zips}
           totals={v.totals}
           filtered={v.filtered}
           acsLabel={d.acsLabel}

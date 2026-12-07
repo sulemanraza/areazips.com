@@ -54,7 +54,7 @@ export function CountyCards({
   limits: { cards: number; zips: number };
 }) {
   const unit = boroughs ? "borough" : "county";
-  const rest = groups.slice(limits.cards);
+  const rest = groups.length > limits.cards;
   return (
     <section className="sec" aria-labelledby="bycounty-title">
       <span className="eyebrow">By {unit}</span>
@@ -66,20 +66,19 @@ export function CountyCards({
           <CountyCard key={g.fips} g={g} maxZips={limits.zips} />
         ))}
       </div>
-      {rest.length ? (
-        <>
-          <h3 className="cities-title">
-            {formatCount(rest.length)} more counties
-          </h3>
+      {rest ? (
+        // Folded (the page stays short); the list is in the HTML all the same.
+        <details className="all-places" data-all-counties="">
+          <summary>{`Show all ${formatCount(groups.length)} counties`}</summary>
           <ul className="place-list">
-            {rest.map((g) => (
+            {groups.map((g) => (
               <li key={g.fips}>
                 <a href={`#c=${g.fips}`}>{g.label}</a>{" "}
                 <span>{formatCount(g.zips.length)}</span>
               </li>
             ))}
           </ul>
-        </>
+        </details>
       ) : null}
     </section>
   );

@@ -17,7 +17,7 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 | `components/location/LocationPageView.tsx` | page order: breadcrumb, H1, answer box, facts, tool, data note, state note, ad, by county, cities / nearby, ad, FAQ (+ FAQPage), updated line, CTA |
 | `components/location/LocationFacts.tsx` | answer box + 6 fact cards |
 | `components/location/CountyCards.tsx` | by-county cards (chips `#zip=…`, "show all" `#c=…`); state: 12 cards × 24 chips + one line per other county |
-| `components/location/LocationSections.tsx`, `AllPlaces.tsx` | `PlacesSection` (state: city pages + 48 place cards; "All N places" is made from the state's ZIP file when opened), `NearbySection` (city: 8 nearest places), `UpdatedLine` |
+| `components/location/LocationSections.tsx` | `PlacesSection` (state: city pages + 48 place cards + "Show all N places" folded), `NearbySection` (city: 8 nearest places), `UpdatedLine` |
 | `components/location/LocationTool.tsx` | client root: `PanelLayout` (filters · stats · map · list / details) |
 | `components/location/useLocationTool.ts` | filters, sort, picked ZIP, tab; hash `#q=&t=&c=&zip=` read on load + hashchange (scrolls to the tool), written with `replaceUrl` |
 | `components/location/useLocationData.ts` | state ZIP file at once; county splits idle; neighbors + shapes only when the map is in view (state: `shapes/{st}.json`; city: ZIP3 detail files ≤ `DETAIL_MAX_KB`) |
@@ -74,3 +74,10 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - Add a state / city: add it to `data/us/launch.json`, run `build_pages.py`, build. No code.
 - Card / place limits: `CARD_LIMITS` (`CountyCards.tsx`), `TOP_PLACES`, `NEARBY_PLACES`, `STATIC_ROWS` (`lib/us/location-page.ts`).
 - FAQ wording: `lib/us/location-faq.ts`, `lib/us/hub-faq.ts`.
+
+## 2026-12-07 Review fixes (SR)
+- **Stats bar = the current list** (follows search, type, county): first figure "In this list" – "2,600 ZIPs", filtered "610 of 2,600"; the fact cards above keep the whole page's numbers (static, SEO). `LocationStats.tsx`.
+- **County share never cut:** the county cell is name + share; only the name ends with "…", the share ("69.4%") is always whole (`.cty` / `.cty-name` / `.share` in `location.css`). e2e checks every share cell on TX.
+- **Map fills the box:** home = box of the page's ZIP **shapes** (refits once when they load; projection origin stays the points' middle), `homePadding` = `PAGE_VIEW_PADDING` 3 % per side (`lib/map/location-scene.ts`). TX and Houston fill 94 % at all 6 smart-height sizes, panels open and closed (`panels-fit`).
+- **Long lists folded:** "Show all 254 counties" and "Show all 1,469 places" are `<details>`; the text stays in the static HTML (SEO). The on-demand `AllPlaces.tsx` is removed (list back in the HTML, plain text).
+- Tests: `location` 96, `hub` 20, `panels-fit` 176 green; npm run check (303 Vitest, html-validate). Note: `location.mjs` (339) and `panels-fit.mjs` (358) are over the 300-line rule like the older e2e files – split them in the planned e2e clean-up.

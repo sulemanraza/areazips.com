@@ -3,18 +3,15 @@ import { Icon } from "@/components/ui/Icon";
 import { formatCount, formatDecimal } from "@/lib/search/totals";
 import type { PlaceLink } from "@/lib/us/location-page";
 import { TOP_PLACES } from "@/lib/us/location-page";
-import { AllPlaces } from "./AllPlaces";
 
 const zipsText = (n: number) => `${formatCount(n)} ZIP${n === 1 ? "" : "s"}`;
 
 /** State page: its city pages first, then every place name with its ZIP count. */
 export function PlacesSection({
-  state,
   name,
   cityPages,
   places,
 }: {
-  state: string;
   name: string;
   cityPages: readonly { name: string; href: string }[];
   places: readonly PlaceLink[];
@@ -53,7 +50,17 @@ export function PlacesSection({
         ))}
       </ul>
       {places.length > TOP_PLACES ? (
-        <AllPlaces state={state} total={places.length} skip={TOP_PLACES} />
+        // Folded; the names stay in the HTML (plain text: small, and the ZIP
+        // code map's search finds each of them).
+        <details className="all-places" data-all-places="">
+          <summary>{`Show all ${formatCount(places.length)} places`}</summary>
+          <p className="place-text">
+            {places
+              .slice(TOP_PLACES)
+              .map((p) => `${p.name} (${formatCount(p.zips)})`)
+              .join(" · ")}
+          </p>
+        </details>
       ) : null}
     </section>
   );

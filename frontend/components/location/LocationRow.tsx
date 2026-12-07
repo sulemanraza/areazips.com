@@ -16,14 +16,22 @@ type RowProps = {
   onSelect: (zip: string) => void;
 };
 
-/** County cell: "Harris", plus the HUD share when the ZIP is split. */
+/**
+ * County cell: "Harris", plus the HUD share when the ZIP is split. A long
+ * name ends with "…"; the share is never cut ("69.4%").
+ */
 function countyCell(r: LocRow, hud: string) {
   const short = splitCountyName(r.county)[0];
-  if (r.share === null) return <span title={r.county}>{short}</span>;
-  const title = `${r.county}: ${formatShare(r.share)} of addresses (HUD ${hud}); also ${r.others}`;
+  const title =
+    r.share === null
+      ? r.county
+      : `${r.county}: ${formatShare(r.share)} of addresses (HUD ${hud}); also ${r.others}`;
   return (
-    <span title={title}>
-      {short} <small className="share">{formatShare(r.share)}</small>
+    <span className="cty" title={title}>
+      <span className="cty-name">{short}</span>
+      {r.share === null ? null : (
+        <small className="share">{formatShare(r.share)}</small>
+      )}
     </span>
   );
 }
@@ -57,7 +65,7 @@ export const LocationRow = memo(function LocationRow({
         </button>
       </td>
       {has("city") ? <td className="cut">{r.city}</td> : null}
-      <td className="cut">{countyCell(r, p.hudVersion)}</td>
+      <td>{countyCell(r, p.hudVersion)}</td>
       {has("type") ? <td>{po ? "PO Box" : "Area"}</td> : null}
       {has("land") ? (
         <td className="num">

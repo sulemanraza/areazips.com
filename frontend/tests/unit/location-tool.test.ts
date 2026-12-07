@@ -156,7 +156,8 @@ describe("location map scene", () => {
     expect(scene.po.map((z) => z.zip.zip)).toEqual(["77201"]);
     expect(scene.pins[0].label).toBe("Houston");
     expect(counties[0]).toMatchObject({ name: "Harris County", zips: 3 });
-    expect(scene.homeKey).toBe("loc");
+    expect(scene.homeKey).toBe("loc|0");
+    expect(scene.homePadding).toBeLessThan(0.05);
   });
 
   it("context = other area ZIPs near the city only", () => {

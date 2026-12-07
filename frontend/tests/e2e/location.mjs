@@ -64,13 +64,45 @@ async function load(path, opts) {
   return { ctx, p };
 }
 
+/** Share of the map box (width or height) the page's ZIP shapes fill. */
+const mapFill = (p) =>
+  p.evaluate(() => {
+    const m = document.querySelector(".zmap").getBoundingClientRect();
+    const r = [...document.querySelectorAll(".zmap path.zp.on")].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    const w =
+      Math.max(...r.map((b) => b.right)) - Math.min(...r.map((b) => b.left));
+    const h =
+      Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top));
+    return Math.max(w / m.width, h / m.height);
+  });
+
 // ---------- Texas: big state ----------
 const txHtml = await staticChecks("zip-codes/tx/", "TX", 2600);
+check(
+  "TX: all 254 counties in the HTML, folded in <details>",
+  (
+    txHtml
+      .match(
+        /<details class="all-places" data-all-counties="">.*?<\/details>/s,
+      )?.[0]
+      .match(/<li>/g) ?? []
+  ).length === 254,
+);
+check(
+  "TX: all places in the HTML, folded in <details>",
+  /data-all-places="">.*?Show all 1,469 places/s.test(txHtml) &&
+    txHtml.includes("Zapata ("),
+);
 check("TX: HTML under 400 KB", txHtml.length < 400_000, String(txHtml.length));
 {
   const { ctx, p } = await load("zip-codes/tx/");
   check("TX: full list 2,600 after load", (await count(p)) === 2600);
-  check("TX: stats ZIPs", (await stat(p, "ZIP codes")) === "2,600");
+  check(
+    "TX: stats bar = this list: 2,600 ZIPs",
+    (await stat(p, "In this list")) === "2,600ZIPs",
+  );
   check(
     "TX: stats area / PO",
     (await stat(p, "Area / PO Box")) === "1,990 / 610",
@@ -81,7 +113,15 @@ check("TX: HTML under 400 KB", txHtml.length < 400_000, String(txHtml.length));
     () => document.querySelector(".loclist")?.dataset.rows === "610",
   );
   check("TX: PO Box filter = 610", true);
-  check("TX: stats follow the filter", (await stat(p, "ZIPs shown")) === "610");
+  check(
+    "TX: stats follow the filter: 610 of 2,600",
+    (await stat(p, "In this list")) === "610of 2,600",
+    await stat(p, "In this list"),
+  );
+  check(
+    "TX: stats area / PO follow the filter",
+    (await stat(p, "Area / PO Box")) === "0 / 610",
+  );
   await p.click('label:has-text("All") >> nth=0');
   await p.selectOption("#loc-county", "48201");
   check("TX: Harris County filter = 229", (await count(p)) === 229);
@@ -103,16 +143,27 @@ check("TX: HTML under 400 KB", txHtml.length < 400_000, String(txHtml.length));
   await p.click('th button:has-text("People")');
   const first = await p.getAttribute(".loclist tbody tr", "data-zip");
   check("TX: sort by people (highest first) = 77494", first === "77494", first);
-  await p.click(".all-places summary");
-  await p.waitForFunction(() =>
-    document.querySelector(".place-text")?.textContent?.includes("("),
+  // Every split ZIP's share is shown whole ("69.4%"), never cut.
+  await p.click('th button:has-text("ZIP")');
+  const shares = await p.$$eval(".loclist .share", (els) =>
+    els.map((e) => ({
+      t: e.textContent,
+      cut:
+        e.scrollWidth > e.clientWidth + 1 ||
+        e.getBoundingClientRect().right >
+          e.closest("td").getBoundingClientRect().right + 1,
+    })),
   );
-  const placesText = await p.textContent(".place-text");
+  const bad = shares.filter((x) => !/^\d{1,3}\.\d%$/.test(x.t) || x.cut);
   check(
-    "TX: 'All places' list loads when opened (1,421 more)",
-    placesText.split(" · ").length === 1469 - 48,
-    String(placesText.split(" · ").length),
+    "TX: county shares whole (e.g. 69.4%), none cut",
+    shares.length > 20 && bad.length === 0,
+    `${shares.length} shares, bad: ${JSON.stringify(bad.slice(0, 3))}`,
   );
+  // State map fills the map box once the shapes are drawn.
+  await p.waitForTimeout(1500);
+  const fill = await mapFill(p);
+  check("TX: state fills the map (≥ 88 %)", fill >= 0.88, fill.toFixed(2));
   // Data files: only Texas files.
   const data = p.requests.filter((u) => u.includes("/data/us/"));
   const other = data.filter(
@@ -256,6 +307,11 @@ await staticChecks("zip-codes/tx/houston/", "Houston", 178);
   await p.click('button[aria-label="Hide list"]');
   await p.waitForTimeout(700);
   const w1 = await p.$eval(".mapbox", (e) => e.getBoundingClientRect().width);
+  check(
+    "Houston: city fills the map, panels closed (≥ 88 %)",
+    (await mapFill(p)) >= 0.88,
+    (await mapFill(p)).toFixed(2),
+  );
   check(
     "Houston: hiding panels widens the map",
     w1 > w0 + 500,

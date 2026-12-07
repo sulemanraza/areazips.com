@@ -25,7 +25,20 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* County + HUD share: only the name may end with "…", the share stays whole. */
+  .loclist .cty {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    max-width: 170px;
+  }
+  .loclist .cty-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .loclist .share {
+    flex: none;
     color: var(--ink-subtle);
     font: 500 12px var(--mono);
   }

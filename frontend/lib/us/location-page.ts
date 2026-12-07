@@ -177,7 +177,7 @@ export function statePage(
         source: big.source,
       }
     : null;
-  // Same order as the "All places" list the browser makes (placeCounts).
+  // Most ZIPs first, ties by name (stable between builds).
   const cities = placeCounts(members);
   const summary = summaryOf(
     {

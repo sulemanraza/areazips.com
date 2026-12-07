@@ -5,8 +5,10 @@ import { formatCount, formatPopulation } from "@/lib/search/totals";
 type Props = {
   kind: "state" | "city";
   totals: LocTotals;
-  /** The list is filtered: the figures are for the shown ZIPs. */
+  /** The list is filtered: "610 of 2,600". */
   filtered: boolean;
+  /** All ZIPs of the page. */
+  total: number;
   acsLabel: string;
   downtownZip: string | null;
 };
@@ -14,13 +16,15 @@ type Props = {
 /**
  * State: ZIPs | area / PO | counties | population | land.
  * City: ZIPs | area / PO | counties | population | downtown ZIP.
- * The figures follow the list filters.
+ * Figures of the CURRENT LIST (they follow search, type and county), not
+ * of the whole page – the fact cards above the tool keep those.
  */
 export function LocationStats({ kind, totals: t, filtered, ...p }: Props) {
   const items: Stat[] = [
     {
-      label: filtered ? "ZIPs shown" : "ZIP codes",
+      label: "In this list",
       value: formatCount(t.zips),
+      unit: filtered ? `of ${formatCount(p.total)}` : "ZIPs",
     },
     {
       label: "Area / PO Box",
@@ -44,5 +48,7 @@ export function LocationStats({ kind, totals: t, filtered, ...p }: Props) {
           note: "Area ZIP with residents closest to the city center",
         },
   ];
-  return <StatsBar items={items} label="Figures of the ZIP list" />;
+  return (
+    <StatsBar items={items} label="Figures of the ZIP codes in this list" />
+  );
 }

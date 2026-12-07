@@ -40,8 +40,12 @@ export type LocationSceneInput = {
   pin: (LatLng & { label: string }) | null;
 };
 
-/** Room around the page's ZIP points when the map fits them (share per side). */
-const FIT_MARGIN = 0.06;
+/**
+ * Room around the page's ZIPs when the map fits them (share per side): small,
+ * so a state or city fills the map (≥ 88 % of its width or height, like the
+ * ZIP code map's US view).
+ */
+export const PAGE_VIEW_PADDING = 0.03;
 /** Smallest box side in degrees (a page with ZIPs at one point still shows an area). */
 const MIN_SPAN_DEG = 0.08;
 
@@ -68,12 +72,15 @@ export function locationScene(p: LocationSceneInput): {
         paint: paintOf(z),
       });
   }
-  // Points only (not shapes), so the view never jumps when the shapes arrive.
-  const box: LngLatBox | null = boxOfZips(p.members, null);
-  // Projection origin = middle of the page's ZIPs (least distortion there).
-  const mid = box
-    ? { lat: (box[1] + box[3]) / 2, lng: (box[0] + box[2]) / 2 }
+  // Projection origin = middle of the ZIP points: the same before and after
+  // the shapes load, so the projection never changes.
+  const pts = boxOfZips(p.members, null);
+  const mid = pts
+    ? { lat: (pts[1] + pts[3]) / 2, lng: (pts[0] + pts[2]) / 2 }
     : MAP_FALLBACK_CENTER;
+  // Fit the real shapes once they are here (points reach less far than the
+  // shapes): the map refits once, so the whole area fills it.
+  const box: LngLatBox | null = boxOfZips(p.members, p.shapes);
   return {
     counties: [...counts.values()].sort(
       (a, b) => b.zips - a.zips || a.name.localeCompare(b.name),
@@ -94,8 +101,9 @@ export function locationScene(p: LocationSceneInput): {
       lines: NO_LINES,
       outlines: NO_OUTLINES,
       labels: true,
-      home: box ? minSpanBox(box, MIN_SPAN_DEG, FIT_MARGIN) : US_BOX,
-      homeKey: box ? "loc" : "",
+      home: box ? minSpanBox(box, MIN_SPAN_DEG) : US_BOX,
+      homeKey: box ? `loc|${p.shapes ? 1 : 0}` : "",
+      homePadding: PAGE_VIEW_PADDING,
     },
   };
 }
