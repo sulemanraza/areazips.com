@@ -82,11 +82,9 @@ export function toolOf(el: Element | null): ToolName | null {
   return box ? (TOOL_BY_BOX[box.id] ?? null) : null;
 }
 
-export { cleanUrl };
-
 /**
  * Page view after a client-side page change (the first one comes with GA's
- * config). Same clean location as public/js/consent-init.js sets on load.
+ * config). Same clean location as setCleanPage() in consent-state.ts.
  */
 export function trackPageView(previous: string): void {
   const g = gtagFn();

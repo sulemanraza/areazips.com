@@ -97,7 +97,8 @@ async function detectCountry(): Promise<string | null> {
 
 /**
  * Google's own off switch (window["ga-disable-G-…"]): with it gtag.js sends
- * nothing at all, not even cookieless pings. Set for a "denied" choice.
+ * nothing at all. For Reject after Accept on the same page (gtag.js already
+ * loaded); a stored "denied" never loads gtag.js (gaMayLoad).
  */
 function setGaDisabled(off: boolean) {
   if (!GA_ID) return;
@@ -109,11 +110,24 @@ function setGaDisabled(off: boolean) {
 /** Start consent on this page: read the choice, then check the country. */
 export async function startConsent(): Promise<void> {
   const choice = parseChoice(storageGet(localStorage, CONSENT_STORAGE_KEY));
-  setGaDisabled(choice === "denied");
   set({ active: true, choice });
   const country = await detectCountry();
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-  set({ checked: true, needs: needsConsent(country, tz) });
+  const next = { ...state, checked: true, needs: needsConsent(country, tz) };
+  if (gaMayLoad(next)) setCleanPage();
+  set(next);
+}
+
+/**
+ * Clean page for GA's first page view, set just before gtag.js loads (after
+ * the country check or Accept): the page the visitor is on now, without
+ * query string or hash (our URLs can hold typed ZIPs).
+ */
+function setCleanPage() {
+  gtag()?.("set", {
+    page_location: cleanUrl(location.href),
+    page_referrer: cleanUrl(document.referrer),
+  });
 }
 
 /** Delete Google Analytics cookies (_ga, _ga_*) after an opt-out. */
@@ -130,12 +144,8 @@ function clearGaCookies() {
 /** Save a choice, tell Consent Mode, and (on "denied") remove GA cookies. */
 export function saveConsent(choice: ConsentChoice) {
   storageSet(localStorage, CONSENT_STORAGE_KEY, choice);
-  const g = gtag();
-  g?.("consent", "update", consentUpdate(choice));
-  // Accept loads gtag.js now: its first page view is this page, not the one
-  // the head script saw (the visitor may have moved on since).
-  if (choice === "granted")
-    g?.("set", { page_location: cleanUrl(location.href) });
+  gtag()?.("consent", "update", consentUpdate(choice));
+  if (choice === "granted") setCleanPage();
   setGaDisabled(choice === "denied");
   if (choice === "denied") clearGaCookies();
   set({ choice });

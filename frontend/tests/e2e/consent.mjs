@@ -19,6 +19,8 @@ if (!html.includes("/js/consent-init.js")) {
 }
 
 const STORAGE = "az-consent";
+/** gtag.js loaded with a Measurement ID (not Tag Manager). */
+const GTAG_JS = /gtag\/js\?id=G-/;
 
 /** New page as a "real" visitor from `loc` (null = no trace answer). */
 async function visitor(loc, opts = {}) {
@@ -70,15 +72,21 @@ const layer = (p) =>
 const countryKnown = (p) =>
   p.waitForFunction(() => sessionStorage.getItem("az-country") !== null);
 const bannerShown = (p) => p.locator(".consent").isVisible();
+/** Wait until GA's config is in dataLayer (gtag.js has been put on the page). */
+const gaConfigured = (p) =>
+  p.waitForFunction(() =>
+    (window.dataLayer ?? []).some((a) => a[0] === "config"),
+  );
 
 // ---------- Germany: banner, denied by default, Reject / Accept ----------
 {
   const { ctx, p, google } = await visitor("DE");
   await p.goto(BASE);
   await p.waitForSelector(".consent");
-  // GA would start after load + idle and the country check: give it time.
+  // The country is stored in the same idle step that would start GA: a short
+  // wait lets React render whatever follows.
   await countryKnown(p);
-  await p.waitForTimeout(2000);
+  await p.waitForTimeout(500);
   const dl = await layer(p);
   const eu = dl.find((e) => e[0] === "consent" && e[2]?.region);
   check(
@@ -180,13 +188,11 @@ const bannerShown = (p) => p.locator(".consent").isVisible();
     "DE: Accept stored",
     (await p.evaluate((k) => localStorage.getItem(k), STORAGE)) === "granted",
   );
-  await p.waitForFunction(() =>
-    (window.dataLayer ?? []).some((a) => a[0] === "config"),
-  );
+  await gaConfigured(p);
   const accepted = await layer(p);
   check(
     "DE: Accept loads gtag.js with the Measurement ID only (no Tag Manager)",
-    google.some((u) => /gtag\/js\?id=G-/.test(u)) &&
+    google.some((u) => GTAG_JS.test(u)) &&
       !google.some((u) => /gtm\.js|GTM-/.test(u)),
     google.join(" "),
   );
@@ -231,14 +237,11 @@ for (const [timezoneId, want] of [
   const { ctx, p, google } = await visitor("US");
   await p.goto(`${BASE}zip-code-distance/?from=77002&to=77584#bulk`);
   await countryKnown(p);
-  await p.waitForTimeout(600);
+  await gaConfigured(p);
   check("US: no banner", !(await bannerShown(p)));
-  await p.waitForFunction(() =>
-    (window.dataLayer ?? []).some((a) => a[0] === "config"),
-  );
   check(
     "US: gtag.js loads without a choice (not a consent country)",
-    google.some((u) => /gtag\/js\?id=G-/.test(u)),
+    google.some((u) => GTAG_JS.test(u)),
     google.join(" "),
   );
   check(

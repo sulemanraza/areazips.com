@@ -5,13 +5,13 @@ import { GA_ENABLED } from "@/lib/analytics/config";
 import {
   CONSENT_COUNTRIES,
   CONSENT_STORAGE_KEY,
+  cleanUrl,
   consentUpdate,
   countryFromTrace,
   needsConsent,
   parseChoice,
 } from "@/lib/analytics/consent";
 import {
-  cleanUrl,
   countLines,
   linesBucket,
   safeParams,

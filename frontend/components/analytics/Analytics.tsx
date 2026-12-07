@@ -39,9 +39,7 @@ export function Analytics({ gaId }: { gaId: string }) {
     };
   }, []);
   usePageViews(on);
-  // Consent Mode basic mode: in the EEA/UK/CH gtag.js loads only after
-  // Accept (no cookieless pings before a choice); after Reject or "Your
-  // privacy choices" it never loads. Elsewhere it loads once the country is known.
+  // When gtag.js may load: see gaMayLoad (Consent Mode basic mode).
   const mayLoad = useSyncExternalStore(
     consentStore.subscribe,
     () => gaMayLoad(consentStore.get()),

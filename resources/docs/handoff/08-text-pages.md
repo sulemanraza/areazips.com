@@ -93,7 +93,7 @@ Five text pages ported from previews 08–12 on one frame (`TextPage`: breadcrum
 - GA is built in only when `GA_ENABLED` (prod build + ID); never in `next dev` or Vitest. At runtime it also stays off when `navigator.webdriver` is true (Playwright e2e, plain Lighthouse) – tests never send data.
 - Consent Mode v2: `default` granted for all 4 storages; `default` denied with `region` = the 32 countries (Google decides by IP). Accept = `analytics_storage` granted (ad storages wait for the AdSense CMP); Reject / "Your privacy choices" = all 4 denied + `_ga` cookies deleted.
 - Banner: shown when the country (Cloudflare trace) is in the list, or – trace failed – the time zone is Europe/*, and there is no choice yet. The head script pre-shows it for Europe/* time zones (so it can be the LCP at first paint); the trace then keeps or hides it (e.g. Europe/Istanbul → hidden after the check). Fixed at the bottom: CLS 0.
-- Page views: the first from GA's `config` (with the clean `page_location` set by the head script); later ones only when the **path** changes (`usePathname`), so `replaceState` / hash changes send none. GA's "history events" are off (SR).
+- Page views: the first from GA's `config` (with the clean `page_location` / `page_referrer` that `setCleanPage()` in `consent-state.ts` sets just before gtag.js loads); later ones only when the **path** changes (`usePathname`), so `replaceState` / hash changes send none. GA's "history events" are off (SR).
 - `track()` is a no-op when GA is off, before the country check, or when analytics storage is denied.
 
 **Decisions**
@@ -119,3 +119,9 @@ Automated security review: after Reject / "Your privacy choices", page views sti
 - Privacy page: Europe bullet + short version say GA loads only after Accept, nothing is sent before a choice.
 - Tests: unit +3 (`gaMayLoad`: outside / before Accept / after Reject). e2e `consent` 39: new "DE: no choice → no request to googletagmanager.com or google-analytics.com" and "no gtag.js script, no config"; "gtag.js with the Measurement ID only (no GTM)" and "defaults before config" now checked after Accept; new "US: gtag.js loads without a choice".
 - Checks: `npm run check` green (337 Vitest, lint, typecheck, Prettier, build, html-validate 0); full `npm run test:e2e`: 28 suites, 1411 checks, 0 failed.
+
+### 2026-12-07 /simplify after basic mode
+- Clean `page_location` / `page_referrer` now set in one place, `setCleanPage()` (consent-state.ts), right before gtag.js may load (after the country check or Accept) – also fixes a stale URL when a visitor changed page before GA loaded. Head script no longer sets them and lost its dead "denied" update (gtag.js never loads for a stored "denied").
+- `startConsent` no longer sets the ga-disable switch (nothing loads for a stored "denied"); `saveConsent` still sets it for Reject after Accept on the same page.
+- `cleanUrl` only exported from `consent.ts` (re-export in `track.ts` removed). e2e `consent`: helpers `gaConfigured` + `GTAG_JS`, fixed waits 2 s → 0.5 s and 0.6 s → none.
+- Skipped: `gtag() !== null` in `analyticsAllowed` stays (no head script when GA is off); `!g` in `trackPageView` stays (type narrowing); region default in the head script stays (Google's own region check as a second guard).
