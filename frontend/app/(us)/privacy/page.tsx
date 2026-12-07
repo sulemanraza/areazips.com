@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         Short version: you do not need an account and your searches run in your
         browser. We count visits with Cloudflare (no cookies) and Google
         Analytics, which never gets what you type and, in Europe, the UK and
-        Switzerland, uses cookies only if you accept.
+        Switzerland, loads only if you accept.
       </p>
 
       <h2 id="collect">What we collect</h2>
@@ -96,10 +96,9 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Europe (EEA), the UK and Switzerland:</strong> Google
-          Analytics cookies are off until you press “Accept” in our cookie
-          message. Until you choose, Google receives only cookieless signals
-          without an ID (Google Consent Mode). After “Reject”, Google Analytics
-          does not load at all.
+          Analytics does not load at all until you press “Accept” in our cookie
+          message, so before you choose Google receives nothing from us, not
+          even signals without cookies. After “Reject”, it never loads.
         </li>
         <li>
           <strong>Elsewhere:</strong> Google Analytics may set cookies (named

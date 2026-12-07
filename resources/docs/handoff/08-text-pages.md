@@ -110,3 +110,12 @@ Five text pages ported from previews 08–12 on one frame (`TextPage`: breadcrum
 
 ### 2026-12-07 Security review fix (opt-out fail-open)
 Automated security review: after Reject / "Your privacy choices", page views still went to Google as cookieless pings. Now a stored "denied" means: `<GoogleAnalytics>` is not rendered (no gtag.js), `window["ga-disable-G-…"] = true` (Google's off switch), and `trackPageView` returns early (`optedOut()` in `consent-state.ts`). Accept later loads GA again. Before any choice in the EEA / UK / CH, Consent Mode still sends cookieless pings (as asked). Privacy text updated. e2e `consent` 36 (new: no gtag.js / page_view after Reject + reload; ga-disable set; no page_view on a new page after opting out).
+
+### 2026-12-07 Consent Mode basic mode (SR)
+- **EEA / UK / CH:** gtag.js does not load at all until the visitor presses Accept – no request to googletagmanager.com or google-analytics.com before a choice (no cookieless pings). The head script still sets the Consent Mode defaults (denied for the region) in `dataLayer`, which sends nothing by itself.
+- **Elsewhere:** unchanged (granted, GA loads once the country check is done – after load + idle).
+- **Reject / "Your privacy choices":** unchanged (no gtag.js, ga-disable switch, no page views, `_ga` cookies deleted).
+- Code: `gaMayLoad(state)` in `lib/analytics/consent-state.ts` = Accept, or no choice + country known + not a consent country. `Analytics.tsx` renders `<GoogleAnalytics>` only then; `analyticsAllowed()` uses the same rule, and `trackPageView` now needs it (replaces `optedOut()`). On Accept, `saveConsent` sets `page_location` to the current clean URL so GA's first page view is the page the visitor is on. `cleanUrl` moved to `consent.ts` (pure; re-exported from `track.ts`).
+- Privacy page: Europe bullet + short version say GA loads only after Accept, nothing is sent before a choice.
+- Tests: unit +3 (`gaMayLoad`: outside / before Accept / after Reject). e2e `consent` 39: new "DE: no choice → no request to googletagmanager.com or google-analytics.com" and "no gtag.js script, no config"; "gtag.js with the Measurement ID only (no GTM)" and "defaults before config" now checked after Accept; new "US: gtag.js loads without a choice".
+- Checks: `npm run check` green (337 Vitest, lint, typecheck, Prettier, build, html-validate 0); full `npm run test:e2e`: 28 suites, 1411 checks, 0 failed.

@@ -3,7 +3,8 @@
 // normal browser (navigator.webdriver = false), answers Cloudflare's
 // /cdn-cgi/trace itself (DE / US / none) and replaces gtag.js with an empty
 // stub: nothing ever reaches Google. Checks: banner only for consent
-// countries (country or Europe/* time zone), Accept / Reject remembered,
+// countries (country or Europe/* time zone), basic mode there (no request
+// to Google before Accept), Accept / Reject remembered,
 // "Cookie settings", "Your privacy choices", CLS 0, and that no page_view or
 // event carries a query string, hash, ZIP code or coordinate.
 // Screenshots: consent-*.png.
@@ -75,11 +76,9 @@ const bannerShown = (p) => p.locator(".consent").isVisible();
   const { ctx, p, google } = await visitor("DE");
   await p.goto(BASE);
   await p.waitForSelector(".consent");
-  // GA starts after load + idle; the banner already shows from the head script.
-  await p.waitForFunction(() =>
-    (window.dataLayer ?? []).some((a) => a[0] === "config"),
-  );
-  await p.waitForTimeout(300);
+  // GA would start after load + idle and the country check: give it time.
+  await countryKnown(p);
+  await p.waitForTimeout(2000);
   const dl = await layer(p);
   const eu = dl.find((e) => e[0] === "consent" && e[2]?.region);
   check(
@@ -104,16 +103,18 @@ const bannerShown = (p) => p.locator(".consent").isVisible();
         e[2].analytics_storage === "granted",
     ),
   );
+  // Consent Mode basic mode: nothing reaches Google before a choice.
   check(
-    "DE: consent defaults come before GA's config",
-    dl.findIndex((e) => e[0] === "consent") <
-      dl.findIndex((e) => e[0] === "config"),
+    "DE: no choice → no request to googletagmanager.com or google-analytics.com",
+    google.length === 0,
+    google.join(" "),
   );
   check(
-    "gtag.js loads with the Measurement ID only (no Tag Manager)",
-    google.some((u) => /gtag\/js\?id=G-/.test(u)) &&
-      !google.some((u) => /gtm\.js|GTM-/.test(u)),
-    google.join(" "),
+    "DE: no choice → gtag.js not on the page, no config",
+    !dl.some((e) => e[0] === "config") &&
+      !(await p.evaluate(
+        () => !!document.querySelector('script[src*="googletagmanager"]'),
+      )),
   );
   await p.screenshot({ path: "consent-de-banner.png" });
   const box = await p.locator(".consent-box").boundingBox();
@@ -179,6 +180,21 @@ const bannerShown = (p) => p.locator(".consent").isVisible();
     "DE: Accept stored",
     (await p.evaluate((k) => localStorage.getItem(k), STORAGE)) === "granted",
   );
+  await p.waitForFunction(() =>
+    (window.dataLayer ?? []).some((a) => a[0] === "config"),
+  );
+  const accepted = await layer(p);
+  check(
+    "DE: Accept loads gtag.js with the Measurement ID only (no Tag Manager)",
+    google.some((u) => /gtag\/js\?id=G-/.test(u)) &&
+      !google.some((u) => /gtm\.js|GTM-/.test(u)),
+    google.join(" "),
+  );
+  check(
+    "DE: consent defaults come before GA's config",
+    accepted.findIndex((e) => e[0] === "consent") <
+      accepted.findIndex((e) => e[0] === "config"),
+  );
   await p.reload();
   await countryKnown(p);
   check(
@@ -212,11 +228,19 @@ for (const [timezoneId, want] of [
 
 // ---------- United States: no banner, events, clean URLs ----------
 {
-  const { ctx, p } = await visitor("US");
+  const { ctx, p, google } = await visitor("US");
   await p.goto(`${BASE}zip-code-distance/?from=77002&to=77584#bulk`);
   await countryKnown(p);
   await p.waitForTimeout(600);
   check("US: no banner", !(await bannerShown(p)));
+  await p.waitForFunction(() =>
+    (window.dataLayer ?? []).some((a) => a[0] === "config"),
+  );
+  check(
+    "US: gtag.js loads without a choice (not a consent country)",
+    google.some((u) => /gtag\/js\?id=G-/.test(u)),
+    google.join(" "),
+  );
   check(
     "US: Cookie settings hidden (place kept)",
     await p.evaluate(() => {

@@ -9,6 +9,7 @@ import {
   CONSENT_STORAGE_KEY,
   COUNTRY_STORAGE_KEY,
   TRACE_URL,
+  cleanUrl,
   consentUpdate,
   countryFromTrace,
   needsConsent,
@@ -129,7 +130,12 @@ function clearGaCookies() {
 /** Save a choice, tell Consent Mode, and (on "denied") remove GA cookies. */
 export function saveConsent(choice: ConsentChoice) {
   storageSet(localStorage, CONSENT_STORAGE_KEY, choice);
-  gtag()?.("consent", "update", consentUpdate(choice));
+  const g = gtag();
+  g?.("consent", "update", consentUpdate(choice));
+  // Accept loads gtag.js now: its first page view is this page, not the one
+  // the head script saw (the visitor may have moved on since).
+  if (choice === "granted")
+    g?.("set", { page_location: cleanUrl(location.href) });
   setGaDisabled(choice === "denied");
   if (choice === "denied") clearGaCookies();
   set({ choice });
@@ -137,15 +143,17 @@ export function saveConsent(choice: ConsentChoice) {
 
 /** May events be sent now? GA on and analytics storage granted. */
 export function analyticsAllowed(): boolean {
-  if (!state.active || !gtag()) return false;
-  if (state.choice) return state.choice === "granted";
-  // Not chosen: granted only outside consent countries (unknown yet = wait).
-  return state.checked && !state.needs;
+  return state.active && gtag() !== null && gaMayLoad();
 }
 
-/** The visitor said no (Reject or "Your privacy choices"): send nothing, load nothing. */
-export function optedOut(): boolean {
-  return state.choice === "denied";
+/**
+ * May gtag.js load? Consent Mode basic mode: after Accept, or without a choice
+ * only outside the consent countries (once the country is known). Before a
+ * choice in the EEA/UK/CH, and after Reject, it never loads.
+ */
+export function gaMayLoad(s: ConsentState = state): boolean {
+  if (s.choice) return s.choice === "granted";
+  return s.checked && !s.needs;
 }
 
 /** Event the footer's "Cookie settings" sends to reopen the banner. */

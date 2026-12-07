@@ -4,7 +4,11 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { whenIdle } from "@/components/ui/useAsyncValue";
-import { consentStore, startConsent } from "@/lib/analytics/consent-state";
+import {
+  consentStore,
+  gaMayLoad,
+  startConsent,
+} from "@/lib/analytics/consent-state";
 import { trackPageView } from "@/lib/analytics/track";
 
 /**
@@ -35,14 +39,15 @@ export function Analytics({ gaId }: { gaId: string }) {
     };
   }, []);
   usePageViews(on);
-  // A stored "denied" (Reject, "Your privacy choices") loads no gtag.js at all;
-  // Accept later loads it.
-  const denied = useSyncExternalStore(
+  // Consent Mode basic mode: in the EEA/UK/CH gtag.js loads only after
+  // Accept (no cookieless pings before a choice); after Reject or "Your
+  // privacy choices" it never loads. Elsewhere it loads once the country is known.
+  const mayLoad = useSyncExternalStore(
     consentStore.subscribe,
-    () => consentStore.get().choice === "denied",
+    () => gaMayLoad(consentStore.get()),
     () => false,
   );
-  return on && !denied ? <GoogleAnalytics gaId={gaId} /> : null;
+  return on && mayLoad ? <GoogleAnalytics gaId={gaId} /> : null;
 }
 
 /**

@@ -94,3 +94,13 @@ export function consentUpdate(choice: ConsentChoice): Record<string, string> {
         ad_personalization: "denied",
       };
 }
+
+/** A URL without query string and hash (they can hold typed ZIPs). */
+export function cleanUrl(href: string): string {
+  try {
+    const u = new URL(href);
+    return `${u.origin}${u.pathname}`;
+  } catch {
+    return "";
+  }
+}

@@ -8,7 +8,8 @@
 import type { ExportAction } from "@/components/ui/ExportBar";
 import type { PngSize } from "@/lib/map/png-layout";
 import type { InclusionMode } from "@/lib/search/inclusion";
-import { analyticsAllowed, gtagFn, optedOut } from "./consent-state";
+import { cleanUrl } from "./consent";
+import { analyticsAllowed, gtagFn } from "./consent-state";
 
 export type ToolName =
   "radius" | "zip_map" | "distance" | "county" | "location";
@@ -81,15 +82,7 @@ export function toolOf(el: Element | null): ToolName | null {
   return box ? (TOOL_BY_BOX[box.id] ?? null) : null;
 }
 
-/** A URL without query string and hash (they can hold typed ZIPs). */
-export function cleanUrl(href: string): string {
-  try {
-    const u = new URL(href);
-    return `${u.origin}${u.pathname}`;
-  } catch {
-    return "";
-  }
-}
+export { cleanUrl };
 
 /**
  * Page view after a client-side page change (the first one comes with GA's
@@ -97,8 +90,9 @@ export function cleanUrl(href: string): string {
  */
 export function trackPageView(previous: string): void {
   const g = gtagFn();
-  // After an opt-out nothing is sent (no cookieless ping either).
-  if (!g || optedOut()) return;
+  // Only with consent (or outside the consent countries): no cookieless
+  // pings before a choice, nothing after an opt-out.
+  if (!g || !analyticsAllowed()) return;
   g("set", {
     page_location: cleanUrl(location.href),
     page_referrer: cleanUrl(previous),

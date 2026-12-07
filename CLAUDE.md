@@ -42,7 +42,7 @@ areazips.com/          ← repo root
 - Cloudflare free plan: **max 20,000 files per deploy** → data in few chunked files (by state), never one file per ZIP.
 - All radius / distance / export work runs **in the browser**.
 - Fonts with `next/font`, self-hosted: **Plus Jakarta Sans** (UI/text) + **JetBrains Mono** (ZIP codes, numbers). No Google Fonts `<link>`.
-- Analytics: Cloudflare Web Analytics (cookie-free) + Google Analytics 4 (gtag.js with the Measurement ID only, never Google Tag Manager; `NEXT_PUBLIC_GA_ID`, production builds only, off in automated browsers; Consent Mode v2 + banner for EEA/UK/CH; events only through `lib/analytics/track.ts`, never typed ZIPs, places, coordinates or personal data) – SR 2026-12-07.
+- Analytics: Cloudflare Web Analytics (cookie-free) + Google Analytics 4 (gtag.js with the Measurement ID only, never Google Tag Manager; `NEXT_PUBLIC_GA_ID`, production builds only, off in automated browsers; Consent Mode v2 + banner for EEA/UK/CH, basic mode there: no gtag.js before Accept; events only through `lib/analytics/track.ts`, never typed ZIPs, places, coordinates or personal data) – SR 2026-12-07.
 - Excel export: `write-excel-file` loaded **only on click** (dynamic import). Not SheetJS `xlsx` 0.18.x: known vulnerabilities (SR approved 2026-12-05). Street map: MapLibre GL + OpenFreeMap, loaded **only on click** (tile URL in one config value).
 - No UI library. Small own components. Icons from `components/ui/Icon.tsx` (SVG, `currentColor`).
 

@@ -17,6 +17,7 @@ import {
   safeParams,
   track,
 } from "@/lib/analytics/track";
+import { gaMayLoad } from "@/lib/analytics/consent-state";
 
 const initJs = readFileSync(
   join(process.cwd(), "public", "js", "consent-init.js"),
@@ -86,5 +87,21 @@ describe("track helper", () => {
       cleanUrl("https://areazips.com/zip-code-distance/?from=77002#bulk"),
     ).toBe("https://areazips.com/zip-code-distance/");
     expect(cleanUrl("")).toBe("");
+  });
+});
+
+describe("gaMayLoad (Consent Mode basic mode)", () => {
+  const base = { active: true, checked: true, needs: false, choice: null };
+  it("loads outside the consent countries once the country is known", () => {
+    expect(gaMayLoad(base)).toBe(true);
+    expect(gaMayLoad({ ...base, checked: false })).toBe(false);
+  });
+  it("never loads in the EEA/UK/CH before Accept", () => {
+    expect(gaMayLoad({ ...base, needs: true })).toBe(false);
+    expect(gaMayLoad({ ...base, needs: true, choice: "granted" })).toBe(true);
+  });
+  it("never loads after Reject, anywhere", () => {
+    expect(gaMayLoad({ ...base, choice: "denied" })).toBe(false);
+    expect(gaMayLoad({ ...base, needs: true, choice: "denied" })).toBe(false);
   });
 });
