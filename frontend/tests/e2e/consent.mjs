@@ -22,13 +22,30 @@ const STORAGE = "az-consent";
 /** gtag.js loaded with a Measurement ID (not Tag Manager). */
 const GTAG_JS = /gtag\/js\?id=G-/;
 
-/** New page as a "real" visitor from `loc` (null = no trace answer). */
-async function visitor(loc, opts = {}) {
+/**
+ * New page as a "real" visitor from `loc` (null = no trace answer).
+ * `traceDelay` (ms) slows the country check; `blockStorage` makes
+ * localStorage / sessionStorage throw like a browser with cookies blocked.
+ */
+async function visitor(
+  loc,
+  { traceDelay = 0, blockStorage = false, ...opts } = {},
+) {
   const ctx = await browser.newContext({
     viewport: { width: 1280, height: 900 },
     acceptDownloads: true,
     ...opts,
   });
+  if (blockStorage)
+    await ctx.addInitScript(() => {
+      for (const name of ["localStorage", "sessionStorage"])
+        Object.defineProperty(window, name, {
+          configurable: true,
+          get() {
+            throw new DOMException("Access is denied", "SecurityError");
+          },
+        });
+    });
   await ctx.addInitScript(() => {
     Object.defineProperty(Navigator.prototype, "webdriver", {
       get: () => false,
@@ -41,14 +58,15 @@ async function visitor(loc, opts = {}) {
     }).observe({ type: "layout-shift", buffered: true });
   });
   const google = [];
-  await ctx.route("**/cdn-cgi/trace", (r) =>
-    loc
+  await ctx.route("**/cdn-cgi/trace", async (r) => {
+    if (traceDelay) await new Promise((ok) => setTimeout(ok, traceDelay));
+    return loc
       ? r.fulfill({
           contentType: "text/plain",
           body: `fl=1\nh=areazips.com\nloc=${loc}\ntls=TLSv1.3\n`,
         })
-      : r.fulfill({ status: 404, body: "" }),
-  );
+      : r.fulfill({ status: 404, body: "" });
+  });
   await ctx.route(/googletagmanager\.com|google-analytics\.com/, (r) => {
     google.push(r.request().url());
     return r.request().url().includes("/gtag/js")
@@ -359,6 +377,120 @@ for (const [timezoneId, want] of [
     (await layer(p)).filter((e) => e[0] === "event").length === before,
   );
   check("US: no console errors", p.errors.length === 0, p.errors.join(" | "));
+  await ctx.close();
+}
+
+// ---------- Banner closes at once: early click, storage blocked ----------
+// Accept before the country check is done (slow trace): the banner closes at
+// once and does not come back when the check ends.
+{
+  const { ctx, p } = await visitor("DE", {
+    timezoneId: "Europe/Berlin",
+    traceDelay: 2500,
+  });
+  await p.goto(BASE + "about/");
+  await p.waitForSelector(".consent");
+  await p.click('.consent button[data-choice="granted"]');
+  await p.waitForTimeout(150);
+  check(
+    "early Accept (country check still running): banner closes at once",
+    !(await bannerShown(p)) &&
+      (await p.evaluate(() => sessionStorage.getItem("az-country"))) === null,
+  );
+  await countryKnown(p);
+  await p.waitForTimeout(400);
+  check(
+    "early Accept: banner stays closed after the country check",
+    !(await bannerShown(p)),
+  );
+  check(
+    "early Accept: no console errors",
+    p.errors.length === 0,
+    p.errors.join(" | "),
+  );
+  await ctx.close();
+}
+// Storage blocked (cookies off): choices cannot be saved, but Accept and
+// Reject still close the banner and nothing throws.
+for (const choice of ["granted", "denied"]) {
+  const { ctx, p } = await visitor("DE", { blockStorage: true });
+  await p.goto(BASE + "about/");
+  await p.waitForSelector(".consent", { state: "visible" });
+  await p.click(`.consent button[data-choice="${choice}"]`);
+  await p.waitForTimeout(150);
+  check(
+    `storage blocked: ${choice} closes the banner`,
+    !(await bannerShown(p)),
+  );
+  check(
+    `storage blocked (${choice}): no errors`,
+    p.errors.length === 0,
+    p.errors.join(" | "),
+  );
+  await ctx.close();
+}
+
+// ---------- Search counting: only valid input is a search ----------
+{
+  const { ctx, p } = await visitor("US");
+  const searches = async () =>
+    (await layer(p)).filter((e) => e[0] === "event" && e[1] === "tool_search");
+  await p.goto(BASE + "zip-code-distance/");
+  await gaConfigured(p);
+  await p.waitForSelector('.resultbox[data-status="ready"]');
+  await p.fill("#from", "");
+  await p.fill("#to", "");
+  await p.click('button[aria-label="Swap the two places"]');
+  await p.click('form[aria-label="Two ZIP codes"] button[type="submit"]');
+  await p.fill("#from", "123");
+  await p.click('form[aria-label="Two ZIP codes"] button[type="submit"]');
+  await p.waitForTimeout(500);
+  check(
+    "distance: empty / wrong input sends no tool_search (Find + Swap)",
+    (await searches()).length === 0,
+    JSON.stringify(await searches()),
+  );
+  await p.fill("#from", "77002");
+  await p.fill("#to", "77584");
+  await p.click('form[aria-label="Two ZIP codes"] button[type="submit"]');
+  await p.click('button[aria-label="Swap the two places"]');
+  await p.waitForTimeout(500);
+  check(
+    "distance: valid Find + Swap → 2 tool_search {tool, mode} only",
+    JSON.stringify((await searches()).map((e) => e[2])) ===
+      JSON.stringify([
+        { tool: "distance", mode: "single" },
+        { tool: "distance", mode: "single" },
+      ]),
+    JSON.stringify(await searches()),
+  );
+  await p.goto(BASE + "zip-code-map/");
+  await gaConfigured(p);
+  await p.waitForSelector("#map-search");
+  for (const text of ["", "1234"]) {
+    await p.fill("#map-search", text);
+    await p.click('form[aria-label="Find on the map"] button[type="submit"]');
+  }
+  await p.waitForTimeout(500);
+  check(
+    "ZIP map: empty / wrong search sends no tool_search",
+    (await searches()).length === 0,
+    JSON.stringify(await searches()),
+  );
+  await p.fill("#map-search", "77002");
+  await p.click('form[aria-label="Find on the map"] button[type="submit"]');
+  await p.waitForTimeout(800);
+  check(
+    "ZIP map: a found ZIP → 1 tool_search (search)",
+    JSON.stringify((await searches()).map((e) => e[2])) ===
+      JSON.stringify([{ tool: "zip_map", mode: "search" }]),
+    JSON.stringify(await searches()),
+  );
+  check(
+    "search counting: no console errors",
+    p.errors.length === 0,
+    p.errors.join(" | "),
+  );
   await ctx.close();
 }
 

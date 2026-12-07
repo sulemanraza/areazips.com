@@ -36,7 +36,10 @@ export function LocationPanel({
     track("location_filter", { page_type: d.kind, filter });
   // Only typing counts (a #q= link fills the box too); once it rests.
   const [typed, setTyped] = useState("");
-  useTrackChange(typed, true, () => used("search"));
+  // Clearing the box is not a search.
+  useTrackChange(typed, true, () => {
+    if (typed) used("search");
+  });
   const unit = boroughs ? "Borough" : "County";
   return (
     <div className="panel locpanel">

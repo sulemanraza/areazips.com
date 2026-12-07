@@ -128,3 +128,12 @@ Automated security review: after Reject / "Your privacy choices", page views sti
 
 ### 2026-12-07 Security review fix (returning visitor, raw URL)
 Automated security review: a visitor with a stored Accept got GA at once (`choice` known before the country check), but `setCleanPage()` only ran after the country check – GA's first page view could carry the raw URL (query string with typed ZIPs). Fix at the root: the store's `set()` calls `setCleanPage()` whenever `gaMayLoad` turns true, so every path (stored Accept, country check, Accept click) sets the clean page before gtag.js can load. e2e `consent` 40: new "DE: after Accept, clean page_location is set before GA's config" (returning visitor on `/zip-code-distance/?from=77002…`; fails on the old code, checked).
+
+### 2026-12-07 Code review fixes (`/code-review --fix`) + SR decisions
+- **Storage blocked** (cookies off): `storageGet` / `storageSet` take the store's name and read `window[store]` inside the try – reading `window.localStorage` itself throws a SecurityError there. Before: `startConsent` and the banner buttons threw, the banner stayed forever.
+- **Early click:** a saved choice now counts as decided in `ConsentBanner`, so Accept / Reject close the banner at once even before the country check (which runs after load + idle).
+- **Search counting (SR):** `calc()` / `swap()` (`useDistanceTool`) and `runQuery()` (`useMapTool`) resolve `true` only when the input was found; `tool_search` is sent only then. The validation itself is `resolveMapQuery` (lib, unit-tested).
+- Location search: no `location_filter` event when the box is cleared. `trackExport` moved above `ExportBar`'s JSDoc.
+- **Kept (SR):** referrer of GA's first page view = outside referrer; trace failure + non-Europe time zone → no banner (HANDOFF Decisions).
+- Tests: e2e `consent` 52 (new: early Accept with a slow trace → banner closes at once and stays closed; storage blocked → Accept / Reject close the banner, no errors; distance empty / wrong Find + Swap → no `tool_search`, valid → 2; ZIP map empty / "1234" → none, 77002 → 1). All new checks fail on the old code (checked).
+- Checks: `npm run check` green (337 Vitest, html-validate 0); full e2e 28 suites / 1424 checks, 0 failed.

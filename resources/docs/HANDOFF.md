@@ -55,6 +55,8 @@
 | OG images | 1200×630 green template, build time: default `/og-image.png` ("ZIP codes inside any radius") for home, hub, text pages; tools, states, cities their own `/og/{name}.png` with title + ZIP count – SR 2026-12-07 |
 | Organization schema | Layout: WebSite + Organization (name, url, logo, email `hello@areazips.com`, `@id`) – SR 2026-12-07 |
 | Google Analytics 4 + consent | GA4 with the Measurement ID only (`NEXT_PUBLIC_GA_ID`), never Google Tag Manager; production builds only, never dev / tests / e2e (automated browsers). Consent Mode v2: denied by default for EEA (EU 27 + IS, NO, LI), UK, CH; granted elsewhere. **Basic mode in EEA/UK/CH (SR 2026-12-07):** gtag.js does not load at all until Accept (no cookieless pings before a choice); after Reject / "Your privacy choices" it never loads (ga-disable switch set). Banner only for those countries (Cloudflare `/cdn-cgi/trace`, session cache; fallback time zone Europe/*), Accept / Reject in localStorage `az-consent`. Footer: "Cookie settings" (consent countries) + "Your privacy choices" (US opt-out → denied). page_location without query / hash; no page views on hash / replaceState. Tracking plan below. – SR 2026-12-07 |
+| Consent: known edge cases (code review) | Country check fails (no Cloudflare trace) **and** the time zone is not Europe/* → treated as non-consent: no banner, GA loads. Accepted as a known edge case. GA's first page view keeps the outside referrer (`document.referrer`) even when GA loads after in-site page changes – correct GA attribution, kept. – SR 2026-12-07 |
+| Search counting | `tool_search` only after the input passes validation (distance Calculate / Swap, ZIP map search); empty or invalid input sends nothing. – SR 2026-12-07 |
 | Smart header | Hides on scroll down, shows on scroll up, **never shows while a tool box is in view** (`headerVisible` in `lib/ui/scroll-ui.ts`); sticky + transform by design. – SR 2026-12-06 |
 
 ## What the previews are (and are not)
@@ -201,7 +203,7 @@ Sent only through `track()` in `frontend/lib/analytics/track.ts` (typed; no-op w
 | Event | Parameters | When |
 |---|---|---|
 | `page_view` | `page_location` / `page_referrer` = origin + path only, `page_title` | first load (GA config) and each new path; never on hash / replaceState |
-| `tool_search` | `tool` (radius · zip_map · distance · county), `mode` (radius: center · any · entire; map: search · state; distance / county: single), `rings`, `centers` (radius) | radius: a changed search after it rests 1.5 s (not the example / share link on load); map: search submit or state pick; distance: Calculate / swap; county: Look up |
+| `tool_search` | `tool` (radius · zip_map · distance · county), `mode` (radius: center · any · entire; map: search · state; distance / county: single), `rings`, `centers` (radius) | radius: a changed search after it rests 1.5 s (not the example / share link on load); map: search submit that finds something, or state pick; distance: Calculate / swap with two valid places (empty or wrong input sends nothing – SR 2026-12-07); county: Look up |
 | `export` | `tool` (+ location), `format` (xlsx · csv · copy · comma · lines · copy-result · google-ads · meta-ads · kml · geojson) | export bar click |
 | `png_download` | `tool`, `size` (screen · letter-p · letter-l · a4-p) | Map PNG "Download" |
 | `share_link` | `tool` | Share link click |

@@ -97,7 +97,7 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
             type="button"
             className="btn swap"
             aria-label="Swap the two places"
-            onClick={t.swap}
+            onClick={() => void t.swap()}
           >
             <Icon name="move" size={16} />
           </button>

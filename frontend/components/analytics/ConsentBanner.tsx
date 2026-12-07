@@ -37,7 +37,9 @@ export function ConsentBanner() {
   const shown = s.active && s.needs && (reopened || (s.checked && !s.choice));
   // Shown / hidden by <html data-consent="ask"> (styles/consent.css): the head
   // script may set it before first paint; here the country check decides.
-  const decided = s.checked || reopened;
+  // A click before the country check (banner shown by the head script) must
+  // still close it, so a choice also decides.
+  const decided = s.checked || reopened || s.choice !== null;
   useEffect(() => {
     if (!decided) return;
     if (shown) document.documentElement.dataset.consent = "ask";

@@ -108,18 +108,25 @@ export function useMapTool() {
     }));
   }, []);
 
-  /** Look up the search text; the newest search wins if answers arrive late. */
+  /**
+   * Look up the search text; the newest search wins if answers arrive late.
+   * Resolves true only when something was found (counts as a search).
+   */
   const runQuery = useCallback(
     async (text: string, active: string | null) => {
       const id = ++runId.current;
       setBusy(true);
       const result = await resolveMapQuery(text, active);
-      if (id !== runId.current) return;
+      if (id !== runId.current) return false;
       setBusy(false);
-      if (result.kind === "error") return setError(result.message);
+      if (result.kind === "error") {
+        setError(result.message);
+        return false;
+      }
       setError(null);
       if (result.kind === "zip") showZip(result.record, true);
       else showGroup(result.group, text.trim());
+      return true;
     },
     [showZip, showGroup],
   );
@@ -150,7 +157,7 @@ export function useMapTool() {
       if (!link) return;
       const text = "zip" in link ? link.zip : link.q;
       setQuery(text);
-      runQuery(text, null);
+      void runQuery(text, null);
     };
     follow();
     window.addEventListener("hashchange", follow);

@@ -67,16 +67,20 @@ export const consentStore = {
   getServer: () => SERVER_STATE,
 };
 
-function storageGet(store: Storage | undefined, key: string): string | null {
+type StoreName = "localStorage" | "sessionStorage";
+
+// The store is read inside try: with cookies blocked, even reading
+// window.localStorage throws (SecurityError), not only getItem/setItem.
+function storageGet(store: StoreName, key: string): string | null {
   try {
-    return store?.getItem(key) ?? null;
+    return window[store].getItem(key);
   } catch {
     return null; // storage blocked (private mode, settings)
   }
 }
-function storageSet(store: Storage | undefined, key: string, value: string) {
+function storageSet(store: StoreName, key: string, value: string) {
   try {
-    store?.setItem(key, value);
+    window[store].setItem(key, value);
   } catch {
     // Storage blocked: the choice lasts for this page only.
   }
@@ -84,7 +88,7 @@ function storageSet(store: Storage | undefined, key: string, value: string) {
 
 /** Country from the session cache or Cloudflare's trace; null if unknown. */
 async function detectCountry(): Promise<string | null> {
-  const cached = storageGet(sessionStorage, COUNTRY_STORAGE_KEY);
+  const cached = storageGet("sessionStorage", COUNTRY_STORAGE_KEY);
   if (cached !== null) return cached || null;
   let country: string | null = null;
   try {
@@ -96,7 +100,7 @@ async function detectCountry(): Promise<string | null> {
   } catch {
     // No trace (local server, blocked): the time zone decides below.
   }
-  storageSet(sessionStorage, COUNTRY_STORAGE_KEY, country ?? "");
+  storageSet("sessionStorage", COUNTRY_STORAGE_KEY, country ?? "");
   return country;
 }
 
@@ -114,7 +118,7 @@ function setGaDisabled(off: boolean) {
 
 /** Start consent on this page: read the choice, then check the country. */
 export async function startConsent(): Promise<void> {
-  const choice = parseChoice(storageGet(localStorage, CONSENT_STORAGE_KEY));
+  const choice = parseChoice(storageGet("localStorage", CONSENT_STORAGE_KEY));
   set({ active: true, choice });
   const country = await detectCountry();
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
@@ -146,7 +150,7 @@ function clearGaCookies() {
 
 /** Save a choice, tell Consent Mode, and (on "denied") remove GA cookies. */
 export function saveConsent(choice: ConsentChoice) {
-  storageSet(localStorage, CONSENT_STORAGE_KEY, choice);
+  storageSet("localStorage", CONSENT_STORAGE_KEY, choice);
   gtag()?.("consent", "update", consentUpdate(choice));
   setGaDisabled(choice === "denied");
   if (choice === "denied") clearGaCookies();

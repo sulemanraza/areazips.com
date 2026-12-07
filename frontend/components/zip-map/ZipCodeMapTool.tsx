@@ -87,9 +87,11 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
   );
   const search = useCallback(
     (text: string) => {
-      track("tool_search", { tool: "zip_map", mode: "search" });
       setQuery(text);
-      void runQuery(text, tool.state);
+      // Counted only when found: empty or wrong input sends nothing.
+      void runQuery(text, tool.state).then(
+        (ok) => ok && track("tool_search", { tool: "zip_map", mode: "search" }),
+      );
     },
     [setQuery, runQuery, tool.state],
   );

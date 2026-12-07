@@ -87,10 +87,6 @@ type Props = {
   notes?: ReactNode;
 };
 
-/**
- * The export / share bar of every tool: same look and order everywhere, Excel
- * in amber. data-status / data-kind tell tests when a file is being made.
- */
 /** Analytics for one click: which tool and which button / picture size only. */
 function trackExport(box: Element | null, a: ExportAction, png?: PngOptions) {
   const tool = toolOf(box);
@@ -101,6 +97,10 @@ function trackExport(box: Element | null, a: ExportAction, png?: PngOptions) {
   else track("export", { tool, format: a });
 }
 
+/**
+ * The export / share bar of every tool: same look and order everywhere, Excel
+ * in amber. data-status / data-kind tell tests when a file is being made.
+ */
 export function ExportBar({ exports, label, labels, notes }: Props) {
   const { actions, status, kind } = exports;
   const box = useRef<HTMLDivElement>(null);

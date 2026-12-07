@@ -37,6 +37,10 @@ function writeUrl(mode: DistanceMode, from: string, to: string) {
   );
 }
 
+function trackSingleSearch(ok: boolean) {
+  if (ok) track("tool_search", { tool: "distance", mode: "single" });
+}
+
 /** State and actions of the distance tool (two ZIP codes, or a bulk list). */
 export function useDistanceTool() {
   const [mode, setModeState] = useState<DistanceMode>("single");
@@ -58,16 +62,21 @@ export function useDistanceTool() {
   // Mode for URL writes after an await: a late single result never drops #bulk.
   const modeRef = useRef<DistanceMode>("single");
 
+  /** Resolves true only when both places were found (counts as a search). */
   const calc = useCallback(async (from: string, to: string) => {
     const id = ++run.current;
     setSingleStatus("loading");
     const [a, b] = await Promise.all([resolvePlace(from), resolvePlace(to)]);
-    if (id !== run.current) return;
+    if (id !== run.current) return false;
     setErrors({ from: a.ok ? null : a.message, to: b.ok ? null : b.message });
-    if (!a.ok || !b.ok) return setSingleStatus("error");
+    if (!a.ok || !b.ok) {
+      setSingleStatus("error");
+      return false;
+    }
     setSingle({ from: a.place, to: b.place });
     setSingleStatus("ready");
     writeUrl(modeRef.current, from.trim(), to.trim());
+    return true;
   }, []);
 
   const calcBulk = useCallback(async (text: string, fromRaw: string) => {
@@ -111,7 +120,7 @@ export function useDistanceTool() {
   const swap = useCallback(() => {
     setFrom(toText);
     setTo(fromText);
-    void calc(toText, fromText);
+    return calc(toText, fromText);
   }, [fromText, toText, calc]);
 
   // A link (?from=&to=, #bulk) or the example on first load.
@@ -150,14 +159,9 @@ export function useDistanceTool() {
     errors,
     single,
     singleStatus,
-    calc: () => {
-      track("tool_search", { tool: "distance", mode: "single" });
-      return calc(fromText, toText);
-    },
-    swap: () => {
-      track("tool_search", { tool: "distance", mode: "single" });
-      swap();
-    },
+    // A search counts only when the input is valid (empty / wrong sends nothing).
+    calc: () => calc(fromText, toText).then(trackSingleSearch),
+    swap: () => swap().then(trackSingleSearch),
     bulkText,
     setBulkText,
     bulkFrom,
