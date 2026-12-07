@@ -1,0 +1,139 @@
+/**
+ * Browser side of consent: the stored choice, the visitor's country (Cloudflare
+ * trace, cached per session, time zone as fallback), Consent Mode updates and
+ * a tiny store the banner and the footer links read. No React here.
+ */
+
+import {
+  CONSENT_STORAGE_KEY,
+  COUNTRY_STORAGE_KEY,
+  TRACE_URL,
+  consentUpdate,
+  countryFromTrace,
+  needsConsent,
+  parseChoice,
+  type ConsentChoice,
+} from "./consent";
+
+/** gtag() from gtag.js / public/js/consent-init.js (absent when GA is off). */
+type Gtag = (...args: unknown[]) => void;
+const gtag = (): Gtag | null =>
+  typeof window !== "undefined" &&
+  typeof (window as { gtag?: Gtag }).gtag === "function"
+    ? (window as unknown as { gtag: Gtag }).gtag
+    : null;
+
+/** Trace lookup gives up after this long (then the time zone decides). */
+const TRACE_TIMEOUT_MS = 3000;
+
+export type ConsentState = {
+  /** GA runs on this page (production build with an ID, not an automated browser). */
+  active: boolean;
+  /** Country checked: `needs` is final. */
+  checked: boolean;
+  /** Visitor is in the EEA, UK or Switzerland (banner + "Cookie settings"). */
+  needs: boolean;
+  choice: ConsentChoice | null;
+};
+
+let state: ConsentState = {
+  active: false,
+  checked: false,
+  needs: false,
+  choice: null,
+};
+const listeners = new Set<() => void>();
+const SERVER_STATE = state;
+
+function set(next: Partial<ConsentState>) {
+  state = { ...state, ...next };
+  listeners.forEach((l) => l());
+}
+
+/** useSyncExternalStore parts. */
+export const consentStore = {
+  subscribe(l: () => void) {
+    listeners.add(l);
+    return () => listeners.delete(l);
+  },
+  get: () => state,
+  getServer: () => SERVER_STATE,
+};
+
+function storageGet(store: Storage | undefined, key: string): string | null {
+  try {
+    return store?.getItem(key) ?? null;
+  } catch {
+    return null; // storage blocked (private mode, settings)
+  }
+}
+function storageSet(store: Storage | undefined, key: string, value: string) {
+  try {
+    store?.setItem(key, value);
+  } catch {
+    // Storage blocked: the choice lasts for this page only.
+  }
+}
+
+/** Country from the session cache or Cloudflare's trace; null if unknown. */
+async function detectCountry(): Promise<string | null> {
+  const cached = storageGet(sessionStorage, COUNTRY_STORAGE_KEY);
+  if (cached !== null) return cached || null;
+  let country: string | null = null;
+  try {
+    const res = await fetch(TRACE_URL, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(TRACE_TIMEOUT_MS),
+    });
+    if (res.ok) country = countryFromTrace(await res.text());
+  } catch {
+    // No trace (local server, blocked): the time zone decides below.
+  }
+  storageSet(sessionStorage, COUNTRY_STORAGE_KEY, country ?? "");
+  return country;
+}
+
+/** Start consent on this page: read the choice, then check the country. */
+export async function startConsent(): Promise<void> {
+  const choice = parseChoice(storageGet(localStorage, CONSENT_STORAGE_KEY));
+  set({ active: true, choice });
+  const country = await detectCountry();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  set({ checked: true, needs: needsConsent(country, tz) });
+}
+
+/** Delete Google Analytics cookies (_ga, _ga_*) after an opt-out. */
+function clearGaCookies() {
+  const host = location.hostname.replace(/^www\./, "");
+  for (const part of document.cookie.split(";")) {
+    const name = part.split("=")[0].trim();
+    if (!name.startsWith("_ga")) continue;
+    for (const domain of ["", `; domain=.${host}`])
+      document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+  }
+}
+
+/** Save a choice, tell Consent Mode, and (on "denied") remove GA cookies. */
+export function saveConsent(choice: ConsentChoice) {
+  storageSet(localStorage, CONSENT_STORAGE_KEY, choice);
+  gtag()?.("consent", "update", consentUpdate(choice));
+  if (choice === "denied") clearGaCookies();
+  set({ choice });
+}
+
+/** May events be sent now? GA on and analytics storage granted. */
+export function analyticsAllowed(): boolean {
+  if (!state.active || !gtag()) return false;
+  if (state.choice) return state.choice === "granted";
+  // Not chosen: granted only outside consent countries (unknown yet = wait).
+  return state.checked && !state.needs;
+}
+
+/** Event the footer's "Cookie settings" sends to reopen the banner. */
+export const CONSENT_OPEN_EVENT = "az:consent-open";
+export function openConsent() {
+  window.dispatchEvent(new Event(CONSENT_OPEN_EVENT));
+}
+
+/** The gtag function, for page views (lib/analytics/track.ts). */
+export const gtagFn = gtag;

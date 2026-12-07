@@ -1,4 +1,7 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { PrivacyLinks } from "@/components/analytics/PrivacyLinks";
+import { GA_ENABLED } from "@/lib/analytics/config";
 import { getLaunchStates, statePath } from "@/lib/us/locations";
 import {
   FOOTER_DATA,
@@ -14,9 +17,12 @@ import { Logo } from "./Logo";
 function LinkColumn({
   title,
   links,
+  extra,
 }: {
   title: string;
   links: readonly NavLink[];
+  /** More list items after the links (privacy buttons). */
+  extra?: ReactNode;
 }) {
   return (
     <div>
@@ -27,6 +33,7 @@ function LinkColumn({
             <Link href={link.href}>{link.label}</Link>
           </li>
         ))}
+        {extra}
       </ul>
     </div>
   );
@@ -58,7 +65,11 @@ export function Footer() {
           </div>
           <LinkColumn title="Tools" links={FOOTER_TOOLS} />
           <LinkColumn title="Directory" links={DIRECTORY_LINKS} />
-          <LinkColumn title={SITE_NAME} links={FOOTER_SITE} />
+          <LinkColumn
+            title={SITE_NAME}
+            links={FOOTER_SITE}
+            extra={GA_ENABLED ? <PrivacyLinks /> : null}
+          />
         </div>
         {/* Two short lines (SR 2026-12-07); full credits on /data-sources/. */}
         <div className="ftr-legal">

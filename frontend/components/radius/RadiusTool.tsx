@@ -22,6 +22,8 @@ import { copyText } from "@/lib/exports/clipboard";
 import { NEAR_ME_EVENT, type NearMeDetail } from "@/lib/ui/events";
 import type { LatLng } from "@/lib/search/geo";
 import { getCurrentPoint } from "@/lib/search/geolocation";
+import { track } from "@/lib/analytics/track";
+import { useTrackChange } from "@/components/ui/useTrackChange";
 import { stateFilterOptions } from "@/lib/search/search-view";
 import {
   initialToolState,
@@ -57,6 +59,23 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
   // Map shapes (≈ 200 KB gzip per state) only once the map is near the screen.
   const mapInView = useInView(toolRef, ".mapbox");
   const search = useZipSearch(s, mapInView);
+  // Analytics: the search key stays in the browser; only counts are sent.
+  useTrackChange(
+    JSON.stringify([
+      s.mode,
+      search.centers.map((c) => c.point),
+      s.rings,
+      s.unit,
+    ]),
+    search.status === "ready",
+    () =>
+      track("tool_search", {
+        tool: "radius",
+        mode: s.mode,
+        rings: search.rings.length,
+        centers: search.centers.length,
+      }),
+  );
   const mapRef = useRef<ZipMapHandle>(null);
   const showZip = useCallback(
     (zip: string) => mapRef.current?.showZip(zip),
@@ -114,7 +133,9 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
       let point: LatLng;
       try {
         point = await getCurrentPoint();
+        track("near_me", { result: "granted" });
       } catch (e) {
+        track("near_me", { result: "denied" });
         showToast((e as Error).message);
         // The center field may sit in a closed controls panel: open it first.
         panelsRef.current?.show("left");

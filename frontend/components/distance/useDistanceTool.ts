@@ -1,5 +1,6 @@
 "use client";
 
+import { countLines, linesBucket, track } from "@/lib/analytics/track";
 import { replaceUrl } from "@/lib/ui/replace-url";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { lookupZips } from "@/lib/data/loaders";
@@ -149,8 +150,14 @@ export function useDistanceTool() {
     errors,
     single,
     singleStatus,
-    calc: () => calc(fromText, toText),
-    swap,
+    calc: () => {
+      track("tool_search", { tool: "distance", mode: "single" });
+      return calc(fromText, toText);
+    },
+    swap: () => {
+      track("tool_search", { tool: "distance", mode: "single" });
+      swap();
+    },
     bulkText,
     setBulkText,
     bulkFrom,
@@ -158,7 +165,13 @@ export function useDistanceTool() {
     bulkFromError,
     bulk,
     bulkStatus,
-    calcBulk: () => calcBulk(bulkText, bulkFrom),
+    calcBulk: () => {
+      track("bulk_run", {
+        tool: "distance",
+        lines_bucket: linesBucket(countLines(bulkText)),
+      });
+      return calcBulk(bulkText, bulkFrom);
+    },
   };
 }
 

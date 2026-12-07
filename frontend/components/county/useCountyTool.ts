@@ -1,5 +1,6 @@
 "use client";
 
+import { countLines, linesBucket, track } from "@/lib/analytics/track";
 import { replaceUrl } from "@/lib/ui/replace-url";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -196,12 +197,21 @@ export function useCountyTool() {
     error,
     result,
     status,
-    lookup: (zip?: string) => lookup(zip ?? zipText),
+    lookup: (zip?: string) => {
+      track("tool_search", { tool: "county", mode: "single" });
+      return lookup(zip ?? zipText);
+    },
     bulkText,
     setBulkText,
     bulk,
     bulkStatus,
-    lookupBulk: () => lookupBulk(bulkText),
+    lookupBulk: () => {
+      track("bulk_run", {
+        tool: "county",
+        lines_bucket: linesBucket(countLines(bulkText)),
+      });
+      return lookupBulk(bulkText);
+    },
   };
 }
 

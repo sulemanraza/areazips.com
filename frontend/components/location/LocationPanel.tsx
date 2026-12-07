@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { HelpLine } from "@/components/ui/HelpLine";
+import { useTrackChange } from "@/components/ui/useTrackChange";
+import { track } from "@/lib/analytics/track";
 import { Icon } from "@/components/ui/Icon";
 import { Segmented } from "@/components/ui/Segmented";
 import {
@@ -28,6 +31,12 @@ export function LocationPanel({
 }) {
   const f = t.filter;
   const boroughs = d.boroughs;
+  // Analytics: which filter was used, never the typed text.
+  const used = (filter: "search" | "type" | "county") =>
+    track("location_filter", { page_type: d.kind, filter });
+  // Only typing counts (a #q= link fills the box too); once it rests.
+  const [typed, setTyped] = useState("");
+  useTrackChange(typed, true, () => used("search"));
   const unit = boroughs ? "Borough" : "County";
   return (
     <div className="panel locpanel">
@@ -53,7 +62,10 @@ export function LocationPanel({
             spellCheck={false}
             maxLength={MAX_QUERY_LENGTH}
             enterKeyHint="search"
-            onChange={(e) => t.setFilter({ ...f, q: e.target.value })}
+            onChange={(e) => {
+              setTyped(e.target.value.trim());
+              t.setFilter({ ...f, q: e.target.value });
+            }}
           />
         </div>
         <fieldset className="field">
@@ -62,7 +74,10 @@ export function LocationPanel({
             name="loc-type"
             options={TYPES}
             value={f.type}
-            onChange={(type) => t.setFilter({ ...f, type })}
+            onChange={(type) => {
+              used("type");
+              t.setFilter({ ...f, type });
+            }}
           />
         </fieldset>
         <div className="field">
@@ -73,7 +88,10 @@ export function LocationPanel({
             id="loc-county"
             className="input"
             value={f.county}
-            onChange={(e) => t.setFilter({ ...f, county: e.target.value })}
+            onChange={(e) => {
+              used("county");
+              t.setFilter({ ...f, county: e.target.value });
+            }}
           >
             <option value="">
               All {boroughs ? "boroughs" : "counties"} ({d.countyOptions.length}

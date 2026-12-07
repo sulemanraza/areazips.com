@@ -1,4 +1,5 @@
 import { Icon } from "@/components/ui/Icon";
+import { toolOf, track } from "@/lib/analytics/track";
 
 type Props = { on: boolean; onChange: (on: boolean) => void };
 
@@ -11,7 +12,11 @@ export function StreetToggle({ on, onChange }: Props) {
         className="btn sm"
         aria-pressed={on}
         data-street={on ? "on" : "off"}
-        onClick={() => onChange(!on)}
+        onClick={(e) => {
+          const tool = toolOf(e.currentTarget);
+          if (tool) track("street_map", { tool, on: !on });
+          onChange(!on);
+        }}
       >
         <Icon name="street-map" size={16} />
         Street map

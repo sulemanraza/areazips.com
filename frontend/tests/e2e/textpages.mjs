@@ -166,6 +166,9 @@ for (const name of ["privacy", "terms"]) {
   const html = await (await get("privacy/")).r.text();
   for (const word of [
     "Cloudflare Web Analytics",
+    "Google Analytics 4",
+    "Your privacy choices",
+    "Cookie settings",
     "OpenFreeMap",
     "local storage",
     "GDPR",

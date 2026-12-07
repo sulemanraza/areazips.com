@@ -39,6 +39,7 @@ const SUITES = [
   "phones",
   "popovers",
   "textpages",
+  "consent",
   // Dev mode (uses a running `next dev` on :3000 or starts one): no Next.js issues.
   "devcheck",
 ];

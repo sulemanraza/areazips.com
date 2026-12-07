@@ -42,7 +42,7 @@ areazips.com/          ← repo root
 - Cloudflare free plan: **max 20,000 files per deploy** → data in few chunked files (by state), never one file per ZIP.
 - All radius / distance / export work runs **in the browser**.
 - Fonts with `next/font`, self-hosted: **Plus Jakarta Sans** (UI/text) + **JetBrains Mono** (ZIP codes, numbers). No Google Fonts `<link>`.
-- Analytics: Cloudflare Web Analytics (cookie-free).
+- Analytics: Cloudflare Web Analytics (cookie-free) + Google Analytics 4 (gtag.js with the Measurement ID only, never Google Tag Manager; `NEXT_PUBLIC_GA_ID`, production builds only, off in automated browsers; Consent Mode v2 + banner for EEA/UK/CH; events only through `lib/analytics/track.ts`, never typed ZIPs, places, coordinates or personal data) – SR 2026-12-07.
 - Excel export: `write-excel-file` loaded **only on click** (dynamic import). Not SheetJS `xlsx` 0.18.x: known vulnerabilities (SR approved 2026-12-05). Street map: MapLibre GL + OpenFreeMap, loaded **only on click** (tile URL in one config value).
 - No UI library. Small own components. Icons from `components/ui/Icon.tsx` (SVG, `currentColor`).
 
@@ -63,6 +63,7 @@ areazips.com/          ← repo root
 | Shared map (SVG + street map, controls, tooltip, `MapHandle`) | `components/map/` |
 | Radius tool (home) | `components/radius/`; home page sections `components/home/`; next tools get their own folder (e.g. `components/zip-map/`) |
 | Small shared UI (Icon, Faq, Cta, AdSlot, Breadcrumbs, JsonLd, Tabs, Toast) | `components/ui/` |
+| Analytics + consent UI (GA loader, consent banner, footer privacy buttons) | `components/analytics/`; logic in `lib/analytics/` (config, consent, consent-state, track); head script `public/js/consent-init.js` |
 | Text pages frame + parts (TextPage, ToolsAside, SourcesTable, DataRules, CopyLine) | `components/text/` |
 | Open Graph image template (build time, next/og) | `components/og/`; text per page in `lib/og/og-pages.ts`; routes `app/og-image.png/`, `app/og/[name]/` |
 | Build-only assets (OG fonts, OFL) | `assets/fonts/` |
@@ -84,6 +85,7 @@ areazips.com/          ← repo root
 | `tokens.css` | Design tokens only: colors (light + dark), spacing, radius, shadows, fonts, tool-height tokens |
 | `base.css` | Element defaults (html, body, headings, links, focus, reduced motion) |
 | `layout.css` | Site frame: header, nav, footer, `.wrap` |
+| `consent.css` | Consent banner + footer privacy buttons (imported right after `layout.css`) |
 | `components.css` | Small site-wide parts: buttons, cards, inputs, FAQ, CTA, breadcrumbs |
 | `tool-layout/` (folder, files ≤ ~300 lines, imported in this order: panels, forms, map-shapes, map-ui, tables, exports, side-panels, detail-card, bulk, help-smart) | Everything **2 or more tools share**: panel layout (PanelLayout), stats bar, panel forms, map engine (SVG + street map, controls, key, tooltip, paint classes), tables, export bar + PNG popover, toast, result card, ZIP detail card (ZIP map + location pages), bulk tables, Columns menu |
 | `radius.css` | Radius tool only (home tool, `components/radius`) |

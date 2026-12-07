@@ -54,6 +54,7 @@
 | robots / sitemap / llms.txt | robots: everyone allowed, `Disallow: /data/` in every group, answer crawlers named (SEO-KEYWORDS §5); sitemap = 30 launch URLs, lastmod = data date; `/llms.txt` built from data at build time (not hand-written) – SR 2026-12-07 |
 | OG images | 1200×630 green template, build time: default `/og-image.png` ("ZIP codes inside any radius") for home, hub, text pages; tools, states, cities their own `/og/{name}.png` with title + ZIP count – SR 2026-12-07 |
 | Organization schema | Layout: WebSite + Organization (name, url, logo, email `hello@areazips.com`, `@id`) – SR 2026-12-07 |
+| Google Analytics 4 + consent | GA4 with the Measurement ID only (`NEXT_PUBLIC_GA_ID`), never Google Tag Manager; production builds only, never dev / tests / e2e (automated browsers). Consent Mode v2: denied by default for EEA (EU 27 + IS, NO, LI), UK, CH; granted elsewhere. Banner only for those countries (Cloudflare `/cdn-cgi/trace`, session cache; fallback time zone Europe/*), Accept / Reject in localStorage `az-consent`. Footer: "Cookie settings" (consent countries) + "Your privacy choices" (US opt-out → denied). page_location without query / hash; no page views on hash / replaceState. Tracking plan below. – SR 2026-12-07 |
 | Smart header | Hides on scroll down, shows on scroll up, **never shows while a tool box is in view** (`headerVisible` in `lib/ui/scroll-ui.ts`); sticky + transform by design. – SR 2026-12-06 |
 
 ## What the previews are (and are not)
@@ -73,6 +74,7 @@
 5. ~~About page credit~~ → done: "Built and maintained by Suleman Raza, founder and developer" (SR 2026-12-07).
 6. **Read `/privacy/` and `/terms/` before launch** (Step 5 text is a template, not legal advice; change `LEGAL_UPDATED` in `lib/site.ts` with any edit).
 7. After deploy: Google Rich Results Test + Schema.org validator on `/`, `/about/`, `/contact/`, a state and a city page.
+8. Add `NEXT_PUBLIC_GA_ID=` (empty) to the frontend env example file (Claude may not edit `.env*` files). For Cloudflare builds set `NEXT_PUBLIC_GA_ID` in the build environment.
 
 ## Secrets
 | Name | Used by | Where |
@@ -173,6 +175,8 @@
 
 - **2026-12-07 Step 5 done: text pages, 404, sitemap, robots, llms.txt, OG images** (`handoff/08-text-pages.md`). `/data-sources/` (only page with full credits: sources table from `sources.json`, rules, names glossary, limits, map / software / font credits, copy-ready credit line), `/about/` (founder credit, AboutPage + Person), `/contact/` (mailto, ContactPage, no form), `/privacy/` + `/terms/` (**template – SR must read**), 404 with search + links. Build-time `sitemap.xml` (30 URLs), `robots.txt`, `llms.txt` (from data), OG images (default + 23 per tool / state / city). Organization schema with email. County tool: "?" next to both share titles (always shown); compact step `space` now clips the title sideways only (the 24 px "?" made the fit logic take every step). New `styles/pages-text.css`; `.dtable` moved to `pages.css`. npm run check (324 Vitest, html-validate 0 errors); e2e 27 suites, 1,369 checks green (new `textpages` 145). Lighthouse mobile: `/data-sources/` 96, `/about/` 100; A11y 100, BP 100, CLS 0 (SEO 66 = planned noindex only). Not pushed.
 
+- **2026-12-07 Step 5 follow-up: GA4 + consent (SR).** GA4 (`@next/third-parties`, Measurement ID only, no GTM), Consent Mode v2 by region, banner only for EEA / UK / CH (Cloudflare trace + time zone fallback), footer "Cookie settings" + "Your privacy choices", privacy page (Cloudflare + GA4), typed `track()` with the tracking plan above. Details: `handoff/08-text-pages.md`. npm run check (334 Vitest, html-validate 0); e2e `consent` 33 + full run (see below). Lighthouse `/` with GA: median 93 (US) / 94 (DE banner), CLS 0. Not pushed.
+
 ## Data rebuild rule (SR 2026-12-05)
 - **Rebuild the data (`run_all.py`) at most once per quarter** (new ACS / HUD release), not for small code changes: `public/data/us/` is in git (shapes-detail alone ~50 MB) and every rebuild adds a full copy to the repo history.
 - **Shapes stay the Census 1:500k cartographic file** (clipped at the shoreline). TIGER/Line full detail is not used (528 MB, not clipped to water).
@@ -190,8 +194,23 @@ Our JSON is public by design (tools run in the browser) and cannot be fully hidd
 - **Step 5:** `robots.txt` → `Disallow: /data/` (page text is in the HTML, SEO not affected). Terms page: reuse of the data needs credit to AreaZips and the original sources.
 - **Step 6 (Cloudflare):** hotlink protection / referer rule on `/data/*`, rate limit on `/data/*`, Bot Fight Mode – plus the CSP + HSTS TODO below.
 
+## Analytics tracking plan (GA4, SR 2026-12-07)
+Sent only through `track()` in `frontend/lib/analytics/track.ts` (typed; no-op when GA is off or analytics storage is denied). **Never** typed ZIPs, typed city names, coordinates, PNG titles, page query / hash or personal data – values are fixed words or small counts (`safeParams` drops anything that looks like a ZIP or coordinate).
+
+| Event | Parameters | When |
+|---|---|---|
+| `page_view` | `page_location` / `page_referrer` = origin + path only, `page_title` | first load (GA config) and each new path; never on hash / replaceState |
+| `tool_search` | `tool` (radius · zip_map · distance · county), `mode` (radius: center · any · entire; map: search · state; distance / county: single), `rings`, `centers` (radius) | radius: a changed search after it rests 1.5 s (not the example / share link on load); map: search submit or state pick; distance: Calculate / swap; county: Look up |
+| `export` | `tool` (+ location), `format` (xlsx · csv · copy · comma · lines · copy-result · google-ads · meta-ads · kml · geojson) | export bar click |
+| `png_download` | `tool`, `size` (screen · letter-p · letter-l · a4-p) | Map PNG "Download" |
+| `share_link` | `tool` | Share link click |
+| `street_map` | `tool`, `on` | Street map toggle |
+| `bulk_run` | `tool` (distance · county), `lines_bucket` (1-10 · 11-100 · 101-1000) | bulk Run click |
+| `near_me` | `result` (granted · denied) | browser location asked (near-me buttons, My location) |
+| `location_filter` | `page_type` (state · city), `filter` (search · type · county) | state / city list filter changed by the user (search: after typing rests) |
+
 ## Notes for Step 6 (security headers – TODO, not built yet)
-- **Content-Security-Policy** in `frontend/public/_headers`: allow only self + AdSense, Google CMP (Privacy & messaging), Cloudflare Web Analytics and OpenFreeMap tiles. Next.js static pages have inline `<script>` tags → test on a Cloudflare preview deploy (report-only first) before enforcing.
+- **Content-Security-Policy** in `frontend/public/_headers`: allow only self + AdSense, Google CMP (Privacy & messaging), Cloudflare Web Analytics and OpenFreeMap tiles. **GA4 (2026-12-07):** `script-src` + `connect-src` must allow `https://www.googletagmanager.com` and `https://*.google-analytics.com` (also `region1.google-analytics.com`), `img-src` the same two; `connect-src 'self'` covers the same-origin `/cdn-cgi/trace` (consent country check) – keep it reachable (no Cloudflare rule may block `/cdn-cgi/trace`). `/js/consent-init.js` and `/js/theme-init.js` are files (no inline hash needed); the GA init snippet from `@next/third-parties` is inline → needs a hash/nonce or `'unsafe-inline'` – decide on the preview deploy. Next.js static pages have inline `<script>` tags → test on a Cloudflare preview deploy (report-only first) before enforcing.
 - **HSTS**: `Strict-Transport-Security: max-age=31536000; includeSubDomains` (add `preload` only after SR agrees – hard to undo).
 
 ## Other countries later (SR 2026-12-05)

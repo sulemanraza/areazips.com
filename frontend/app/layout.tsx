@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@/components/analytics/Analytics";
+import { ConsentBanner } from "@/components/analytics/ConsentBanner";
 import { JsonLd } from "@/components/ui/JsonLd";
+import { GA_ENABLED, GA_ID } from "@/lib/analytics/config";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -59,6 +62,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Must block rendering (no async/defer): sets the theme before first paint. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/js/theme-init.js" />
+        {/* Consent Mode defaults must exist before gtag.js loads (GA builds only). */}
+        {GA_ENABLED ? (
+          // eslint-disable-next-line @next/next/no-sync-scripts
+          <script src="/js/consent-init.js" />
+        ) : null}
         <JsonLd data={siteJsonLd()} />
       </head>
       <body>
@@ -69,6 +77,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <BackToTop />
+        {GA_ENABLED ? (
+          <>
+            <Analytics gaId={GA_ID} />
+            <ConsentBanner />
+          </>
+        ) : null}
       </body>
     </html>
   );

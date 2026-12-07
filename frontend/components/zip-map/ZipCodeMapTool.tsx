@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/track";
 import { ZipStats } from "./ZipStats";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelLayout } from "@/components/layout/PanelLayout";
@@ -77,8 +78,16 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
     },
     [outline, tool.state, pickState, clearSelection],
   );
+  const onPickState = useCallback(
+    (code: string | null) => {
+      if (code) track("tool_search", { tool: "zip_map", mode: "state" });
+      pickState(code);
+    },
+    [pickState],
+  );
   const search = useCallback(
     (text: string) => {
+      track("tool_search", { tool: "zip_map", mode: "search" });
       setQuery(text);
       void runQuery(text, tool.state);
     },
@@ -125,7 +134,7 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
           error={tool.error}
           busy={tool.busy}
           state={tool.state}
-          onState={pickState}
+          onState={onPickState}
           stateOptions={stateOptions}
           opts={opts}
           onOpts={setOpts}

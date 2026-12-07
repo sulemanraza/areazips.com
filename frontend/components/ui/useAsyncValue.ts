@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { IDLE_FALLBACK_MS, IDLE_TIMEOUT_MS } from "@/lib/site";
 
 /** Wait for an idle moment so heavy work never blocks typing or scrolling. */
-function whenIdle(fn: () => void): () => void {
+export function whenIdle(fn: () => void): () => void {
   if (typeof window.requestIdleCallback === "function") {
     const id = window.requestIdleCallback(fn, { timeout: IDLE_TIMEOUT_MS });
     return () => window.cancelIdleCallback(id);

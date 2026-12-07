@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { toolOf, track } from "@/lib/analytics/track";
 import type { PngOptions } from "@/lib/map/png-layout";
 import { PngButton } from "./PngButton";
 import type { ExportStatus } from "./useExportActions";
@@ -90,12 +91,32 @@ type Props = {
  * The export / share bar of every tool: same look and order everywhere, Excel
  * in amber. data-status / data-kind tell tests when a file is being made.
  */
+/** Analytics for one click: which tool and which button / picture size only. */
+function trackExport(box: Element | null, a: ExportAction, png?: PngOptions) {
+  const tool = toolOf(box);
+  if (!tool) return;
+  if (a === "share") track("share_link", { tool });
+  else if (a === "png")
+    track("png_download", { tool, size: png?.size ?? "screen" });
+  else track("export", { tool, format: a });
+}
+
 export function ExportBar({ exports, label, labels, notes }: Props) {
-  const { actions, run, status, kind } = exports;
+  const { actions, status, kind } = exports;
+  const box = useRef<HTMLDivElement>(null);
+  const run = (a: ExportAction, png?: PngOptions) => {
+    trackExport(box.current, a, png);
+    exports.run(a, png);
+  };
   const busy = status === "working";
   const shown = EXPORT_ORDER.filter((a) => actions.includes(a));
   return (
-    <div className="exports-box" data-status={status} data-kind={kind ?? ""}>
+    <div
+      ref={box}
+      className="exports-box"
+      data-status={status}
+      data-kind={kind ?? ""}
+    >
       {notes}
       <div className="exports" role="group" aria-label={label} aria-busy={busy}>
         {shown.map((a) =>

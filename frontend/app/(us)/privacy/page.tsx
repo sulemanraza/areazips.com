@@ -31,8 +31,10 @@ export default function PrivacyPage() {
     >
       <UpdatedOn day={LEGAL_UPDATED} />
       <p className="lead2">
-        Short version: you do not need an account, your searches run in your
-        browser, and our analytics use no cookies.
+        Short version: you do not need an account and your searches run in your
+        browser. We count visits with Cloudflare (no cookies) and Google
+        Analytics, which never gets what you type and, in Europe, the UK and
+        Switzerland, uses cookies only if you accept.
       </p>
 
       <h2 id="collect">What we collect</h2>
@@ -63,18 +65,52 @@ export default function PrivacyPage() {
 
       <h2 id="storage">Saved settings</h2>
       <p>
-        We use your browser’s local storage only for preferences: light or dark
-        theme, which panels and map key are open, and the table columns you
-        choose. They stay on your device, are never sent to us, and you can
-        clear them in your browser at any time. We set no cookies.
+        We use your browser’s local storage for preferences: light or dark
+        theme, which panels and map key are open, the table columns you choose,
+        and your cookie choice. For the length of a visit we also keep your
+        country (for example “DE”), which our host Cloudflare tells your
+        browser, to know whether to ask about cookies. These stay on your
+        device, are never sent to us, and you can clear them in your browser at
+        any time. AreaZips itself sets no cookies; Google Analytics cookies are
+        explained below.
       </p>
 
       <h2 id="analytics">Analytics</h2>
       <p>
-        We use Cloudflare Web Analytics to count visits and popular pages. It
-        uses no cookies, does not build a profile of you and does not follow you
-        to other websites.
+        <strong>Cloudflare Web Analytics</strong> counts visits and popular
+        pages. It uses no cookies, does not build a profile of you and does not
+        follow you to other websites.
       </p>
+      <p>
+        <strong>Google Analytics 4</strong> shows us which pages and tools
+        people use: page views, and tool actions such as “a radius search with 2
+        rings”, “a CSV export” or “the street map turned on”. It never gets the
+        ZIP codes, cities or lists you type, your location, or the part of a
+        page address after “?” or “#” (where a search can be). Google processes
+        this data for us; see{" "}
+        <a href="https://policies.google.com/privacy" rel="noopener">
+          Google’s privacy policy
+        </a>
+        .
+      </p>
+      <ul>
+        <li>
+          <strong>Europe (EEA), the UK and Switzerland:</strong> Google
+          Analytics cookies are off until you press “Accept” in our cookie
+          message. Until then, and after “Reject”, Google receives only
+          cookieless signals without an ID (Google Consent Mode).
+        </li>
+        <li>
+          <strong>Elsewhere:</strong> Google Analytics may set cookies (named
+          _ga). You can turn it off with “Your privacy choices”.
+        </li>
+        <li>
+          <strong>Change your choice any time:</strong> “Cookie settings”
+          (Europe, UK, Switzerland) or “Your privacy choices” at the bottom of
+          every page. Turning analytics off also deletes the _ga cookies. You
+          can also block cookies in your browser.
+        </li>
+      </ul>
 
       <h2 id="map">Street map</h2>
       <p>
@@ -104,10 +140,15 @@ export default function PrivacyPage() {
           you, ask us to correct or delete it, and object to its use.
         </li>
         <li>
-          The only personal data we hold is email you send us. Write to {mail}{" "}
-          and we will answer or delete it.
+          <strong>Your privacy choices:</strong> under US state privacy laws you
+          can opt out of analytics; the “Your privacy choices” button at the
+          bottom of every page does this for your browser.
         </li>
-        <li>We do not sell or share personal data.</li>
+        <li>
+          Besides analytics, the only personal data we hold is email you send
+          us. Write to {mail} and we will answer or delete it.
+        </li>
+        <li>We do not sell personal data.</li>
       </ul>
 
       <h2 id="children">Children</h2>

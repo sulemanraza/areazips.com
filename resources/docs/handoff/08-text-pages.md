@@ -71,3 +71,39 @@ Five text pages ported from previews 08–12 on one frame (`TextPage`: breadcrum
 - New source or rule: pipeline `write_sources.py` → `sources.json`; the table updates itself (a new rule needs a line in `DataRules.tsx`).
 - OG text: `lib/og/og-pages.ts`; look: `components/og/OgImage.tsx`.
 - Allowed crawlers: `ANSWER_CRAWLERS` in `lib/site.ts`.
+
+## 2026-12-07 Follow-up: Google Analytics 4 + consent (SR)
+**What:** GA4 via `@next/third-parties` `GoogleAnalytics` (gtag.js with the Measurement ID only – never Google Tag Manager), Consent Mode v2 by country, a consent banner only for the EEA / UK / CH, footer "Cookie settings" + "Your privacy choices", privacy page update, one typed `track()` helper.
+
+| File | Purpose |
+|---|---|
+| `lib/analytics/config.ts` | `GA_ID` (from `NEXT_PUBLIC_GA_ID`, must match `G-…`), `GA_ENABLED` = production build + ID |
+| `lib/analytics/consent.ts` | pure rules: `CONSENT_COUNTRIES` (EU 27 + IS, NO, LI, GB, CH), `countryFromTrace`, `needsConsent` (country, else time zone Europe/*), `consentUpdate` |
+| `lib/analytics/consent-state.ts` | browser: stored choice (`az-consent`, localStorage), country (`/cdn-cgi/trace`, cached in sessionStorage `az-country`, 3 s timeout), `saveConsent` (Consent Mode update; "denied" also deletes `_ga*` cookies), `analyticsAllowed`, store for banner + footer |
+| `lib/analytics/track.ts` | typed events, `safeParams` (drops anything that looks like a ZIP / coordinate), `linesBucket`, `toolOf` (tool box id → tool), `cleanUrl`, `trackPageView` |
+| `public/js/consent-init.js` | `<head>`, before gtag.js: consent default granted + denied for the region list, stored choice applied, `page_location` / `page_referrer` without query and hash; shows the banner at first paint (`<html data-consent="ask">`) for a Europe/* time zone without a choice |
+| `components/analytics/Analytics.tsx` | loads GA after `load` + idle (not in automated browsers: `navigator.webdriver`), page view per new path |
+| `components/analytics/ConsentBanner.tsx` | banner (always in the HTML, shown by `data-consent`), Reject / Accept, reopened by "Cookie settings" with focus |
+| `components/analytics/PrivacyLinks.tsx` | footer items in the AreaZips column (GA builds only) |
+| `components/ui/useTrackChange.ts` | counts a changed search once it rests 1.5 s, never the first (example / link) |
+| `styles/consent.css` | banner + footer buttons (new file: layout.css / components.css near 300 lines) |
+| `tests/unit/analytics.test.ts`, `tests/e2e/consent.mjs` | tests |
+
+**How it works**
+- GA is built in only when `GA_ENABLED` (prod build + ID); never in `next dev` or Vitest. At runtime it also stays off when `navigator.webdriver` is true (Playwright e2e, plain Lighthouse) – tests never send data.
+- Consent Mode v2: `default` granted for all 4 storages; `default` denied with `region` = the 32 countries (Google decides by IP). Accept = `analytics_storage` granted (ad storages wait for the AdSense CMP); Reject / "Your privacy choices" = all 4 denied + `_ga` cookies deleted.
+- Banner: shown when the country (Cloudflare trace) is in the list, or – trace failed – the time zone is Europe/*, and there is no choice yet. The head script pre-shows it for Europe/* time zones (so it can be the LCP at first paint); the trace then keeps or hides it (e.g. Europe/Istanbul → hidden after the check). Fixed at the bottom: CLS 0.
+- Page views: the first from GA's `config` (with the clean `page_location` set by the head script); later ones only when the **path** changes (`usePathname`), so `replaceState` / hash changes send none. GA's "history events" are off (SR).
+- `track()` is a no-op when GA is off, before the country check, or when analytics storage is denied.
+
+**Decisions**
+- GA loads after `load` + idle: gtag.js never competes with the first paint.
+- `@next/third-parties/google` also bundles its (unused) Tag Manager component code; it is never rendered, so `gtm.js` is never requested (e2e checks).
+- `.env.example`: Claude may not edit `.env*` files (settings) – **SR adds the line `NEXT_PUBLIC_GA_ID=` (empty) to the env example file**.
+- GA enhanced measurement: SR may switch off "Form interactions" and "Site search" in GA (we already strip query strings, so site search finds nothing).
+
+**Tests and checks**
+- Unit: `analytics.test.ts` (10): country list = head-script list, trace parsing, time zone fallback, choices, buckets, `safeParams`, `cleanUrl`.
+- e2e `consent` (33): DE → banner + denied default (before `config`), gtag.js with `id=G-…` only (no GTM), no events before a choice, Reject / Accept stored + remembered, Cookie settings reopens with focus; no trace + Europe/Berlin → banner, America/Chicago → none; US → no banner, Cookie settings hidden (place kept), CLS 0, `street_map` + `export` events (`{tool, format}` only), one `page_view` for a new page and none for a hash change, no `?` / `#` in page_location / page_referrer, nothing sent matches a ZIP or coordinate; "Your privacy choices" → denied + no more events; webdriver → no request to Google; FR at 360 px → no sideways scroll, no shift. gtag.js is replaced by a stub in this suite (nothing reaches Google).
+- `serve.mjs` answers `/cdn-cgi/trace` like Cloudflare (`TRACE_LOC`, default US).
+- Lighthouse mobile `/`, production build with the real ID, GA really loading (`--disable-blink-features=AutomationControlled`; real hits from localhost reached the GA property): US visitor 81 / 82 / 89 / 97 / 98 / 98 (median 93), DE visitor (banner) 94 / 93 / 97; A11y 100, BP 100, CLS 0. GA adds ~85 ms TBT. The low runs (LCP 3.6 s) also happen with GA off on this PC (GA-off runs: 82 / 98 / 98 / 98) – simulation noise from the home page's own data fetches, not GA.
