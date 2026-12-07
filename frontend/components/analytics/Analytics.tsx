@@ -2,9 +2,9 @@
 
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { whenIdle } from "@/components/ui/useAsyncValue";
-import { startConsent } from "@/lib/analytics/consent-state";
+import { consentStore, startConsent } from "@/lib/analytics/consent-state";
 import { trackPageView } from "@/lib/analytics/track";
 
 /**
@@ -35,7 +35,14 @@ export function Analytics({ gaId }: { gaId: string }) {
     };
   }, []);
   usePageViews(on);
-  return on ? <GoogleAnalytics gaId={gaId} /> : null;
+  // A stored "denied" (Reject, "Your privacy choices") loads no gtag.js at all;
+  // Accept later loads it.
+  const denied = useSyncExternalStore(
+    consentStore.subscribe,
+    () => consentStore.get().choice === "denied",
+    () => false,
+  );
+  return on && !denied ? <GoogleAnalytics gaId={gaId} /> : null;
 }
 
 /**

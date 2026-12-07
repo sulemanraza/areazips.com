@@ -8,7 +8,7 @@
 import type { ExportAction } from "@/components/ui/ExportBar";
 import type { PngSize } from "@/lib/map/png-layout";
 import type { InclusionMode } from "@/lib/search/inclusion";
-import { analyticsAllowed, gtagFn } from "./consent-state";
+import { analyticsAllowed, gtagFn, optedOut } from "./consent-state";
 
 export type ToolName =
   "radius" | "zip_map" | "distance" | "county" | "location";
@@ -97,7 +97,8 @@ export function cleanUrl(href: string): string {
  */
 export function trackPageView(previous: string): void {
   const g = gtagFn();
-  if (!g) return;
+  // After an opt-out nothing is sent (no cookieless ping either).
+  if (!g || optedOut()) return;
   g("set", {
     page_location: cleanUrl(location.href),
     page_referrer: cleanUrl(previous),

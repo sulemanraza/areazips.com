@@ -4,6 +4,7 @@
  * a tiny store the banner and the footer links read. No React here.
  */
 
+import { GA_ID } from "./config";
 import {
   CONSENT_STORAGE_KEY,
   COUNTRY_STORAGE_KEY,
@@ -93,9 +94,21 @@ async function detectCountry(): Promise<string | null> {
   return country;
 }
 
+/**
+ * Google's own off switch (window["ga-disable-G-…"]): with it gtag.js sends
+ * nothing at all, not even cookieless pings. Set for a "denied" choice.
+ */
+function setGaDisabled(off: boolean) {
+  if (!GA_ID) return;
+  const w = window as unknown as Record<string, unknown>;
+  if (off) w[`ga-disable-${GA_ID}`] = true;
+  else delete w[`ga-disable-${GA_ID}`];
+}
+
 /** Start consent on this page: read the choice, then check the country. */
 export async function startConsent(): Promise<void> {
   const choice = parseChoice(storageGet(localStorage, CONSENT_STORAGE_KEY));
+  setGaDisabled(choice === "denied");
   set({ active: true, choice });
   const country = await detectCountry();
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
@@ -117,6 +130,7 @@ function clearGaCookies() {
 export function saveConsent(choice: ConsentChoice) {
   storageSet(localStorage, CONSENT_STORAGE_KEY, choice);
   gtag()?.("consent", "update", consentUpdate(choice));
+  setGaDisabled(choice === "denied");
   if (choice === "denied") clearGaCookies();
   set({ choice });
 }
@@ -127,6 +141,11 @@ export function analyticsAllowed(): boolean {
   if (state.choice) return state.choice === "granted";
   // Not chosen: granted only outside consent countries (unknown yet = wait).
   return state.checked && !state.needs;
+}
+
+/** The visitor said no (Reject or "Your privacy choices"): send nothing, load nothing. */
+export function optedOut(): boolean {
+  return state.choice === "denied";
 }
 
 /** Event the footer's "Cookie settings" sends to reopen the banner. */

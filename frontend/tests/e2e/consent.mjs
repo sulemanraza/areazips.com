@@ -148,12 +148,19 @@ const bannerShown = (p) => p.locator(".consent").isVisible();
         e[2].analytics_storage === "denied",
     ),
   );
+  const sentBefore = google.length;
   await p.reload();
   await countryKnown(p);
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(1500);
   check(
     "DE: choice remembered after reload (no banner)",
     !(await bannerShown(p)),
+  );
+  check(
+    "DE: after Reject no gtag.js is loaded and no page_view is sent",
+    google.length === sentBefore &&
+      !(await layer(p)).some((e) => e[0] === "config" || e[1] === "page_view"),
+    google.slice(sentBefore).join(" "),
   );
   const cookieBtn = p.locator("button.link-btn", {
     hasText: "Cookie settings",
@@ -293,6 +300,21 @@ for (const [timezoneId, want] of [
   await p.waitForTimeout(300);
   check(
     "US: after opting out, track() sends nothing",
+    (await layer(p)).filter((e) => e[0] === "event").length === before,
+  );
+  check(
+    "US: opt-out sets Google's ga-disable switch",
+    await p.evaluate(() =>
+      Object.keys(window).some(
+        (k) => k.startsWith("ga-disable-G-") && window[k] === true,
+      ),
+    ),
+  );
+  await p.click('.hdr a[href="/zip-codes/"]');
+  await p.waitForURL(/zip-codes/);
+  await p.waitForTimeout(500);
+  check(
+    "US: after opting out, a new page sends no page_view",
     (await layer(p)).filter((e) => e[0] === "event").length === before,
   );
   check("US: no console errors", p.errors.length === 0, p.errors.join(" | "));

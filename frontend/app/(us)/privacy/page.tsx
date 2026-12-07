@@ -97,8 +97,9 @@ export default function PrivacyPage() {
         <li>
           <strong>Europe (EEA), the UK and Switzerland:</strong> Google
           Analytics cookies are off until you press “Accept” in our cookie
-          message. Until then, and after “Reject”, Google receives only
-          cookieless signals without an ID (Google Consent Mode).
+          message. Until you choose, Google receives only cookieless signals
+          without an ID (Google Consent Mode). After “Reject”, Google Analytics
+          does not load at all.
         </li>
         <li>
           <strong>Elsewhere:</strong> Google Analytics may set cookies (named
@@ -107,8 +108,9 @@ export default function PrivacyPage() {
         <li>
           <strong>Change your choice any time:</strong> “Cookie settings”
           (Europe, UK, Switzerland) or “Your privacy choices” at the bottom of
-          every page. Turning analytics off also deletes the _ga cookies. You
-          can also block cookies in your browser.
+          every page. Turning analytics off stops Google Analytics completely in
+          this browser and deletes the _ga cookies. You can also block cookies
+          in your browser.
         </li>
       </ul>
 
