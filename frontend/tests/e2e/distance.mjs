@@ -84,8 +84,8 @@ const TX = await zipPoints("tx");
       (await p.locator(".dtable tbody tr").count()) === 12,
   );
   check(
-    "note: straight line, not driving",
-    /not a driving distance/i.test(await p.textContent(".dnote")),
+    "note: straight line, not driving (panel help)",
+    /not driving distance/i.test(await p.textContent(".panel")),
   );
   check(
     "no console errors (first load)",

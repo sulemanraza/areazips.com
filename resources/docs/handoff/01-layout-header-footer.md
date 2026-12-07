@@ -64,3 +64,6 @@ Footer "Directory" column = hub + launch states from `lib/us/locations.ts` (list
 - Add/rename a nav link: `MAIN_NAV` in `frontend/lib/site.ts`.
 - Footer links: `FOOTER_TOOLS` / `FOOTER_SITE` in `lib/site.ts`; directory links follow `lib/us/locations.ts`.
 - Use the blocks on a page: `<Breadcrumbs crumbs=[...]/>`, `<PageIntro title highlight lead/>`, `<Faq id title items withSchema/>`, `<Cta id title highlight href label/>`, `<AdSlot index={1}/>`.
+
+## 2026-12-07 Credits rule (SR)
+- Footer legal block = 2 lines (`FOOTER_DISCLAIMER`, `FOOTER_DATA` + Data sources link + © year). The "Map shapes…" and "Street map tiles…" lines are gone: the street map shows its own attribution, and each tool has `components/ui/ToolNote.tsx` ("Shapes: Census 2020 ZCTAs, not USPS delivery areas · Data sources"). Full credits on `/data-sources/`.

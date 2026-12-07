@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getLaunchStates, statePath } from "@/lib/us/locations";
 import {
+  FOOTER_DATA,
+  FOOTER_DISCLAIMER,
   FOOTER_SITE,
   FOOTER_TOOLS,
   SITE_NAME,
@@ -58,25 +60,12 @@ export function Footer() {
           <LinkColumn title="Directory" links={DIRECTORY_LINKS} />
           <LinkColumn title={SITE_NAME} links={FOOTER_SITE} />
         </div>
+        {/* Two short lines (SR 2026-12-07); full credits on /data-sources/. */}
         <div className="ftr-legal">
+          <p>{FOOTER_DISCLAIMER}</p>
           <p>
-            AreaZips is an independent ZIP code mapping tool. It is not
-            affiliated with or endorsed by the USPS. ZIP Code™ is a trademark of
-            the USPS.
-          </p>
-          <p>
-            Map shapes are Census ZCTAs, not official USPS delivery areas.
-            Distances are straight-line.
-          </p>
-          <p>
-            Data:{" "}
-            <Link href="/data-sources/">
-              GeoNames (CC BY 4.0), US Census Bureau (TIGER, ACS), HUD
-            </Link>
-            . Street map tiles © OpenFreeMap, © OpenStreetMap contributors.
-          </p>
-          <p>
-            © {year} {SITE_NAME}
+            {FOOTER_DATA} · <Link href="/data-sources/">Data sources</Link> · ©{" "}
+            {year} {SITE_NAME}
           </p>
         </div>
       </div>

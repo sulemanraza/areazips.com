@@ -158,3 +158,8 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 ## 2026-12-07 Stats bar on phones + pins (all tools)
 - `styles/tool-layout/help-smart.css`: at ≤ 560 px the stats bar figures are 19 px (words 15 px) and may wrap at spaces; labels never break inside a word; nothing is cut.
 - Map: pins are drawn last (on top of squares and labels) in `SvgMap.tsx`; `ZipPoints` gets `underPins` (`lib/map/pin-clear.ts`) – squares under a pin / its label get `.po.under` (hidden). Street map: `components/map/streetPins.ts` sets feature state `under` (icon-opacity 0) after every move and data update; `.street-map[data-po-under]` lists them (tests).
+
+## 2026-12-07 Popovers + tool note (shared, all tools)
+- `components/ui/usePopoverPlace.ts`: `popoverPlace` (pure, tested) keeps "?" tips, Map PNG options and the Columns menu inside the screen without the scrollbar and inside the tool box; popovers close on page scroll / resize (and outside click / Esc via popover="auto"). `ColumnsMenu` is a popover now (`.cols-menu > button`, `.cols-list:popover-open`).
+- The long data notes under the tools (home, ZIP map, distance, county, location pages) are replaced by `ToolNote`. `devcheck`: SVG ↔ street map 5× fast on every tool page; `DEVCHECK_HEADED=1` = headed Chrome with GPU.
+- e2e: 24 suites, 1,133 checks green (panels-fit clicks the panel tabs without Playwright's scroll-into-view: it moved the page on a busy PC).

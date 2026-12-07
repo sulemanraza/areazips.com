@@ -92,7 +92,16 @@ export const MAP_FIT_PADDING = 1.04;
 /** Extra miles around a single ZIP when the table asks a map to show it. */
 export const FOCUS_MARGIN_MI = 1.5;
 
-/** Must-show notes (CLAUDE.md §6), one wording for exports, KML and the map PNG. */
+/**
+ * Credits on the site (SR 2026-12-07): the footer has two short lines, every
+ * tool one short note; full credits and licences only on /data-sources/.
+ */
+export const TOOL_NOTE = "Shapes: Census 2020 ZCTAs, not USPS delivery areas";
+export const FOOTER_DISCLAIMER =
+  "AreaZips is not affiliated with USPS. ZIP Code™ is a USPS trademark.";
+export const FOOTER_DATA = "Data: US Census, HUD, GeoNames (CC BY 4.0)";
+
+/** Must-show notes in exported files (CSV / Excel / KML) and the map PNG. */
 export const ZCTA_NOTE =
   "Map shapes are Census 2020 ZCTAs, not official USPS delivery areas.";
 export const DATA_CREDITS =

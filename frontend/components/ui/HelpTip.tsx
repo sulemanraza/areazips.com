@@ -3,9 +3,6 @@
 import { useId, useRef, type ReactNode } from "react";
 import { usePopoverPlace } from "@/components/ui/usePopoverPlace";
 
-/** Popover width (px), the same as .help-pop in the CSS. */
-const POP_W = 260;
-
 /**
  * Small "?" button with the helper text in a popover, next to a label. Shown
  * only when its panel is short of space (data-fit "help"; the stats bar: short
@@ -27,7 +24,7 @@ export function HelpTip({
   const btn = useRef<HTMLButtonElement>(null);
   // A span (not a div): the tip may sit inside a <legend> or <label> text.
   const pop = useRef<HTMLSpanElement>(null);
-  usePopoverPlace(btn, pop, POP_W);
+  usePopoverPlace(btn, pop);
   return (
     <>
       <button

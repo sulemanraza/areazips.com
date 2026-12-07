@@ -17,9 +17,6 @@ type Props = {
   onDownload: (opts: PngOptions) => void;
 };
 
-/** Popover width (px), the same as .png-pop in the CSS. */
-const POP_W = 300;
-
 /**
  * "Map PNG" button with a small options popover: size, optional title, map
  * key on / off. Uses the browser's popover (top layer: never cut off by a
@@ -32,7 +29,7 @@ export function PngButton({ label, disabled, onDownload }: Props) {
   const pop = useRef<HTMLDivElement>(null);
   const [opts, setOpts] = useState<PngOptions>(DEFAULT_PNG_OPTIONS);
 
-  usePopoverPlace(btn, pop, POP_W);
+  usePopoverPlace(btn, pop);
 
   const set = (o: Partial<PngOptions>) => setOpts((v) => ({ ...v, ...o }));
   return (

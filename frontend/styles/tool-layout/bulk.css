@@ -82,19 +82,13 @@
     flex: none;
     margin-right: 12px;
   }
-  .cols-menu > summary {
-    list-style: none;
-    cursor: pointer;
-  }
-  .cols-menu > summary::-webkit-details-marker {
-    display: none;
-  }
+  /* Popover (top layer), placed by usePopoverPlace like the "?" tips. */
   .cols-list {
-    position: absolute;
-    top: calc(100% - 4px);
-    right: 12px;
-    z-index: 5;
-    display: grid;
+    position: fixed;
+    inset: auto;
+    top: var(--pop-top, 50%);
+    left: var(--pop-left, 50%);
+    display: none;
     gap: 6px;
     min-width: 180px;
     margin: 0;
@@ -103,6 +97,12 @@
     border-radius: var(--r-md);
     background: var(--surface-raised);
     box-shadow: var(--shadow-card);
+  }
+  .cols-list:popover-open {
+    display: grid;
+  }
+  .cols-list[data-placing] {
+    visibility: hidden;
   }
   .cols-list label {
     display: flex;

@@ -354,7 +354,7 @@ check(
   await heads(),
 );
 const sideW = await p.$eval(".disttool .side", (e) => e.clientWidth);
-await p.click(".bulk-out .cols-menu summary");
+await p.click(".bulk-out .cols-menu > button");
 for (const c of ["from", "city", "km"])
   await p.check(`.bulk-out [data-col="${c}"]`);
 await p.locator(".disttool .side").screenshot({ path: "ux-columns-menu.png" });
@@ -366,7 +366,7 @@ check(
 );
 for (const c of ["from", "city", "km"])
   await p.uncheck(`.bulk-out [data-col="${c}"]`);
-await p.click(".bulk-out .cols-menu summary");
+await p.click(".bulk-out .cols-menu > button");
 check(
   "export note: all columns",
   /all columns/.test(await p.textContent(".disttool .exports-note")),

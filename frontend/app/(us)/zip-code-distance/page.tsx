@@ -1,10 +1,9 @@
-import Link from "next/link";
+import { ToolNote } from "@/components/ui/ToolNote";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Cta } from "@/components/ui/Cta";
 import { Faq } from "@/components/ui/Faq";
-import { Icon } from "@/components/ui/Icon";
 import { distanceFaq } from "@/components/distance/content";
 import {
   DistanceExampleTable,
@@ -37,15 +36,7 @@ export default function ZipCodeDistancePage() {
       />
       <DistanceHero bulkLimit={formatCount(BULK_LIMIT)} />
       <DistanceTool />
-      <p className="dnote">
-        <Icon name="info" size={16} />
-        <span>
-          Distance is a straight line (great-circle) between the locations of
-          the two ZIP codes, not a driving distance. ZIP location: a point
-          inside the Census 2020 ZIP area (ZCTA); PO Box ZIPs use the GeoNames
-          post office point. <Link href="/data-sources/">Data sources</Link>
-        </span>
-      </p>
+      <ToolNote />
       <AdSlot index={1} size="banner" />
       {example ? <DistanceExampleTable ex={example} /> : null}
       <DistanceUses />

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { usePopoverPlace } from "@/components/ui/usePopoverPlace";
 import { loadColumns, saveColumns } from "@/lib/ui/table-columns";
 
 export type ColumnOption = { id: string; label: string };
@@ -48,15 +49,23 @@ type Props = {
   onToggle: (id: string, on: boolean) => void;
 };
 
-/** Small "Columns" dropdown with a checkbox per optional column. */
+/**
+ * Small "Columns" menu with a checkbox per optional column: a popover next to
+ * its button (inside the screen and the tool box; closes on scroll, outside
+ * click and Esc – the same placement as the "?" tips and the PNG options).
+ */
 export function ColumnsMenu({ options, has, onToggle }: Props) {
+  const id = useId();
+  const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLFieldSetElement>(null);
+  usePopoverPlace(btn, pop);
   return (
-    <details className="cols-menu">
-      <summary className="btn sm">
+    <div className="cols-menu">
+      <button ref={btn} type="button" className="btn sm" popoverTarget={id}>
         <Icon name="table" size={15} />
         Columns
-      </summary>
-      <fieldset className="cols-list">
+      </button>
+      <fieldset ref={pop} id={id} popover="auto" className="cols-list">
         <legend className="sr-only">Show these columns</legend>
         {options.map((o) => (
           <label key={o.id}>
@@ -70,6 +79,6 @@ export function ColumnsMenu({ options, has, onToggle }: Props) {
           </label>
         ))}
       </fieldset>
-    </details>
+    </div>
   );
 }

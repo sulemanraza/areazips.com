@@ -88,22 +88,26 @@ const toolState = (p) =>
       headerClear: hdr.hasAttribute("data-hidden") || hr.bottom <= t.top + 1,
     };
   });
+/** Click without Playwright's scroll-into-view (the page must stay put). */
+const press = (p, sel) => p.$eval(sel, (b) => b.click());
 async function panelsAndFullScreen(p, w, h, name, want, st) {
   // Panels closed: same size, same page position, still nothing cut.
-  await p.click(".split-hide-left");
-  await p.click(".split-hide-right");
+  // DOM clicks: Playwright's click may scroll the page first (a moving
+  // button on a busy PC) – that would be the test moving the page, not the app.
+  await press(p, ".split-hide-left");
+  await press(p, ".split-hide-right");
   await gridSettled(p);
   const closed = await toolState(p);
   const closedProbs = await p.evaluate(fitProblems, ALLOWED_SCROLL);
-  await p.click(".split-left .split-show");
-  await p.click(".split-right .split-show");
+  await press(p, ".split-left .split-show");
+  await press(p, ".split-right .split-show");
   await gridSettled(p);
   check(
     `${w}×${h} ${name}: panels closed keep size + page, nothing cut`,
     Math.abs(closed.h - want) <= 1 &&
       Math.abs(closed.y - st.y) < 2 &&
       closedProbs.length === 0,
-    JSON.stringify({ closed, closedProbs }),
+    JSON.stringify({ before: st, closed, closedProbs }),
   );
   // Full screen map: fills the screen, the tool is back to its size after.
   await p.getByRole("button", { name: "Full screen" }).click();

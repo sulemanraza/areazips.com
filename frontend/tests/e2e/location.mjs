@@ -248,14 +248,14 @@ await staticChecks("zip-codes/tx/houston/", "Houston", 178);
   check("Houston: map click opens details", true);
   await p.click("#loc-tab-list");
   // Columns menu: City column on, then off again.
-  await p.click(".cols-menu summary");
+  await p.click(".cols-menu > button");
   await p.check('input[data-col="city"]');
   check(
     "Houston: Columns menu adds City",
     (await p.locator('.loclist th:has-text("City")').count()) === 1,
   );
   await p.uncheck('input[data-col="city"]');
-  await p.click(".cols-menu summary");
+  await p.click(".cols-menu > button");
   // Exports.
   const xls = await download(p, TOOL, "xlsx");
   const xt = excelColumnTypes(xls.buf, "A");

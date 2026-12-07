@@ -1,10 +1,9 @@
-import Link from "next/link";
+import { ToolNote } from "@/components/ui/ToolNote";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Cta } from "@/components/ui/Cta";
 import { Faq } from "@/components/ui/Faq";
-import { Icon } from "@/components/ui/Icon";
 import { mapFaq } from "@/components/zip-map/content";
 import { ZipCodeMapTool } from "@/components/zip-map/ZipCodeMapTool";
 import {
@@ -31,14 +30,7 @@ export default function ZipCodeMapPage() {
       />
       <MapHero />
       <ZipCodeMapTool acsLabel={acs} stateNames={stateNameMap()} />
-      <p className="dnote">
-        <Icon name="info" size={16} />
-        <span>
-          Map shapes are Census 2020 ZCTAs, not official USPS delivery areas.
-          Population is the {acs} ZCTA estimate. PO Box and unique ZIPs are
-          points from GeoNames. <Link href="/data-sources/">Data sources</Link>
-        </span>
-      </p>
+      <ToolNote />
       <AdSlot index={1} size="banner" />
       <HowToRead />
       <StateMaps />

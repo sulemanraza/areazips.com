@@ -104,7 +104,7 @@ export function NearbySection({
   );
 }
 
-/** "Updated {month}" + sources line at the end of a location page. */
+/** "Data updated {month} · Data sources" at the end of a location page. */
 export function UpdatedLine({
   updated,
   rule,
@@ -114,14 +114,10 @@ export function UpdatedLine({
 }) {
   return (
     <div className="updated">
+      {/* Credits rule (SR 2026-12-07): the date and a link, sources only on /data-sources/. */}
       <p>
         <Icon name="updated" size={16} />
-        Data updated {updated}
-      </p>
-      <p>
-        <Icon name="data-sources" size={16} />
-        Sources: GeoNames, US Census Bureau (2020 ZCTA, ACS 5-year), HUD-USPS ·{" "}
-        <Link href="/data-sources/">details</Link>
+        Data updated {updated} · <Link href="/data-sources/">Data sources</Link>
       </p>
       {rule ? (
         <p className="updated-rule">Which ZIP codes count: {rule}.</p>

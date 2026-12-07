@@ -4,7 +4,8 @@
 // street map is turned on and used (ZIP map: searches in two states, distance
 // and county: the #bulk tab), and the SVG map under it must not be painted. Uses a running `next dev`
 // on DEV_URL (default http://localhost:3000) – Next allows one per folder – or
-// starts one on port 3123 and stops it afterwards.
+// starts one on port 3123 and stops it afterwards. DEVCHECK_HEADED=1: a real,
+// headed Chrome with the GPU (WebGL like a user's browser), not headless.
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -175,22 +176,40 @@ const FAST_ACTIONS = {
   },
 };
 
-const b = await chromium.launch();
+const HEADED = process.env.DEVCHECK_HEADED === "1";
+const b = await chromium.launch(
+  HEADED ? { headless: false, channel: "chrome" } : {},
+);
+/** SVG → street map → SVG five times, fast (the step that showed AbortError in dev). */
+async function toggleStreet5x(p) {
+  for (let i = 0; i < 5; i++) {
+    await p.click("button[data-street]");
+    await nap(p, [80, 250, 600][i % 3]);
+    await p.click("button[data-street]");
+    await nap(p, 80);
+  }
+}
 try {
   for (const path of PAGES) {
     const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
     const msgs = [];
     await p.addInitScript(() =>
       window.addEventListener("unhandledrejection", (e) =>
+        // With the stack, so a failure names its source.
         console.error(
-          `unhandledrejection: ${e.reason?.name ?? ""} ${e.reason?.message ?? e.reason}`,
+          `unhandledrejection: ${e.reason?.name ?? ""} ${e.reason?.message ?? e.reason} @ ${String(
+            e.reason?.stack ?? "",
+          )
+            .split("\n")
+            .slice(1, 6)
+            .join(" < ")}`,
         ),
       ),
     );
     p.on("console", (m) => {
       if (m.type() !== "error" && m.type() !== "warning") return;
       if (!IGNORE.some((re) => re.test(m.text())))
-        msgs.push(m.text().slice(0, 300));
+        msgs.push(m.text().slice(0, 900));
     });
     p.on("pageerror", (e) => msgs.push(String(e).slice(0, 300)));
     await p.goto(base + path, { waitUntil: "networkidle", timeout: 180000 });
@@ -199,7 +218,10 @@ try {
         timeout: 60000,
       });
     // Every tool page: use the street map.
-    if (await p.$("button[data-street]")) await tryStreetMap(p, path);
+    if (await p.$("button[data-street]")) {
+      await tryStreetMap(p, path);
+      await toggleStreet5x(p);
+    }
     if (FAST_ACTIONS[path]) {
       await FAST_ACTIONS[path](p);
       await p.waitForTimeout(4000); // let late answers and cancels land

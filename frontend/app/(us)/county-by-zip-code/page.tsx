@@ -1,10 +1,9 @@
-import Link from "next/link";
+import { ToolNote } from "@/components/ui/ToolNote";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Cta } from "@/components/ui/Cta";
 import { Faq } from "@/components/ui/Faq";
-import { Icon } from "@/components/ui/Icon";
 import { countyFaq } from "@/components/county/content";
 import {
   CountyCards,
@@ -44,15 +43,7 @@ export default function CountyByZipCodePage() {
       />
       <CountyHero bulkLimit={formatCount(BULK_LIMIT)} />
       <CountyTool stateNames={names} />
-      <p className="dnote">
-        <Icon name="info" size={16} />
-        <span>
-          “Address share” is from the HUD-USPS ZIP–County crosswalk ({hud}), the
-          share of all addresses. “Land share” is from the Census 2020
-          ZCTA–county relationship file. They measure different things, so the
-          numbers can differ. <Link href="/data-sources/">Data sources</Link>
-        </span>
-      </p>
+      <ToolNote />
       <AdSlot index={1} size="banner" />
       {cards.length ? <CountyCards cards={cards} /> : null}
       <WhySplit />

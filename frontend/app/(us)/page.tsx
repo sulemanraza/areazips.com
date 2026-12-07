@@ -1,8 +1,8 @@
 import { JsonLd } from "@/components/ui/JsonLd";
+import { ToolNote } from "@/components/ui/ToolNote";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Cta } from "@/components/ui/Cta";
 import { Faq } from "@/components/ui/Faq";
-import { Icon } from "@/components/ui/Icon";
 import { homeFaq } from "@/components/home/content";
 import { HomeHero } from "@/components/home/HomeHero";
 import { Features, ToolLinks, UseCases } from "@/components/home/HomeSections";
@@ -11,7 +11,6 @@ import { RadiusTool } from "@/components/radius/RadiusTool";
 import { acsLabel, stateNameMap, totalZipCount } from "@/lib/data/build-data";
 import { webApplicationJsonLd } from "@/lib/json-ld";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
-import Link from "next/link";
 
 export const metadata = pageMetadata(PAGE_META.home);
 
@@ -21,14 +20,7 @@ export default function HomePage() {
     <>
       <HomeHero zipCount={totalZipCount()} />
       <RadiusTool acsLabel={acs} stateNames={stateNameMap()} />
-      <p className="dnote">
-        <Icon name="info" size={16} />
-        <span>
-          Map shapes are Census 2020 ZCTAs, not official USPS delivery areas.
-          Distances are straight-line. Population is the {acs} ZCTA estimate.{" "}
-          <Link href="/data-sources/">Data sources</Link>
-        </span>
-      </p>
+      <ToolNote />
       <AdSlot index={1} size="banner" />
       <Features />
       <NearMe />

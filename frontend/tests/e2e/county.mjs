@@ -119,8 +119,10 @@ const TX = await zipPoints("tx");
       "Harris County|Los Angeles County|Miami-Dade County|Kings County|Bergen County",
   );
   check(
-    "data note: address vs land share",
-    /measure different things/.test(await text(p, ".dnote")),
+    "tool note: one short line (shapes + data sources)",
+    /^Shapes: Census 2020 ZCTAs, not USPS delivery areas · Data sources$/.test(
+      (await text(p, "[data-tool-note]")).trim(),
+    ),
   );
   check(
     "no console errors (first load)",
@@ -390,7 +392,7 @@ const TX = await zipPoints("tx");
     /61\.7%/.test(await text(p, 'tr[data-zip="77083"]')) &&
       !/Fort Bend/.test(await text(p, 'tr[data-zip="77083"]')),
   );
-  await p.click(".bulk-out .cols-menu summary");
+  await p.click(".bulk-out .cols-menu > button");
   await p.check('.bulk-out [data-col="others"]');
   check(
     "Columns menu: Other counties on → shown",
@@ -403,14 +405,14 @@ const TX = await zipPoints("tx");
     (await heads()) === "ZIP,County,Share,Other counties",
     await heads(),
   );
-  await p.click(".bulk-out .cols-menu summary");
+  await p.click(".bulk-out .cols-menu > button");
   await p.uncheck('.bulk-out [data-col="others"]');
-  await p.click(".bulk-out .cols-menu summary");
+  await p.click(".bulk-out .cols-menu > button");
   const panelW = await p.$eval(".countytool .side", (e) => e.clientWidth);
-  await p.click(".bulk-out .cols-menu summary");
+  await p.click(".bulk-out .cols-menu > button");
   for (const c of ["city", "fips", "others"])
     await p.check(`.bulk-out [data-col="${c}"]`);
-  await p.click(".bulk-out .cols-menu summary"); // close the menu
+  await p.click(".bulk-out .cols-menu > button"); // close the menu
   const wide = await p.$eval(".bulk-out", (out) => {
     const wrap = out.querySelector(".tbl-wrap");
     const lineH = parseFloat(
@@ -451,10 +453,10 @@ const TX = await zipPoints("tx");
   await p
     .locator(".countytool .side")
     .screenshot({ path: "shot-county-bulk-all-columns-start.png" });
-  await p.click(".bulk-out .cols-menu summary");
+  await p.click(".bulk-out .cols-menu > button");
   for (const c of ["city", "fips", "others"])
     await p.uncheck(`.bulk-out [data-col="${c}"]`);
-  await p.click(".bulk-out .cols-menu summary");
+  await p.click(".bulk-out .cols-menu > button");
   const run = async (value, rows) => {
     await p.fill("#county-bulk", value);
     await p.click('button:has-text("Look up all")');

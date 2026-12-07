@@ -1,10 +1,9 @@
-import Link from "next/link";
+import { ToolNote } from "@/components/ui/ToolNote";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Cta } from "@/components/ui/Cta";
 import { Faq } from "@/components/ui/Faq";
-import { Icon } from "@/components/ui/Icon";
 import { StateNote } from "@/components/us/StateNote";
 import type { Crumb } from "@/lib/json-ld";
 import { radiusLink } from "@/lib/search/tool-links";
@@ -67,15 +66,7 @@ export function LocationPageView({
       <AnswerBox s={s} />
       <FactCards s={s} />
       <LocationTool d={toolData(p)} />
-      <p className="dnote">
-        <Icon name="info" size={16} />
-        <span>
-          Map shapes are Census 2020 ZCTAs, not official USPS delivery areas.
-          Population is the {s.acsLabel} ZCTA estimate. County shares are from
-          the HUD-USPS ZIP–County file ({s.hudVersion}). Distances are straight
-          lines. <Link href="/data-sources/">Data sources</Link>
-        </span>
-      </p>
+      <ToolNote />
       <StateNote note={p.note} />
       <AdSlot index={1} size="banner" />
       <CountyCards
