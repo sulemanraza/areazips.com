@@ -64,6 +64,7 @@ const PAGES = [
   "/contact/",
   "/privacy/",
   "/terms/",
+  "/no-such-page/",
 ];
 
 // Used with the street map on: ZIP searches that load another state (Maryland's
@@ -208,6 +209,8 @@ try {
     );
     p.on("console", (m) => {
       if (m.type() !== "error" && m.type() !== "warning") return;
+      // The 404 page's own document answers 404 on purpose.
+      if (path === "/no-such-page/" && /status of 404/.test(m.text())) return;
       if (!IGNORE.some((re) => re.test(m.text())))
         msgs.push(m.text().slice(0, 900));
     });

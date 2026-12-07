@@ -6,9 +6,42 @@
 import { buildDataFile, publicDataFile, readJsonFile } from "./country-files";
 import type { StateInfo } from "./loaders";
 
-type SourcesFile = {
+/** One row of data/{country}/sources.json (written by the pipeline: write_sources.py). */
+export type DataSource = {
+  id: string;
+  name: string;
+  publisher: string;
+  licence: string;
+  licence_url?: string;
+  version?: string;
+  used_for: string;
+  url: string;
+  downloaded_at: string;
+};
+
+/** City rule exception (New York City: the five borough counties). */
+type CityException = { rule: string; counties: Record<string, string> };
+type CenterOverride = { lat: number; lng: number; reason: string };
+
+/** The rules the pipeline and pages use, in plain words (sources.json "rules"). */
+export type DataRules = {
+  zip_location: string;
+  zip_type: string;
+  primary_county: string;
+  city_default: string;
+  city_exceptions: Record<string, CityException>;
+  city_center: string;
+  state_biggest_city: string;
+  downtown_zip: string;
+  city_center_overrides: Record<string, CenterOverride>;
+};
+
+export type SourcesFile = {
   generated_at: string;
-  sources: { id: string; version?: string }[];
+  sources: DataSource[];
+  rules: DataRules;
+  limits: string[];
+  state_notes: Record<string, string>;
 };
 
 // Read once per build; paths come from COUNTRY (data/{country}/, public/data/{country}/).
@@ -36,6 +69,16 @@ export function stateNameMap(): Record<string, string> {
 /** ZIP counts of one state (lowercase code), or undefined. */
 export function stateInfo(code: string): StateInfo | undefined {
   return states.states.find((s) => s.code === code);
+}
+
+/** Day the data files were made, "2026-12-06" (sources.json generated_at; sitemap lastmod). */
+export function dataDate(): string {
+  return sources.generated_at;
+}
+
+/** The whole sources file: sources, rules, limits, state notes (/data-sources/). */
+export function sourcesFile(): SourcesFile {
+  return sources;
 }
 
 /** Month the data files were made, e.g. "December 2026" (sources.json generated_at). */

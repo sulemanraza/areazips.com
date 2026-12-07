@@ -168,5 +168,47 @@ const scrolledTo = (p, px) =>
   await ctx.close();
 }
 
+// County tool: "?" next to "Share of addresses" and "Share of land" at every
+// size (not only compact); each explains its own measure and names the other.
+for (const viewport of [
+  { width: 1440, height: 1000 },
+  { width: 390, height: 844 },
+]) {
+  const { ctx, p } = await open({ viewport });
+  await p.goto(BASE + "county-by-zip-code/");
+  await p.waitForSelector('.countybox[data-status="ready"]');
+  for (const [id, own, other] of [
+    ["hud-shares", "Address share", "land area"],
+    ["land-shares", "Land share", "mail addresses"],
+  ]) {
+    const q = p.locator(`#${id} .help-q`);
+    check(
+      `county ${id} "?" visible at ${viewport.width}px`,
+      await q.isVisible(),
+    );
+    await q.click();
+    const pop = p.locator(`#${id} .help-pop`);
+    await pop.waitFor({ state: "visible" });
+    const text = (await pop.textContent()) ?? "";
+    const box = await pop.boundingBox();
+    check(
+      `county ${id} tip explains the difference (${viewport.width}px)`,
+      text.startsWith(own) && text.includes(other),
+      text,
+    );
+    check(
+      `county ${id} tip inside the screen (${viewport.width}px)`,
+      box !== null && box.x >= 0 && box.x + box.width <= viewport.width,
+    );
+    await p.keyboard.press("Escape");
+  }
+  check(
+    "no console errors (county tips)",
+    p.errors.length === 0,
+    p.errors.join(" | "),
+  );
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);

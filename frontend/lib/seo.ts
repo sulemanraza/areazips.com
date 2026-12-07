@@ -10,7 +10,14 @@ export type PageMeta = {
   path: string;
   /** Keep this page out of search results (e.g. a city page with < 5 ZIPs). */
   noindex?: boolean;
+  /** Own Open Graph image /og/{og}.png (lib/og/og-pages.ts); default /og-image.png. */
+  og?: string;
 };
+
+/** Path of a page's Open Graph image. */
+export function ogImagePath(og?: string): string {
+  return og ? `/og/${og}.png` : OG_IMAGE_PATH;
+}
 
 /** Absolute URL for a site path ("/about/" → "https://areazips.com/about/"). */
 export function absoluteUrl(path: string): string {
@@ -26,6 +33,7 @@ export function pageMetadata({
   description,
   path,
   noindex,
+  og,
 }: PageMeta): Metadata {
   const url = absoluteUrl(path);
   return {
@@ -40,7 +48,14 @@ export function pageMetadata({
       title,
       description,
       url,
-      images: [{ url: absoluteUrl(OG_IMAGE_PATH), width: 1200, height: 630 }],
+      images: [
+        {
+          url: absoluteUrl(ogImagePath(og)),
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: { card: "summary_large_image", title, description },
   };
@@ -55,18 +70,21 @@ export const PAGE_META = {
   },
   zipMap: {
     path: "/zip-code-map/",
+    og: "zip-code-map",
     title: "US ZIP Code Map – Search ZIP Code Boundaries Free | AreaZips",
     description:
       "Free interactive US ZIP code map. Search any ZIP, city or county, see ZIP code boundaries, color by population or land area, and download the ZIP codes in view.",
   },
   distance: {
     path: "/zip-code-distance/",
+    og: "zip-code-distance",
     title: "ZIP Code Distance Calculator – Miles Between ZIPs | AreaZips",
     description:
       "Free ZIP code distance calculator: straight-line miles and km between two ZIP codes, or paste a list for bulk distances and download to Excel.",
   },
   county: {
     path: "/county-by-zip-code/",
+    og: "county-by-zip-code",
     title: "County by ZIP Code – Find Any ZIP’s County | AreaZips",
     description:
       "Find the county for any ZIP code, with county FIPS code and the share of addresses in each county for split ZIPs. Bulk lookup with Excel export. Free.",
@@ -118,6 +136,7 @@ export function stateMeta(
   return {
     path,
     noindex,
+    og: state.code,
     title: `${state.name} ZIP Codes – Map and Full List by County and City | AreaZips`,
     description: `${state.name} ZIP codes on a map and in a full list with city, county, land area and population. Filter by county and download to Excel.`,
   };
@@ -135,6 +154,7 @@ export function cityMeta(
   return {
     path,
     noindex,
+    og: `${city.state}-${city.slug}`,
     title: `${place} ZIP Codes – Map and Full List (${n} ZIPs) | AreaZips`,
     description: `All ${n} ${place} ZIP codes on a map and in a full list with county, land area and population. Filter, sort and download to Excel.`,
   };

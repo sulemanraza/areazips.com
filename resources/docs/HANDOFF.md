@@ -48,6 +48,12 @@
 | Stats bar on phones (360–560 px) | Labels wrap only at spaces, never inside a word; values are never cut (19 px figures, 15 px words, may wrap at spaces). e2e `phones` at 360 / 390, light / dark, all tools + location pages. – SR 2026-12-07 |
 | Center pins on the map | Pins + labels drawn on top (last), label with a halo; PO Box squares under a pin or its label are hidden (`lib/map/pin-clear.ts`; SVG `.po.under`, street map feature state `under`). Both maps, all tools. – SR 2026-12-07 |
 | Stats bar on phones (≤ 820 px) | ≤ 820 px always 2 columns (5 figures: last one full width) – the 3-column rule no longer wins by specificity (all tools). 2026-12-06 |
+| County share "?" tips | "Share of addresses by county" and "Share of land by county" always carry a "?" (not only in compact mode): address share = HUD-USPS file, share of mail addresses; land share = Census 2020, share of land area; they measure different things. `HelpTip always` – SR 2026-12-07 |
+| About page credit | "Built and maintained by Suleman Raza, founder and developer" with LinkedIn link (`rel="me noopener"`), AboutPage + Person schema (`FOUNDER` in `lib/site.ts`) – SR 2026-12-07 |
+| Contact | `mailto:hello@areazips.com` only, no form; what to write (data errors with ZIP, bugs, feature ideas); mail delivery → USPS. ContactPage schema – SR 2026-12-07 |
+| robots / sitemap / llms.txt | robots: everyone allowed, `Disallow: /data/` in every group, answer crawlers named (SEO-KEYWORDS §5); sitemap = 30 launch URLs, lastmod = data date; `/llms.txt` built from data at build time (not hand-written) – SR 2026-12-07 |
+| OG images | 1200×630 green template, build time: default `/og-image.png` ("ZIP codes inside any radius") for home, hub, text pages; tools, states, cities their own `/og/{name}.png` with title + ZIP count – SR 2026-12-07 |
+| Organization schema | Layout: WebSite + Organization (name, url, logo, email `hello@areazips.com`, `@id`) – SR 2026-12-07 |
 | Smart header | Hides on scroll down, shows on scroll up, **never shows while a tool box is in view** (`headerVisible` in `lib/ui/scroll-ui.ts`); sticky + transform by design. – SR 2026-12-06 |
 
 ## What the previews are (and are not)
@@ -64,8 +70,9 @@
 2. ~~Logo text~~ → done: "AreaZips".
 3. Create mailbox `hello@areazips.com` (Cloudflare Email Routing, free) or give another email.
 4. Census API key + HUD API token (after Step 0) → put in `resources/scripts/.env.local` as `CENSUS_API_KEY` and `HUD_API_TOKEN` (template `.env.example`). GitHub repo: done. Cloudflare auto-renew + WHOIS privacy.
-5. Keep or remove the About page credit "Built by Suleman Raza" (LinkedIn).
-6. Read Privacy/Terms text before launch (template, not legal advice).
+5. ~~About page credit~~ → done: "Built and maintained by Suleman Raza, founder and developer" (SR 2026-12-07).
+6. **Read `/privacy/` and `/terms/` before launch** (Step 5 text is a template, not legal advice; change `LEGAL_UPDATED` in `lib/site.ts` with any edit).
+7. After deploy: Google Rich Results Test + Schema.org validator on `/`, `/about/`, `/contact/`, a state and a city page.
 
 ## Secrets
 | Name | Used by | Where |
@@ -89,7 +96,7 @@
 | 3 | ZIP code distance | done 2026-12-05 (Lighthouse ≥ 95 not reached in every run – see note) | `handoff/05-zip-distance.md` |
 | 3 | County by ZIP | done 2026-12-05 (Lighthouse ≥ 95 not reached in every run – see note) | `handoff/06-county-by-zip.md` |
 | 4 | Hub / state / city pages | done 2026-12-06 (not pushed) | `handoff/07-location-pages.md` |
-| 5 | Text pages, SEO, sitemap, robots, llms.txt | not started | `handoff/30-…`, `40-…` |
+| 5 | Text pages, SEO, sitemap, robots, llms.txt, OG images | done 2026-12-07 (not pushed) | `handoff/08-text-pages.md` |
 | 6 | Checks + deploy | not started | `handoff/50-deploy.md` |
 
 ## Step notes
@@ -163,6 +170,8 @@
 - **2026-12-07 One fit rule for both maps (SR).** Street map first fit / homeKey / Fit / show ZIP go through `fitCamera` (the SVG map's fitted view as a camera); `FIT_PADDING_PX` removed. Measured: TX and Houston 0.943–0.946 on both maps at all 6 sizes (open / closed / full screen), nothing cut; ZIP map US view 0.92 on both. New e2e `map-fill` (split from `panels-fit`), both-maps check in `location`; `fit-check.mjs` measures the street map (`streetFill`, Mercator) and the SVG shape box. Not pushed.
 
 - **2026-12-07 /code-review fixes (SR approved) + splits.** (1) Location pages without largest / most-people / range facts build (noindex) and leave those sentences + FAQ items out. (2) A county-card link right after typing is no longer overwritten by the delayed search hash. (3) Street map: PO squares under a pin stay hidden after a light / dark switch (`forgetPoUnderPins` on `style.load`). (4) "Show more" keeps its rows when the HUD splits arrive (`listKey` = filters + sort). Also: stats bar "Loading…" while a link filter waits for the list; `slugify` cuts before trimming dashes (no trailing "-" in file names). Pure moves: fit rule → `lib/map/map-fit.ts`, SVG rings / pins / lines → `components/map/MapMarkers.tsx`, street icons → `components/map/streetImages.ts` (all files ≤ ~300 lines). New e2e `location-fixes`; unit tests `slugify`, missing facts.
+
+- **2026-12-07 Step 5 done: text pages, 404, sitemap, robots, llms.txt, OG images** (`handoff/08-text-pages.md`). `/data-sources/` (only page with full credits: sources table from `sources.json`, rules, names glossary, limits, map / software / font credits, copy-ready credit line), `/about/` (founder credit, AboutPage + Person), `/contact/` (mailto, ContactPage, no form), `/privacy/` + `/terms/` (**template – SR must read**), 404 with search + links. Build-time `sitemap.xml` (30 URLs), `robots.txt`, `llms.txt` (from data), OG images (default + 23 per tool / state / city). Organization schema with email. County tool: "?" next to both share titles (always shown); compact step `space` now clips the title sideways only (the 24 px "?" made the fit logic take every step). New `styles/pages-text.css`; `.dtable` moved to `pages.css`. npm run check (324 Vitest, html-validate 0 errors); e2e 27 suites, 1,369 checks green (new `textpages` 145). Lighthouse mobile: `/data-sources/` 96, `/about/` 100; A11y 100, BP 100, CLS 0 (SEO 66 = planned noindex only). Not pushed.
 
 ## Data rebuild rule (SR 2026-12-05)
 - **Rebuild the data (`run_all.py`) at most once per quarter** (new ACS / HUD release), not for small code changes: `public/data/us/` is in git (shapes-detail alone ~50 MB) and every rebuild adds a full copy to the repo history.

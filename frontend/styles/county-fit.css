@@ -42,8 +42,10 @@
   [data-fit~="space"] .shares {
     margin-bottom: 8px;
   }
+  /* Clip sideways only: the always-shown "?" (24 px) may stand a little
+     above / below the line without counting as overflow (fit-steps). */
   [data-fit~="space"] .shares-title {
-    overflow: hidden;
+    overflow-x: clip;
     margin-bottom: 4px;
     text-overflow: ellipsis;
     white-space: nowrap;

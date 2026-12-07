@@ -13,12 +13,15 @@ export function HelpTip({
   label,
   children,
   note = false,
+  always = false,
 }: {
   /** Screen reader name, e.g. "About the center point". */
   label: string;
   children: ReactNode;
   /** For small notes (.help-full.note): shown from step "notes" on. */
   note?: boolean;
+  /** Shown at every size (not only in compact mode): the text is not on the page anywhere else. */
+  always?: boolean;
 }) {
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);
@@ -30,7 +33,7 @@ export function HelpTip({
       <button
         ref={btn}
         type="button"
-        className={note ? "help-q note-q" : "help-q"}
+        className={`help-q${note ? " note-q" : ""}${always ? " always" : ""}`}
         popoverTarget={id}
         aria-label={label}
         title={label}

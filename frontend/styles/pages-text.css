@@ -1,0 +1,277 @@
+/* Text pages (about, contact, data sources, privacy, terms – components/text)
+   and the 404 page. Split from pages.css (size rule); imported right after
+   pages-hub.css. */
+
+@layer components {
+  /* ---------- Article ---------- */
+  .prose {
+    max-width: 780px;
+    margin-bottom: 72px;
+  }
+  .prose.is-wide {
+    max-width: 1040px;
+  }
+  .prose h2 {
+    margin: 40px 0 12px;
+    font-size: clamp(22px, 2.6vw, 26px);
+    line-height: 1.25;
+    scroll-margin-top: var(--scroll-pad);
+  }
+  .prose p,
+  .prose li,
+  .prose dd {
+    color: var(--ink-muted);
+    font-size: 16.5px;
+    line-height: 1.7;
+  }
+  .prose ul:not(.toc) {
+    padding-left: 22px;
+    list-style: disc;
+  }
+  .prose ul ::marker {
+    color: var(--brand);
+  }
+  .prose .dtable-wrap {
+    margin: 16px 0;
+  }
+  .prose li {
+    margin: 6px 0;
+  }
+  .prose strong,
+  .prose .lead2 {
+    color: var(--ink);
+  }
+  .prose .lead2 {
+    font-size: 18.5px;
+  }
+  .prose a:not(.btn) {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .prose .subtle {
+    margin: 0 0 12px;
+    color: var(--ink-subtle);
+    font-size: 14px;
+  }
+  .prose .note-box {
+    margin-top: 24px;
+  }
+
+  /* In-page links (pills) */
+  .prose .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+  .prose .toc li {
+    margin: 0;
+  }
+  .prose .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .prose .toc a:hover {
+    border-color: var(--brand);
+    color: var(--brand-ink);
+  }
+
+  /* Rules and names: term + plain-English text */
+  .rules {
+    display: grid;
+    gap: 14px;
+    margin: 16px 0 0;
+  }
+  .rules > div {
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-raised);
+  }
+  .rules dt {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .rules dd {
+    margin: 4px 0 0;
+  }
+
+  /* Data sources table: text cells wrap; source name is the row header. */
+  .dtable.is-text th,
+  .dtable.is-text td {
+    vertical-align: top;
+    white-space: normal;
+  }
+  .dtable.is-text tbody th {
+    color: var(--ink);
+    font-weight: 700;
+    text-align: left;
+  }
+  .src-pub {
+    display: block;
+    color: var(--ink-subtle);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  /* Phones and tablets: one card per source, label before each value. */
+  @media (max-width: 860px) {
+    .dtable.is-text thead {
+      display: none;
+    }
+    .dtable.is-text tr {
+      display: block;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dtable.is-text tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .dtable.is-text th,
+    .dtable.is-text td {
+      display: block;
+      padding: 3px 0;
+      border: 0;
+    }
+    .dtable.is-text td::before {
+      content: attr(data-label) ": ";
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+  }
+
+  /* Copy-ready credit line */
+  .copy-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-sunken);
+  }
+  .copy-line p {
+    flex: 1 1 280px;
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ---------- Article + side card (about, contact) ---------- */
+  .page-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 48px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .page-side {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+  .aside-card {
+    position: sticky;
+    top: var(--scroll-pad);
+    margin-bottom: 72px;
+    padding: 22px;
+  }
+  .aside-card h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+  }
+  .aside-card ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .aside-card a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .aside-card a:hover {
+    color: var(--brand-ink);
+    text-decoration: underline;
+  }
+  .aside-card a svg {
+    color: var(--brand);
+  }
+
+  /* Contact mailbox */
+  .mailbox {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 8px;
+    padding: 20px 22px;
+  }
+  .mailbox-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .prose .mailbox-addr {
+    font: 700 19px var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .prose .mailbox p {
+    margin: 2px 0 0;
+    font-size: 14px;
+  }
+
+  /* ---------- 404 ---------- */
+  /* Full width like every block in <main> (edges e2e); the form is narrower. */
+  .nf-search {
+    margin-bottom: 40px;
+  }
+  .nf-search > form {
+    max-width: 520px;
+  }
+  .nf-links {
+    display: grid;
+    gap: 32px;
+    margin-bottom: 72px;
+  }
+  @media (min-width: 768px) {
+    .nf-links {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .nf-links h2 {
+    margin-bottom: 12px;
+    font-size: 20px;
+  }
+  .nf-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

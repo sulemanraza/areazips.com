@@ -31,6 +31,34 @@ export const INDEXING_ENABLED = false;
  */
 export const ADS_ENABLED = false;
 
+/** Contact mailbox (Cloudflare Email Routing; SR creates it before launch). */
+export const CONTACT_EMAIL = "hello@areazips.com";
+/** Founder credit on /about/ and in the Person schema (SR 2026-12-07). */
+export const FOUNDER = {
+  name: "Suleman Raza",
+  role: "Founder and developer",
+  url: "https://www.linkedin.com/in/sulemanraza/",
+} as const;
+/** "Last updated" of the privacy policy and the terms (change it with the text). */
+export const LEGAL_UPDATED = "2026-12-07";
+
+/**
+ * Search / answer crawlers named in robots.txt (resources/docs/SEO-KEYWORDS.md §5).
+ * They are allowed like everyone else; naming them keeps them allowed if the
+ * "*" group ever gets stricter. Training crawlers fall under "*" (allowed).
+ */
+export const ANSWER_CRAWLERS = [
+  "Googlebot",
+  "Bingbot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+] as const;
+/** Data files are for the tools, not for search results (page text has the facts). */
+export const ROBOTS_DISALLOW = "/data/";
+
 export type NavLink = { href: string; label: string };
 
 /** Main navigation (header). */
@@ -100,6 +128,10 @@ export const TOOL_NOTE = "Shapes: Census 2020 ZCTAs, not USPS delivery areas";
 export const FOOTER_DISCLAIMER =
   "AreaZips is not affiliated with USPS. ZIP Code™ is a USPS trademark.";
 export const FOOTER_DATA = "Data: US Census, HUD, GeoNames (CC BY 4.0)";
+
+/** Copy-ready credit line for people who reuse a map or list (/data-sources/, /terms/). */
+export const CREDIT_LINE =
+  "Map by AreaZips (areazips.com). Data: GeoNames (CC BY 4.0), US Census Bureau, HUD.";
 
 /** Must-show notes in exported files (CSV / Excel / KML) and the map PNG. */
 export const ZCTA_NOTE =

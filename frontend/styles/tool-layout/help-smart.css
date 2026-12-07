@@ -25,6 +25,10 @@
   .help-short {
     display: none;
   }
+  /* A "?" whose text is nowhere else on the page (county share lists). */
+  .help-q.always {
+    display: inline-flex;
+  }
   .help-q:hover {
     border-color: var(--brand);
     color: var(--brand);

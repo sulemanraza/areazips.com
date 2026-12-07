@@ -22,6 +22,7 @@
 @import "../styles/home.css";
 @import "../styles/pages.css";
 @import "../styles/pages-hub.css";
+@import "../styles/pages-text.css";
 
 /*
  * Tailwind utilities that read the design tokens, e.g. bg-surface-raised,

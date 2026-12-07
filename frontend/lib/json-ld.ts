@@ -1,4 +1,10 @@
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
+import {
+  CONTACT_EMAIL,
+  FOUNDER,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "./site";
 import { absoluteUrl } from "./seo";
 
 /** A schema.org object ready for JSON-LD. */
@@ -15,6 +21,10 @@ export function serializeJsonLd(data: JsonLdObject | JsonLdObject[]): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
+/** Node ids, so pages can point at the one Organization / Person. */
+const ORG_ID = `${SITE_URL}/#organization`;
+const FOUNDER_ID = `${SITE_URL}/about/#founder`;
+
 /** WebSite + Organization, shown once in the root layout. */
 export function siteJsonLd(): JsonLdObject[] {
   return [
@@ -24,15 +34,50 @@ export function siteJsonLd(): JsonLdObject[] {
       name: SITE_NAME,
       url: `${SITE_URL}/`,
       description: SITE_DESCRIPTION,
+      publisher: { "@id": ORG_ID },
     },
     {
       "@context": "https://schema.org",
       "@type": "Organization",
+      "@id": ORG_ID,
       name: SITE_NAME,
       url: `${SITE_URL}/`,
       logo: absoluteUrl("/icon-512.png"),
+      email: CONTACT_EMAIL,
     },
   ];
+}
+
+/** AboutPage about the Organization + the founder as a Person (/about/). */
+export function aboutJsonLd(path: string): JsonLdObject[] {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      url: absoluteUrl(path),
+      about: { "@id": ORG_ID },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "@id": FOUNDER_ID,
+      name: FOUNDER.name,
+      url: FOUNDER.url,
+      sameAs: [FOUNDER.url],
+      jobTitle: FOUNDER.role,
+      worksFor: { "@id": ORG_ID },
+    },
+  ];
+}
+
+/** ContactPage pointing at the Organization (which carries the email). */
+export function contactJsonLd(path: string): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    url: absoluteUrl(path),
+    about: { "@id": ORG_ID },
+  };
 }
 
 /**

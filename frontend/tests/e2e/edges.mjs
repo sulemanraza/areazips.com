@@ -20,6 +20,12 @@ const PAGES = [
   ["state-tx", "zip-codes/tx/", '.loclist[data-status="ready"]'],
   ["city-houston", "zip-codes/tx/houston/", '.loclist[data-status="ready"]'],
   ["city-nyc", "zip-codes/ny/new-york/", '.loclist[data-status="ready"]'],
+  ["data-sources", "data-sources/", "article.prose"],
+  ["about", "about/", "article.prose"],
+  ["contact", "contact/", "article.prose"],
+  ["privacy", "privacy/", "article.prose"],
+  ["terms", "terms/", "article.prose"],
+  ["404", "no-such-page/", ".nf-links"],
 ];
 for (const [pageName, path, readySel] of PAGES)
   for (const theme of ["light", "dark"]) {

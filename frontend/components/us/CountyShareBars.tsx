@@ -1,4 +1,5 @@
 import { HelpLine } from "@/components/ui/HelpLine";
+import { HelpTip } from "@/components/ui/HelpTip";
 import type { CountyShare, CountySplit } from "@/lib/data/loaders";
 import { formatShare } from "@/lib/us/county-shares";
 
@@ -15,6 +16,8 @@ type BarListProps = {
   shares: readonly CountyShare[];
   /** Bar color class: "hud" (brand) or "land" (indigo). */
   kind: "hud" | "land";
+  /** Always-visible "?" text: what this share measures vs. the other one. */
+  tip: string;
 };
 
 /**
@@ -40,11 +43,15 @@ function ShareBar({ share, kind }: { share: number; kind: "hud" | "land" }) {
 }
 
 /** One labelled list of county bars. */
-function BarList({ id, title, source, shares, kind }: BarListProps) {
+function BarList({ id, title, source, shares, kind, tip }: BarListProps) {
   return (
     <div className="shares" data-kind={kind}>
       <h3 className="shares-title" id={id} title={`${title} – ${source}`}>
-        {title} <span>{source}</span>
+        {title}
+        <HelpTip label={`What “${title}” means`} always>
+          {tip}
+        </HelpTip>{" "}
+        <span>{source}</span>
       </h3>
       <ul className="share-list" aria-labelledby={id}>
         {shares.map((c) => (
@@ -87,6 +94,7 @@ export function CountyShareBars({ zip, isPo, split, hudVersion, note }: Props) {
           source={`HUD-USPS ZIP–County crosswalk, ${hudVersion}`}
           shares={hud}
           kind="hud"
+          tip={`Address share: how many of the ZIP’s mail addresses are in each county (HUD-USPS ZIP–County file, ${hudVersion}). The land share measures something else – land area (Census 2020) – so the two can differ.`}
         />
       ) : (
         <p className="note-box" data-note="no-hud">
@@ -102,6 +110,7 @@ export function CountyShareBars({ zip, isPo, split, hudVersion, note }: Props) {
           source="Census 2020 ZCTA–county relationship file"
           shares={land}
           kind="land"
+          tip="Land share: how much of the ZIP’s land area is in each county (Census 2020). The address share counts mail addresses (HUD-USPS file) instead, so a county with much land but few homes gets a bigger land share."
         />
       ) : (
         <p className="note-box" data-note="no-land">

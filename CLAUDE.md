@@ -63,6 +63,9 @@ areazips.com/          ← repo root
 | Shared map (SVG + street map, controls, tooltip, `MapHandle`) | `components/map/` |
 | Radius tool (home) | `components/radius/`; home page sections `components/home/`; next tools get their own folder (e.g. `components/zip-map/`) |
 | Small shared UI (Icon, Faq, Cta, AdSlot, Breadcrumbs, JsonLd, Tabs, Toast) | `components/ui/` |
+| Text pages frame + parts (TextPage, ToolsAside, SourcesTable, DataRules, CopyLine) | `components/text/` |
+| Open Graph image template (build time, next/og) | `components/og/`; text per page in `lib/og/og-pages.ts`; routes `app/og-image.png/`, `app/og/[name]/` |
+| Build-only assets (OG fonts, OFL) | `assets/fonts/` |
 | US-only UI (e.g. HUD county split) | `components/us/` |
 | Pure logic (no React) | `lib/map/` (map math, style, labels, PNG) · `lib/search/` (geo, inclusion, tool + URL state, centers, totals) · `lib/exports/` (rows, CSV/KML/Excel, download, clipboard) · `lib/data/` (loaders, country config + labels, build-time files) · `lib/ui/` (browser prefs, scroll, nav, events) · `lib/us/` (US-only: ZIP input rules, county names, launch states/cities) |
 | Site-wide config, SEO, JSON-LD | `lib/site.ts`, `lib/seo.ts`, `lib/json-ld.ts` |
@@ -89,7 +92,7 @@ areazips.com/          ← repo root
 | `county.css` | County by ZIP tool + its page sections only (incl. `components/us` share bars); its compact-by-need steps in `county-fit.css` (imported right after) |
 | `home.css` | Home page sections (not the radius tool) |
 | `location.css` | State / city page tool (`components/location`: filters, list, map) |
-| `pages.css` | Location + text pages (hub, answer box, facts, places, about …) and page sections shared with tool pages (ZIP chip lists, county cards); the hub's tile map + A–Z list in `pages-hub.css` (imported right after) |
+| `pages.css` | Location + text pages (hub, answer box, facts, places, about …) and page sections shared with tool pages (ZIP chip lists, county cards, static `.dtable`); the hub's tile map + A–Z list in `pages-hub.css`, the text pages (about, contact, data sources, privacy, terms) + 404 in `pages-text.css` (both imported right after) |
 - A rule used by one tool goes in that tool's file; as soon as a second tool uses it, move it to the matching `tool-layout/` file (never copy it).
 - No other CSS files. A new tool gets its own `{tool}.css`, imported after `county.css`.
 
