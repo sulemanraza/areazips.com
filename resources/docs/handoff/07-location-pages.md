@@ -125,3 +125,9 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - **County cards → county tool:** "{County} in the county lookup →" (`countyLink(first ZIP)`, `.card-link`).
 - **State pages:** "Other states: California ZIP codes · …" line after the cities section (`OtherStatesLine`, `.other-states`).
 - `LocationPage.notes` (city: from `cityNotes`, state: `[]`).
+
+## 2026-12-08 /simplify (no output change: built HTML text identical)
+- City route uses `launchLocationPages()` (lib/site-pages.ts) instead of its own loop; `moreCityPages` alone leaves the page itself out.
+- New helpers: `listWithMore(items, max)` in `lib/search/totals.ts` ("A, B, C and N more": county list in the answer box, split-ZIP note) and `groupsLabel(n, boroughs)` in `lib/us/location-faq.ts` (seo, llms.txt, featured-city line). Tests: `tests/unit/text-lists.test.ts`.
+- Hub: `StateList` gets the live ZIP total from the page (one number for lead + list); `zipTypeCounts` has no `states` field; `totalZipCount()` = `zipTypeCounts().zips`.
+- Hero check lists: one `components/ui/HeroChecks.tsx` (home, map, distance, county).

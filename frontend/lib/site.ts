@@ -51,7 +51,11 @@ export const LEGAL_COUNTRY = "Spain";
 /** Adjective for the governing law in the terms ("Spanish law"). */
 export const LEGAL_LAW = "Spanish";
 /** Data protection authority named in the privacy policy (Spain: AEPD). */
-export const DPA = { name: "AEPD", url: "https://www.aepd.es/" } as const;
+export const DPA = {
+  name: "AEPD",
+  fullName: "Agencia Española de Protección de Datos",
+  url: "https://www.aepd.es/",
+} as const;
 /** Google Analytics data retention (set the same in GA Admin → Data retention). */
 export const GA_RETENTION_MONTHS = 14;
 /** Emails are deleted at the latest after this many months. */

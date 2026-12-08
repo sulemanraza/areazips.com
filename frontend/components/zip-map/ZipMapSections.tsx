@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CityPills } from "@/components/ui/CityPills";
-import { BoldText } from "@/components/ui/BoldText";
+import { HeroChecks } from "@/components/ui/HeroChecks";
 import { Icon } from "@/components/ui/Icon";
 import { stateInfo } from "@/lib/data/build-data";
 import { formatCount } from "@/lib/search/totals";
@@ -9,7 +9,6 @@ import { HOW_TO_READ, MAP_CHECKS } from "./content";
 
 /** Hero: badge, the page's H1, lead (with the ZIP counts) and four checks. */
 export function MapHero({ area, po }: { area: number; po: number }) {
-  const checks = MAP_CHECKS.map((t) => <BoldText key={t} text={t} />);
   return (
     <section className="hero hero-sm">
       <div>
@@ -27,14 +26,7 @@ export function MapHero({ area, po }: { area: number; po: number }) {
         </p>
       </div>
       <div className="hero-meta">
-        <ul className="checks">
-          {checks.map((c, i) => (
-            <li key={i}>
-              <Icon name="check" size={17} />
-              <span>{c}</span>
-            </li>
-          ))}
-        </ul>
+        <HeroChecks items={MAP_CHECKS} />
       </div>
     </section>
   );

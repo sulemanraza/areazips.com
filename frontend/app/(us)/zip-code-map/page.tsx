@@ -11,12 +11,7 @@ import {
   MapHero,
   StateMaps,
 } from "@/components/zip-map/ZipMapSections";
-import {
-  acsLabel,
-  stateNameMap,
-  totalZipCount,
-  zipTypeCounts,
-} from "@/lib/data/build-data";
+import { acsLabel, stateNameMap, zipTypeCounts } from "@/lib/data/build-data";
 import { webApplicationJsonLd } from "@/lib/json-ld";
 import { stripBold } from "@/lib/ui/bold-marks";
 import { MAP_CHECKS } from "@/components/zip-map/content";
@@ -46,7 +41,7 @@ export default function ZipCodeMapPage() {
       <Faq
         id="faq"
         title="ZIP code map questions"
-        items={mapFaq(totalZipCount(), acs)}
+        items={mapFaq(counts.zips, acs)}
         withSchema
       />
       <Cta

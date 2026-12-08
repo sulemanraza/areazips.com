@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroChecks } from "@/components/ui/HeroChecks";
 import { Icon } from "@/components/ui/Icon";
 import { MAX_CENTERS, MAX_RINGS, NEAR_ME_DEFAULT_MILES } from "@/lib/site";
 import { formatCount } from "@/lib/search/totals";
@@ -50,14 +51,7 @@ export function HomeHero({ zipCount }: Props) {
         </div>
       </div>
       <div className="hero-meta">
-        <ul className="checks">
-          {checks.map((c, i) => (
-            <li key={i}>
-              <Icon name="check" size={17} />
-              <span>{c}</span>
-            </li>
-          ))}
-        </ul>
+        <HeroChecks items={checks} />
       </div>
     </section>
   );

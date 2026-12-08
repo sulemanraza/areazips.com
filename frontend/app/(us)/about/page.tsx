@@ -8,18 +8,21 @@ import { PAGE_META, pageMetadata } from "@/lib/seo";
 import { FOOTER_DISCLAIMER, FOUNDER } from "@/lib/site";
 
 export const metadata = pageMetadata(PAGE_META.about);
+const { path } = PAGE_META.about;
+/** The H1, also the AboutPage name in JSON-LD. */
+const TITLE = "About AreaZips";
 
 /** About: why AreaZips exists, what it cares about, who builds it (preview 09). */
 export default function AboutPage() {
   return (
     <TextPage
       crumb="About"
-      path={PAGE_META.about.path}
-      title="About AreaZips"
+      path={path}
+      title={TITLE}
       lead="Free, fast and honest ZIP code tools for small businesses and everyone else."
       aside
     >
-      <JsonLd data={aboutJsonLd(PAGE_META.about.path, "About AreaZips")} />
+      <JsonLd data={aboutJsonLd(path, TITLE)} />
       <p className="lead2">
         AreaZips is a free set of US ZIP code tools: a radius search, a ZIP code
         map, distance and county lookups, and maps and lists for states and

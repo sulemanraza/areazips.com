@@ -84,6 +84,14 @@ export function andList(items: readonly string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
+/** The first `max` items, then "and N more": "A, B, C and 4 more" (or andList when ≤ max). */
+export function listWithMore(items: readonly string[], max: number): string {
+  const more = items.length - max;
+  return more > 0
+    ? `${items.slice(0, max).join(", ")} and ${formatCount(more)} more`
+    : andList(items);
+}
+
 /** "Fort Bend, TX" → "fort-bend-tx" (file names, URL slugs), at most `max` chars. */
 export function slugify(text: string, max = 40): string {
   // Cut first, then trim dashes: a cut never leaves a trailing "-".

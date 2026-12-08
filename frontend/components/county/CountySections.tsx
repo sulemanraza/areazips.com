@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BoldText } from "@/components/ui/BoldText";
+import { HeroChecks } from "@/components/ui/HeroChecks";
 import { Icon } from "@/components/ui/Icon";
 import type { CountyCard } from "@/lib/data/build-examples";
 import { formatCount } from "@/lib/search/totals";
@@ -17,9 +17,6 @@ export function CountyHero({
   /** Data source + date line (DataLine) under the lead. */
   dataLine?: ReactNode;
 }) {
-  const checks = countyChecks(bulkLimit).map((t) => (
-    <BoldText key={t} text={t} />
-  ));
   return (
     <section className="hero hero-sm">
       <div>
@@ -36,14 +33,7 @@ export function CountyHero({
         {dataLine}
       </div>
       <div className="hero-meta">
-        <ul className="checks">
-          {checks.map((c, i) => (
-            <li key={i}>
-              <Icon name="check" size={17} />
-              <span>{c}</span>
-            </li>
-          ))}
-        </ul>
+        <HeroChecks items={countyChecks(bulkLimit)} />
       </div>
     </section>
   );

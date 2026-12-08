@@ -7,18 +7,21 @@ import { PAGE_META, pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata = pageMetadata(PAGE_META.contact);
+const { path } = PAGE_META.contact;
+/** The H1, also the ContactPage name in JSON-LD. */
+const TITLE = "Contact us";
 
 /** Contact: one mailbox, what to write, what we cannot help with. No form (preview 10). */
 export default function ContactPage() {
   return (
     <TextPage
       crumb="Contact"
-      path={PAGE_META.contact.path}
-      title="Contact us"
+      path={path}
+      title={TITLE}
       lead="Report a data mistake, a bug, or tell us what tool you need."
       aside
     >
-      <JsonLd data={contactJsonLd(PAGE_META.contact.path, "Contact us")} />
+      <JsonLd data={contactJsonLd(path, TITLE)} />
       <div className="card mailbox">
         <span className="mailbox-icon">
           <Icon name="contact" size={24} />

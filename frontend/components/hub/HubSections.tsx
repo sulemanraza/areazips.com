@@ -56,18 +56,24 @@ export function StateTiles({ states }: { states: readonly StateInfo[] }) {
 /**
  * States with a page first (links + ZIP counts + their total), then the other
  * states as plain text ("coming soon"). Every state carries data-state.
+ * `liveZips`: the live states' ZIP total (the hub lead shows the same number).
  */
-export function StateList({ states }: { states: readonly StateInfo[] }) {
+export function StateList({
+  states,
+  liveZips,
+}: {
+  states: readonly StateInfo[];
+  liveZips: number;
+}) {
   const sorted = [...states].sort((a, b) => a.name.localeCompare(b.name));
   const live = sorted.filter((s) => hasStatePage(s.code));
   const soon = sorted.filter((s) => !hasStatePage(s.code));
-  const total = live.reduce((n, s) => n + s.zips, 0);
   return (
     <section className="sec" aria-labelledby="az-title">
       <span className="eyebrow">States</span>
       <h2 id="az-title">ZIP code lists by state</h2>
       <p className="sec-intro">
-        {`Ready now: ${plural(live.length, "state")} with ${formatCount(total)} ZIP codes in all.`}
+        {`Ready now: ${plural(live.length, "state")} with ${formatCount(liveZips)} ZIP codes in all.`}
       </p>
       <ul className="statelist">
         {live.map((s) => (

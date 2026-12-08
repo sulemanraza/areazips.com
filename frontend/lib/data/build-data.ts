@@ -66,7 +66,6 @@ export function zipTypeCounts(codes?: readonly string[]): {
   zips: number;
   area: number;
   po: number;
-  states: number;
 } {
   const list = codes
     ? states.states.filter((s) => codes.includes(s.code))
@@ -75,13 +74,12 @@ export function zipTypeCounts(codes?: readonly string[]): {
     zips: list.reduce((n, s) => n + s.zips, 0),
     area: list.reduce((n, s) => n + s.area, 0),
     po: list.reduce((n, s) => n + s.po, 0),
-    states: list.length,
   };
 }
 
 /** Number of ZIP codes in the data (50 states + DC). */
 export function totalZipCount(): number {
-  return states.states.reduce((sum, s) => sum + s.zips, 0);
+  return zipTypeCounts().zips;
 }
 
 /** Lowercase state code → state name, for all 50 states + DC. */

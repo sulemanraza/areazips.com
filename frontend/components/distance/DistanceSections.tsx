@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BoldText } from "@/components/ui/BoldText";
+import { HeroChecks } from "@/components/ui/HeroChecks";
 import { Icon } from "@/components/ui/Icon";
 import type { DistanceExample } from "@/lib/data/build-examples";
 import { fromMiles } from "@/lib/search/geo";
@@ -16,9 +16,6 @@ export function DistanceHero({
   /** Data source + date line (DataLine) under the lead. */
   dataLine?: ReactNode;
 }) {
-  const checks = distanceChecks(bulkLimit).map((t) => (
-    <BoldText key={t} text={t} />
-  ));
   return (
     <section className="hero hero-sm">
       <div>
@@ -36,14 +33,7 @@ export function DistanceHero({
         {dataLine}
       </div>
       <div className="hero-meta">
-        <ul className="checks">
-          {checks.map((c, i) => (
-            <li key={i}>
-              <Icon name="check" size={17} />
-              <span>{c}</span>
-            </li>
-          ))}
-        </ul>
+        <HeroChecks items={distanceChecks(bulkLimit)} />
       </div>
     </section>
   );

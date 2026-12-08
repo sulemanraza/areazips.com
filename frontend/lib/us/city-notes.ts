@@ -7,7 +7,12 @@
 
 import type { StateCountySplits } from "@/lib/data/loaders";
 import type { ZipRecord } from "@/lib/search/inclusion";
-import { andList, formatCount, plural } from "@/lib/search/totals";
+import {
+  andList,
+  formatCount,
+  listWithMore,
+  plural,
+} from "@/lib/search/totals";
 
 /** PO Box share differs from the state's by at least this many points (0.10 = 10). */
 export const PO_SHARE_GAP = 0.1;
@@ -68,14 +73,10 @@ export function splitZipsNote(c: CityNoteInput): string | null {
       (a, b) => b.hud[1].share - a.hud[1].share || a.zip.localeCompare(b.zip),
     );
   if (!split.length) return null;
-  const named = split
-    .slice(0, SPLIT_ZIPS_NAMED)
-    .map((s) => `${s.zip} (${s.hud.map((h) => h.name).join(" / ")})`);
-  const more = split.length - named.length;
-  const list =
-    more > 0
-      ? `${named.join(", ")} and ${formatCount(more)} more`
-      : andList(named);
+  const list = listWithMore(
+    split.map((s) => `${s.zip} (${s.hud.map((h) => h.name).join(" / ")})`),
+    SPLIT_ZIPS_NAMED,
+  );
   const verb = split.length === 1 ? "crosses" : "cross";
   return `${plural(split.length, `${c.name} ZIP code`)} ${verb} a county line: ${list}.`;
 }

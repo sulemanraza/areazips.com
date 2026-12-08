@@ -1,25 +1,23 @@
 import type { ReactNode } from "react";
-import { GA_RETENTION_MONTHS, EMAIL_RETENTION_MONTHS } from "@/lib/site";
+import {
+  EMAIL_RETENTION_MONTHS,
+  FOUNDER,
+  GA_RETENTION_MONTHS,
+  LEGAL_COUNTRY,
+} from "@/lib/site";
 
 /**
  * The GDPR Art. 13 parts of the privacy policy (SR 2026-12-08): who is
  * responsible, legal basis, how long we keep data and transfers. A
  * plain-English template, not legal advice.
  */
-export function PrivacyController({
-  name,
-  country,
-  mail,
-}: {
-  name: string;
-  country: string;
-  mail: ReactNode;
-}) {
+export function PrivacyController({ mail }: { mail: ReactNode }) {
   return (
     <>
       <h2 id="controller">Who is responsible</h2>
       <p>
-        The data controller for AreaZips is {name}, {country}. Contact: {mail}.
+        The data controller for AreaZips is {FOUNDER.name}, {LEGAL_COUNTRY}.
+        Contact: {mail}.
       </p>
     </>
   );

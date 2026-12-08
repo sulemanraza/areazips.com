@@ -11,7 +11,7 @@ import {
   TITLE_MAX,
 } from "./site";
 import { formatCount, plural } from "@/lib/search/totals";
-import type { LocationSummary } from "@/lib/us/location-faq";
+import { groupsLabel, type LocationSummary } from "@/lib/us/location-faq";
 import type { City, State } from "@/lib/us/locations";
 import { stateAbbr } from "@/lib/us/locations";
 
@@ -196,9 +196,7 @@ export function cityMeta(
 ): PageMeta {
   const place = `${city.name}, ${stateAbbr(city.state)}`;
   const n = formatCount(s.zips);
-  const groups = s.boroughs
-    ? plural(s.groups.length, "borough")
-    : plural(s.groups.length, "county", "counties");
+  const groups = groupsLabel(s.groups.length, s.boroughs);
   const downtown = s.downtown ? ` Downtown ZIP: ${s.downtown.zip}.` : "";
   return {
     path,

@@ -3,6 +3,11 @@
 // ZIPs in view + exports, BOTH maps (SVG + street), panels, smart header,
 // 360 px, light / dark, no console errors. Waits on data attributes, not sleeps.
 import { chromium } from "playwright-core";
+import {
+  CAMERA_ZOOM_TOLERANCE,
+  checkSameCamera,
+  settled,
+} from "./map-wait.mjs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
@@ -75,51 +80,6 @@ const F = (n) => tx.fields.indexOf(n);
 const POINT = new Map(
   tx.rows.map((r) => [String(r[F("zip")]), [r[F("lng")], r[F("lat")]]]),
 );
-/** Equal reads in a row, 300 ms apart (600 ms > the 400 ms refit after a resize). */
-const SETTLED_READS = 2;
-
-/**
- * Wait until a map's camera (visible box, zoom, size) and the page scroll have
- * not changed for 600 ms (fits / animations done). Same rule as helpers.mjs;
- * this suite does not import helpers.mjs (it runs its own browser).
- */
-async function settled(p, sel) {
-  let last = "";
-  let same = 0;
-  for (let i = 0; i < 40; i++) {
-    const now = await p.evaluate((s) => {
-      const e = document.querySelector(s);
-      const r = e.getBoundingClientRect();
-      return `${e.dataset.bbox}|${e.dataset.zoom}|${r.width}x${r.height}|${scrollY}`;
-    }, sel);
-    same = now === last ? same + 1 : 0;
-    if (same >= SETTLED_READS) return;
-    last = now;
-    await p.waitForTimeout(300);
-  }
-}
-
-/** Zoom difference allowed when the street map takes over the SVG map's camera. */
-const CAMERA_ZOOM_TOLERANCE = 0.05;
-
-/** Open the street map and check it starts at the SVG map's zoom (both read when idle). */
-async function checkSameCamera(p) {
-  await settled(p, ".zmap");
-  const svgZoom = Number(await p.getAttribute(".zmap", "data-zoom"));
-  await p.click("button[data-street]");
-  await p.waitForSelector('.street-map[data-status="ready"]', {
-    timeout: 30000,
-  });
-  await p.waitForSelector(".street-map[data-zoom]");
-  await settled(p, ".street-map");
-  const stZoom = Number(await p.getAttribute(".street-map", "data-zoom"));
-  check(
-    "street map opens at the same camera",
-    Math.abs(stZoom - svgZoom) <= CAMERA_ZOOM_TOLERANCE,
-    `${svgZoom} → ${stZoom}`,
-  );
-}
-
 /** Screen point of a lng/lat inside a map element (its data-bbox is the visible box). */
 async function screenOf(p, sel, [lng, lat]) {
   await settled(p, sel);
@@ -598,7 +558,7 @@ async function screenOf(p, sel, [lng, lat]) {
   await ready(p, "tx");
   await card(p, "77002");
   await toTool(p);
-  await checkSameCamera(p);
+  await checkSameCamera(p, check);
   await p.waitForTimeout(800);
   const at = await screenOf(p, ".street-map", POINT.get("77003"));
   await p.mouse.move(...at);

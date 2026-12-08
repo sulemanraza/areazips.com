@@ -5,13 +5,7 @@ import {
   PrivacyBasis,
   PrivacyController,
 } from "@/components/text/PrivacyLegal";
-import {
-  CONTACT_EMAIL,
-  DPA,
-  FOUNDER,
-  LEGAL_COUNTRY,
-  LEGAL_UPDATED,
-} from "@/lib/site";
+import { CONTACT_EMAIL, DPA, LEGAL_COUNTRY, LEGAL_UPDATED } from "@/lib/site";
 
 export const metadata = pageMetadata(PAGE_META.privacy);
 
@@ -53,11 +47,7 @@ export default function PrivacyPage() {
         Switzerland, loads only if you accept.
       </p>
 
-      <PrivacyController
-        name={FOUNDER.name}
-        country={LEGAL_COUNTRY}
-        mail={mail}
-      />
+      <PrivacyController mail={mail} />
 
       <h2 id="collect">What we collect</h2>
       <ul>
@@ -174,11 +164,12 @@ export default function PrivacyPage() {
           us. Write to {mail} and we will answer or delete it.
         </li>
         <li>
-          You can also complain to your data protection authority – in Spain the{" "}
+          You can also complain to your data protection authority – in{" "}
+          {LEGAL_COUNTRY} the{" "}
           <a href={DPA.url} rel="noopener">
             {DPA.name}
           </a>{" "}
-          (Agencia Española de Protección de Datos).
+          ({DPA.fullName}).
         </li>
         <li>We do not sell personal data.</li>
       </ul>

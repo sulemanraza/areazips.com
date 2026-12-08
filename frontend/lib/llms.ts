@@ -5,7 +5,7 @@
  */
 
 import { formatCount, plural } from "@/lib/search/totals";
-import type { LocationSummary } from "@/lib/us/location-faq";
+import { groupsLabel, type LocationSummary } from "@/lib/us/location-faq";
 import { absoluteUrl, PAGE_META } from "./seo";
 import { SITE_DESCRIPTION, SITE_NAME } from "./site";
 
@@ -17,12 +17,11 @@ export type LlmsInput = {
 
 /** "Houston, TX has 171 ZIP codes (96 area, 75 PO Box or unique), 77002–77099, in 3 counties." */
 export function placeAnswer(s: LocationSummary): string {
-  const groups = s.boroughs ? "borough" : "county";
   const range = s.range ? `, ${s.range[0]}–${s.range[1]}` : "";
   return (
     `${s.place} has ${plural(s.zips, "ZIP code")} (${formatCount(s.area)} area, ` +
     `${formatCount(s.po)} PO Box or unique)${range}, in ` +
-    `${plural(s.groups.length, groups, s.boroughs ? "boroughs" : "counties")}.`
+    `${groupsLabel(s.groups.length, s.boroughs)}.`
   );
 }
 

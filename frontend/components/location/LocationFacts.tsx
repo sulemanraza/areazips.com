@@ -1,8 +1,8 @@
 import {
-  andList,
   formatCount,
   formatDecimal,
   formatPopulation,
+  listWithMore,
 } from "@/lib/search/totals";
 import Link from "next/link";
 import type { LocationSummary } from "@/lib/us/location-faq";
@@ -10,11 +10,10 @@ import { featuredCityText, type FeaturedCity } from "@/lib/us/city-links";
 
 /** "Harris County and Fort Bend County" / "Harris, Dallas, El Paso and 251 more". */
 function countyList(s: LocationSummary): string {
-  const names = s.groups.slice(0, 3).map((g) => g.label);
-  const more = s.groups.length - 3;
-  return more > 0
-    ? `${names.join(", ")} and ${formatCount(more)} more`
-    : andList(names);
+  return listWithMore(
+    s.groups.map((g) => g.label),
+    3,
+  );
 }
 
 const Zip = ({ z }: { z: string }) => <span className="zip">{z}</span>;

@@ -4,7 +4,8 @@
  */
 
 import { distanceMiles, type LatLng } from "@/lib/search/geo";
-import { formatCount, plural } from "@/lib/search/totals";
+import { formatCount } from "@/lib/search/totals";
+import { groupsLabel } from "./location-faq";
 import { LAUNCH_CITIES } from "./locations";
 
 /** City pages listed under "More city ZIP code pages". */
@@ -31,9 +32,7 @@ export function namesakeCity(state: string, stateName: string) {
 
 /** "Looking for New York City? 311 ZIPs in the 5 boroughs". */
 export function featuredCityText(f: FeaturedCity): string {
-  const where = f.boroughs
-    ? `the ${formatCount(f.groups)} boroughs`
-    : plural(f.groups, "county", "counties");
+  const where = `${f.boroughs ? "the " : ""}${groupsLabel(f.groups, f.boroughs)}`;
   return `Looking for ${f.name}? ${formatCount(f.zips)} ZIPs in ${where}`;
 }
 

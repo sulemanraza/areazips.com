@@ -170,3 +170,6 @@ Audit: `resources/docs/SEO-AUDIT.md` (SR approved all fixes).
 - **Privacy + Terms** show the same "Free tools" side box as About / Contact (`TextPage aside`).
 - **Data sources:** the sources table uses the full container width (`.prose.is-wide` has no max width; its other children stay ≤ 1040 px), table text 15 px / headers 12.5 px.
 - **Contact:** email in the normal font (Plus Jakarta Sans 700, 19 px), not monospace.
+
+## 2026-12-08 /simplify
+- `PrivacyController` reads `FOUNDER` / `LEGAL_COUNTRY` itself (only `mail` is a prop); `DPA.fullName` in `lib/site.ts` (complaint line built from `LEGAL_COUNTRY` + `DPA`). About / Contact: one `TITLE` constant for H1 + JSON-LD name. Same page text.
