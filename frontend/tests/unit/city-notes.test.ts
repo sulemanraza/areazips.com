@@ -9,6 +9,7 @@ import {
   prefixNote,
   sharedZipsNote,
   splitZipsNote,
+  stateLabel,
   type CityNoteInput,
 } from "@/lib/us/city-notes";
 
@@ -67,6 +68,31 @@ describe("city notes: PO Box share vs state", () => {
   });
 });
 
+describe("city notes: state name in comparisons", () => {
+  it("New York City compares with New York State", () => {
+    expect(stateLabel("New York", "New York City")).toBe("New York State");
+    expect(stateLabel("Texas", "Houston")).toBe("Texas");
+  });
+  it("the PO Box sentence uses it", () => {
+    const state = [
+      ...Array.from({ length: 8 }, (_, i) => rec(`1${i}000`)),
+      rec("19001", { type: "po" }),
+      rec("19002", { type: "po" }),
+    ];
+    const members = [rec("10001", { type: "po" }), rec("10002")];
+    expect(
+      poShareNote(
+        input({
+          name: "New York City",
+          stateName: "New York",
+          members,
+          stateZips: state,
+        }),
+      ),
+    ).toMatch(/higher than across New York State \(20%\)\.$/);
+  });
+});
+
 describe("city notes: ZIP prefixes", () => {
   it("one prefix", () => {
     const members = [rec("98101"), rec("98199")];
@@ -105,6 +131,27 @@ describe("city notes: split ZIPs", () => {
     });
     expect(splitZipsNote(input({ members, splits }))).toBe(
       "4 Houston ZIP codes cross a county line: 77002 (Harris County / Fort Bend County), 77004 (Harris County / Fort Bend County), 77003 (Harris County / Fort Bend County) and 1 more.",
+    );
+  });
+  it("New York City: a borough line, with borough names", () => {
+    const hud = [
+      { fips: "36061", name: "New York County", share: 0.7 },
+      { fips: "36047", name: "Kings County", share: 0.3 },
+    ];
+    expect(
+      splitZipsNote(
+        input({
+          name: "New York City",
+          members: [rec("10038")],
+          splits: splitsOf({ "10038": { hud, land: [] } }),
+          boroughs: [
+            { fips: "36061", label: "Manhattan (New York County)" },
+            { fips: "36047", label: "Brooklyn (Kings County)" },
+          ],
+        }),
+      ),
+    ).toBe(
+      "1 New York City ZIP code crosses a borough line: 10038 (Manhattan / Brooklyn).",
     );
   });
   it("none split → no sentence", () => {

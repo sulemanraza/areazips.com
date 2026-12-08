@@ -295,6 +295,7 @@ export function cityPage(file: CityPageFile, inp: LocationInput): LocationPage {
       stateZips: inp.stateZips,
       splits: inp.splits,
       acsLabel: inp.acsLabel,
+      boroughs: file.county_groups,
     }),
     faq: cityFaq(summary),
   };

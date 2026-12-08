@@ -205,7 +205,20 @@ await staticChecks("zip-codes/nj/", "NJ", 723);
 }
 
 // ---------- New York City: boroughs ----------
-await staticChecks("zip-codes/ny/new-york/", "NYC", 311);
+{
+  const html = await staticChecks("zip-codes/ny/new-york/", "NYC", 311);
+  const notes = (html.split('id="notes-title"')[1] ?? "").split("</ul>")[0];
+  check(
+    "NYC: What stands out says borough line, with borough names",
+    /cross a borough line: 10038 \(Manhattan \/ Brooklyn\)/.test(notes) &&
+      !notes.includes("county line"),
+  );
+  check(
+    "NYC: comparison names New York State",
+    /than across New York State \(\d+%\)/.test(notes),
+  );
+  check("NYC: stats bar says Boroughs", html.includes('data-stat="Boroughs"'));
+}
 {
   const { ctx, p } = await load("zip-codes/ny/new-york/#c=36061");
   check(
@@ -218,6 +231,10 @@ await staticChecks("zip-codes/ny/new-york/", "NYC", 311);
   );
   check("NYC: #c= link opens Manhattan = 146", (await count(p)) === 146);
   check("NYC: downtown ZIP 10007", (await stat(p, "Downtown ZIP")) === "10007");
+  check(
+    "NYC: Boroughs figure = 1 (Manhattan)",
+    (await stat(p, "Boroughs")) === "1",
+  );
   await ctx.close();
 }
 

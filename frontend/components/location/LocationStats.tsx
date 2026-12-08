@@ -12,6 +12,8 @@ type Props = {
   total: number;
   acsLabel: string;
   downtownZip: string | null;
+  /** New York City: the counties are boroughs ("Boroughs" figure). */
+  boroughs: boolean;
 };
 
 /**
@@ -39,7 +41,7 @@ function figures(
   kind: Props["kind"],
   t: LocTotals | null,
   filtered: boolean,
-  p: Pick<Props, "total" | "acsLabel" | "downtownZip">,
+  p: Pick<Props, "total" | "acsLabel" | "downtownZip" | "boroughs">,
 ): Stat[] {
   const num = (f: (t: LocTotals) => string) => (t ? f(t) : LOADING);
   return [
@@ -55,7 +57,7 @@ function figures(
       text: !t,
     },
     {
-      label: "Counties",
+      label: p.boroughs ? "Boroughs" : "Counties",
       value: num((t) => formatCount(t.counties)),
       text: !t,
     },

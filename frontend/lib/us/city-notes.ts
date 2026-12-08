@@ -34,7 +34,17 @@ export type CityNoteInput = {
   splits: StateCountySplits;
   /** "ACS 5-year 2020–2024". */
   acsLabel: string;
+  /** New York City: its counties are boroughs (county FIPS → borough name). */
+  boroughs?: readonly { fips: string; label: string }[] | null;
 };
+
+/**
+ * The state's name in a comparison: "New York State" when the city's own
+ * name starts with it (New York City), so the two cannot be mixed up.
+ */
+export function stateLabel(stateName: string, cityName: string): string {
+  return cityName.startsWith(stateName) ? `${stateName} State` : stateName;
+}
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const poShare = (zips: readonly ZipRecord[]) =>
@@ -47,7 +57,7 @@ export function poShareNote(c: CityNoteInput): string | null {
   if (!c.members.length || Math.abs(city - state) < PO_SHARE_GAP) return null;
   const po = c.members.filter((z) => z.type === "po").length;
   const way = city > state ? "higher" : "lower";
-  return `PO Box and unique ZIPs are ${pct(city)} of ${c.name}’s ZIP codes (${formatCount(po)} of ${formatCount(c.members.length)}) – ${way} than across ${c.stateName} (${pct(state)}).`;
+  return `PO Box and unique ZIPs are ${pct(city)} of ${c.name}’s ZIP codes (${formatCount(po)} of ${formatCount(c.members.length)}) – ${way} than across ${stateLabel(c.stateName, c.name)} (${pct(state)}).`;
 }
 
 /** The 3-digit ZIP prefixes the city uses, when there are only a few. */
@@ -64,8 +74,14 @@ export function prefixNote(c: CityNoteInput): string | null {
   return `${c.name} ZIP codes start with ${andList(list.map(([p, n]) => `${p} (${plural(n, "ZIP")})`))}.`;
 }
 
-/** The ZIPs whose addresses lie in more than one county (HUD), by name. */
+/** The ZIPs whose addresses lie in more than one county (HUD), by name (NYC: boroughs). */
 export function splitZipsNote(c: CityNoteInput): string | null {
+  // "Manhattan (New York County)" → "Manhattan": the sentence has its own brackets.
+  const borough = new Map(
+    c.boroughs?.map((b) => [b.fips, b.label.replace(/\s*\(.*\)$/, "")]),
+  );
+  const nameOf = (h: { fips: string; name: string }) =>
+    borough.get(h.fips) ?? h.name;
   const split = c.members
     .map((z) => ({ zip: z.zip, hud: c.splits.zips.get(z.zip)?.hud ?? [] }))
     .filter((s) => s.hud.length > 1)
@@ -74,11 +90,12 @@ export function splitZipsNote(c: CityNoteInput): string | null {
     );
   if (!split.length) return null;
   const list = listWithMore(
-    split.map((s) => `${s.zip} (${s.hud.map((h) => h.name).join(" / ")})`),
+    split.map((s) => `${s.zip} (${s.hud.map(nameOf).join(" / ")})`),
     SPLIT_ZIPS_NAMED,
   );
   const verb = split.length === 1 ? "crosses" : "cross";
-  return `${plural(split.length, `${c.name} ZIP code`)} ${verb} a county line: ${list}.`;
+  const line = c.boroughs?.length ? "borough" : "county";
+  return `${plural(split.length, `${c.name} ZIP code`)} ${verb} a ${line} line: ${list}.`;
 }
 
 /** Fewest vs most people among area ZIPs with people and land. */

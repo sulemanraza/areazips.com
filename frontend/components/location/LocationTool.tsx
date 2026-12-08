@@ -100,6 +100,7 @@ export function LocationTool({ d }: { d: LocationToolData }) {
           filtered={v.filtered}
           acsLabel={d.acsLabel}
           downtownZip={d.downtownZip}
+          boroughs={!!d.boroughs}
         />
       }
       center={(layoutKey) => (

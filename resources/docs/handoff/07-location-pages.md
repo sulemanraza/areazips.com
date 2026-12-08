@@ -143,3 +143,8 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - "More city ZIP code pages" (`.places.city-cards`): city name on line 1 (nowrap, ellipsis as a guard), "ZIP codes" + "665 mi · 39 ZIPs" on line 2; min card width 260 px. Checked at 1440, 1280, 390.
 - Hub: live states shown with the ZIP code map's state cards (`components/ui/StateCards.tsx`, CSS moved from `zip-map.css` to `pages.css`; `.statelist` removed); every card has `data-state`. `CityPills` title is optional – the hub has no h3 under its h2.
 - Unknown city / state URLs (`/zip-codes/ny/houston/`, `/zip-codes/tx/nowhere/`, `/zip-codes/zz/`): 404 page (e2e `textpages`); every city URL in `out/` checked against the built pages (15/15).
+
+## 2026-12-08 NYC wording (SR fixes 7–9)
+- Stats bar: "Boroughs" instead of "Counties" on New York City (`LocationStats` prop `boroughs`).
+- "What stands out": split ZIPs "cross a borough line", named by borough ("10038 (Manhattan / Brooklyn)"; counties outside NYC keep their name, e.g. "Queens / Nassau County") – `CityNoteInput.boroughs`.
+- Comparisons name "New York State" when the city's name starts with the state's (`stateLabel` in `lib/us/city-notes.ts`). Unit tests in `city-notes.test.ts`, e2e in `location.mjs`.
