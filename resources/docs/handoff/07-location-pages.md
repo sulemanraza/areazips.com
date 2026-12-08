@@ -131,3 +131,8 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - New helpers: `listWithMore(items, max)` in `lib/search/totals.ts` ("A, B, C and N more": county list in the answer box, split-ZIP note) and `groupsLabel(n, boroughs)` in `lib/us/location-faq.ts` (seo, llms.txt, featured-city line). Tests: `tests/unit/text-lists.test.ts`.
 - Hub: `StateList` gets the live ZIP total from the page (one number for lead + list); `zipTypeCounts` has no `states` field; `totalZipCount()` = `zipTypeCounts().zips`.
 - Hero check lists: one `components/ui/HeroChecks.tsx` (home, map, distance, county).
+
+## 2026-12-08 /code-review --fix
+- Hub: "Coming soon:" line only when some states are not live yet. `LocationSummary` JSDoc back above the type.
+- Home lead (data honesty, CLAUDE.md §6): "on Census 2020 shapes (PO Box ZIPs as points)" – the total includes PO Box / unique ZIPs, which have no shape.
+- Skipped (noted): page routes still build `featuredOf` / city links (move to lib later); "More city pages" also links noindex cities (none today); data-sources lead has no fallback if the `hud` id is renamed in sources.json.

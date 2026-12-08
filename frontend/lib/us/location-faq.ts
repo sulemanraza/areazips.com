@@ -18,12 +18,12 @@ import type {
   TopZip,
 } from "./location-facts";
 
-/** Everything the answer box, facts and FAQ say about one page. */
 /** "3 counties" / "1 county" / "5 boroughs" (NYC's counties are its boroughs). */
 export function groupsLabel(n: number, boroughs: boolean): string {
   return boroughs ? plural(n, "borough") : plural(n, "county", "counties");
 }
 
+/** Everything the answer box, facts and FAQ say about one page. */
 export type LocationSummary = {
   /** "Texas", "Houston", "New York City". */
   name: string;

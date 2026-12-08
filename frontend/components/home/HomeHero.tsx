@@ -34,10 +34,10 @@ export function HomeHero({ zipCount }: Props) {
         <p className="lead">
           AreaZips finds every US ZIP code within a radius of any ZIP code, city
           or point – {formatCount(zipCount)} ZIP codes in the 50 states and DC,
-          on Census 2020 shapes, free and in your browser. Draw up to{" "}
-          {MAX_RINGS} rings, add up to {MAX_CENTERS} center points, or paste a
-          list of ZIP codes. See the city, county, population and distance for
-          each ZIP, then export to Excel, CSV, KML or GeoJSON.
+          on Census 2020 shapes (PO Box ZIPs as points), free and in your
+          browser. Draw up to {MAX_RINGS} rings, add up to {MAX_CENTERS} center
+          points, or paste a list of ZIP codes. See the city, county, population
+          and distance for each ZIP, then export to Excel, CSV, KML or GeoJSON.
         </p>
         <div className="hero-near">
           <NearMeButton

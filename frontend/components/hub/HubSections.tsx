@@ -83,15 +83,17 @@ export function StateList({
           </li>
         ))}
       </ul>
-      <p className="soon-list">
-        <b>Coming soon:</b>{" "}
-        {soon.map((s, i) => (
-          <span key={s.code} data-state={s.code}>
-            {s.name}
-            {i < soon.length - 1 ? ", " : "."}
-          </span>
-        ))}
-      </p>
+      {soon.length ? (
+        <p className="soon-list">
+          <b>Coming soon:</b>{" "}
+          {soon.map((s, i) => (
+            <span key={s.code} data-state={s.code}>
+              {s.name}
+              {i < soon.length - 1 ? ", " : "."}
+            </span>
+          ))}
+        </p>
+      ) : null}
     </section>
   );
 }
