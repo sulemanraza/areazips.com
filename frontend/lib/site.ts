@@ -45,7 +45,17 @@ export const FOUNDER = {
   url: "https://www.linkedin.com/in/sulemanraza/",
 } as const;
 /** "Last updated" of the privacy policy and the terms (change it with the text). */
-export const LEGAL_UPDATED = "2026-12-07";
+export const LEGAL_UPDATED = "2026-12-08";
+/** Where the data controller is (privacy) and whose law applies (terms) – SR 2026-12-08. */
+export const LEGAL_COUNTRY = "Spain";
+/** Adjective for the governing law in the terms ("Spanish law"). */
+export const LEGAL_LAW = "Spanish";
+/** Data protection authority named in the privacy policy (Spain: AEPD). */
+export const DPA = { name: "AEPD", url: "https://www.aepd.es/" } as const;
+/** Google Analytics data retention (set the same in GA Admin → Data retention). */
+export const GA_RETENTION_MONTHS = 14;
+/** Emails are deleted at the latest after this many months. */
+export const EMAIL_RETENTION_MONTHS = 12;
 /** Last text change of the text pages (sitemap lastmod); change it with the text. */
 export const TEXT_PAGE_UPDATED: Readonly<Record<string, string>> = {
   "/about/": "2026-12-07",

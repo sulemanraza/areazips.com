@@ -8,7 +8,12 @@
     max-width: 780px;
     margin-bottom: 72px;
   }
+  /* Data sources: the sources table uses the full container width (less
+     wrapping); the text around it keeps a readable 1040px. */
   .prose.is-wide {
+    max-width: none;
+  }
+  .prose.is-wide > :not(.dtable-wrap) {
     max-width: 1040px;
   }
   .prose h2 {
@@ -113,6 +118,11 @@
   .dtable.is-text td {
     vertical-align: top;
     white-space: normal;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .dtable.is-text thead th {
+    font-size: 12.5px;
   }
   .dtable.is-text tbody th {
     color: var(--ink);
@@ -236,7 +246,8 @@
     color: var(--brand);
   }
   .prose .mailbox-addr {
-    font: 700 19px var(--mono);
+    font-size: 19px;
+    font-weight: 700;
     overflow-wrap: anywhere;
   }
   .prose .mailbox p {

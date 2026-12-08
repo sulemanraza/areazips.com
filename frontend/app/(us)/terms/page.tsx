@@ -5,6 +5,7 @@ import {
   CONTACT_EMAIL,
   CREDIT_LINE,
   FOOTER_DISCLAIMER,
+  LEGAL_LAW,
   LEGAL_UPDATED,
 } from "@/lib/site";
 
@@ -21,6 +22,7 @@ export default function TermsPage() {
       path={PAGE_META.terms.path}
       title="Terms of use"
       lead="The simple rules for using AreaZips."
+      aside
     >
       <UpdatedOn day={LEGAL_UPDATED} />
       <p className="lead2">
@@ -88,7 +90,13 @@ export default function TermsPage() {
         Using the site after a change means you accept the new terms.
       </p>
 
-      <h2 id="contact">9. Contact</h2>
+      <h2 id="law">9. Governing law</h2>
+      <p>
+        These terms are governed by {LEGAL_LAW} law. If you are a consumer, you
+        keep the rights your own country’s law gives you.
+      </p>
+
+      <h2 id="contact">10. Contact</h2>
       <p>
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </p>

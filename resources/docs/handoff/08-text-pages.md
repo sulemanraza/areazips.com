@@ -162,3 +162,11 @@ Audit: `resources/docs/SEO-AUDIT.md` (SR approved all fixes).
 - **Organization** `founder` → `https://areazips.com/about/#founder` (the Person). **AboutPage / ContactPage** carry `name` (= H1).
 - **llms.txt:** new line "Updates and units: the data is rebuilt at most once a quarter … miles … square miles … ACS 5-year … HUD shares of addresses."
 - **sitemap lastmod:** `lastModifiedOf(path, dataDay)` in `lib/site-pages.ts`: text pages their own date from `TEXT_PAGE_UPDATED` (`lib/site.ts`; privacy / terms = `LEGAL_UPDATED`), `/data-sources/` the later of its text date and the data day (`DATA_TEXT_PAGES`), all other pages the data day. **Change `TEXT_PAGE_UPDATED` with the text.**
+
+### 2026-12-08 SEO audit fixes – step 6 (text pages, SR visual review)
+- **Privacy (GDPR Art. 13):** new sections in `components/text/PrivacyLegal.tsx` – "Who is responsible" (data controller `FOUNDER.name`, `LEGAL_COUNTRY` = Spain, contact email), "Legal basis" (GA = consent Art. 6(1)(a); Cloudflare logs / security = legitimate interest Art. 6(1)(f); emails = to answer you), "How long we keep data" (GA `GA_RETENTION_MONTHS` = 14; emails deleted when no longer needed, at most `EMAIL_RETENTION_MONTHS` = 12), "Transfers outside the EU" (Google + Cloudflare in the US under the EU-US Data Privacy Framework); "Your rights" adds the complaint to the data protection authority (Spain: AEPD, `DPA` in `lib/site.ts`). TOC updated. `LEGAL_UPDATED` = 2026-12-08.
+- **SR to do:** GA4 keeps data only **2 months by default** – set GA Admin → Data collection and modification → Data retention → **14 months**, so the policy is true.
+- **Terms:** "9. Governing law: These terms are governed by Spanish law. If you are a consumer, you keep the rights your own country's law gives you." (`LEGAL_LAW`); Contact is now 10.
+- **Privacy + Terms** show the same "Free tools" side box as About / Contact (`TextPage aside`).
+- **Data sources:** the sources table uses the full container width (`.prose.is-wide` has no max width; its other children stay ≤ 1040 px), table text 15 px / headers 12.5 px.
+- **Contact:** email in the normal font (Plus Jakarta Sans 700, 19 px), not monospace.

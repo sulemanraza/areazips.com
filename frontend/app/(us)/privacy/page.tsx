@@ -1,17 +1,31 @@
 import Link from "next/link";
 import { TextPage, UpdatedOn } from "@/components/text/TextPage";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
-import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/site";
+import {
+  PrivacyBasis,
+  PrivacyController,
+} from "@/components/text/PrivacyLegal";
+import {
+  CONTACT_EMAIL,
+  DPA,
+  FOUNDER,
+  LEGAL_COUNTRY,
+  LEGAL_UPDATED,
+} from "@/lib/site";
 
 export const metadata = pageMetadata(PAGE_META.privacy);
 
 const TOC = [
+  { id: "controller", label: "Who is responsible" },
   { id: "collect", label: "What we collect" },
   { id: "searches", label: "Your searches" },
   { id: "storage", label: "Saved settings" },
   { id: "analytics", label: "Analytics" },
   { id: "map", label: "Street map" },
   { id: "ads", label: "Ads" },
+  { id: "basis", label: "Legal basis" },
+  { id: "retention", label: "How long we keep data" },
+  { id: "transfers", label: "Transfers" },
   { id: "rights", label: "Your rights" },
   { id: "contact", label: "Contact" },
 ] as const;
@@ -29,6 +43,7 @@ export default function PrivacyPage() {
       title="Privacy policy"
       lead="What we collect, what we don’t, and your choices."
       toc={TOC}
+      aside
     >
       <UpdatedOn day={LEGAL_UPDATED} />
       <p className="lead2">
@@ -37,6 +52,12 @@ export default function PrivacyPage() {
         Analytics, which never gets what you type and, in Europe, the UK and
         Switzerland, loads only if you accept.
       </p>
+
+      <PrivacyController
+        name={FOUNDER.name}
+        country={LEGAL_COUNTRY}
+        mail={mail}
+      />
 
       <h2 id="collect">What we collect</h2>
       <ul>
@@ -134,6 +155,8 @@ export default function PrivacyPage() {
         . We will update this page when ads start.
       </p>
 
+      <PrivacyBasis />
+
       <h2 id="rights">Your rights</h2>
       <ul>
         <li>
@@ -149,6 +172,13 @@ export default function PrivacyPage() {
         <li>
           Besides analytics, the only personal data we hold is email you send
           us. Write to {mail} and we will answer or delete it.
+        </li>
+        <li>
+          You can also complain to your data protection authority – in Spain the{" "}
+          <a href={DPA.url} rel="noopener">
+            {DPA.name}
+          </a>{" "}
+          (Agencia Española de Protección de Datos).
         </li>
         <li>We do not sell personal data.</li>
       </ul>
