@@ -73,3 +73,7 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 
 ### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
 - Data line under the lead (`components/ui/DataLine.tsx`, CSS `.data-line` in `components.css`): "Data: ZIP locations from Census 2020 ZCTAs and GeoNames · updated {month year} · Data sources" (month from `sources.json` via `dataUpdated()`). `DistanceHero` takes `dataLine`.
+
+## 2026-12-08 Flaky "same camera" check fixed (tests only)
+- Cause: after full screen on / off the map first keeps its zoom, and `useRefitOnResize` refits up to 400 ms later (`whenSizeSettles` fallback). In full screen the refit gives +0.35 zoom (box 1000 / 781 px high). `settled()` (2 equal reads 300 ms apart) could return inside that window, so the test read 10.51 before the refit back to 10.16. Both maps behave the same; no app change.
+- Fix: `settled()` now watches zoom + size too and needs the camera still for 600 ms (`SETTLED_READS = 2`); shared `checkSameCamera()` in `tests/e2e/helpers.mjs` (distance, county; zipmap has the same code, it runs its own browser). Tolerance ±0.05 (`CAMERA_ZOOM_TOLERANCE`, was 0.3) for "same camera" and "back to SVG keeps the camera". Distance 5 runs in a row 89/89, county 109/109, zipmap 139/139, all zooms equal.

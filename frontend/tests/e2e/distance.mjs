@@ -5,9 +5,11 @@
 import {
   pointsGap,
   BASE,
+  CAMERA_ZOOM_TOLERANCE,
   browser,
   check,
   checkPanels,
+  checkSameCamera,
   checkWidths,
   download,
   excelColumnTypes,
@@ -540,14 +542,7 @@ for (const w of [1280, 1440]) {
   };
   for (const map of ["svg", "street"]) {
     if (map === "street") {
-      const svgZoom = Number(await p.getAttribute(".zmap", "data-zoom"));
-      await streetOn(p);
-      const stZoom = Number(await p.getAttribute(".street-map", "data-zoom"));
-      check(
-        "street map opens at the same camera",
-        Math.abs(stZoom - svgZoom) < 0.3,
-        `${svgZoom} → ${stZoom}`,
-      );
+      await checkSameCamera(p);
       await same("[street] Street map button");
       await p.waitForTimeout(800);
       const pt = await screenOf(p, ".street-map", TX.get("77584"));
@@ -580,7 +575,7 @@ for (const w of [1280, 1440]) {
   const back = Number(await p.getAttribute(".zmap", "data-zoom"));
   check(
     "back to SVG keeps the camera",
-    Math.abs(back - stZoom) < 0.3,
+    Math.abs(back - stZoom) <= CAMERA_ZOOM_TOLERANCE,
     `${stZoom} → ${back}`,
   );
   check(
