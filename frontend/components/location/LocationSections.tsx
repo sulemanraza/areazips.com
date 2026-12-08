@@ -27,7 +27,9 @@ export function PlacesSection({
           <ul className="cities">
             {cityPages.map((c) => (
               <li key={c.href}>
-                <Link href={c.href}>{c.name}</Link>
+                <Link prefetch={false} href={c.href}>
+                  {c.name}
+                </Link>
               </li>
             ))}
           </ul>
@@ -115,7 +117,10 @@ export function UpdatedLine({
       {/* Credits rule (SR 2026-12-07): the date and a link, sources only on /data-sources/. */}
       <p>
         <Icon name="updated" size={16} />
-        Data updated {updated} · <Link href="/data-sources/">Data sources</Link>
+        Data updated {updated} ·{" "}
+        <Link prefetch={false} href="/data-sources/">
+          Data sources
+        </Link>
       </p>
       {rule ? (
         <p className="updated-rule">Which ZIP codes count: {rule}.</p>

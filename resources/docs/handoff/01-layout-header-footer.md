@@ -67,3 +67,8 @@ Footer "Directory" column = hub + launch states from `lib/us/locations.ts` (list
 
 ## 2026-12-07 Credits rule (SR)
 - Footer legal block = 2 lines (`FOOTER_DISCLAIMER`, `FOOTER_DATA` + Data sources link + © year). The "Map shapes…" and "Street map tiles…" lines are gone: the street map shows its own attribution, and each tool has `components/ui/ToolNote.tsx` ("Shapes: Census 2020 ZCTAs, not USPS delivery areas · Data sources"). Full credits on `/data-sources/`.
+
+## 2026-12-08 Prefetch only in the header nav (SR)
+- `<Link prefetch={false}>` everywhere except `Header.tsx`, `MainNav.tsx`, `Logo.tsx` (they only point at the 5 tools). Before, long link lists prefetched each target's RSC data when scrolled into view (~1 MB per city / state page on mobile).
+- Measured on the static build (Pixel 7, scroll to the bottom): `/zip-codes/tx/houston/` 3,004 → 1,819 KB, prefetch 44 files / 1,080 KB → 3 files / 40 KB; `/zip-codes/tx/` 3,378 → 2,267 KB, 40 files / 1,007 KB → 3 files / 40 KB.
+- New links: add `prefetch={false}` (unit test `tests/unit/link-prefetch.test.ts` fails otherwise).

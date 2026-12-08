@@ -83,7 +83,11 @@ export function GroupCard({ group, acsLabel, onPickZip, onSearch }: Props) {
       ) : null}
       <div className="dact">
         {cityPage ? (
-          <Link className="btn btn-brand" href={cityPath(cityPage)}>
+          <Link
+            prefetch={false}
+            className="btn btn-brand"
+            href={cityPath(cityPage)}
+          >
             <Icon name="list" size={16} />
             {cityPage.name} ZIP code list and map
           </Link>

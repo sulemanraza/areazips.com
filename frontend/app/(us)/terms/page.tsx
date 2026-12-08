@@ -41,15 +41,20 @@ export default function TermsPage() {
         You may share and publish map pictures, lists and exports you made with
         AreaZips if you credit AreaZips and the original data sources, for
         example: “{CREDIT_LINE}” The sources and their licences are on{" "}
-        <Link href="/data-sources/">Data sources</Link>; GeoNames data is
-        licensed CC BY 4.0 and needs credit.
+        <Link prefetch={false} href="/data-sources/">
+          Data sources
+        </Link>
+        ; GeoNames data is licensed CC BY 4.0 and needs credit.
       </p>
 
       <h2 id="fair">3. Fair use</h2>
       <p>
         Please do not scrape the site, download our data files in bulk with
         scripts or bots, overload our servers, or copy the site as a whole. If
-        you need large amounts of data, <Link href="/contact/">contact us</Link>
+        you need large amounts of data,{" "}
+        <Link prefetch={false} href="/contact/">
+          contact us
+        </Link>
         .
       </p>
 

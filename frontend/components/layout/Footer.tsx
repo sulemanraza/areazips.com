@@ -30,7 +30,9 @@ function LinkColumn({
       <ul>
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href}>{link.label}</Link>
+            <Link prefetch={false} href={link.href}>
+              {link.label}
+            </Link>
           </li>
         ))}
         {extra}
@@ -75,8 +77,11 @@ export function Footer() {
         <div className="ftr-legal">
           <p>{FOOTER_DISCLAIMER}</p>
           <p>
-            {FOOTER_DATA} · <Link href="/data-sources/">Data sources</Link> · ©{" "}
-            {year} {SITE_NAME}
+            {FOOTER_DATA} ·{" "}
+            <Link prefetch={false} href="/data-sources/">
+              Data sources
+            </Link>{" "}
+            · © {year} {SITE_NAME}
           </p>
         </div>
       </div>

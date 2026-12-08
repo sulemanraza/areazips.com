@@ -70,7 +70,9 @@ export function ConsentBanner() {
           and tools people use. It never gets the ZIP codes, places or location
           you search for. You can change this any time under “Cookie settings”
           at the bottom of every page.{" "}
-          <Link href="/privacy/#analytics">Privacy policy</Link>
+          <Link prefetch={false} href="/privacy/#analytics">
+            Privacy policy
+          </Link>
         </p>
         <div className="consent-btns">
           <button

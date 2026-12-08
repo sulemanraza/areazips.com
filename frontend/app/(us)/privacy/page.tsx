@@ -188,7 +188,10 @@ export default function PrivacyPage() {
       <h2 id="contact">Contact</h2>
       <p>
         Questions about privacy: {mail}. See also our{" "}
-        <Link href="/terms/">Terms of use</Link>.
+        <Link prefetch={false} href="/terms/">
+          Terms of use
+        </Link>
+        .
       </p>
     </TextPage>
   );

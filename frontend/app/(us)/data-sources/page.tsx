@@ -153,12 +153,19 @@ export default function DataSourcesPage() {
       </p>
       <CopyLine text={CREDIT_LINE} />
       <p>
-        Spotted a mistake? <Link href="/contact/">Tell us</Link> – we fix data
-        errors first.
+        Spotted a mistake?{" "}
+        <Link prefetch={false} href="/contact/">
+          Tell us
+        </Link>{" "}
+        – we fix data errors first.
       </p>
       <p>
         AreaZips is built and maintained by {FOUNDER.name}; read why and how on
-        the <Link href="/about/">About AreaZips</Link> page.
+        the{" "}
+        <Link prefetch={false} href="/about/">
+          About AreaZips
+        </Link>{" "}
+        page.
       </p>
     </TextPage>
   );

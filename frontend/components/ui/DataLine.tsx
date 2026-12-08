@@ -18,7 +18,9 @@ export function DataLine({
       <Icon name="updated" size={16} />
       <span>
         Data: {sources} · updated {updated} ·{" "}
-        <Link href="/data-sources/">Data sources</Link>
+        <Link prefetch={false} href="/data-sources/">
+          Data sources
+        </Link>
       </span>
     </p>
   );

@@ -54,7 +54,7 @@ export function ToolLinks() {
       <h2 id="tools-title">Everything ZIP, in one place</h2>
       <div className="tool-links">
         {TOOL_LINKS.map((t) => (
-          <Link className="card" href={t.href} key={t.href}>
+          <Link prefetch={false} className="card" href={t.href} key={t.href}>
             <b>{t.title}</b>
             <span>{t.text}</span>
           </Link>

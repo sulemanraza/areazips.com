@@ -83,7 +83,9 @@ export function AnswerBox({
       </p>
       {featured ? (
         <p className="answer-more">
-          <Link href={featured.href}>{featuredCityText(featured)} →</Link>
+          <Link prefetch={false} href={featured.href}>
+            {featuredCityText(featured)} →
+          </Link>
         </p>
       ) : null}
     </div>

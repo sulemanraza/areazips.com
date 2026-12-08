@@ -150,6 +150,7 @@ areazips.com/          ← repo root
 - Data loading through one module (`lib/data/loaders.ts`) with per-state chunks and an in-memory cache – pages never fetch files directly.
 - Page content from data + templates, so adding a state or city = adding data, not code.
 - Heavy things lazy-loaded (xlsx, MapLibre, boundary chunks). Keep each page's JS small.
+- **Prefetch only in the header nav** (SR 2026-12-08): every `next/link` `<Link>` outside `components/layout/Header.tsx`, `MainNav.tsx`, `Logo.tsx` sets `prefetch={false}` (city / state lists, county cards, footer, pills, breadcrumbs, text links). Checked by `tests/unit/link-prefetch.test.ts`.
 - Config in one place (`lib/site.ts`: site URL, tile URL, limits; launch list: `data/us/launch.json`).
 
 **Security**

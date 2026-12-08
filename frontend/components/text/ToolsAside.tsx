@@ -17,7 +17,7 @@ export function ToolsAside() {
       <ul>
         {TOOLS.map((t) => (
           <li key={t.href}>
-            <Link href={t.href}>
+            <Link prefetch={false} href={t.href}>
               <Icon name={t.icon} size={18} />
               {t.label}
             </Link>

@@ -9,7 +9,7 @@ export function CityPills({ title }: { title: string }) {
       <ul className="cities">
         {LAUNCH_CITIES.map((c) => (
           <li key={`${c.state}-${c.slug}`}>
-            <Link href={cityPath(c)}>
+            <Link prefetch={false} href={cityPath(c)}>
               {c.name}, {stateAbbr(c.state)}
             </Link>
           </li>

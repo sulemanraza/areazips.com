@@ -21,7 +21,9 @@ export function HomeHero({ zipCount }: Props) {
     </>,
     <>
       Data: <b>US Census, HUD &amp; GeoNames</b> ·{" "}
-      <Link href="/about/">About AreaZips</Link>
+      <Link prefetch={false} href="/about/">
+        About AreaZips
+      </Link>
     </>,
   ];
   return (

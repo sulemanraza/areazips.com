@@ -19,7 +19,7 @@ export function Cta({ id, title, highlight, href, label }: Props) {
         <br />
         <em>{highlight}</em>
       </h2>
-      <Link className="btn" href={href}>
+      <Link prefetch={false} className="btn" href={href}>
         {label}
       </Link>
     </section>

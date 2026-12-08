@@ -63,7 +63,12 @@ export function StateMaps() {
         {getLaunchStates().map((s) => {
           const info = stateInfo(s.code);
           return (
-            <Link className="card" href={statePath(s.code)} key={s.code}>
+            <Link
+              prefetch={false}
+              className="card"
+              href={statePath(s.code)}
+              key={s.code}
+            >
               <em>{stateAbbr(s.code)}</em>
               <b>{s.name}</b>
               <span>
@@ -75,7 +80,9 @@ export function StateMaps() {
         })}
       </div>
       <p className="all-states">
-        <Link href="/zip-codes/">All states →</Link>
+        <Link prefetch={false} href="/zip-codes/">
+          All states →
+        </Link>
       </p>
       <CityPills title="ZIP code maps of big cities" />
     </section>

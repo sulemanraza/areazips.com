@@ -12,7 +12,10 @@ export function ToolNote() {
     <p className="dnote" data-tool-note="">
       <Icon name="info" size={16} />
       <span>
-        {TOOL_NOTE} · <Link href="/data-sources/">Data sources</Link>
+        {TOOL_NOTE} ·{" "}
+        <Link prefetch={false} href="/data-sources/">
+          Data sources
+        </Link>
       </span>
     </p>
   );

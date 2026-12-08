@@ -58,12 +58,19 @@ export default function ContactPage() {
         </li>
         <li>
           ZIP code shapes on our maps are Census ZCTAs, so they can differ from
-          USPS routes. See <Link href="/data-sources/">Data sources</Link>.
+          USPS routes. See{" "}
+          <Link prefetch={false} href="/data-sources/">
+            Data sources
+          </Link>
+          .
         </li>
       </ul>
       <p className="note-box">
         We use your email only to reply to you. See our{" "}
-        <Link href="/privacy/">Privacy policy</Link>.
+        <Link prefetch={false} href="/privacy/">
+          Privacy policy
+        </Link>
+        .
       </p>
     </TextPage>
   );

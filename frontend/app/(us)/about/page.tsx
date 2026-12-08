@@ -62,10 +62,13 @@ export default function AboutPage() {
       <p>
         Every number comes from a public source – the US Census Bureau, HUD and
         GeoNames – and we say which one, with its version and date, on{" "}
-        <Link href="/data-sources/">Data sources</Link>. ZIP code shapes are
-        Census ZCTAs, not USPS delivery areas, and distances are straight lines;
-        we say so next to the tools. When we do not have enough data for a page,
-        we keep it out of search results instead of filling it with guesses.
+        <Link prefetch={false} href="/data-sources/">
+          Data sources
+        </Link>
+        . ZIP code shapes are Census ZCTAs, not USPS delivery areas, and
+        distances are straight lines; we say so next to the tools. When we do
+        not have enough data for a page, we keep it out of search results
+        instead of filling it with guesses.
       </p>
 
       <h2>Who is behind AreaZips</h2>
@@ -84,7 +87,10 @@ export default function AboutPage() {
       <h2>Get in touch</h2>
       <p>
         Found a mistake, or want a feature?{" "}
-        <Link href="/contact/">Contact us</Link>. We read every message.
+        <Link prefetch={false} href="/contact/">
+          Contact us
+        </Link>
+        . We read every message.
       </p>
     </TextPage>
   );

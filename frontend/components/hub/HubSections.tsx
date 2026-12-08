@@ -21,7 +21,12 @@ export function StateTiles({ states }: { states: readonly StateInfo[] }) {
             if (!code) return <span key={i} aria-hidden="true" />;
             const label = name.get(code) ?? stateAbbr(code);
             return hasStatePage(code) ? (
-              <Link key={code} className="t live" href={statePath(code)}>
+              <Link
+                prefetch={false}
+                key={code}
+                className="t live"
+                href={statePath(code)}
+              >
                 {stateAbbr(code)}
                 <small>{label}</small>
                 <span className="sr-only"> ZIP codes</span>
@@ -78,7 +83,9 @@ export function StateList({
       <ul className="statelist">
         {live.map((s) => (
           <li key={s.code} data-state={s.code}>
-            <Link href={statePath(s.code)}>{s.name}</Link>
+            <Link prefetch={false} href={statePath(s.code)}>
+              {s.name}
+            </Link>
             <span className="mono subtle">{formatCount(s.zips)} ZIPs</span>
           </li>
         ))}

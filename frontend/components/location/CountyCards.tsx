@@ -26,7 +26,7 @@ function CountyCard({ g, maxZips }: { g: CountyGroup; maxZips: number }) {
       </p>
       {g.zips[0] ? (
         <p className="card-link">
-          <Link href={countyLink(g.zips[0])}>
+          <Link prefetch={false} href={countyLink(g.zips[0])}>
             {g.label} in the county lookup →
           </Link>
         </p>

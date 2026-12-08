@@ -40,7 +40,7 @@ export function MoreCitiesSection({
       <ul className="places">
         {cities.map((c) => (
           <li key={c.href}>
-            <Link className="card" href={c.href}>
+            <Link prefetch={false} className="card" href={c.href}>
               {c.name} ZIP codes
               <span>
                 {c.miles === undefined
@@ -64,7 +64,9 @@ export function OtherStatesLine({ states }: { states: readonly State[] }) {
       Other states:{" "}
       {states.map((s, i) => (
         <span key={s.code}>
-          <Link href={statePath(s.code)}>{s.name} ZIP codes</Link>
+          <Link prefetch={false} href={statePath(s.code)}>
+            {s.name} ZIP codes
+          </Link>
           {i < states.length - 1 ? " · " : ""}
         </span>
       ))}

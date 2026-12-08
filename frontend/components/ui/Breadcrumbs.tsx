@@ -19,7 +19,9 @@ export function Breadcrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
               aria-current={i === last ? "page" : undefined}
             >
               {crumb.path && i !== last ? (
-                <Link href={crumb.path}>{crumb.name}</Link>
+                <Link prefetch={false} href={crumb.path}>
+                  {crumb.name}
+                </Link>
               ) : (
                 crumb.name
               )}

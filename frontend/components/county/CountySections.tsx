@@ -76,7 +76,7 @@ export function CountyCards({
             {c.total > c.zips.length ? (
               <p className="more-zips">
                 and {formatCount(c.total - c.zips.length)} more –{" "}
-                <Link href={statePath(c.state)}>
+                <Link prefetch={false} href={statePath(c.state)}>
                   all {c.stateName} ZIP codes
                 </Link>
               </p>

@@ -27,7 +27,7 @@ export default function NotFound() {
           <ul className="nf-list">
             {FOOTER_TOOLS.map((link) => (
               <li key={link.href}>
-                <Link className="btn" href={link.href}>
+                <Link prefetch={false} className="btn" href={link.href}>
                   {link.label}
                 </Link>
               </li>
@@ -38,13 +38,17 @@ export default function NotFound() {
           <h2 id="nf-states">ZIP codes by state</h2>
           <ul className="nf-list">
             <li>
-              <Link className="btn" href="/zip-codes/">
+              <Link prefetch={false} className="btn" href="/zip-codes/">
                 All states
               </Link>
             </li>
             {getLaunchStates().map((state) => (
               <li key={state.code}>
-                <Link className="btn" href={statePath(state.code)}>
+                <Link
+                  prefetch={false}
+                  className="btn"
+                  href={statePath(state.code)}
+                >
                   {state.name}
                 </Link>
               </li>
