@@ -3,7 +3,14 @@ import { CopyLine } from "@/components/text/CopyLine";
 import { DataRules } from "@/components/text/DataRules";
 import { SourcesTable } from "@/components/text/SourcesTable";
 import { TextPage } from "@/components/text/TextPage";
-import { dataUpdated, sourcesFile } from "@/lib/data/build-data";
+import {
+  acsLabel,
+  dataUpdated,
+  sourcesFile,
+  sourceVersion,
+  totalZipCount,
+} from "@/lib/data/build-data";
+import { formatCount } from "@/lib/search/totals";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
 import { CREDIT_LINE } from "@/lib/site";
 
@@ -26,7 +33,7 @@ export default function DataSourcesPage() {
       crumb="Data sources"
       path={PAGE_META.dataSources.path}
       title="Data sources"
-      lead="Where our ZIP code data comes from, and what it can and cannot tell you."
+      lead={`AreaZips covers ${formatCount(totalZipCount())} US ZIP codes with data from the US Census Bureau (2020 ZCTAs, ${acsLabel()}), HUD (ZIP–county file ${sourceVersion("hud")}) and GeoNames – updated ${dataUpdated()}.`}
       toc={TOC}
       wide
     >

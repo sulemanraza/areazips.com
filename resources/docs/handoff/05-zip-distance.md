@@ -70,3 +70,6 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 
 ## 2026-12-06 Smart height
 - Smart height: result card padding + big number fluid; hint + panel foot via `HelpLine` ("?" in compact).
+
+### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
+- Data line under the lead (`components/ui/DataLine.tsx`, CSS `.data-line` in `components.css`): "Data: ZIP locations from Census 2020 ZCTAs and GeoNames · updated {month year} · Data sources" (month from `sources.json` via `dataUpdated()`). `DistanceHero` takes `dataLine`.

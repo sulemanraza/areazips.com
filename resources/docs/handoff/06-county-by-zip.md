@@ -70,3 +70,6 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 
 ## 2026-12-06 Step 4 (location pages)
 - `.ziplist`, `.more-zips`, `.bycounty` moved (pure move) from `styles/county.css` to `styles/pages.css`: the state / city pages use the same county cards (see 07).
+
+### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
+- Data line under the lead (`components/ui/DataLine.tsx`): "Data: HUD-USPS ZIP–County file {HUD version}, Census 2020 ZCTA–county land shares · updated {month year} · Data sources". `CountyHero` takes `dataLine`.

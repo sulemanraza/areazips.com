@@ -6,8 +6,8 @@ import { formatCount } from "@/lib/search/totals";
 import { getLaunchStates, stateAbbr, statePath } from "@/lib/us/locations";
 import { HOW_TO_READ } from "./content";
 
-/** Hero: badge, the page's H1, lead and four checks. */
-export function MapHero() {
+/** Hero: badge, the page's H1, lead (with the ZIP counts) and four checks. */
+export function MapHero({ area, po }: { area: number; po: number }) {
   const checks = [
     <>
       ZIP areas from <b>Census 2020</b>
@@ -30,7 +30,9 @@ export function MapHero() {
           US ZIP code map: <em>search and explore ZIP code boundaries</em>
         </h1>
         <p className="lead">
-          A ZIP code map of the USA and a ZIP code boundary map in one: find any
+          Every US ZIP code on one free map: {formatCount(area)} ZIP code areas
+          (Census 2020 ZCTAs) and {formatCount(po)} PO Box and unique ZIPs. A
+          ZIP code map of the USA and a ZIP code boundary map in one: find any
           ZIP code, city or county, click a ZIP to see its city, county, land
           area and ZIP code population, color the map by population, and
           download the ZIP codes you are looking at.

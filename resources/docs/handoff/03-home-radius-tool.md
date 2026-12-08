@@ -163,3 +163,6 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 - `components/ui/usePopoverPlace.ts`: `popoverPlace` (pure, tested) keeps "?" tips, Map PNG options and the Columns menu inside the screen without the scrollbar and inside the tool box; popovers close on page scroll / resize (and outside click / Esc via popover="auto"). `ColumnsMenu` is a popover now (`.cols-menu > button`, `.cols-list:popover-open`).
 - The long data notes under the tools (home, ZIP map, distance, county, location pages) are replaced by `ToolNote`. `devcheck`: SVG ↔ street map 5× fast on every tool page; `DEVCHECK_HEADED=1` = headed Chrome with GPU.
 - e2e: 24 suites, 1,133 checks green (panels-fit clicks the panel tabs without Playwright's scroll-into-view: it moved the page on a busy PC).
+
+### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
+- Home lead starts with the answer: "AreaZips finds every US ZIP code within a radius … – {totalZipCount} ZIP codes in the 50 states and DC …" (`HomeHero`, number from `states.json`).

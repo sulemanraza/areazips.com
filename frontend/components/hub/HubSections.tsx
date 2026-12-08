@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { StateInfo } from "@/lib/data/loaders";
-import { formatCount } from "@/lib/search/totals";
+import { formatCount, plural } from "@/lib/search/totals";
 import { hasStatePage, statePath, stateAbbr } from "@/lib/us/locations";
 import { stateTileCells } from "@/lib/us/state-tiles";
 
 /**
  * US tile map: states with a page are links, the others "coming soon"
- * (not links, hidden from screen readers: the A–Z list says the same).
+ * (not links, hidden from screen readers: the state list says the same).
  */
 export function StateTiles({ states }: { states: readonly StateInfo[] }) {
   const name = new Map(states.map((s) => [s.code, s.name]));
@@ -53,30 +53,39 @@ export function StateTiles({ states }: { states: readonly StateInfo[] }) {
   );
 }
 
-/** Every state A–Z with its ZIP count; live states link to their page. */
+/**
+ * States with a page first (links + ZIP counts + their total), then the other
+ * states as plain text ("coming soon"). Every state carries data-state.
+ */
 export function StateList({ states }: { states: readonly StateInfo[] }) {
   const sorted = [...states].sort((a, b) => a.name.localeCompare(b.name));
+  const live = sorted.filter((s) => hasStatePage(s.code));
+  const soon = sorted.filter((s) => !hasStatePage(s.code));
+  const total = live.reduce((n, s) => n + s.zips, 0);
   return (
     <section className="sec" aria-labelledby="az-title">
-      <span className="eyebrow">All states</span>
-      <h2 id="az-title">US states A–Z</h2>
+      <span className="eyebrow">States</span>
+      <h2 id="az-title">ZIP code lists by state</h2>
+      <p className="sec-intro">
+        {`Ready now: ${plural(live.length, "state")} with ${formatCount(total)} ZIP codes in all.`}
+      </p>
       <ul className="statelist">
-        {sorted.map((s) => {
-          const live = hasStatePage(s.code);
-          return (
-            <li key={s.code} data-state={s.code}>
-              {live ? (
-                <Link href={statePath(s.code)}>{s.name}</Link>
-              ) : (
-                <span>{s.name}</span>
-              )}
-              <span className={live ? "mono subtle" : "soon"}>
-                {live ? `${formatCount(s.zips)} ZIPs` : "coming soon"}
-              </span>
-            </li>
-          );
-        })}
+        {live.map((s) => (
+          <li key={s.code} data-state={s.code}>
+            <Link href={statePath(s.code)}>{s.name}</Link>
+            <span className="mono subtle">{formatCount(s.zips)} ZIPs</span>
+          </li>
+        ))}
       </ul>
+      <p className="soon-list">
+        <b>Coming soon:</b>{" "}
+        {soon.map((s, i) => (
+          <span key={s.code} data-state={s.code}>
+            {s.name}
+            {i < soon.length - 1 ? ", " : "."}
+          </span>
+        ))}
+      </p>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import type { CountyCard } from "@/lib/data/build-examples";
@@ -7,7 +8,14 @@ import { statePath } from "@/lib/us/locations";
 import { WHY_SPLIT } from "./content";
 
 /** Hero: badge, H1, lead and four checks. */
-export function CountyHero({ bulkLimit }: { bulkLimit: string }) {
+export function CountyHero({
+  bulkLimit,
+  dataLine,
+}: {
+  bulkLimit: string;
+  /** Data source + date line (DataLine) under the lead. */
+  dataLine?: ReactNode;
+}) {
   const checks = [
     <>
       County, <b>FIPS code</b> and state
@@ -35,6 +43,7 @@ export function CountyHero({ bulkLimit }: { bulkLimit: string }) {
           how much of it is in each county. Paste a list to look up many ZIP
           codes at once.
         </p>
+        {dataLine}
       </div>
       <div className="hero-meta">
         <ul className="checks">

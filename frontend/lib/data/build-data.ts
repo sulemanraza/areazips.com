@@ -56,6 +56,29 @@ export function acsLabel(): string {
   return (acs?.version ?? "ACS 5-year").replace(/(\d{4})-(\d{4})/, "$1–$2");
 }
 
+/** Version of one source in sources.json ("2026 Q2"), or "" if missing. */
+export function sourceVersion(id: string): string {
+  return sources.sources.find((s) => s.id === id)?.version ?? "";
+}
+
+/** ZIP counts (all, area, PO Box / unique) of the given states, or of all 50 + DC. */
+export function zipTypeCounts(codes?: readonly string[]): {
+  zips: number;
+  area: number;
+  po: number;
+  states: number;
+} {
+  const list = codes
+    ? states.states.filter((s) => codes.includes(s.code))
+    : states.states;
+  return {
+    zips: list.reduce((n, s) => n + s.zips, 0),
+    area: list.reduce((n, s) => n + s.area, 0),
+    po: list.reduce((n, s) => n + s.po, 0),
+    states: list.length,
+  };
+}
+
 /** Number of ZIP codes in the data (50 states + DC). */
 export function totalZipCount(): number {
   return states.states.reduce((sum, s) => sum + s.zips, 0);

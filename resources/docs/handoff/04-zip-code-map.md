@@ -125,3 +125,6 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 
 ## 2026-12-07 One fit rule (both maps)
 - `lib/map/map-view.ts`: `FitRoom`, `homeRoom`, `FOCUS_ROOM`, `projectBox` (moved from SvgMap), `fitBoxView`, `fitCamera`. `SvgMap` fits with `homeRoom(scene.homePadding)`; `StreetMap` gets `homeRoom` + `origin` props and turns every fit into a camera with `fitCamera` (first view, homeKey, Fit, showZip) – no MapLibre `fitBounds` / 24 px padding any more. e2e `map-fill`: US view ≥ 88 % and state / city ≥ 94 % on both maps.
+
+### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
+- Map lead starts "Every US ZIP code on one free map: {area} ZIP code areas (Census 2020 ZCTAs) and {po} PO Box and unique ZIPs." – counts from `zipTypeCounts()` (new in `lib/data/build-data.ts`), `MapHero` takes `area` / `po`.

@@ -119,6 +119,22 @@
     font-size: 17.5px;
     line-height: 1.6;
   }
+  /* Data source + date line under a tool's lead (components/ui/DataLine.tsx). */
+  .data-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    max-width: var(--measure);
+    margin: 12px 0 0;
+    color: var(--ink-subtle);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .data-line svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--brand);
+  }
 
   /* Sections */
   .sec {

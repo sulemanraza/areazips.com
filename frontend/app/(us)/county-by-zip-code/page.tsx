@@ -11,6 +11,8 @@ import {
   WhySplit,
 } from "@/components/county/CountySections";
 import { CountyTool } from "@/components/county/CountyTool";
+import { DataLine } from "@/components/ui/DataLine";
+import { dataUpdated } from "@/lib/data/build-data";
 import { countyCard, hudVersionOf } from "@/lib/data/build-examples";
 import { stateNameMap } from "@/lib/data/build-data";
 import { webApplicationJsonLd } from "@/lib/json-ld";
@@ -41,7 +43,15 @@ export default function CountyByZipCodePage() {
           { name: "County by ZIP code", path: meta.path },
         ]}
       />
-      <CountyHero bulkLimit={formatCount(BULK_LIMIT)} />
+      <CountyHero
+        bulkLimit={formatCount(BULK_LIMIT)}
+        dataLine={
+          <DataLine
+            sources={`HUD-USPS ZIP–County file ${hud}, Census 2020 ZCTA–county land shares`}
+            updated={dataUpdated()}
+          />
+        }
+      />
       <CountyTool stateNames={names} />
       <ToolNote />
       <AdSlot index={1} size="banner" />

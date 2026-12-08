@@ -11,7 +11,12 @@ import {
   MapHero,
   StateMaps,
 } from "@/components/zip-map/ZipMapSections";
-import { acsLabel, stateNameMap, totalZipCount } from "@/lib/data/build-data";
+import {
+  acsLabel,
+  stateNameMap,
+  totalZipCount,
+  zipTypeCounts,
+} from "@/lib/data/build-data";
 import { webApplicationJsonLd } from "@/lib/json-ld";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
 
@@ -20,6 +25,7 @@ export const metadata = pageMetadata(meta);
 
 export default function ZipCodeMapPage() {
   const acs = acsLabel();
+  const counts = zipTypeCounts();
   return (
     <>
       <Breadcrumbs
@@ -28,7 +34,7 @@ export default function ZipCodeMapPage() {
           { name: "ZIP code map", path: meta.path },
         ]}
       />
-      <MapHero />
+      <MapHero area={counts.area} po={counts.po} />
       <ZipCodeMapTool acsLabel={acs} stateNames={stateNameMap()} />
       <ToolNote />
       <AdSlot index={1} size="banner" />

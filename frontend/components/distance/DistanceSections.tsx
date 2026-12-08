@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { DistanceExample } from "@/lib/data/build-examples";
 import { fromMiles } from "@/lib/search/geo";
@@ -6,7 +7,14 @@ import { distanceLink } from "@/lib/search/tool-links";
 import { DISTANCE_USES } from "./content";
 
 /** Hero: badge, H1, lead and four checks. */
-export function DistanceHero({ bulkLimit }: { bulkLimit: string }) {
+export function DistanceHero({
+  bulkLimit,
+  dataLine,
+}: {
+  bulkLimit: string;
+  /** Data source + date line (DataLine) under the lead. */
+  dataLine?: ReactNode;
+}) {
   const checks = [
     <>
       Distance in <b>miles and km</b>
@@ -35,6 +43,7 @@ export function DistanceHero({ bulkLimit }: { bulkLimit: string }) {
           Excel. This is the distance as the crow flies, not the driving
           distance.
         </p>
+        {dataLine}
       </div>
       <div className="hero-meta">
         <ul className="checks">

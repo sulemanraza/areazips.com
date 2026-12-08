@@ -9,8 +9,13 @@ const PAGE = `${BASE}zip-codes/`;
 const html = await (await fetch(PAGE)).text();
 check("one h1", (html.match(/<h1[\s>]/g) ?? []).length === 1);
 check(
-  "A–Z list has 51 states in the HTML",
+  "state list has 51 states in the HTML (5 live links + the rest as text)",
   (html.match(/data-state="/g) ?? []).length === 51,
+);
+check(
+  "live states first, with their total",
+  /Ready now: 5 states with [\d,]+ ZIP codes in all/.test(html) &&
+    html.indexOf('class="statelist"') < html.indexOf('class="tiles'),
 );
 check(
   "FAQ answers carry the data's ZIP count",

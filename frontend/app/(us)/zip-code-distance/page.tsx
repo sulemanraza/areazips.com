@@ -11,6 +11,8 @@ import {
   DistanceUses,
 } from "@/components/distance/DistanceSections";
 import { DistanceTool } from "@/components/distance/DistanceTool";
+import { DataLine } from "@/components/ui/DataLine";
+import { dataUpdated } from "@/lib/data/build-data";
 import { distanceExample } from "@/lib/data/build-examples";
 import { webApplicationJsonLd } from "@/lib/json-ld";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
@@ -34,7 +36,15 @@ export default function ZipCodeDistancePage() {
           { name: "ZIP code distance", path: meta.path },
         ]}
       />
-      <DistanceHero bulkLimit={formatCount(BULK_LIMIT)} />
+      <DistanceHero
+        bulkLimit={formatCount(BULK_LIMIT)}
+        dataLine={
+          <DataLine
+            sources="ZIP locations from Census 2020 ZCTAs and GeoNames"
+            updated={dataUpdated()}
+          />
+        }
+      />
       <DistanceTool />
       <ToolNote />
       <AdSlot index={1} size="banner" />
