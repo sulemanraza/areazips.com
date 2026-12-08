@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { LocationPageView } from "@/components/location/LocationPageView";
 import { dataUpdated } from "@/lib/data/build-data";
 import { loadCityPage, loadStatePage } from "@/lib/data/build-locations";
-import { namesakeCity, type FeaturedCity } from "@/lib/us/location-page";
+import { namesakeCity, type FeaturedCity } from "@/lib/us/city-links";
 import { pageMetadata, stateMeta } from "@/lib/seo";
 import {
   LAUNCH_STATE_CODES,

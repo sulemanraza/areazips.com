@@ -8,10 +8,17 @@ import { StateNote } from "@/components/us/StateNote";
 import type { Crumb } from "@/lib/json-ld";
 import { radiusLink } from "@/lib/search/tool-links";
 import { roundPoint } from "@/lib/search/geo";
-import type { FeaturedCity, LocationPage } from "@/lib/us/location-page";
+import type { CityPageLink, FeaturedCity } from "@/lib/us/city-links";
+import { getLaunchStates } from "@/lib/us/locations";
+import type { LocationPage } from "@/lib/us/location-page";
 import { AnswerBox, FactCards } from "./LocationFacts";
 import { CARD_LIMITS, CountyCards } from "./CountyCards";
 import { NearbySection, PlacesSection, UpdatedLine } from "./LocationSections";
+import {
+  MoreCitiesSection,
+  NotesSection,
+  OtherStatesLine,
+} from "./LocationLinks";
 import { LocationTool } from "./LocationTool";
 import type { LocationToolData } from "./types";
 
@@ -48,12 +55,18 @@ export function LocationPageView({
   crumbs,
   updated,
   featured,
+  moreCities = [],
+  extraNotes = [],
 }: {
   page: LocationPage;
   crumbs: readonly Crumb[];
   updated: string;
   /** State page: link to its namesake city page (New York → NYC). */
   featured?: FeaturedCity | null;
+  /** City page: other launch city pages (same state first). */
+  moreCities?: readonly CityPageLink[];
+  /** City page: notes that need the other city pages (shared ZIPs). */
+  extraNotes?: readonly string[];
 }) {
   const s = p.summary;
   const c = p.center;
@@ -78,17 +91,26 @@ export function LocationPageView({
         limits={CARD_LIMITS[p.kind]}
       />
       {p.kind === "state" ? (
-        <PlacesSection
-          name={p.name}
-          cityPages={p.cityPages}
-          places={p.places}
-        />
+        <>
+          <PlacesSection
+            name={p.name}
+            cityPages={p.cityPages}
+            places={p.places}
+          />
+          <OtherStatesLine
+            states={getLaunchStates().filter((st) => st.code !== p.state)}
+          />
+        </>
       ) : (
-        <NearbySection
-          name={p.name}
-          centerLabel={c?.label ?? p.name}
-          places={p.places}
-        />
+        <>
+          <NotesSection name={p.name} notes={[...p.notes, ...extraNotes]} />
+          <NearbySection
+            name={p.name}
+            centerLabel={c?.label ?? p.name}
+            places={p.places}
+          />
+          <MoreCitiesSection cities={moreCities} />
+        </>
       )}
       <AdSlot index={2} />
       <Faq

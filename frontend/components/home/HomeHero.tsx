@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { MAX_CENTERS, MAX_RINGS, NEAR_ME_DEFAULT_MILES } from "@/lib/site";
 import { formatCount } from "@/lib/search/totals";
@@ -18,7 +19,8 @@ export function HomeHero({ zipCount }: Props) {
       Own tab for <b>PO Box &amp; unique</b> ZIPs
     </>,
     <>
-      Data: <b>US Census, HUD &amp; GeoNames</b>
+      Data: <b>US Census, HUD &amp; GeoNames</b> ·{" "}
+      <Link href="/about/">About AreaZips</Link>
     </>,
   ];
   return (

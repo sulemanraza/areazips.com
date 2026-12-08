@@ -152,3 +152,6 @@ Audit: `resources/docs/SEO-AUDIT.md` (SR approved all fixes).
 
 ### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
 - **Data sources** lead = the answer: "AreaZips covers {N} US ZIP codes with data from the US Census Bureau (2020 ZCTAs, {ACS label}), HUD (ZIP–county file {version}) and GeoNames – updated {month year}." (`sourceVersion(id)` new in `build-data.ts`).
+
+### 2026-12-08 SEO audit fixes – step 4 (About links)
+- `/data-sources/` ends with "AreaZips is built and maintained by {FOUNDER.name}; read why and how on the About AreaZips page." Home hero trust check: "Data: US Census, HUD & GeoNames · About AreaZips" (link).

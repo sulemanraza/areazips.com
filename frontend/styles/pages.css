@@ -27,6 +27,29 @@
     border-color: var(--brand);
     color: var(--brand-ink);
   }
+  .card-link {
+    margin: 6px 0 10px;
+    font-size: 14px;
+  }
+  .card-link a {
+    color: var(--brand);
+    font-weight: 600;
+  }
+  /* City "what stands out" list, state "Other states" line. */
+  .notes-list {
+    max-width: var(--measure);
+    margin: 0;
+    padding-left: 1.2em;
+    line-height: 1.65;
+  }
+  .notes-list li + li {
+    margin-top: 6px;
+  }
+  .other-states {
+    margin: 18px 0 0;
+    color: var(--ink-muted);
+    font-size: 15px;
+  }
   .more-zips {
     margin: 8px 0 0;
     color: var(--ink-muted);

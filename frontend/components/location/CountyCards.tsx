@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { formatCount } from "@/lib/search/totals";
+import { countyLink } from "@/lib/search/tool-links";
 import {
   COUNTY_CARD_MAX_ZIPS,
   STATE_CARD_ZIPS,
@@ -22,6 +24,13 @@ function CountyCard({ g, maxZips }: { g: CountyGroup; maxZips: number }) {
       <p>
         FIPS {g.fips} · {formatCount(g.population)} people (ACS est.)
       </p>
+      {g.zips[0] ? (
+        <p className="card-link">
+          <Link href={countyLink(g.zips[0])}>
+            {g.label} in the county lookup →
+          </Link>
+        </p>
+      ) : null}
       <ul className="ziplist" aria-label={`ZIP codes in ${g.label}`}>
         {g.zips.slice(0, maxZips).map((zip) => (
           <li key={zip}>

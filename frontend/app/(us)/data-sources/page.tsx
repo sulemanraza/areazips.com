@@ -12,7 +12,7 @@ import {
 } from "@/lib/data/build-data";
 import { formatCount } from "@/lib/search/totals";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
-import { CREDIT_LINE } from "@/lib/site";
+import { CREDIT_LINE, FOUNDER } from "@/lib/site";
 
 export const metadata = pageMetadata(PAGE_META.dataSources);
 
@@ -155,6 +155,10 @@ export default function DataSourcesPage() {
       <p>
         Spotted a mistake? <Link href="/contact/">Tell us</Link> – we fix data
         errors first.
+      </p>
+      <p>
+        AreaZips is built and maintained by {FOUNDER.name}; read why and how on
+        the <Link href="/about/">About AreaZips</Link> page.
       </p>
     </TextPage>
   );

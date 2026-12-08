@@ -112,3 +112,16 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 
 ### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
 - **Hub:** lead "Full ZIP code maps and lists for 5 states – 9,543 ZIP codes in California, Texas, Florida, New York and New Jersey. …" (`zipTypeCounts(LAUNCH_STATE_CODES)`). The state list now comes right after the hero, before the tile map: H2 "ZIP code lists by state", "Ready now: 5 states with 9,543 ZIP codes in all.", live states as links with ZIP counts, then "Coming soon:" the other 46 as plain text (each still `data-state`; CSS `.soon-list` in `pages-hub.css`). e2e `hub`: live states + total before the tiles.
+
+### 2026-12-08 SEO audit fixes – step 4 (links + unique city text)
+- **"What stands out in {City} ZIP codes"** (city pages, after the county cards; `NotesSection` in `components/location/LocationLinks.tsx`, `.notes-list` in `pages.css`). Sentences from `lib/us/city-notes.ts`, each only when notable (constants at the top of the file):
+  - PO Box / unique share vs the state, when ≥ 10 points apart (`PO_SHARE_GAP`) – 13 of 15 cities today;
+  - 3-digit ZIP prefixes, when the city uses ≤ 4 (`MAX_PREFIXES`) – all but NYC;
+  - split-county ZIPs (HUD, 2+ counties) named, up to 3 + "and N more" – 10 cities;
+  - fewest vs most people among area ZIPs with people and land, when ≥ 5 such ZIPs;
+  - ZIPs shared with another launch city page (`sharedZipsNote`, computed in the city route) – **none today** (city membership = GeoNames place name, so pages never overlap); the rule stays for future cities.
+  Unit tests: `tests/unit/city-notes.test.ts` (13). No new data, only counts / shares / names from the data files.
+- **"More city ZIP code pages"** (city pages, after "Cities near"; `MoreCitiesSection`): 6 other launch city pages, same state first, then nearest (`moreCityPages`, `MORE_CITY_PAGES` in new `lib/us/city-links.ts`; `namesakeCity` / `featuredCityText` moved there from `location-page.ts`). City pages now get 8–14 internal links from other city pages.
+- **County cards → county tool:** "{County} in the county lookup →" (`countyLink(first ZIP)`, `.card-link`).
+- **State pages:** "Other states: California ZIP codes · …" line after the cities section (`OtherStatesLine`, `.other-states`).
+- `LocationPage.notes` (city: from `cityNotes`, state: `[]`).

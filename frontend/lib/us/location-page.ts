@@ -9,7 +9,7 @@ import type { LatLng } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { groupTotals } from "@/lib/search/zip-facts";
 import { encodeMapHash } from "@/lib/search/map-url";
-import { formatCount, plural, slugify } from "@/lib/search/totals";
+import { slugify } from "@/lib/search/totals";
 import {
   rowTotals,
   sortRows,
@@ -30,10 +30,12 @@ import {
   type NearZip,
   type StatePageFile,
 } from "./location-facts";
+import { cityNotes } from "./city-notes";
 import { cityFaq, stateFaq, type LocationSummary } from "./location-faq";
 import {
   cityPath,
   getCity,
+  getState,
   LAUNCH_CITIES,
   stateAbbr,
   statePath,
@@ -86,6 +88,8 @@ export type LocationPage = {
   cityPages: { name: string; href: string }[];
   /** Data note of the state (Connecticut planning regions), or null. */
   note: string | null;
+  /** City pages: "what stands out" sentences (lib/us/city-notes.ts). */
+  notes: string[];
   faq: FaqItem[];
 };
 
@@ -94,33 +98,6 @@ export type LocationInput = {
   splits: StateCountySplits;
   acsLabel: string;
 };
-
-/** A link line under a state's answer box to its namesake city page. */
-export type FeaturedCity = {
-  name: string;
-  href: string;
-  zips: number;
-  groups: number;
-  boroughs: boolean;
-};
-
-/**
- * The launch city whose name starts with the state's name (New York →
- * New York City): most searches for "{state} ZIP codes" mean that city.
- */
-export function namesakeCity(state: string, stateName: string) {
-  return LAUNCH_CITIES.find(
-    (c) => c.state === state && c.name.startsWith(stateName),
-  );
-}
-
-/** "Looking for New York City? 311 ZIPs in the 5 boroughs". */
-export function featuredCityText(f: FeaturedCity): string {
-  const where = f.boroughs
-    ? `the ${formatCount(f.groups)} boroughs`
-    : plural(f.groups, "county", "counties");
-  return `Looking for ${f.name}? ${formatCount(f.zips)} ZIPs in ${where}`;
-}
 
 /** Link of a place: its launch city page if there is one, else the map search. */
 export function placeHref(name: string, state: string): string {
@@ -251,6 +228,7 @@ export function statePage(
       href: cityPath(c),
     })),
     note: inp.splits.note,
+    notes: [],
     faq: stateFaq(summary),
   };
 }
@@ -310,6 +288,14 @@ export function cityPage(file: CityPageFile, inp: LocationInput): LocationPage {
     places: near.map((p) => ({ ...p, href: placeHref(p.name, file.state) })),
     cityPages: [],
     note: inp.splits.note,
+    notes: cityNotes({
+      name: file.name,
+      stateName: getState(file.state)?.name ?? stateAbbr(file.state),
+      members,
+      stateZips: inp.stateZips,
+      splits: inp.splits,
+      acsLabel: inp.acsLabel,
+    }),
     faq: cityFaq(summary),
   };
 }

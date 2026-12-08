@@ -6,7 +6,7 @@ import {
 } from "@/lib/search/totals";
 import Link from "next/link";
 import type { LocationSummary } from "@/lib/us/location-faq";
-import { featuredCityText, type FeaturedCity } from "@/lib/us/location-page";
+import { featuredCityText, type FeaturedCity } from "@/lib/us/city-links";
 
 /** "Harris County and Fort Bend County" / "Harris, Dallas, El Paso and 251 more". */
 function countyList(s: LocationSummary): string {
