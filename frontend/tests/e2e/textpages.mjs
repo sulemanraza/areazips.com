@@ -319,6 +319,21 @@ for (const [page, img] of [
       html.includes('<meta name="robots" content="noindex, follow"/>'),
   );
   check("404: one h1", (html.match(/<h1[\s>]/g) ?? []).length === 1);
+  // A real state with a city of another state, and unknown state / city
+  // slugs: no page is built for them, so the 404 page answers.
+  for (const path of [
+    "zip-codes/ny/houston/",
+    "zip-codes/tx/nowhere/",
+    "zip-codes/zz/",
+  ]) {
+    const r = await get(path);
+    const body = await r.r.text();
+    check(
+      `404: /${path} shows the 404 page`,
+      r.status === 404 && body.includes("Page not found"),
+      String(r.status),
+    );
+  }
   const links = new Set(
     internalLinks(html.split("<main")[1].split("</main>")[0]),
   );

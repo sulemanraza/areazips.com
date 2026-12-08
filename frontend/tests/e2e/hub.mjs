@@ -15,7 +15,19 @@ check(
 check(
   "live states first, with their total",
   /Ready now: 5 states with [\d,]+ ZIP codes in all/.test(html) &&
-    html.indexOf('class="statelist"') < html.indexOf('class="tiles'),
+    html.indexOf('class="state-cards"') < html.indexOf('class="tiles'),
+);
+check(
+  "live states as the ZIP code map's state cards (5)",
+  (html.split('class="state-cards"')[1] ?? "")
+    .split("</div>")[0]
+    .match(/class="card"/g)?.length === 5,
+);
+const citiesSec =
+  html.split("</section>").find((s) => s.includes('id="hub-cities"')) ?? "";
+check(
+  "cities section: no h3 under its h2 (no repeated title)",
+  citiesSec.includes("<h2") && !citiesSec.includes("<h3"),
 );
 check(
   "FAQ answers carry the data's ZIP count",
@@ -80,7 +92,7 @@ for (const scheme of ["light", "dark"])
       colorScheme: scheme,
     });
     await q.goto(PAGE);
-    await q.waitForSelector(".statelist");
+    await q.waitForSelector(".state-cards");
     const sw = await q.evaluate(() => document.documentElement.scrollWidth);
     check(`${scheme} ${width}px: no sideways scroll`, sw <= width, String(sw));
     check(`${scheme} ${width}px: no console errors`, q.errors.length === 0);

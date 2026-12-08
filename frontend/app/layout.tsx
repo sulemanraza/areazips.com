@@ -56,6 +56,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${jakarta.variable} ${jetbrains.variable}`}
+      // base.css sets smooth scrolling; this tells Next.js to turn it off
+      // while it scrolls on page changes (Next.js 16 warning otherwise).
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>

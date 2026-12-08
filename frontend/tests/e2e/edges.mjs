@@ -16,7 +16,7 @@ const PAGES = [
   ],
   ["distance", "zip-code-distance/", '.resultbox[data-status="ready"]'],
   ["county", "county-by-zip-code/", '.countybox[data-status="ready"]'],
-  ["hub", "zip-codes/", ".statelist"],
+  ["hub", "zip-codes/", ".state-cards"],
   ["state-tx", "zip-codes/tx/", '.loclist[data-status="ready"]'],
   ["city-houston", "zip-codes/tx/houston/", '.loclist[data-status="ready"]'],
   ["city-nyc", "zip-codes/ny/new-york/", '.loclist[data-status="ready"]'],

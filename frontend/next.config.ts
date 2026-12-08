@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
+const nextConfig = (phase: string): NextConfig => ({
   // Fully static site for Cloudflare: `next build` writes plain files to out/.
-  output: "export",
+  // Not in `next dev`: there, "export" makes every URL whose params are not in
+  // generateStaticParams a 500 error (e.g. /zip-codes/ny/houston/), even with
+  // dynamicParams = false. Without it, dev shows the 404 page like the live site.
+  output: phase === PHASE_DEVELOPMENT_SERVER ? undefined : "export",
   // /about → /about/ (matches canonical URLs and Cloudflare static hosting).
   trailingSlash: true,
   // No image server in a static export.
@@ -17,6 +21,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-};
+});
 
 export default nextConfig;

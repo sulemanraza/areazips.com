@@ -128,3 +128,6 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 
 ### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
 - Map lead starts "Every US ZIP code on one free map: {area} ZIP code areas (Census 2020 ZCTAs) and {po} PO Box and unique ZIPs." – counts from `zipTypeCounts()` (new in `lib/data/build-data.ts`), `MapHero` takes `area` / `po`.
+
+## 2026-12-08 SR visual review
+- "ZIP code maps by state" cards are now `components/ui/StateCards.tsx` (also on the hub); CSS in `pages.css`. Same look.

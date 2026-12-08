@@ -51,7 +51,7 @@ export default function ZipCodesHubPage() {
       <section className="sec" aria-labelledby="hub-cities">
         <span className="eyebrow">Cities</span>
         <h2 id="hub-cities">Cities with a full ZIP code list</h2>
-        <CityPills title="City ZIP code pages" />
+        <CityPills />
       </section>
       <Faq
         id="faq"

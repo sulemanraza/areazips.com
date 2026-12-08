@@ -37,11 +37,13 @@ export function MoreCitiesSection({
     <section className="sec" aria-labelledby="more-cities-title">
       <span className="eyebrow">City pages</span>
       <h2 id="more-cities-title">More city ZIP code pages</h2>
-      <ul className="places">
+      <ul className="places city-cards">
         {cities.map((c) => (
           <li key={c.href}>
+            {/* Line 1: the city; line 2: "ZIP codes" + miles and count. */}
             <Link prefetch={false} className="card" href={c.href}>
-              {c.name} ZIP codes
+              <b className="city-name">{c.name}</b>
+              <span className="city-zips">ZIP codes</span>
               <span>
                 {c.miles === undefined
                   ? ""

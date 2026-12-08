@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { CityPills } from "@/components/ui/CityPills";
 import { HeroChecks } from "@/components/ui/HeroChecks";
+import { StateCards } from "@/components/ui/StateCards";
 import { Icon } from "@/components/ui/Icon";
-import { stateInfo } from "@/lib/data/build-data";
 import { formatCount } from "@/lib/search/totals";
-import { getLaunchStates, stateAbbr, statePath } from "@/lib/us/locations";
 import { HOW_TO_READ, MAP_CHECKS } from "./content";
 
 /** Hero: badge, the page's H1, lead (with the ZIP counts) and four checks. */
@@ -59,26 +58,7 @@ export function StateMaps() {
     <section className="sec" aria-labelledby="states-title">
       <span className="eyebrow">By state</span>
       <h2 id="states-title">ZIP code maps by state</h2>
-      <div className="state-cards">
-        {getLaunchStates().map((s) => {
-          const info = stateInfo(s.code);
-          return (
-            <Link
-              prefetch={false}
-              className="card"
-              href={statePath(s.code)}
-              key={s.code}
-            >
-              <em>{stateAbbr(s.code)}</em>
-              <b>{s.name}</b>
-              <span>
-                {info ? `${formatCount(info.zips)} ZIP codes · ` : ""}map and
-                full list
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+      <StateCards />
       <p className="all-states">
         <Link prefetch={false} href="/zip-codes/">
           All states →

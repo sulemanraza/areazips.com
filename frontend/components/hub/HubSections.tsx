@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StateCards } from "@/components/ui/StateCards";
 import type { StateInfo } from "@/lib/data/loaders";
 import { formatCount, plural } from "@/lib/search/totals";
 import { hasStatePage, statePath, stateAbbr } from "@/lib/us/locations";
@@ -59,8 +60,9 @@ export function StateTiles({ states }: { states: readonly StateInfo[] }) {
 }
 
 /**
- * States with a page first (links + ZIP counts + their total), then the other
- * states as plain text ("coming soon"). Every state carries data-state.
+ * States with a page first (state cards, as on the ZIP code map, + their
+ * total), then the other states as plain text ("coming soon"). Every state
+ * carries data-state.
  * `liveZips`: the live states' ZIP total (the hub lead shows the same number).
  */
 export function StateList({
@@ -80,16 +82,7 @@ export function StateList({
       <p className="sec-intro">
         {`Ready now: ${plural(live.length, "state")} with ${formatCount(liveZips)} ZIP codes in all.`}
       </p>
-      <ul className="statelist">
-        {live.map((s) => (
-          <li key={s.code} data-state={s.code}>
-            <Link prefetch={false} href={statePath(s.code)}>
-              {s.name}
-            </Link>
-            <span className="mono subtle">{formatCount(s.zips)} ZIPs</span>
-          </li>
-        ))}
-      </ul>
+      <StateCards />
       {soon.length ? (
         <p className="soon-list">
           <b>Coming soon:</b>{" "}

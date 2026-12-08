@@ -67,3 +67,7 @@ Turns the fresh create-next-app project into a fully static site (`out/`) with t
 - Change a page title/description: `PAGE_META` in `frontend/lib/seo.ts` (tests check uniqueness and length).
 - Change a color: `frontend/styles/tokens.css` (light and dark block) and keep `resources/design/tokens-green.json` in sync.
 - Allow indexing at launch: `INDEXING_ENABLED = true` in `frontend/lib/site.ts`. Show ads: `ADS_ENABLED = true`.
+
+## 2026-12-08 Dev server and unknown URLs
+- `next.config.ts` is a function of the phase: `output: "export"` for build, not for `next dev`. With "export", the dev server throws a 500 for any URL whose params are not in `generateStaticParams` (Next.js `next-dev-server.js`), even with `dynamicParams = false`; now dev shows the 404 page like the live site. The build is unchanged.
+- `app/layout.tsx`: `<html data-scroll-behavior="smooth">` (base.css scrolls smoothly; Next.js turns it off during route changes, no dev warning).

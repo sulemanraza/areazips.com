@@ -136,3 +136,10 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - Hub: "Coming soon:" line only when some states are not live yet. `LocationSummary` JSDoc back above the type.
 - Home lead (data honesty, CLAUDE.md §6): "on Census 2020 shapes (PO Box ZIPs as points)" – the total includes PO Box / unique ZIPs, which have no shape.
 - Skipped (noted): page routes still build `featuredOf` / city links (move to lib later); "More city pages" also links noindex cities (none today); data-sources lead has no fallback if the `hud` id is renamed in sources.json.
+
+## 2026-12-08 SR visual review
+- "What stands out" (`.notes-list`): disc bullets in `--brand`, bullets at the heading's left edge (`--bullet-room` 1.15em), text width = `--measure` like `.sec-intro`.
+- "ZIP codes by county" (`.bycounty`, also county tool): left-aligned CSS grid 3 / 2 / 1 columns – 1–2 cards no longer centered.
+- "More city ZIP code pages" (`.places.city-cards`): city name on line 1 (nowrap, ellipsis as a guard), "ZIP codes" + "665 mi · 39 ZIPs" on line 2; min card width 260 px. Checked at 1440, 1280, 390.
+- Hub: live states shown with the ZIP code map's state cards (`components/ui/StateCards.tsx`, CSS moved from `zip-map.css` to `pages.css`; `.statelist` removed); every card has `data-state`. `CityPills` title is optional – the hub has no h3 under its h2.
+- Unknown city / state URLs (`/zip-codes/ny/houston/`, `/zip-codes/tx/nowhere/`, `/zip-codes/zz/`): 404 page (e2e `textpages`); every city URL in `out/` checked against the built pages (15/15).

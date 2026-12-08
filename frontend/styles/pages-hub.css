@@ -78,29 +78,6 @@
     border-color: var(--brand);
     background: var(--brand);
   }
-  .statelist {
-    columns: 4 200px;
-    column-gap: 24px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .statelist li {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 15px;
-    break-inside: avoid;
-  }
-  .statelist a {
-    font-weight: 700;
-  }
-  .statelist .subtle {
-    color: var(--ink-subtle);
-    font-size: 13px;
-  }
   .soon-list {
     max-width: var(--measure);
     margin: 18px 0 0;
