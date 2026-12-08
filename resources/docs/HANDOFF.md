@@ -180,6 +180,8 @@
 - **2026-12-07 Step 5 follow-up: GA4 + consent (SR).** GA4 (`@next/third-parties`, Measurement ID only, no GTM), Consent Mode v2 by region, banner only for EEA / UK / CH (Cloudflare trace + time zone fallback), footer "Cookie settings" + "Your privacy choices", privacy page (Cloudflare + GA4), typed `track()` with the tracking plan above. Details: `handoff/08-text-pages.md`. npm run check (334 Vitest, html-validate 0); e2e `consent` 33 + full run (see below). Lighthouse `/` with GA: median 93 (US) / 94 (DE banner), CLS 0. Not pushed.
 - **2026-12-07 Consent Mode basic mode (SR).** EEA / UK / CH: no request to Google before Accept (`gaMayLoad` in `consent-state.ts` decides when `<GoogleAnalytics>` renders; page views need consent too). Elsewhere unchanged; Reject / opt-out unchanged. Privacy text updated. npm run check (337 Vitest, html-validate 0) + full e2e 28 suites / 1411 checks, 0 failed. Not pushed.
 
+- **2026-12-08 SEO / content / AI-search audit (audit only, nothing fixed).** Report: `resources/docs/SEO-AUDIT.md` (30 sitemap URLs + 404, robots, llms.txt). **Next:** SR picks which fixes to apply.
+
 ## Data rebuild rule (SR 2026-12-05)
 - **Rebuild the data (`run_all.py`) at most once per quarter** (new ACS / HUD release), not for small code changes: `public/data/us/` is in git (shapes-detail alone ~50 MB) and every rebuild adds a full copy to the repo history.
 - **Shapes stay the Census 1:500k cartographic file** (clipped at the shoreline). TIGER/Line full detail is not used (528 MB, not clipped to water).
