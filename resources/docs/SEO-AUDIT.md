@@ -1,23 +1,33 @@
 # AreaZips – SEO, content, keyword and AI-search audit
 
 Date: 2026-12-08 · Build: fresh `npm run build` of `main` @ 81ab09c · Scope: the 30 URLs in `out/sitemap.xml` + `404.html`, `robots.txt`, `llms.txt`.
-Method: static HTML in `out/` parsed by a script (titles, meta, headings, JSON-LD, links, text), keyword list `keywords-semrush-us-2026-12.csv` (70 rows) matched against each page. **Audit only – nothing fixed yet.**
+Method: static HTML in `out/` parsed by a script (titles, meta, headings, JSON-LD, links, text), keyword list `keywords-semrush-us-2026-12.csv` (70 rows) matched against each page. Fixes applied 2026-12-08 in 6 steps – see the "After" column in the summary.
 
 Severity: **high** = hurts ranking / rich results or a big keyword now · **medium** = clear gain, do before launch · **low** = polish.
 
 ## Summary
-| | Result |
-|---|---|
-| Pages checked | 30 (4 tools, hub, 5 states, 15 cities, 5 text pages) + 404 |
-| Broken internal links | 0 · trailing slash consistent · no orphan pages · every page ≤ 1 click from home |
-| One H1 per page, no skipped heading levels | 30 / 30 |
-| Canonical (absolute, trailing slash) | 30 / 30 |
-| OG + Twitter tags, OG image file exists | 30 / 30 |
-| JSON-LD parses | 30 / 30 · **1 error type** (breadcrumb without URL on 6 city pages) |
-| Images without alt | 0 (maps are SVG with `aria-label`) |
-| Titles 50–60 chars | 5 / 30 (21 too long, 4 short) |
-| Descriptions 140–160 chars | 6 / 30 (23 short, 1 long) |
-| Pre-launch `noindex, nofollow` | on every page – intended, must be switched off at launch |
+"After" = re-run of the same audit script on the build after fix steps 1–6 (commits c8d5445 … 4b81648, 2026-12-08).
+
+| | Before | After |
+|---|---|---|
+| Pages checked | 30 (4 tools, hub, 5 states, 15 cities, 5 text pages) + 404 | same |
+| Broken internal links | 0 · trailing slash consistent · no orphan pages · every page ≤ 1 click from home | same |
+| One H1 per page, no skipped heading levels | 30 / 30 | 30 / 30 (consent / footer labels no longer headings) |
+| Canonical (absolute, trailing slash) | 30 / 30 | 30 / 30 |
+| OG + Twitter tags, OG image file exists | 30 / 30 | 30 / 30 |
+| JSON-LD parses | 30 / 30 · **1 error type** (breadcrumb without URL on 6 city pages) | 30 / 30 · 0 breadcrumb items without URL |
+| Images without alt | 0 (maps are SVG with `aria-label`) | 0 |
+| Titles 50–60 chars | 5 / 30 (21 too long, 4 short) | 26 / 30 · 0 too long · 4 short on purpose (Privacy, Terms, Contact, About) |
+| Descriptions 140–160 chars | 6 / 30 (23 short, 1 long) | 30 / 30 · 0 duplicate titles or descriptions |
+| Visible FAQ without FAQPage schema | 4 (map, distance, county, hub) | 0 |
+| 404 robots tags | 2 (`noindex` + `noindex, follow`) | 1 (`noindex, follow`) |
+| City page: links in from other pages | 3–4 | 6–16 (new "More city ZIP code pages") |
+| City page: own data sentences ("What stands out") | 0 | 2–4 per city (Houston 4, Los Angeles 2) |
+| Pages linking /about/ in main content | 0 | 2 (home hero, data sources) |
+| Target keywords in title or H1 | – | 39 / 61 |
+| Pre-launch `noindex, nofollow` | on every page – intended, must be switched off at launch | unchanged (launch step) |
+
+Keywords still not found word-for-word (the audit matches exact words): mostly word-order variants we have in another form ("ZIP code to county lookup" vs "zip code county lookup", "distance between ZIP codes" vs "distance between two zip codes", "ZIP codes inside a radius" vs "zip codes within radius"), plus low-volume long tails ("zip codes within 10 miles of me", "zip code radius excel"). Left as is – forcing exact phrases would read badly.
 
 Top 5 to fix first:
 1. **City pages in states without a state page** (Chicago, Atlanta, Nashville, Las Vegas, Phoenix, Seattle): BreadcrumbList item 3 has no `item` URL → Google Rich Results error.
@@ -190,5 +200,6 @@ Graph from all `<a href>` in the static HTML (header, footer, main). 0 broken, 0
 
 ---
 
-## Next step (after SR decides)
-Fixes split into small commits: (1) breadcrumb schema + 404 robots + near-me heading (high, no design change); (2) titles + descriptions (needs SR OK – changes `PAGES.md`); (3) answer-first openings + data dates on tools; (4) city cross-links + data-driven city sentences; (5) schema polish + llms.txt line. No tool behaviour or layout changes.
+## Done (2026-12-08)
+Applied in 6 commits on `main` (not pushed): (1) breadcrumb schema + 404 robots + near-me heading · (2) titles + descriptions (`PAGES.md`, `lib/seo.ts` limits 60 / 140–160) · (3) answer-first openings + data dates on tools · (4) data-driven city sentences, more city pages, county / other-state / About links · (5) FAQPage on tools + hub, richer WebApplication / Organization, llms.txt units line, per-page sitemap lastmod · (6) privacy GDPR sections, governing law, tools aside on legal pages, wide sources table.
+Not done (optional, low): Place / Dataset schema on location pages, Organization `sameAs` (no own profiles yet).
