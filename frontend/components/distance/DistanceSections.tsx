@@ -29,10 +29,11 @@ export function DistanceHero({ bulkLimit }: { bulkLimit: string }) {
           ZIP code distance calculator: <em>miles between two ZIP codes</em>
         </h1>
         <p className="lead">
-          Enter two ZIP codes to see the straight-line distance in miles and
-          kilometers, the direction, and both places on a map. Or paste a list
-          and get every distance at once, ready for Excel. This is the distance
-          as the crow flies, not the driving distance.
+          Find the distance between ZIP codes: enter two ZIP codes to see the
+          straight-line miles and kilometers, the direction, and both places on
+          a map. Or paste a list and get every distance at once, ready for
+          Excel. This is the distance as the crow flies, not the driving
+          distance.
         </p>
       </div>
       <div className="hero-meta">

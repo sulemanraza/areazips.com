@@ -30,9 +30,10 @@ export function CountyHero({ bulkLimit }: { bulkLimit: string }) {
           County by ZIP code: <em>find the county for any ZIP</em>
         </h1>
         <p className="lead">
-          Type a ZIP code to see its county, county FIPS code and state. When a
-          ZIP crosses a county line, we show how much of it is in each county.
-          Paste a list to look up many ZIP codes at once.
+          A free ZIP code to county lookup: type a ZIP code to see its county,
+          county FIPS code and state. When a ZIP crosses a county line, we show
+          how much of it is in each county. Paste a list to look up many ZIP
+          codes at once.
         </p>
       </div>
       <div className="hero-meta">

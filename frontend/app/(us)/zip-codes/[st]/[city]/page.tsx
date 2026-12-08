@@ -33,7 +33,7 @@ export async function generateMetadata({
   const { st, city: slug } = await params;
   const { city, page } = loadCity(st, slug);
   return pageMetadata(
-    cityMeta(city, cityPath(city), page.summary.zips, page.noindex),
+    cityMeta(city, cityPath(city), page.summary, page.noindex),
   );
 }
 

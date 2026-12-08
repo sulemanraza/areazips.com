@@ -30,9 +30,10 @@ export function MapHero() {
           US ZIP code map: <em>search and explore ZIP code boundaries</em>
         </h1>
         <p className="lead">
-          Find any ZIP code, city or county on the map. Click a ZIP to see its
-          city, county, land area and population, color the map by population,
-          and download the ZIP codes you are looking at.
+          A ZIP code map of the USA and a ZIP code boundary map in one: find any
+          ZIP code, city or county, click a ZIP to see its city, county, land
+          area and ZIP code population, color the map by population, and
+          download the ZIP codes you are looking at.
         </p>
       </div>
       <div className="hero-meta">
@@ -94,7 +95,7 @@ export function StateMaps() {
       <p className="all-states">
         <Link href="/zip-codes/">All states →</Link>
       </p>
-      <CityPills title="ZIP code maps for popular cities" />
+      <CityPills title="ZIP code maps of big cities" />
     </section>
   );
 }

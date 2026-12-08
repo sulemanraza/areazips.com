@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { loadCityPage, loadStatePage } from "@/lib/data/build-locations";
 import {
   LAUNCH_CITIES,
   cityPath,
@@ -9,15 +10,21 @@ import {
   PAGE_META,
   absoluteUrl,
   cityMeta,
+  fitDescription,
+  fitTitle,
   pageMetadata,
   stateMeta,
 } from "@/lib/seo";
+import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX } from "@/lib/site";
 
-const allMeta = [
-  ...Object.values(PAGE_META),
-  ...getLaunchStates().map((s) => stateMeta(s, statePath(s.code))),
-  ...LAUNCH_CITIES.map((c, i) => cityMeta(c, cityPath(c), 100 + i)),
-];
+// Real launch pages (build-time data), so the limits hold for every number.
+const stateMetas = getLaunchStates().map((s) =>
+  stateMeta(s, statePath(s.code), loadStatePage(s.code)!.summary),
+);
+const cityMetas = LAUNCH_CITIES.map((c) =>
+  cityMeta(c, cityPath(c), loadCityPage(c.state, c.slug)!.summary),
+);
+const allMeta = [...Object.values(PAGE_META), ...stateMetas, ...cityMetas];
 
 describe("page metadata", () => {
   it("builds absolute canonical URLs with trailing slash", () => {
@@ -34,12 +41,36 @@ describe("page metadata", () => {
     expect(meta.title).toEqual({ absolute: PAGE_META.about.title });
   });
 
-  it("city titles carry the ZIP count; noindex pages say so", () => {
-    const m = cityMeta(LAUNCH_CITIES[0], "/x/", 1234, true);
-    expect(m.title).toContain("(1,234 ZIPs)");
-    expect(m.description).toMatch(/^All 1,234 /);
+  it("location titles: map keyword + ZIP count; NYC uses its short name", () => {
+    const houston =
+      cityMetas[LAUNCH_CITIES.findIndex((c) => c.slug === "houston")];
+    expect(houston.title).toMatch(
+      /^Houston ZIP Code Map & List – (All )?178 ZIP/,
+    );
+    const nyc =
+      cityMetas[LAUNCH_CITIES.findIndex((c) => c.slug === "new-york")];
+    expect(nyc.title).toMatch(/^NYC ZIP Code Map & List – /);
+    expect(stateMetas[0].title).toMatch(/^California ZIP Code Map & List – /);
+    expect(stateMetas[0].description).toMatch(
+      /^California has 2,593 ZIP codes in 58 counties\./,
+    );
+  });
+
+  it("noindex pages say so", () => {
+    const m = { ...cityMetas[0], noindex: true };
     expect(pageMetadata(m).robots).toEqual({ index: false, follow: true });
     expect(pageMetadata(PAGE_META.about).robots).toBeUndefined();
+  });
+
+  it("fitTitle / fitDescription pick the first option inside the limits", () => {
+    expect(fitTitle(["x".repeat(61), "y".repeat(60)])).toBe("y".repeat(60));
+    expect(fitTitle(["x".repeat(70), "y".repeat(65)])).toBe("y".repeat(65));
+    expect(fitDescription(["a".repeat(120), "b".repeat(150)])).toBe(
+      "b".repeat(150),
+    );
+    expect(fitDescription(["a".repeat(120), "b".repeat(170)])).toBe(
+      "a".repeat(120),
+    );
   });
 
   it("gives every page a unique title and description", () => {
@@ -49,10 +80,13 @@ describe("page metadata", () => {
     expect(new Set(descriptions).size).toBe(descriptions.length);
   });
 
-  it("keeps descriptions within 100–165 characters", () => {
+  it("keeps descriptions within 140–160 and titles within 60 characters", () => {
     for (const m of allMeta) {
-      expect(m.description.length, m.path).toBeGreaterThanOrEqual(100);
-      expect(m.description.length, m.path).toBeLessThanOrEqual(165);
+      expect(m.description.length, m.path).toBeGreaterThanOrEqual(
+        DESCRIPTION_MIN,
+      );
+      expect(m.description.length, m.path).toBeLessThanOrEqual(DESCRIPTION_MAX);
+      expect(m.title.length, m.path).toBeLessThanOrEqual(TITLE_MAX);
     }
   });
 

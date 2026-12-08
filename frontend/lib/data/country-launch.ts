@@ -12,7 +12,7 @@ import { COUNTRY } from "./country";
 export type LaunchFile = {
   stateNames: Record<string, string>;
   states: string[];
-  cities: { state: string; slug: string; name: string }[];
+  cities: { state: string; slug: string; name: string; short?: string }[];
 };
 
 const LAUNCH_BY_COUNTRY: Readonly<Record<string, LaunchFile>> = {

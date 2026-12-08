@@ -30,7 +30,7 @@ export const HOW_TO_READ: readonly {
 export function mapFaq(zipCount: number, acsLabel: string): FaqItem[] {
   return [
     {
-      question: "Is there a map of all US ZIP codes?",
+      question: "Is there a ZIP code map of the USA?",
       answer: `Yes. This map covers all ${formatCount(zipCount)} ZIP codes in the 50 states and DC. It opens with the state outlines; pick a state, click one, or search a ZIP code, city or county to load that state’s ZIP code areas.`,
     },
     {
@@ -51,10 +51,10 @@ export function mapFaq(zipCount: number, acsLabel: string): FaqItem[] {
     {
       question: "Are these the official USPS ZIP code boundaries?",
       answer:
-        "No. USPS does not publish ZIP code boundaries. The shapes are Census 2020 ZCTAs (ZIP Code Tabulation Areas), which match most ZIP codes closely but not exactly.",
+        "No. USPS does not publish ZIP code boundaries. This is a ZCTA map: the shapes are Census 2020 ZCTAs (ZIP Code Tabulation Areas), which match most ZIP codes closely but not exactly.",
     },
     {
-      question: "Where do the numbers come from?",
+      question: "Where does the ZIP code population come from?",
       answer: `Population is the ${acsLabel} estimate for each ZCTA, land area comes from the Census 2020 ZCTA files, and the county is the one with the most addresses in the HUD-USPS ZIP–county file. Each source and its date is on the Data sources page.`,
     },
   ];

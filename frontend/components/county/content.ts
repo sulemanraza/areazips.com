@@ -30,7 +30,7 @@ export const WHY_SPLIT: readonly {
 export function countyFaq(bulkLimit: number, hudVersion: string): FaqItem[] {
   return [
     {
-      question: "How do I find the county for a ZIP code?",
+      question: "What county is this ZIP code in?",
       answer:
         "Type the ZIP code in the box. You get the county name, the county FIPS code and the state. If the ZIP crosses a county line, you see the share in each county.",
     },

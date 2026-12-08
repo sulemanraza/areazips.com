@@ -91,6 +91,14 @@
   .answer p {
     margin: 0;
   }
+  .answer .answer-more {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+  .answer-more a {
+    color: var(--brand);
+    font-weight: 700;
+  }
   .answer .zip {
     font-family: var(--mono);
     font-weight: 600;

@@ -8,7 +8,13 @@ import { COUNTRY } from "@/lib/data/country";
 import { LAUNCH as launch } from "@/lib/data/country-launch";
 
 export type State = { code: string; name: string };
-export type City = { slug: string; name: string; state: string };
+export type City = {
+  slug: string;
+  name: string;
+  state: string;
+  /** Short name for the page title ("NYC"); else the name. */
+  short?: string;
+};
 
 /** All states that appear in launch URLs, by lowercase USPS code. */
 const STATE_NAMES: Readonly<Record<string, string>> = launch.stateNames;
@@ -18,10 +24,11 @@ export const LAUNCH_STATE_CODES: readonly string[] = launch.states;
 
 /** Cities that get their own page at launch, in display order. */
 export const LAUNCH_CITIES: readonly City[] = launch.cities.map(
-  ({ slug, name, state }) => ({
+  ({ slug, name, state, short }) => ({
     slug,
     name,
     state,
+    ...(short ? { short } : {}),
   }),
 );
 

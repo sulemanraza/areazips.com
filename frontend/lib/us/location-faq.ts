@@ -24,6 +24,8 @@ export type LocationSummary = {
   name: string;
   /** "Texas" or "Houston, TX". */
   place: string;
+  /** Short name of a launch city ("NYC"), else null. */
+  short: string | null;
   kind: "state" | "city";
   zips: number;
   area: number;

@@ -4,7 +4,9 @@ import {
   formatDecimal,
   formatPopulation,
 } from "@/lib/search/totals";
+import Link from "next/link";
 import type { LocationSummary } from "@/lib/us/location-faq";
+import { featuredCityText, type FeaturedCity } from "@/lib/us/location-page";
 
 /** "Harris County and Fort Bend County" / "Harris, Dallas, El Paso and 251 more". */
 function countyList(s: LocationSummary): string {
@@ -17,13 +19,23 @@ function countyList(s: LocationSummary): string {
 
 const Zip = ({ z }: { z: string }) => <span className="zip">{z}</span>;
 
+/** "New York City (NYC), NY" when the city has a short name. */
+const placeWithShort = (s: LocationSummary) =>
+  s.short ? s.place.replace(s.name, `${s.name} (${s.short})`) : s.place;
+
 /** The answer box: the page's key numbers in one paragraph (static HTML). */
-export function AnswerBox({ s }: { s: LocationSummary }) {
+export function AnswerBox({
+  s,
+  featured,
+}: {
+  s: LocationSummary;
+  featured?: FeaturedCity | null;
+}) {
   const top = s.groups[0];
   return (
     <div className="answer" data-answer="">
       <p>
-        {s.place} has <b>{`${formatCount(s.zips)} ZIP codes`}</b>
+        {placeWithShort(s)} has <b>{`${formatCount(s.zips)} ZIP codes`}</b>
         {s.boroughs ? " in its five boroughs" : ""}: {formatCount(s.area)} area
         ZIPs and {formatCount(s.po)} PO Box or unique ZIPs.
         {s.range ? (
@@ -70,6 +82,11 @@ export function AnswerBox({ s }: { s: LocationSummary }) {
           </>
         ) : null}
       </p>
+      {featured ? (
+        <p className="answer-more">
+          <Link href={featured.href}>{featuredCityText(featured)} →</Link>
+        </p>
+      ) : null}
     </div>
   );
 }

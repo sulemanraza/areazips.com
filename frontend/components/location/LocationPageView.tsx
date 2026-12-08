@@ -8,7 +8,7 @@ import { StateNote } from "@/components/us/StateNote";
 import type { Crumb } from "@/lib/json-ld";
 import { radiusLink } from "@/lib/search/tool-links";
 import { roundPoint } from "@/lib/search/geo";
-import type { LocationPage } from "@/lib/us/location-page";
+import type { FeaturedCity, LocationPage } from "@/lib/us/location-page";
 import { AnswerBox, FactCards } from "./LocationFacts";
 import { CARD_LIMITS, CountyCards } from "./CountyCards";
 import { NearbySection, PlacesSection, UpdatedLine } from "./LocationSections";
@@ -47,10 +47,13 @@ export function LocationPageView({
   page: p,
   crumbs,
   updated,
+  featured,
 }: {
   page: LocationPage;
   crumbs: readonly Crumb[];
   updated: string;
+  /** State page: link to its namesake city page (New York → NYC). */
+  featured?: FeaturedCity | null;
 }) {
   const s = p.summary;
   const c = p.center;
@@ -62,7 +65,7 @@ export function LocationPageView({
         title={`${p.place} ZIP codes: `}
         highlight="map and full list"
       />
-      <AnswerBox s={s} />
+      <AnswerBox s={s} featured={featured} />
       <FactCards s={s} />
       <LocationTool d={toolData(p)} />
       <ToolNote />

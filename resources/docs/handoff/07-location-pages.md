@@ -103,3 +103,9 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - `slugify` (lib/search/totals.ts): cut to the length first, then trim dashes.
 - Files split (pure move): `lib/map/map-fit.ts` (fit rule), `components/map/MapMarkers.tsx` (Rings, Pins, Lines), `components/map/streetImages.ts` (PO squares, pins).
 - e2e `location-fixes` (Show more with held splits, link after typing, Loading… with a held ZIP file, theme switch on the street map).
+
+### 2026-12-08 SEO audit fixes – step 2 (titles, descriptions, keywords; SR approved)
+- **Titles:** state / city "{Name} ZIP Code Map & List – All {N} ZIP Codes | AreaZips"; over 60 characters → "– {N} ZIP Codes" → "– {N} ZIPs" (`fitTitle`, `locationTitle` in `lib/seo.ts`). NYC uses `short: "NYC"` from `launch.json` (new optional field, also `City.short`).
+- **Descriptions:** 140–160 characters with one fact (`fitDescription` picks the first option inside `DESCRIPTION_MIN/MAX` from `lib/site.ts`): state "{State} has N ZIP codes in C counties. …", city "… Downtown ZIP: {zip}. …" (no downtown ZIP → "in C counties"). `stateMeta` / `cityMeta` now take the page's `LocationSummary`. Unit test `seo.test.ts` checks every real launch page: titles ≤ 60, descriptions 140–160, unique.
+- **NYC answer box:** "New York City (NYC), NY has …" (`LocationSummary.short`).
+- **NY state page:** link line in the answer box "Looking for New York City? 311 ZIPs in the 5 boroughs →" (`p.answer-more`). Rule: the launch city whose name starts with the state name (`namesakeCity`, `featuredCityText` in `lib/us/location-page.ts`; numbers from the city page at build time in `app/(us)/zip-codes/[st]/page.tsx`). Other states have none.

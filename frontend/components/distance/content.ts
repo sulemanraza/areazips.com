@@ -29,7 +29,7 @@ export const DISTANCE_USES: readonly {
 export function distanceFaq(bulkLimit: number): FaqItem[] {
   return [
     {
-      question: "How do you calculate the distance between two ZIP codes?",
+      question: "How do you calculate the distance between ZIP codes?",
       answer:
         "We take the location of each ZIP code – a point inside its Census 2020 ZIP area, or the post office point for PO Box ZIPs – and measure the straight line between them over the curve of the Earth (great-circle distance).",
     },

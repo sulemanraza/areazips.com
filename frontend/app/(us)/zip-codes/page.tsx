@@ -31,9 +31,10 @@ export default function ZipCodesHubPage() {
             ZIP codes by state: <em>maps and full lists</em>
           </h1>
           <p className="lead">
-            Pick a state to see every ZIP code on a map with its city, county
-            and population, and download the list as Excel. We are adding states
-            in batches; the first {LAUNCH_STATE_CODES.length} are ready.
+            A list of ZIP codes by state: pick a state to see every ZIP code on
+            a map with its city, county and population, and download the list as
+            Excel. We are adding states in batches; the first{" "}
+            {LAUNCH_STATE_CODES.length} are ready.
           </p>
         </div>
         <div className="hero-meta">
@@ -45,7 +46,7 @@ export default function ZipCodesHubPage() {
       <AdSlot index={1} />
       <section className="sec" aria-labelledby="hub-cities">
         <span className="eyebrow">Cities</span>
-        <h2 id="hub-cities">ZIP code maps for popular cities</h2>
+        <h2 id="hub-cities">Cities with a full ZIP code list</h2>
         <CityPills title="City ZIP code pages" />
       </section>
       <Faq

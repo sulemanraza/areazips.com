@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { LocationPageView } from "@/components/location/LocationPageView";
 import { dataUpdated } from "@/lib/data/build-data";
-import { loadStatePage } from "@/lib/data/build-locations";
+import { loadCityPage, loadStatePage } from "@/lib/data/build-locations";
+import { namesakeCity, type FeaturedCity } from "@/lib/us/location-page";
 import { pageMetadata, stateMeta } from "@/lib/seo";
 import {
   LAUNCH_STATE_CODES,
+  cityPath,
   getState,
   hasStatePage,
   statePath,
@@ -29,7 +31,23 @@ export async function generateMetadata({
 }: PageProps<"/zip-codes/[st]">) {
   const { st } = await params;
   const { state, page } = loadState(st);
-  return pageMetadata(stateMeta(state, statePath(st), page.noindex));
+  return pageMetadata(
+    stateMeta(state, statePath(st), page.summary, page.noindex),
+  );
+}
+
+/** The state's namesake city page with its numbers, or null. */
+function featuredOf(st: string, stateName: string): FeaturedCity | null {
+  const city = namesakeCity(st, stateName);
+  const page = city ? loadCityPage(st, city.slug) : null;
+  if (!city || !page) return null;
+  return {
+    name: city.name,
+    href: cityPath(city),
+    zips: page.summary.zips,
+    groups: page.summary.groups.length,
+    boroughs: page.summary.boroughs,
+  };
 }
 
 /** State page: answer box, facts, map + list, counties, cities, FAQ – all from data. */
@@ -41,6 +59,7 @@ export default async function StatePage({
   return (
     <LocationPageView
       page={page}
+      featured={featuredOf(st, state.name)}
       updated={dataUpdated()}
       crumbs={[
         { name: "Home", path: "/" },

@@ -60,7 +60,7 @@ export function ToolLinks() {
           </Link>
         ))}
       </div>
-      <CityPills title="ZIP code maps for popular cities" />
+      <CityPills title="City ZIP code maps and lists" />
     </section>
   );
 }

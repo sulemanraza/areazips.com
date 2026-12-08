@@ -9,7 +9,7 @@ import type { LatLng } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import { groupTotals } from "@/lib/search/zip-facts";
 import { encodeMapHash } from "@/lib/search/map-url";
-import { slugify } from "@/lib/search/totals";
+import { formatCount, plural, slugify } from "@/lib/search/totals";
 import {
   rowTotals,
   sortRows,
@@ -31,7 +31,13 @@ import {
   type StatePageFile,
 } from "./location-facts";
 import { cityFaq, stateFaq, type LocationSummary } from "./location-faq";
-import { cityPath, LAUNCH_CITIES, stateAbbr, statePath } from "./locations";
+import {
+  cityPath,
+  getCity,
+  LAUNCH_CITIES,
+  stateAbbr,
+  statePath,
+} from "./locations";
 
 /** Rows in the static HTML (the rest come from the data file in the browser). */
 export const STATIC_ROWS = 100;
@@ -89,6 +95,33 @@ export type LocationInput = {
   acsLabel: string;
 };
 
+/** A link line under a state's answer box to its namesake city page. */
+export type FeaturedCity = {
+  name: string;
+  href: string;
+  zips: number;
+  groups: number;
+  boroughs: boolean;
+};
+
+/**
+ * The launch city whose name starts with the state's name (New York →
+ * New York City): most searches for "{state} ZIP codes" mean that city.
+ */
+export function namesakeCity(state: string, stateName: string) {
+  return LAUNCH_CITIES.find(
+    (c) => c.state === state && c.name.startsWith(stateName),
+  );
+}
+
+/** "Looking for New York City? 311 ZIPs in the 5 boroughs". */
+export function featuredCityText(f: FeaturedCity): string {
+  const where = f.boroughs
+    ? `the ${formatCount(f.groups)} boroughs`
+    : plural(f.groups, "county", "counties");
+  return `Looking for ${f.name}? ${formatCount(f.zips)} ZIPs in ${where}`;
+}
+
 /** Link of a place: its launch city page if there is one, else the map search. */
 export function placeHref(name: string, state: string): string {
   const page = LAUNCH_CITIES.find(
@@ -103,6 +136,7 @@ type Common = {
   kind: "state" | "city";
   name: string;
   place: string;
+  short?: string;
   file: StatePageFile | CityPageFile;
   members: ZipRecord[];
   center: LocationCenter | null;
@@ -120,6 +154,7 @@ function summaryOf(c: Common, inp: LocationInput): LocationSummary {
   return {
     name: c.name,
     place: c.place,
+    short: c.short ?? null,
     kind: c.kind,
     zips: f.zips,
     area: f.area_zips,
@@ -240,6 +275,7 @@ export function cityPage(file: CityPageFile, inp: LocationInput): LocationPage {
       kind: "city",
       name: file.name,
       place,
+      short: getCity(file.state, file.slug)?.short,
       file,
       members,
       center,

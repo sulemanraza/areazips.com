@@ -6,7 +6,7 @@ Legend: **[T]** title · **[D]** meta description · **[S]** schema
 
 ---
 ## 1. Home – ZIP radius tool · `/` · preview `01-home.html`
-- [T] ZIP Codes Within a Radius – Free Map, List & Excel | AreaZips
+- [T] ZIP Code Radius Map – Find ZIP Codes Near Me | AreaZips (SR 2026-12-08)
 - [D] Find every ZIP code within a radius of any ZIP or city. Free map, up to 10 centers, 3 inclusion modes, and export to Excel, CSV, KML or Google Ads.
 - [S] WebApplication, FAQPage, (layout: WebSite, Organization)
 - H1: Every ZIP code inside any radius, mapped in one click.
@@ -25,39 +25,41 @@ Legend: **[T]** title · **[D]** meta description · **[S]** schema
 
 ## 3. ZIP code distance · `/zip-code-distance/` · `03-zip-code-distance.html`
 - [T] ZIP Code Distance Calculator – Miles Between ZIPs | AreaZips
-- [D] Free ZIP code distance calculator: straight-line miles and km between two ZIP codes, or paste a list for bulk distances and download to Excel.
+- [D] Free ZIP code distance calculator: the distance between ZIP codes in straight-line miles and km, for two ZIPs or a list of up to 1,000, with Excel export.
 - [S] WebApplication, BreadcrumbList
 - Tool: tabs Two ZIP codes / Bulk list. Single: from, swap, to (ZIP or city), units, result (big number, other unit, direction, both ends with city/county, link "all ZIPs within N miles", copy), mini map with line. Bulk: one pair per line or single ZIPs + "From" ZIP, up to 1,000 lines, table (from, to, city, mi, km, direction), Excel/CSV/copy. URL `?from=&to=`, `#bulk`.
 - Below: example table "Distance from {popular ZIP}" (real data), uses (3), FAQ (6), CTA.
 
 ## 4. County by ZIP code · `/county-by-zip-code/` · `04-county-by-zip-code.html`
 - [T] County by ZIP Code – Find Any ZIP's County | AreaZips
-- [D] Find the county for any ZIP code, with county FIPS code and the share of addresses in each county for split ZIPs. Bulk lookup with Excel export. Free.
+- [D] County by ZIP code lookup: the county and county FIPS code of any ZIP, with each county's share of addresses for split ZIPs. Free bulk lookup, Excel export.
 - [S] WebApplication, BreadcrumbList
 - Tool: tabs One ZIP / Bulk. Single: county, FIPS, state, **HUD address share** bars, **Census land share** bars (separate), other ZIPs in that county, links. Bulk: up to 1,000 ZIPs → ZIP, city, county, FIPS, share %, other counties; Excel/CSV/copy. URL `?zip=`, `#bulk`.
 - Below: ZIP codes by county (cards, partial ZIPs marked *), why split (3), FAQ (6), CTA.
 
 ## 5. ZIP codes by state (hub) · `/zip-codes/` · `05-zip-codes-hub.html`
 - [T] ZIP Codes by State – Maps and Full Lists | AreaZips
-- [D] Browse US ZIP codes by state. Each state has a ZIP code map and a full list with city, county and population that you can download to Excel.
+- [D] A list of ZIP codes by state: each state has a ZIP code map and a full list with city, county, land area and population that you can download to Excel.
 - [S] BreadcrumbList
 - Search box → `/zip-code-map/#zip=` or `#q=`; US tile map (live states linked, others "soon", not linked); A–Z list; city pills; FAQ (4); CTA.
 
 ## 6. State page · `/zip-codes/{st}/` (CA, TX, FL, NY, NJ) · `06-texas.html`
-- [T] {State} ZIP Codes – Map and Full List by County and City | AreaZips
-- [D] {State} ZIP codes on a map and in a full list with city, county, land area and population. Filter by county and download to Excel.
+- [T] {State} ZIP Code Map & List – All {N} ZIP Codes | AreaZips; if over 60 characters "– {N} ZIP Codes", then "– {N} ZIPs" (`fitTitle` in `lib/seo.ts`, SR 2026-12-08)
+- [D] {State} has {N} ZIP codes in {C} counties. See them on a map and in a full list with city, county, land area and population, and download to Excel. (140–160 characters, `fitDescription`)
 - [S] BreadcrumbList, FAQPage
 - H1: {State} ZIP codes: map and full list
-- Answer box (count, area vs PO Box, range, counties, largest) → 6 fact cards → map (county colors) + list (search, type, county filter, sortable: ZIP, county + HUD split, sq mi, population, distance to biggest city) + Excel/CSV/copy/PNG → data note → ad → ZIPs by county (cards) → cities (launch city pages first, then all cities with counts) → ad → FAQ from data → updated + sources → CTA.
+- Answer box (count, area vs PO Box, range, counties, largest; New York: link line "Looking for New York City? {N} ZIPs in the 5 boroughs →" = launch city named after the state, SR 2026-12-08) → 6 fact cards → map (county colors) + list (search, type, county filter, sortable: ZIP, county + HUD split, sq mi, population, distance to biggest city) + Excel/CSV/copy/PNG → data note → ad → ZIPs by county (cards) → cities (launch city pages first, then all cities with counts) → ad → FAQ from data → updated + sources → CTA.
 - Performance: large states (CA, TX ~2,000+ ZIPs) → render table rows virtualized or paginated (first 100 in HTML for SEO, rest on scroll); map loads simplified state chunk.
 
 ## 7. City page · `/zip-codes/{st}/{city}/` (15 cities) · `07-houston-tx.html`
-- [T] {City}, {ST} ZIP Codes – Map and Full List ({N} ZIPs) | AreaZips
-- [D] All {N} {City}, {ST} ZIP codes on a map and in a full list with county, land area and population. Filter, sort and download to Excel.
+- [T] {City} ZIP Code Map & List – All {N} ZIP Codes | AreaZips (same ≤ 60 rule; NYC: "NYC ZIP Code Map & List – …" from `short` in `launch.json`; SR 2026-12-08)
+- [D] All {N} {City}, {ST} ZIP codes on a map and in a full list with county, land area and population. Downtown ZIP: {zip}. Filter, sort and download to Excel. (140–160; without a downtown ZIP: "… in {C} counties …")
 - [S] BreadcrumbList, FAQPage
 - Same template as state: answer box, 6 facts (total, area, PO/unique, land, largest ZIP, population), map (city ZIPs highlighted, others faded, city center dot; click → smooth zoom, tooltip, drag, +/−/reset, Esc; PO Box dots), list (miles from city center), exports incl. PNG, by county, **nearby cities** (links to existing city pages; others → map search), FAQ from data (count, largest, most people, counties, downtown ZIP, download), updated + sources, CTA to radius tool prefilled.
 - Cities: New York NY, Chicago IL, Dallas TX, Atlanta GA, Los Angeles CA, Orlando FL, Miami FL, Nashville TN, Las Vegas NV, Houston TX, Phoenix AZ, Seattle WA, San Diego CA, Austin TX, San Antonio TX.
 - City = ZIPs whose GeoNames place name is the city (document the rule on `/data-sources/`). If < 5 ZIPs or missing data → `noindex`.
+
+Text page titles / descriptions: `PAGE_META` in `frontend/lib/seo.ts` (all descriptions 140–160, titles ≤ 60; unit test `seo.test.ts`). Data sources: "Data Sources – Where Our ZIP Code Data Comes From | AreaZips" (SR 2026-12-08).
 
 ## 8–12. Text pages
 | Page | URL | Preview | Notes |

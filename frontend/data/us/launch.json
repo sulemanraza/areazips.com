@@ -1,5 +1,5 @@
 {
-  "_comment": "Launch states and cities – the one list for the website (frontend/lib/locations.ts) and the data pipeline (resources/scripts). City 'match': default = GeoNames place name equals 'name'; 'counties' = ZIPs whose primary county is listed. 'center': manual city center (else GeoNames cities15000).",
+  "_comment": "Launch states and cities – the one list for the website (frontend/lib/locations.ts) and the data pipeline (resources/scripts). City 'match': default = GeoNames place name equals 'name'; 'counties' = ZIPs whose primary county is listed. 'center': manual city center (else GeoNames cities15000). 'short': short name for the page title (NYC).",
   "stateNames": {
     "az": "Arizona",
     "ca": "California",
@@ -19,6 +19,7 @@
       "state": "ny",
       "slug": "new-york",
       "name": "New York City",
+      "short": "NYC",
       "match": {
         "counties": {
           "36061": "Manhattan (New York County)",

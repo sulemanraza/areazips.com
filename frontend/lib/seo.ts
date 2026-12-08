@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
 import { INCLUSION_MODES } from "@/lib/search/inclusion";
-import { MAX_CENTERS, OG_IMAGE_PATH, SITE_NAME, SITE_URL } from "./site";
+import {
+  BULK_LIMIT,
+  DESCRIPTION_MAX,
+  DESCRIPTION_MIN,
+  MAX_CENTERS,
+  OG_IMAGE_PATH,
+  SITE_NAME,
+  SITE_URL,
+  TITLE_MAX,
+} from "./site";
+import { formatCount, plural } from "@/lib/search/totals";
+import type { LocationSummary } from "@/lib/us/location-faq";
 import type { City, State } from "@/lib/us/locations";
 import { stateAbbr } from "@/lib/us/locations";
 
@@ -65,7 +76,7 @@ export function pageMetadata({
 export const PAGE_META = {
   home: {
     path: "/",
-    title: "ZIP Codes Within a Radius – Free Map, List & Excel | AreaZips",
+    title: "ZIP Code Radius Map – Find ZIP Codes Near Me | AreaZips",
     description: `Find every ZIP code within a radius of any ZIP or city. Free map, up to ${MAX_CENTERS} centers, ${INCLUSION_MODES.length} inclusion modes, and export to Excel, CSV, KML or Google Ads.`,
   },
   zipMap: {
@@ -79,27 +90,26 @@ export const PAGE_META = {
     path: "/zip-code-distance/",
     og: "zip-code-distance",
     title: "ZIP Code Distance Calculator – Miles Between ZIPs | AreaZips",
-    description:
-      "Free ZIP code distance calculator: straight-line miles and km between two ZIP codes, or paste a list for bulk distances and download to Excel.",
+    description: `Free ZIP code distance calculator: the distance between ZIP codes in straight-line miles and km, for two ZIPs or a list of up to ${formatCount(BULK_LIMIT)}, with Excel export.`,
   },
   county: {
     path: "/county-by-zip-code/",
     og: "county-by-zip-code",
     title: "County by ZIP Code – Find Any ZIP’s County | AreaZips",
     description:
-      "Find the county for any ZIP code, with county FIPS code and the share of addresses in each county for split ZIPs. Bulk lookup with Excel export. Free.",
+      "County by ZIP code lookup: the county and county FIPS code of any ZIP, with each county's share of addresses for split ZIPs. Free bulk lookup, Excel export.",
   },
   hub: {
     path: "/zip-codes/",
     title: "ZIP Codes by State – Maps and Full Lists | AreaZips",
     description:
-      "Browse US ZIP codes by state. Each state has a ZIP code map and a full list with city, county and population that you can download to Excel.",
+      "A list of ZIP codes by state: each state has a ZIP code map and a full list with city, county, land area and population that you can download to Excel.",
   },
   dataSources: {
     path: "/data-sources/",
-    title: "Data Sources – Where AreaZips ZIP Code Data Comes From | AreaZips",
+    title: "Data Sources – Where Our ZIP Code Data Comes From | AreaZips",
     description:
-      "Where AreaZips gets its ZIP code data: GeoNames, US Census Bureau 2020 ZCTA boundaries and ACS estimates, and HUD ZIP–county files. Licences, versions and limits.",
+      "Where AreaZips gets its ZIP code data: Census 2020 ZCTA boundaries and ACS estimates, HUD ZIP–county files and GeoNames, with licences, versions and limits.",
   },
   about: {
     path: "/about/",
@@ -111,51 +121,95 @@ export const PAGE_META = {
     path: "/contact/",
     title: "Contact AreaZips",
     description:
-      "Contact AreaZips to report a data mistake or a bug, or to suggest a ZIP code tool. We read every message.",
+      "Contact AreaZips by email to report a data mistake or a bug, or to suggest a new ZIP code tool. We read every message – please name the ZIP code and the page.",
   },
   privacy: {
     path: "/privacy/",
     title: "Privacy Policy | AreaZips",
     description:
-      "How AreaZips handles your data: no accounts, searches run in your browser, cookie-free analytics, and how ads and the street map work.",
+      "How AreaZips handles your data: no accounts, searches stay in your browser, Cloudflare and Google Analytics statistics, your choices and your GDPR rights.",
   },
   terms: {
     path: "/terms/",
     title: "Terms of Use | AreaZips",
     description:
-      "The terms for using AreaZips: free use with credit, no guarantee of accuracy, not affiliated with the USPS, and third-party services.",
+      "The terms for using AreaZips: free use with credit, fair use of the data, no guarantee of accuracy, not affiliated with the USPS, and Spanish law.",
   },
 } as const satisfies Record<string, PageMeta>;
 
-/** Metadata fields for a state page. */
+/** The first title that fits TITLE_MAX (else the shortest). */
+export function fitTitle(options: readonly string[]): string {
+  return (
+    options.find((t) => t.length <= TITLE_MAX) ??
+    [...options].sort((a, b) => a.length - b.length)[0]
+  );
+}
+
+/** The first description within DESCRIPTION_MIN–MAX (else the first one). */
+export function fitDescription(options: readonly string[]): string {
+  return (
+    options.find(
+      (d) => d.length >= DESCRIPTION_MIN && d.length <= DESCRIPTION_MAX,
+    ) ?? options[0]
+  );
+}
+
+/** "{Name} ZIP Code Map & List – All N ZIP Codes | AreaZips", shortened to fit. */
+function locationTitle(name: string, zips: number): string {
+  const n = formatCount(zips);
+  const head = `${name} ZIP Code Map & List`;
+  return fitTitle([
+    `${head} – All ${n} ZIP Codes | ${SITE_NAME}`,
+    `${head} – ${n} ZIP Codes | ${SITE_NAME}`,
+    `${head} – ${n} ZIPs | ${SITE_NAME}`,
+    `${head} | ${SITE_NAME}`,
+  ]);
+}
+
+/** Metadata fields for a state page; numbers from its summary. */
 export function stateMeta(
   state: State,
   path: string,
+  s: LocationSummary,
   noindex = false,
 ): PageMeta {
+  const fact = `${state.name} has ${plural(s.zips, "ZIP code")} in ${plural(s.groups.length, "county", "counties")}.`;
   return {
     path,
     noindex,
     og: state.code,
-    title: `${state.name} ZIP Codes – Map and Full List by County and City | AreaZips`,
-    description: `${state.name} ZIP codes on a map and in a full list with city, county, land area and population. Filter by county and download to Excel.`,
+    title: locationTitle(state.name, s.zips),
+    description: fitDescription([
+      `${fact} See them on a map and in a full list with city, county, land area and population. Filter by county and download to Excel.`,
+      `${fact} See them on a map and in a full list with city, county, land area and population, and download to Excel.`,
+      `${fact} Map and full list with city, county, land area and population; download to Excel.`,
+    ]),
   };
 }
 
-/** Metadata fields for a city page, with its ZIP count from the data. */
+/** Metadata fields for a city page; numbers from its summary. */
 export function cityMeta(
   city: City,
   path: string,
-  zips: number,
+  s: LocationSummary,
   noindex = false,
 ): PageMeta {
   const place = `${city.name}, ${stateAbbr(city.state)}`;
-  const n = zips.toLocaleString("en-US");
+  const n = formatCount(s.zips);
+  const groups = s.boroughs
+    ? plural(s.groups.length, "borough")
+    : plural(s.groups.length, "county", "counties");
+  const downtown = s.downtown ? ` Downtown ZIP: ${s.downtown.zip}.` : "";
   return {
     path,
     noindex,
     og: `${city.state}-${city.slug}`,
-    title: `${place} ZIP Codes – Map and Full List (${n} ZIPs) | AreaZips`,
-    description: `All ${n} ${place} ZIP codes on a map and in a full list with county, land area and population. Filter, sort and download to Excel.`,
+    title: locationTitle(city.short ?? city.name, s.zips),
+    description: fitDescription([
+      `All ${n} ${place} ZIP codes on a map and in a full list with county, land area and population.${downtown} Filter, sort and download to Excel.`,
+      `All ${n} ${place} ZIP codes in ${groups}, on a map and in a full list with county, land area and population. Filter, sort and download to Excel.`,
+      `All ${n} ${place} ZIP codes on a map and in a full list with county, land area and population.${downtown} Download to Excel.`,
+      `All ${n} ${place} ZIP codes in ${groups} on a map and in a full list with land area and population. Download to Excel.`,
+    ]),
   };
 }

@@ -16,6 +16,11 @@ export const THEME_COLOR_DARK = "#090D16";
 /** localStorage key for the light/dark choice (also used in public/js/theme-init.js). */
 export const THEME_STORAGE_KEY = "az-theme";
 
+/** Search snippet limits (SEO-AUDIT.md): title ≤ 60, description 140–160 characters. */
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MIN = 140;
+export const DESCRIPTION_MAX = 160;
+
 /** Shared Open Graph image (1200×630, made in Step 5). */
 export const OG_IMAGE_PATH = "/og-image.png";
 
