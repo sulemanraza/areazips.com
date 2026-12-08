@@ -18,7 +18,7 @@ export default function ContactPage() {
       lead="Report a data mistake, a bug, or tell us what tool you need."
       aside
     >
-      <JsonLd data={contactJsonLd(PAGE_META.contact.path)} />
+      <JsonLd data={contactJsonLd(PAGE_META.contact.path, "Contact us")} />
       <div className="card mailbox">
         <span className="mailbox-icon">
           <Icon name="contact" size={24} />

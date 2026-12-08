@@ -18,6 +18,8 @@ import {
   zipTypeCounts,
 } from "@/lib/data/build-data";
 import { webApplicationJsonLd } from "@/lib/json-ld";
+import { stripBold } from "@/lib/ui/bold-marks";
+import { MAP_CHECKS } from "@/components/zip-map/content";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
 
 const meta = PAGE_META.zipMap;
@@ -45,6 +47,7 @@ export default function ZipCodeMapPage() {
         id="faq"
         title="ZIP code map questions"
         items={mapFaq(totalZipCount(), acs)}
+        withSchema
       />
       <Cta
         id="cta"
@@ -54,7 +57,10 @@ export default function ZipCodeMapPage() {
         label="Open the radius tool"
       />
       <JsonLd
-        data={webApplicationJsonLd("AreaZips US ZIP code map", meta.path)}
+        data={webApplicationJsonLd("AreaZips US ZIP code map", meta.path, {
+          description: meta.description,
+          featureList: MAP_CHECKS.map(stripBold),
+        })}
       />
     </>
   );

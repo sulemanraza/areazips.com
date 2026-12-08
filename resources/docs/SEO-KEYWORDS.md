@@ -38,10 +38,11 @@ Data: Semrush, US database, pulled 5 Dec 2026 (62 keywords). Full table: `keywor
 ## 4. Structured data
 | Page | Schema |
 |---|---|
-| Home, map, distance, county | `WebApplication` (free offer) |
-| All inner pages | `BreadcrumbList` |
-| Location pages + home | `FAQPage` (visible FAQ only) |
-| Site-wide (layout) | `WebSite` + `Organization` (name, url, logo) |
+| Home, map, distance, county | `WebApplication` (free offer, `description` = meta description, `featureList` = visible hero checks / feature cards, `provider` → Organization `@id`) |
+| All inner pages | `BreadcrumbList` (crumbs without a page – a state with no page yet – are left out; every item has a URL) |
+| Home, map, distance, county, hub, state and city pages | `FAQPage` (visible FAQ only, built from the same data the FAQ renders) – SR 2026-12-08 |
+| About / Contact | `AboutPage` + `Person` (founder) / `ContactPage`, each with `name` |
+| Site-wide (layout) | `WebSite` + `Organization` (name, url, logo, email, `founder` → Person `@id`) |
 Validate with Google Rich Results Test and Schema.org validator.
 
 ## 5. AI search (ChatGPT, Claude, Perplexity, Google AI Overviews)

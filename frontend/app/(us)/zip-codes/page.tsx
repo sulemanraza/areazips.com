@@ -59,6 +59,7 @@ export default function ZipCodesHubPage() {
         id="faq"
         title="ZIP codes by state questions"
         items={hubFaq(states, LAUNCH_STATE_CODES)}
+        withSchema
       />
       <Cta
         id="cta"

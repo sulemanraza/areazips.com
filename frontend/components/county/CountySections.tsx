@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { BoldText } from "@/components/ui/BoldText";
 import { Icon } from "@/components/ui/Icon";
 import type { CountyCard } from "@/lib/data/build-examples";
 import { formatCount } from "@/lib/search/totals";
 import { countyLink } from "@/lib/search/tool-links";
 import { statePath } from "@/lib/us/locations";
-import { WHY_SPLIT } from "./content";
+import { WHY_SPLIT, countyChecks } from "./content";
 
 /** Hero: badge, H1, lead and four checks. */
 export function CountyHero({
@@ -16,20 +17,9 @@ export function CountyHero({
   /** Data source + date line (DataLine) under the lead. */
   dataLine?: ReactNode;
 }) {
-  const checks = [
-    <>
-      County, <b>FIPS code</b> and state
-    </>,
-    <>
-      <b>Split ZIPs</b> with the share in each county
-    </>,
-    <>
-      <b>Bulk</b>: up to {bulkLimit} ZIP codes
-    </>,
-    <>
-      Download as <b>Excel</b> or CSV
-    </>,
-  ];
+  const checks = countyChecks(bulkLimit).map((t) => (
+    <BoldText key={t} text={t} />
+  ));
   return (
     <section className="hero hero-sm">
       <div>

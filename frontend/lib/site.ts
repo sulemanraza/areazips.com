@@ -46,6 +46,16 @@ export const FOUNDER = {
 } as const;
 /** "Last updated" of the privacy policy and the terms (change it with the text). */
 export const LEGAL_UPDATED = "2026-12-07";
+/** Last text change of the text pages (sitemap lastmod); change it with the text. */
+export const TEXT_PAGE_UPDATED: Readonly<Record<string, string>> = {
+  "/about/": "2026-12-07",
+  "/contact/": "2026-12-07",
+  "/data-sources/": "2026-12-08",
+  "/privacy/": LEGAL_UPDATED,
+  "/terms/": LEGAL_UPDATED,
+};
+/** Text pages whose content also comes from the data (lastmod = the later date). */
+export const DATA_TEXT_PAGES: readonly string[] = ["/data-sources/"];
 
 /**
  * Search / answer crawlers named in robots.txt (resources/docs/SEO-KEYWORDS.md §5).

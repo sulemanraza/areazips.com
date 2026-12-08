@@ -208,11 +208,28 @@ for (const name of ["privacy", "terms"]) {
     "sitemap: absolute URLs with trailing slash",
     locs.every((u) => u.startsWith(`${ORIGIN}/`) && u.endsWith("/")),
   );
-  check(
-    "sitemap: lastmod = data date",
-    (xml.match(/<lastmod>(.*?)<\/lastmod>/g) ?? []).every((l) =>
-      l.includes(SOURCES.generated_at),
+  // lastmod per URL: text pages their own date, everything else the data day.
+  const lastmod = new Map(
+    [...xml.matchAll(/<loc>(.*?)<\/loc>\s*<lastmod>(.*?)<\/lastmod>/g)].map(
+      (m) => [m[1].slice(ORIGIN.length), m[2]],
     ),
+  );
+  const TEXT = [
+    "/about/",
+    "/contact/",
+    "/privacy/",
+    "/terms/",
+    "/data-sources/",
+  ];
+  check(
+    "sitemap: lastmod = data date (tools, states, cities)",
+    [...lastmod].every(
+      ([path, day]) => TEXT.includes(path) || day === SOURCES.generated_at,
+    ),
+  );
+  check(
+    "sitemap: text pages carry their own valid date",
+    TEXT.every((path) => /^\d{4}-\d{2}-\d{2}$/.test(lastmod.get(path) ?? "")),
   );
   const bad = [];
   for (const u of locs) {

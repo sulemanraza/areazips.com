@@ -42,6 +42,10 @@ export function llmsText({ totalZips, updated, places }: LlmsInput): string {
       "not official USPS delivery areas. Distances are straight-line. Population figures are ACS 5-year estimates. " +
       `${SITE_NAME} is not affiliated with the USPS.`,
     "",
+    "Updates and units: the data is rebuilt at most once a quarter, when new ACS or HUD files come out. " +
+      "Distances are in miles (km in the tools), straight-line; land area is in square miles; " +
+      "population is the ACS 5-year estimate per ZCTA; county shares are HUD shares of addresses.",
+    "",
     "## Tools",
     link(
       "ZIP code radius tool",

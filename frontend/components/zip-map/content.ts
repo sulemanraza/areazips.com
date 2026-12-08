@@ -26,6 +26,14 @@ export const HOW_TO_READ: readonly {
   },
 ];
 
+/** Hero checks (**bold** marks); also the WebApplication featureList. */
+export const MAP_CHECKS: readonly string[] = [
+  "ZIP areas from **Census 2020**",
+  "Color by **population, land area** or county",
+  "**Neighboring ZIPs** for every ZIP area",
+  "Download the **ZIPs in view** as Excel",
+];
+
 /** The six FAQ answers (ZIP count and ACS years from the data files). */
 export function mapFaq(zipCount: number, acsLabel: string): FaqItem[] {
   return [

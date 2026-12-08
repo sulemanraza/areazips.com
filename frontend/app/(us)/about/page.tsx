@@ -19,7 +19,7 @@ export default function AboutPage() {
       lead="Free, fast and honest ZIP code tools for small businesses and everyone else."
       aside
     >
-      <JsonLd data={aboutJsonLd(PAGE_META.about.path)} />
+      <JsonLd data={aboutJsonLd(PAGE_META.about.path, "About AreaZips")} />
       <p className="lead2">
         AreaZips is a free set of US ZIP code tools: a radius search, a ZIP code
         map, distance and county lookups, and maps and lists for states and

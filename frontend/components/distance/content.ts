@@ -26,6 +26,16 @@ export const DISTANCE_USES: readonly {
   },
 ];
 
+/** Hero checks (**bold** marks); also the WebApplication featureList. */
+export function distanceChecks(bulkLimit: string): string[] {
+  return [
+    "Distance in **miles and km**",
+    `**Bulk**: paste up to ${bulkLimit} lines`,
+    "Direction, city and county for **both ZIPs**",
+    "Download as **Excel** or CSV",
+  ];
+}
+
 export function distanceFaq(bulkLimit: number): FaqItem[] {
   return [
     {

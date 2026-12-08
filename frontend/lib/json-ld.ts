@@ -44,16 +44,18 @@ export function siteJsonLd(): JsonLdObject[] {
       url: `${SITE_URL}/`,
       logo: absoluteUrl("/icon-512.png"),
       email: CONTACT_EMAIL,
+      founder: { "@id": FOUNDER_ID },
     },
   ];
 }
 
 /** AboutPage about the Organization + the founder as a Person (/about/). */
-export function aboutJsonLd(path: string): JsonLdObject[] {
+export function aboutJsonLd(path: string, name: string): JsonLdObject[] {
   return [
     {
       "@context": "https://schema.org",
       "@type": "AboutPage",
+      name,
       url: absoluteUrl(path),
       about: { "@id": ORG_ID },
     },
@@ -71,10 +73,11 @@ export function aboutJsonLd(path: string): JsonLdObject[] {
 }
 
 /** ContactPage pointing at the Organization (which carries the email). */
-export function contactJsonLd(path: string): JsonLdObject {
+export function contactJsonLd(path: string, name: string): JsonLdObject {
   return {
     "@context": "https://schema.org",
     "@type": "ContactPage",
+    name,
     url: absoluteUrl(path),
     about: { "@id": ORG_ID },
   };
@@ -113,13 +116,21 @@ export function faqJsonLd(items: readonly FaqItem[]): JsonLdObject {
   };
 }
 
-/** WebApplication for the four tool pages (free offer). */
-export function webApplicationJsonLd(name: string, path: string): JsonLdObject {
+/** WebApplication for the four tool pages (free offer, made by the Organization). */
+export function webApplicationJsonLd(
+  name: string,
+  path: string,
+  /** The page's meta description and its visible feature list (hero checks / feature cards). */
+  about: { description: string; featureList: readonly string[] },
+): JsonLdObject {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name,
     url: absoluteUrl(path),
+    description: about.description,
+    featureList: [...about.featureList],
+    provider: { "@id": ORG_ID },
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",

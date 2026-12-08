@@ -155,3 +155,10 @@ Audit: `resources/docs/SEO-AUDIT.md` (SR approved all fixes).
 
 ### 2026-12-08 SEO audit fixes – step 4 (About links)
 - `/data-sources/` ends with "AreaZips is built and maintained by {FOUNDER.name}; read why and how on the About AreaZips page." Home hero trust check: "Data: US Census, HUD & GeoNames · About AreaZips" (link).
+
+### 2026-12-08 SEO audit fixes – step 5 (schema, llms.txt, sitemap lastmod)
+- **FAQPage** JSON-LD now also on `/zip-code-map/`, `/zip-code-distance/`, `/county-by-zip-code/`, `/zip-codes/` (`<Faq withSchema>`, same items the FAQ renders). SEO-KEYWORDS.md §4 updated.
+- **WebApplication:** `description` (= meta description), `featureList`, `provider` → Organization `@id` (`webApplicationJsonLd(name, path, { description, featureList })`). Feature lists = what the page shows: home = the 6 feature card titles; map / distance / county = the 4 hero checks. The checks are now strings with `**bold**` marks (`MAP_CHECKS`, `distanceChecks`, `countyChecks` in each tool's `content.ts`), rendered by `components/ui/BoldText.tsx`, stripped for JSON-LD by `stripBold` (`lib/ui/bold-marks.ts`) – one source, same look.
+- **Organization** `founder` → `https://areazips.com/about/#founder` (the Person). **AboutPage / ContactPage** carry `name` (= H1).
+- **llms.txt:** new line "Updates and units: the data is rebuilt at most once a quarter … miles … square miles … ACS 5-year … HUD shares of addresses."
+- **sitemap lastmod:** `lastModifiedOf(path, dataDay)` in `lib/site-pages.ts`: text pages their own date from `TEXT_PAGE_UPDATED` (`lib/site.ts`; privacy / terms = `LEGAL_UPDATED`), `/data-sources/` the later of its text date and the data day (`DATA_TEXT_PAGES`), all other pages the data day. **Change `TEXT_PAGE_UPDATED` with the text.**

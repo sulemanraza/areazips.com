@@ -1,27 +1,15 @@
 import Link from "next/link";
 import { CityPills } from "@/components/ui/CityPills";
+import { BoldText } from "@/components/ui/BoldText";
 import { Icon } from "@/components/ui/Icon";
 import { stateInfo } from "@/lib/data/build-data";
 import { formatCount } from "@/lib/search/totals";
 import { getLaunchStates, stateAbbr, statePath } from "@/lib/us/locations";
-import { HOW_TO_READ } from "./content";
+import { HOW_TO_READ, MAP_CHECKS } from "./content";
 
 /** Hero: badge, the page's H1, lead (with the ZIP counts) and four checks. */
 export function MapHero({ area, po }: { area: number; po: number }) {
-  const checks = [
-    <>
-      ZIP areas from <b>Census 2020</b>
-    </>,
-    <>
-      Color by <b>population, land area</b> or county
-    </>,
-    <>
-      <b>Neighboring ZIPs</b> for every ZIP area
-    </>,
-    <>
-      Download the <b>ZIPs in view</b> as Excel
-    </>,
-  ];
+  const checks = MAP_CHECKS.map((t) => <BoldText key={t} text={t} />);
   return (
     <section className="hero hero-sm">
       <div>

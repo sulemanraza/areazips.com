@@ -27,6 +27,16 @@ export const WHY_SPLIT: readonly {
   },
 ];
 
+/** Hero checks (**bold** marks); also the WebApplication featureList. */
+export function countyChecks(bulkLimit: string): string[] {
+  return [
+    "County, **FIPS code** and state",
+    "**Split ZIPs** with the share in each county",
+    `**Bulk**: up to ${bulkLimit} ZIP codes`,
+    "Download as **Excel** or CSV",
+  ];
+}
+
 export function countyFaq(bulkLimit: number, hudVersion: string): FaqItem[] {
   return [
     {

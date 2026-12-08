@@ -4,7 +4,7 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Cta } from "@/components/ui/Cta";
 import { Faq } from "@/components/ui/Faq";
-import { distanceFaq } from "@/components/distance/content";
+import { distanceChecks, distanceFaq } from "@/components/distance/content";
 import {
   DistanceExampleTable,
   DistanceHero,
@@ -15,6 +15,7 @@ import { DataLine } from "@/components/ui/DataLine";
 import { dataUpdated } from "@/lib/data/build-data";
 import { distanceExample } from "@/lib/data/build-examples";
 import { webApplicationJsonLd } from "@/lib/json-ld";
+import { stripBold } from "@/lib/ui/bold-marks";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
 import { formatCount } from "@/lib/search/totals";
 import {
@@ -55,6 +56,7 @@ export default function ZipCodeDistancePage() {
         id="faq"
         title="ZIP code distance questions"
         items={distanceFaq(BULK_LIMIT)}
+        withSchema
       />
       <Cta
         id="cta"
@@ -67,6 +69,10 @@ export default function ZipCodeDistancePage() {
         data={webApplicationJsonLd(
           "AreaZips ZIP code distance calculator",
           meta.path,
+          {
+            description: meta.description,
+            featureList: distanceChecks(formatCount(BULK_LIMIT)).map(stripBold),
+          },
         )}
       />
     </>

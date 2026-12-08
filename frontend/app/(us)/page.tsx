@@ -9,6 +9,7 @@ import { Features, ToolLinks, UseCases } from "@/components/home/HomeSections";
 import { NearMe } from "@/components/home/NearMe";
 import { RadiusTool } from "@/components/radius/RadiusTool";
 import { acsLabel, stateNameMap, totalZipCount } from "@/lib/data/build-data";
+import { FEATURES } from "@/components/home/content";
 import { webApplicationJsonLd } from "@/lib/json-ld";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
 
@@ -44,6 +45,10 @@ export default function HomePage() {
         data={webApplicationJsonLd(
           "AreaZips ZIP code radius tool",
           PAGE_META.home.path,
+          {
+            description: PAGE_META.home.description,
+            featureList: FEATURES.map((f) => f.title),
+          },
         )}
       />
     </>

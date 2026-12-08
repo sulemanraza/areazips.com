@@ -4,7 +4,7 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Cta } from "@/components/ui/Cta";
 import { Faq } from "@/components/ui/Faq";
-import { countyFaq } from "@/components/county/content";
+import { countyChecks, countyFaq } from "@/components/county/content";
 import {
   CountyCards,
   CountyHero,
@@ -16,6 +16,7 @@ import { dataUpdated } from "@/lib/data/build-data";
 import { countyCard, hudVersionOf } from "@/lib/data/build-examples";
 import { stateNameMap } from "@/lib/data/build-data";
 import { webApplicationJsonLd } from "@/lib/json-ld";
+import { stripBold } from "@/lib/ui/bold-marks";
 import { PAGE_META, pageMetadata } from "@/lib/seo";
 import { formatCount } from "@/lib/search/totals";
 import { BULK_LIMIT, COUNTY_CARD_MAX_ZIPS, COUNTY_CARDS } from "@/lib/site";
@@ -62,6 +63,7 @@ export default function CountyByZipCodePage() {
         id="faq"
         title="County by ZIP code questions"
         items={countyFaq(BULK_LIMIT, hud)}
+        withSchema
       />
       <Cta
         id="cta"
@@ -74,6 +76,10 @@ export default function CountyByZipCodePage() {
         data={webApplicationJsonLd(
           "AreaZips county by ZIP code lookup",
           meta.path,
+          {
+            description: meta.description,
+            featureList: countyChecks(formatCount(BULK_LIMIT)).map(stripBold),
+          },
         )}
       />
     </>

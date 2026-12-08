@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { BoldText } from "@/components/ui/BoldText";
 import { Icon } from "@/components/ui/Icon";
 import type { DistanceExample } from "@/lib/data/build-examples";
 import { fromMiles } from "@/lib/search/geo";
 import { formatDecimal } from "@/lib/search/totals";
 import { distanceLink } from "@/lib/search/tool-links";
-import { DISTANCE_USES } from "./content";
+import { DISTANCE_USES, distanceChecks } from "./content";
 
 /** Hero: badge, H1, lead and four checks. */
 export function DistanceHero({
@@ -15,20 +16,9 @@ export function DistanceHero({
   /** Data source + date line (DataLine) under the lead. */
   dataLine?: ReactNode;
 }) {
-  const checks = [
-    <>
-      Distance in <b>miles and km</b>
-    </>,
-    <>
-      <b>Bulk</b>: paste up to {bulkLimit} lines
-    </>,
-    <>
-      Direction, city and county for <b>both ZIPs</b>
-    </>,
-    <>
-      Download as <b>Excel</b> or CSV
-    </>,
-  ];
+  const checks = distanceChecks(bulkLimit).map((t) => (
+    <BoldText key={t} text={t} />
+  ));
   return (
     <section className="hero hero-sm">
       <div>
