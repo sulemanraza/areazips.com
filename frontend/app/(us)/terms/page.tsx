@@ -18,6 +18,7 @@ export default function TermsPage() {
   return (
     <TextPage
       crumb="Terms of use"
+      path={PAGE_META.terms.path}
       title="Terms of use"
       lead="The simple rules for using AreaZips."
     >

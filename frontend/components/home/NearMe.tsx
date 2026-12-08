@@ -7,10 +7,11 @@ export function NearMe() {
     <section className="sec near" aria-labelledby="near-title">
       <div>
         <span className="eyebrow">Near me</span>
-        <h2 id="near-title">ZIP codes within {EXAMPLE_MILES} miles of me</h2>
+        <h2 id="near-title">ZIP codes near me: within {EXAMPLE_MILES} miles</h2>
         <p className="muted m-0">
-          Pick a distance, allow location, and see every ZIP code around you.
-          Your location stays in your browser.
+          To list the ZIP codes near me, pick a distance and allow location: you
+          see every ZIP code around you on the map. Your location stays in your
+          browser.
         </p>
       </div>
       <div className="row flex-wrap">

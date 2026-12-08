@@ -296,6 +296,11 @@ for (const [page, img] of [
   const html = await res.r.text();
   check("404: status 404", res.status === 404);
   check("404: noindex", /<meta name="robots" content="noindex/.test(html));
+  check(
+    "404: exactly one robots meta (noindex, follow)",
+    (html.match(/<meta name="robots"/g) ?? []).length === 1 &&
+      html.includes('<meta name="robots" content="noindex, follow"/>'),
+  );
   check("404: one h1", (html.match(/<h1[\s>]/g) ?? []).length === 1);
   const links = new Set(
     internalLinks(html.split("<main")[1].split("</main>")[0]),

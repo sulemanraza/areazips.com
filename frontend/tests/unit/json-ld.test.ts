@@ -23,15 +23,24 @@ describe("schema builders", () => {
     expect(org.logo).toBe("https://areazips.com/icon-512.png");
   });
 
-  it("numbers breadcrumbs and leaves out URLs for crumbs without a path", () => {
+  it("leaves crumbs without a path out (except the last) and renumbers", () => {
     const list = breadcrumbJsonLd([
       { name: "Home", path: "/" },
+      { name: "ZIP codes", path: "/zip-codes/" },
       { name: "Georgia" },
-      { name: "Atlanta" },
+      { name: "Atlanta", path: "/zip-codes/ga/atlanta/" },
     ]);
     const items = list.itemListElement as Record<string, unknown>[];
+    expect(items.map((i) => i.name)).toEqual(["Home", "ZIP codes", "Atlanta"]);
     expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
-    expect(items[0].item).toBe("https://areazips.com/");
+    expect(items[2].item).toBe("https://areazips.com/zip-codes/ga/atlanta/");
+    expect(items.every((i) => typeof i.item === "string")).toBe(true);
+  });
+
+  it("keeps a last crumb without a path (no item URL)", () => {
+    const list = breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "X" }]);
+    const items = list.itemListElement as Record<string, unknown>[];
+    expect(items).toHaveLength(2);
     expect(items[1]).not.toHaveProperty("item");
   });
 

@@ -24,6 +24,7 @@ export default function DataSourcesPage() {
   return (
     <TextPage
       crumb="Data sources"
+      path={PAGE_META.dataSources.path}
       title="Data sources"
       lead="Where our ZIP code data comes from, and what it can and cannot tell you."
       toc={TOC}

@@ -13,6 +13,7 @@ export default function ContactPage() {
   return (
     <TextPage
       crumb="Contact"
+      path={PAGE_META.contact.path}
       title="Contact us"
       lead="Report a data mistake, a bug, or tell us what tool you need."
       aside

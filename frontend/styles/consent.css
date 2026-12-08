@@ -27,10 +27,16 @@
     box-shadow: var(--shadow-pop);
     pointer-events: auto;
   }
-  .consent h2 {
+  /* Title is a <p> (not part of the page outline) styled like a heading. */
+  .consent .consent-title {
     grid-column: 1 / -1;
     margin: 0;
+    color: var(--ink);
     font-size: 17px;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .consent p {
     margin: 0;

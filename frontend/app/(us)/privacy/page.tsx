@@ -25,6 +25,7 @@ export default function PrivacyPage() {
   return (
     <TextPage
       crumb="Privacy policy"
+      path={PAGE_META.privacy.path}
       title="Privacy policy"
       lead="What we collect, what we don’t, and your choices."
       toc={TOC}

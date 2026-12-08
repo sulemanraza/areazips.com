@@ -183,8 +183,10 @@
     grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
     gap: 36px;
   }
-  .ftr h2 {
-    margin-bottom: 14px;
+  /* Column labels are <p>, not headings (page outline = content only). */
+  .ftr .ftr-label {
+    margin: 0 0 14px;
+    text-wrap: balance;
     color: var(--ink-subtle);
     font-size: 12px;
     line-height: 20px;

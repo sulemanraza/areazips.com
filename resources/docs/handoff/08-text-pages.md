@@ -137,3 +137,10 @@ Automated security review: a visitor with a stored Accept got GA at once (`choic
 - **Kept (SR):** referrer of GA's first page view = outside referrer; trace failure + non-Europe time zone → no banner (HANDOFF Decisions).
 - Tests: e2e `consent` 52 (new: early Accept with a slow trace → banner closes at once and stays closed; storage blocked → Accept / Reject close the banner, no errors; distance empty / wrong Find + Swap → no `tool_search`, valid → 2; ZIP map empty / "1234" → none, 77002 → 1). All new checks fail on the old code (checked).
 - Checks: `npm run check` green (337 Vitest, html-validate 0); full e2e 28 suites / 1424 checks, 0 failed.
+
+### 2026-12-08 SEO audit fixes – step 1 (high, no design change)
+Audit: `resources/docs/SEO-AUDIT.md` (SR approved all fixes).
+- **BreadcrumbList:** `breadcrumbJsonLd` leaves out crumbs without a path except the last one and renumbers (Google needs an `item` URL on every item but the last). Cities in states without a state page (Chicago, Atlanta, Nashville, Las Vegas, Phoenix, Seattle) now list Home › ZIP codes › City; the visible trail still shows the state as plain text. Text pages pass their `path` to `TextPage`, so their last crumb has its URL too.
+- **Home near-me:** H2 "ZIP codes near me: within 5, 10 or 20 miles" (`EXAMPLE_MILES`, no Oxford comma) + one sentence with "ZIP codes near me".
+- **404:** Next.js always adds `<meta name="robots" content="noindex">` to its not-found page; ours is `noindex, follow`. `scripts/fix-404-robots.mjs` (postbuild, after `fix-export-paths.mjs`) removes Next's tag from `404.html`, `404/index.html`, `_not-found/index.html`. e2e `textpages`: exactly one robots meta. **Step 6: check on the Cloudflare preview that `/404/` returns status 404** (the folder `out/404/` exists).
+- **Not headings:** consent banner title (`p.consent-title`) and footer column labels (`p.ftr-label`) are `<p>` with the same look, so the page outline is content only.

@@ -12,8 +12,8 @@ import { BULK_LIMIT, DEFAULT_RINGS, MAX_CENTERS, MAX_RINGS } from "@/lib/site";
 const [R1, R2, R3] = DEFAULT_RINGS.mi;
 const MODE_COUNT = INCLUSION_MODES.length;
 
-/** "5, 10, or 20" – the default ring sizes, so example numbers follow lib/site.ts. */
-export const EXAMPLE_MILES = `${R1}, ${R2}, or ${R3}`;
+/** "5, 10 or 20" – the default ring sizes, so example numbers follow lib/site.ts. */
+export const EXAMPLE_MILES = `${R1}, ${R2} or ${R3}`;
 
 export const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {

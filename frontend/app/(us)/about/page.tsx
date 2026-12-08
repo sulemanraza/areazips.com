@@ -14,6 +14,7 @@ export default function AboutPage() {
   return (
     <TextPage
       crumb="About"
+      path={PAGE_META.about.path}
       title="About AreaZips"
       lead="Free, fast and honest ZIP code tools for small businesses and everyone else."
       aside

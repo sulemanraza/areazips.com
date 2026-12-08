@@ -62,7 +62,9 @@ export function ConsentBanner() {
       data-consent={s.choice ?? "unset"}
     >
       <div className="consent-box">
-        <h2 id="consent-title">Cookies for statistics</h2>
+        <p id="consent-title" className="consent-title">
+          Cookies for statistics
+        </p>
         <p>
           With your OK, Google Analytics sets cookies so we can see which pages
           and tools people use. It never gets the ZIP codes, places or location

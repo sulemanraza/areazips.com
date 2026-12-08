@@ -26,7 +26,7 @@ function LinkColumn({
 }) {
   return (
     <div>
-      <h2>{title}</h2>
+      <p className="ftr-label">{title}</p>
       <ul>
         {links.map((link) => (
           <li key={link.href}>

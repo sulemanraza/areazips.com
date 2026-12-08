@@ -81,14 +81,17 @@ export function contactJsonLd(path: string): JsonLdObject {
 }
 
 /**
- * BreadcrumbList. Crumbs without a path (e.g. the current page or a state
- * without its own page) get no "item" URL, as schema.org allows for the last one.
+ * BreadcrumbList. Google needs a URL on every item but the last, so a crumb
+ * without a path (a state with no page yet) is left out of the JSON-LD – the
+ * visible trail still shows it as plain text.
  */
 export function breadcrumbJsonLd(crumbs: readonly Crumb[]): JsonLdObject {
+  const last = crumbs.length - 1;
+  const listed = crumbs.filter((crumb, i) => crumb.path || i === last);
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((crumb, i) => ({
+    itemListElement: listed.map((crumb, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: crumb.name,

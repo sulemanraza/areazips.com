@@ -6,6 +6,8 @@ import { ToolsAside } from "./ToolsAside";
 type Props = {
   /** Breadcrumb name of this page (after Home). */
   crumb: string;
+  /** This page's path (last breadcrumb item URL in the JSON-LD). */
+  path: string;
   title: string;
   lead: string;
   /** In-page links shown as pills under the first paragraph. */
@@ -20,6 +22,7 @@ type Props = {
 /** Text page frame (about, contact, data sources, privacy, terms): breadcrumb, H1, article. */
 export function TextPage({
   crumb,
+  path,
   title,
   lead,
   toc,
@@ -29,7 +32,12 @@ export function TextPage({
 }: Props) {
   return (
     <>
-      <Breadcrumbs crumbs={[{ name: "Home", path: "/" }, { name: crumb }]} />
+      <Breadcrumbs
+        crumbs={[
+          { name: "Home", path: "/" },
+          { name: crumb, path },
+        ]}
+      />
       <PageIntro title={title} lead={lead} />
       <div className={aside ? "page-side" : undefined}>
         <article className={wide ? "prose is-wide" : "prose"}>
