@@ -325,6 +325,9 @@ for (const [page, img] of [
     "zip-codes/ny/houston/",
     "zip-codes/tx/nowhere/",
     "zip-codes/zz/",
+    // Next.js writes these as pages; fix-404-pages.mjs removes them.
+    "404/",
+    "_not-found/",
   ]) {
     const r = await get(path);
     const body = await r.r.text();

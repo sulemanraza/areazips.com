@@ -6,8 +6,14 @@
 //
 // HTTP checks here; browser checks (CSP violations on the tools, GA + consent)
 // in smoke-browser.mjs. Prints PASS / FAIL / WARN lines; exit code 1 on any FAIL.
+// Header values are not repeated here: the live response must equal what
+// public/_headers says for that URL ("deploy == file"); the policy itself is
+// unit-tested in tests/unit/headers.test.ts.
 // Never sends data to Google Analytics: GA hits are blocked in the browser.
 
+import { readFileSync } from "node:fs";
+import { check, failCount } from "../tests/e2e/check.mjs";
+import { headersFor, parseHeaders } from "./pages-headers.mjs";
 import { runBrowserChecks } from "./smoke-browser.mjs";
 
 const arg = process.argv[2];
@@ -19,22 +25,40 @@ if (!arg || !/^https?:\/\//.test(arg)) {
 }
 const BASE = arg.replace(/\/+$/, "");
 const HOST = new URL(BASE).host;
-const IS_PAGES_DEV = HOST.endsWith(".pages.dev");
+const IS_LOCAL = /^(localhost|127\.0\.0\.1)(:|$)/.test(HOST);
 const WRONG_URLS = ["/no-such-page-smoke-test/", "/404/", "/_not-found/"];
+const SITEMAP_BATCH = 8;
+const RULES = parseHeaders(
+  readFileSync(new URL("../public/_headers", import.meta.url), "utf8"),
+);
 
-let fails = 0;
-/** Print one result line. */
-function check(name, ok, info = "") {
-  if (!ok) fails++;
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${info ? " – " + info : ""}`);
-}
 /** Not a failure, but SR should know. */
 const warn = (name, info = "") =>
   console.log(`WARN ${name}${info ? " – " + info : ""}`);
-
 const get = (path, init = {}) =>
   fetch(BASE + path, { redirect: "manual", ...init });
 const header = (res, name) => res.headers.get(name) ?? "";
+
+/** Every header our _headers rules set (or remove) for `path` is live as written. */
+async function checkHeaders(path) {
+  const res = await get(path, {
+    headers: { Origin: "https://other-site.example" },
+  });
+  const want = headersFor(RULES, HOST, path, false);
+  const wrong = Object.entries(want)
+    .filter(([name, value]) => header(res, name) !== value)
+    .map(([name]) => `${name}: "${header(res, name)}"`);
+  // CORS must be absent wherever our rules remove it (/data/*).
+  if (!("Access-Control-Allow-Origin" in headersFor(RULES, HOST, path)))
+    if (res.headers.has("access-control-allow-origin"))
+      wrong.push("Access-Control-Allow-Origin present");
+  check(
+    `headers of ${path} match _headers`,
+    res.status === 200 && wrong.length === 0,
+    `${res.status} ${wrong.join(" | ")}`.trim(),
+  );
+  return res;
+}
 
 // ---------- robots.txt + sitemap: every URL answers 200 ----------
 const robots = await get("/robots.txt");
@@ -44,8 +68,7 @@ check("robots.txt names the sitemap", /Sitemap: https?:\/\//.test(robotsText));
 check("robots.txt keeps /data/ out", robotsText.includes("Disallow: /data/"));
 
 const sitemap = await get("/sitemap.xml");
-const xml = await sitemap.text();
-const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+const paths = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (m) => new URL(m[1]).pathname,
 );
 check(
@@ -54,10 +77,15 @@ check(
   `${paths.length} URLs`,
 );
 const bad = [];
-for (const path of paths) {
-  const res = await get(path);
-  if (res.status !== 200 || !header(res, "content-type").includes("text/html"))
-    bad.push(`${res.status} ${path}`);
+for (let i = 0; i < paths.length; i += SITEMAP_BATCH) {
+  const batch = paths.slice(i, i + SITEMAP_BATCH);
+  const answers = await Promise.all(
+    batch.map((path) => get(path, { method: "HEAD" })),
+  );
+  answers.forEach((res, j) => {
+    if (res.status !== 200 || !header(res, "content-type").includes("html"))
+      bad.push(`${res.status} ${batch[j]}`);
+  });
 }
 check(
   `all ${paths.length} sitemap URLs 200 (HTML)`,
@@ -68,113 +96,48 @@ check(
 // ---------- 404 + trailing slash ----------
 for (const path of WRONG_URLS) {
   const res = await get(path);
-  const body = await res.text();
   check(
     `${path} → status 404 with our 404 page`,
-    res.status === 404 && body.includes("Page not found"),
+    res.status === 404 && (await res.text()).includes("Page not found"),
     String(res.status),
   );
 }
-const noSlash = await get("/about");
-if (BASE.includes("localhost"))
-  warn("trailing slash redirect not checked on the local server");
-else
+if (IS_LOCAL) warn("trailing slash redirect not checked on the local server");
+else {
+  const noSlash = await get("/about");
   check(
     "/about → redirect to /about/",
     [301, 308].includes(noSlash.status) &&
       header(noSlash, "location").endsWith("/about/"),
     `${noSlash.status} ${header(noSlash, "location")}`,
   );
+}
 
-// ---------- Headers ----------
-const home = await get("/");
+// ---------- Headers: live == public/_headers ----------
+const home = await checkHeaders("/");
 const homeHtml = await home.text();
-const hsts = header(home, "strict-transport-security");
-check(
-  "HSTS 1 year + includeSubDomains, no preload",
-  /max-age=31536000/.test(hsts) &&
-    /includeSubDomains/.test(hsts) &&
-    !/preload/.test(hsts),
-  hsts,
-);
-check("nosniff", header(home, "x-content-type-options").includes("nosniff"));
-check(
-  "Referrer-Policy",
-  header(home, "referrer-policy").includes("strict-origin-when-cross-origin"),
-);
-check(
-  "Permissions-Policy geolocation=(self)",
-  header(home, "permissions-policy").includes("geolocation=(self)"),
-);
-check("X-Frame-Options DENY", header(home, "x-frame-options").includes("DENY"));
-check(
-  "CSP frame-ancestors 'none' (enforced)",
-  header(home, "content-security-policy").includes("frame-ancestors 'none'"),
-);
-const ro = header(home, "content-security-policy-report-only");
-const enforcing = header(home, "content-security-policy").includes(
-  "default-src",
-);
-check(
-  "CSP present (Report-Only or enforcing)",
-  ro.includes("default-src") || enforcing,
-);
-if (ro)
-  warn("CSP is still Report-Only (switch to enforcing after 0 violations)");
+const asset = homeHtml.match(/\/_next\/static\/[^"']+\.js/)?.[0];
+if (asset) await checkHeaders(asset);
+else check("a /_next/static/ script on the home page", false);
+const data = await checkHeaders("/data/us/states.json");
+check("/data/* is JSON", header(data, "content-type").includes("json"));
+await checkHeaders("/og-image.png");
+// HTML has no rule: Pages' default must make browsers revalidate.
 check(
   "HTML must revalidate",
   /max-age=0|no-cache|must-revalidate/.test(header(home, "cache-control")),
   header(home, "cache-control"),
 );
-
-const asset = homeHtml.match(/\/_next\/static\/[^"']+\.js/)?.[0];
-const assetRes = asset ? await get(asset) : null;
-check(
-  "/_next/static/* immutable 1 year",
-  /max-age=31536000/.test(header(assetRes ?? home, "cache-control")) &&
-    header(assetRes ?? home, "cache-control").includes("immutable"),
-  asset ?? "no script found",
-);
-
-const data = await get("/data/us/states.json", {
-  headers: { Origin: "https://other-site.example" },
-});
-check(
-  "/data/* 200 JSON",
-  data.status === 200 && header(data, "content-type").includes("json"),
-  String(data.status),
-);
-check(
-  "/data/* X-Robots-Tag noindex",
-  header(data, "x-robots-tag").includes("noindex"),
-);
-check(
-  "/data/* no Access-Control-Allow-Origin",
-  !data.headers.has("access-control-allow-origin"),
-  header(data, "access-control-allow-origin"),
-);
-check(
-  "/data/* Cross-Origin-Resource-Policy same-origin",
-  header(data, "cross-origin-resource-policy") === "same-origin",
-);
-check(
-  "/data/* cache 1 day (names not versioned)",
-  header(data, "cache-control").includes("max-age=86400"),
-  header(data, "cache-control"),
-);
-
-const og = await get("/og-image.png");
-check(
-  "OG image 200, cache 1 week",
-  og.status === 200 && header(og, "cache-control").includes("max-age=604800"),
-  header(og, "cache-control"),
-);
-
-if (IS_PAGES_DEV)
+// Preview hosts (<hash>.<project>.pages.dev) match no _headers rule: Pages
+// itself must send noindex there.
+if (HOST.endsWith(".pages.dev"))
   check(
     "*.pages.dev: X-Robots-Tag noindex",
     header(home, "x-robots-tag").includes("noindex"),
+    header(home, "x-robots-tag"),
   );
+if (header(home, "content-security-policy-report-only"))
+  warn("CSP is still Report-Only (switch to enforcing after 0 violations)");
 
 const trace = await get("/cdn-cgi/trace");
 check(
@@ -182,14 +145,15 @@ check(
   trace.status === 200 && /loc=/.test(await trace.text()),
 );
 
-const preLaunch = /<meta name="robots" content="noindex/.test(homeHtml);
-if (preLaunch) warn("pre-launch noindex flag is ON (INDEXING_ENABLED = false)");
+if (/<meta name="robots" content="noindex/.test(homeHtml))
+  warn("pre-launch noindex flag is ON (INDEXING_ENABLED = false)");
 const gaInBuild = homeHtml.includes("/js/consent-init.js");
 if (!gaInBuild)
   warn("GA is off in this build (no NEXT_PUBLIC_GA_ID at build time)");
 
 // ---------- Browser: CSP on the tools, GA + consent ----------
-await runBrowserChecks({ base: BASE, gaInBuild, check, warn });
+await runBrowserChecks({ base: BASE, gaInBuild, warn });
 
+const fails = failCount();
 console.log(fails ? `\n${fails} check(s) FAILED` : "\nAll checks passed");
 process.exit(fails ? 1 : 0);

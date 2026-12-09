@@ -18,6 +18,7 @@ Cloudflare Pages builds the site from GitHub (`main`) on every push and serves `
 | `frontend/scripts/pages-headers.mjs` | Reads `_headers` like Pages (splats, `:placeholders`, host rules, `!` detach, joined values, Pages defaults). Used by the test server + unit test |
 | `frontend/scripts/smoke.mjs` + `smoke-browser.mjs` | `npm run smoke -- <url>`: HTTP + browser checks (list below) |
 | `frontend/tests/e2e/serve.mjs` | Local server now sends the `_headers` headers too (so e2e runs with the real CSP Report-Only) |
+| `frontend/tests/e2e/check.mjs`, `visitor.mjs` | Shared, no side effects: PASS / FAIL printer (e2e + smoke); "real visitor" (webdriver off, own `/cdn-cgi/trace` answer), `GTAG_JS`, `GOOGLE_HOSTS`, `countryKnown` (consent suite + smoke) |
 | `frontend/tests/unit/headers.test.ts` | Rules, Pages limits (≤ 100 rules, ≤ 2,000 chars / line), exact CSP host list, cache, `/data/*` |
 | `resources/docs/DEPLOY.md` | Step by step for SR: dashboard, security rules, launch day |
 
@@ -72,7 +73,7 @@ Nothing is production-only: every header works the same on `*.pages.dev` (HSTS t
 Not in the list yet (add when built): AdSense + Google CMP (Privacy & messaging) domains.
 
 ## Smoke test (`npm run smoke -- <url>`)
-HTTP: robots.txt (200, sitemap line, `Disallow: /data/`), sitemap.xml + every URL 200 HTML, 3 wrong URLs → 404 + our page, `/about` → `/about/` redirect (not on localhost), all headers above, `/data/*` with a foreign `Origin` → no CORS, OG cache, `/cdn-cgi/trace` reachable, `*.pages.dev` noindex. WARN lines: CSP still Report-Only, pre-launch noindex ON, GA off in build.
+HTTP: robots.txt (200, sitemap line, `Disallow: /data/`), sitemap.xml + every URL 200 HTML, 3 wrong URLs → 404 + our page, `/about` → `/about/` redirect (not on localhost), headers of `/`, a `/_next/static/` script, `/data/us/states.json` and `/og-image.png` must equal what `public/_headers` gives for that host + path (`headersFor`; values are not repeated in the smoke test – the policy itself is in the unit test), `/data/*` with a foreign `Origin` → no CORS, HTML revalidates (Pages default), `/cdn-cgi/trace` reachable; on `*.pages.dev` the noindex rule is part of the header compare, plus an own `X-Robots-Tag: noindex` check for every `*.pages.dev` host (preview hosts match no rule). Browser part opens each tool with `networkidle` (hydrated) before the street map click. Sitemap URLs: HEAD requests, 8 at a time. ~35 s locally. WARN lines: CSP still Report-Only, pre-launch noindex ON, GA off in build.
 Browser (Playwright, `navigator.webdriver` = false like `consent.mjs`): 4 tools + Houston page, each with the street map + 3 zoom-ins → 0 CSP violations (event `securitypolicyviolation` + console for the worker). GA: US time zone + US country → gtag.js loads, no banner; DE time zone + DE country → banner, **no request to Google** before Accept, gtag.js after Accept. `/cdn-cgi/trace` is answered by the test (the real one would say Spain from SR's PC); **all GA hits are blocked** (`route.abort`), nothing reaches GA reports.
 Negative test done: with `tiles.openfreemap.org` and GA removed from `connect-src` the smoke test fails on all 5 pages (it really sees violations).
 
@@ -84,7 +85,8 @@ Negative test done: with `tiles.openfreemap.org` and GA removed from `connect-sr
 
 ## Tests and checks
 - `npm run check` green (368 Vitest incl. `headers.test.ts`, html-validate 0 errors).
-- Full e2e: 28 suites, 1,436 checks green (local server sends the `_headers` headers).
+- Full e2e: 28 suites green (local server sends the `_headers` headers); `textpages` also checks `/404/` and `/_not-found/` answer 404.
+- /simplify 2026-12-09: shared `check.mjs` / `visitor.mjs`, header regexes compiled once per rule, smoke compares live headers to `_headers` (negative test: a changed cache value and a missing `! Access-Control-Allow-Origin` both FAIL), fewer fixed waits.
 - Local production check: `node tests/e2e/serve.mjs out 4173` (serves `_headers` like Pages) + `npm run smoke -- http://localhost:4173`: all PASS (0 CSP violations on 5 pages, GA US / DE correct).
 - Clean clone build: `git clone` → `npm ci` → `npm run build` with no `.env` file and empty `NEXT_PUBLIC_GA_ID`: OK, 1,365 files, no `out/404/`.
 

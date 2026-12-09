@@ -37,10 +37,7 @@ createServer(async (req, res) => {
   // (TRACE_LOC=DE to test a European visitor; default US).
   if (path === "/cdn-cgi/trace") {
     res.setHeader("Content-Type", "text/plain");
-    res.end(`fl=0
-h=localhost
-loc=${process.env.TRACE_LOC ?? "US"}
-`);
+    res.end(`fl=0\nh=localhost\nloc=${process.env.TRACE_LOC ?? "US"}\n`);
     return;
   }
   // Serve only files inside out/ (no "..", no NUL byte); Pages never serves _headers.
@@ -54,13 +51,11 @@ loc=${process.env.TRACE_LOC ?? "US"}
     res.end("forbidden");
     return;
   }
-  try {
-    if (path === "/_headers") throw new Error("not served");
-    if ((await stat(file)).isDirectory()) file = join(file, "index.html");
-  } catch {
+  const found = path !== "/_headers" && (await stat(file).catch(() => null));
+  if (!found) {
     file = join(root, "404.html");
     res.statusCode = 404;
-  }
+  } else if (found.isDirectory()) file = join(file, "index.html");
   try {
     const body = await readFile(file);
     for (const [name, value] of Object.entries(

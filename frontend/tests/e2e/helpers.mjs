@@ -7,13 +7,8 @@ const require = createRequire(new URL("../../package.json", import.meta.url));
 export const { unzipSync, strFromU8 } = require("fflate");
 
 export const BASE = process.env.BASE ?? "http://localhost:4173/";
-let fails = 0;
-/** Print one PASS / FAIL line (run-all.mjs counts them). */
-export const check = (name, ok, info = "") => {
-  if (!ok) fails++;
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${info ? " – " + info : ""}`);
-};
-export const failCount = () => fails;
+import { check } from "./check.mjs";
+export { check, failCount } from "./check.mjs";
 
 export { CAMERA_ZOOM_TOLERANCE, settled, streetOn } from "./map-wait.mjs";
 import { checkSameCamera as sameCamera, settled } from "./map-wait.mjs";

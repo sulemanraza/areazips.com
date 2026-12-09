@@ -11,7 +11,7 @@
 //
 // Runs automatically after `npm run build` (package.json "postbuild").
 
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const OUT_DIR = fileURLToPath(new URL("../out/", import.meta.url));
@@ -26,6 +26,11 @@ if (html.includes(OUR_TAG) && html.includes(NEXT_TAG)) {
   await writeFile(file, html.replace(NEXT_TAG, ""));
   console.log("fix-404-pages: one robots tag in 404.html");
 }
+// e2e textpages + npm run smoke check that /404/ and /_not-found/ answer 404.
+const removed = [];
 for (const dir of EXTRA_NOT_FOUND_DIRS)
-  await rm(OUT_DIR + dir, { recursive: true, force: true });
-console.log(`fix-404-pages: removed ${EXTRA_NOT_FOUND_DIRS.join("/, ")}/`);
+  if (await stat(OUT_DIR + dir).catch(() => null)) {
+    await rm(OUT_DIR + dir, { recursive: true });
+    removed.push(`${dir}/`);
+  }
+if (removed.length) console.log(`fix-404-pages: removed ${removed.join(", ")}`);

@@ -9,6 +9,12 @@
 // event carries a query string, hash, ZIP code or coordinate.
 // Screenshots: consent-*.png.
 import { BASE, browser, check, failCount } from "./helpers.mjs";
+import {
+  GOOGLE_HOSTS,
+  GTAG_JS,
+  asRealVisitor,
+  countryKnown,
+} from "./visitor.mjs";
 
 const html = await (await fetch(BASE)).text();
 if (!html.includes("/js/consent-init.js")) {
@@ -19,8 +25,6 @@ if (!html.includes("/js/consent-init.js")) {
 }
 
 const STORAGE = "az-consent";
-/** gtag.js loaded with a Measurement ID (not Tag Manager). */
-const GTAG_JS = /gtag\/js\?id=G-/;
 
 /**
  * New page as a "real" visitor from `loc` (null = no trace answer).
@@ -46,10 +50,8 @@ async function visitor(
           },
         });
     });
+  await asRealVisitor(ctx, loc, traceDelay);
   await ctx.addInitScript(() => {
-    Object.defineProperty(Navigator.prototype, "webdriver", {
-      get: () => false,
-    });
     // Layout shifts, read by the CLS check.
     window.__shifts = 0;
     new PerformanceObserver((l) => {
@@ -58,16 +60,7 @@ async function visitor(
     }).observe({ type: "layout-shift", buffered: true });
   });
   const google = [];
-  await ctx.route("**/cdn-cgi/trace", async (r) => {
-    if (traceDelay) await new Promise((ok) => setTimeout(ok, traceDelay));
-    return loc
-      ? r.fulfill({
-          contentType: "text/plain",
-          body: `fl=1\nh=areazips.com\nloc=${loc}\ntls=TLSv1.3\n`,
-        })
-      : r.fulfill({ status: 404, body: "" });
-  });
-  await ctx.route(/googletagmanager\.com|google-analytics\.com/, (r) => {
+  await ctx.route(GOOGLE_HOSTS, (r) => {
     google.push(r.request().url());
     return r.request().url().includes("/gtag/js")
       ? r.fulfill({ contentType: "text/javascript", body: "/* stub */" })
@@ -86,9 +79,6 @@ const layer = (p) =>
   p.evaluate(() =>
     (window.dataLayer ?? []).map((a) => JSON.parse(JSON.stringify([...a]))),
   );
-/** Wait until the country check is done (cached per session). */
-const countryKnown = (p) =>
-  p.waitForFunction(() => sessionStorage.getItem("az-country") !== null);
 const bannerShown = (p) => p.locator(".consent").isVisible();
 /** Wait until GA's config is in dataLayer (gtag.js has been put on the page). */
 const gaConfigured = (p) =>
