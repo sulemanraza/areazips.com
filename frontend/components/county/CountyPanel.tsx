@@ -31,93 +31,93 @@ export function CountyPanel({ t }: { t: CountyTool }) {
         label="County lookup mode"
         className="segs seg-tabs"
       />
-      <form
-        {...tabPanelProps("cmode", "single")}
-        hidden={t.mode !== "single"}
-        className="pane-form"
-        aria-label="One ZIP code"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void t.lookup();
-        }}
-      >
-        <div className="field">
-          <label className="cap" htmlFor="county-zip">
-            ZIP code
-          </label>
-          <div className="map-search">
-            <input
-              id="county-zip"
-              type="text"
-              className="input"
-              value={t.zipText}
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={20}
-              inputMode="numeric"
-              enterKeyHint="search"
-              aria-invalid={t.error ? true : undefined}
-              aria-describedby={t.error ? "county-zip-err" : "county-hint"}
-              onChange={(e) => t.setZipText(e.target.value)}
-            />
-            <button
-              type="submit"
-              className="btn btn-brand"
-              aria-busy={t.status === "loading"}
-            >
-              <Icon name="search" size={16} />
-              Find county
-            </button>
-          </div>
-          {t.error ? (
-            <p className="err field-err" id="county-zip-err" role="alert">
-              {t.error}
-            </p>
-          ) : null}
-        </div>
-        <HelpLine
-          id="county-hint"
-          label="Examples"
-          text="Try 77083 or 77546 – both cross a county line."
-        />
-      </form>
-      <form
-        {...tabPanelProps("cmode", "bulk")}
-        hidden={t.mode !== "bulk"}
-        className="pane-form"
-        aria-label="Bulk county lookup"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void t.lookupBulk();
-        }}
-      >
-        <div className="field">
-          <label className="cap" htmlFor="county-bulk">
-            ZIP codes (any separator)
-          </label>
-          <NumberedTextarea
-            id="county-bulk"
-            className="input"
-            rows={9}
-            spellCheck={false}
-            value={t.bulkText}
-            aria-describedby="county-bulk-hint"
-            onChange={(e) => t.setBulkText(e.target.value)}
-          />
-          <p className="hint" id="county-bulk-hint">
-            {formatCount(pieces)} of {formatCount(BULK_LIMIT)} ZIP codes. One
-            per line, or separated by commas or spaces.
-          </p>
-        </div>
-        <button
-          type="submit"
-          className="btn btn-brand wide"
-          aria-busy={t.bulkStatus === "loading"}
+      <div {...tabPanelProps("cmode", "single")} hidden={t.mode !== "single"}>
+        <form
+          className="pane-form"
+          aria-label="One ZIP code"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void t.lookup();
+          }}
         >
-          <Icon name="table" size={16} />
-          Look up all
-        </button>
-      </form>
+          <div className="field">
+            <label className="cap" htmlFor="county-zip">
+              ZIP code
+            </label>
+            <div className="map-search">
+              <input
+                id="county-zip"
+                type="text"
+                className="input"
+                value={t.zipText}
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={20}
+                inputMode="numeric"
+                enterKeyHint="search"
+                aria-invalid={t.error ? true : undefined}
+                aria-describedby={t.error ? "county-zip-err" : "county-hint"}
+                onChange={(e) => t.setZipText(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="btn btn-brand"
+                aria-busy={t.status === "loading"}
+              >
+                <Icon name="search" size={16} />
+                Find county
+              </button>
+            </div>
+            {t.error ? (
+              <p className="err field-err" id="county-zip-err" role="alert">
+                {t.error}
+              </p>
+            ) : null}
+          </div>
+          <HelpLine
+            id="county-hint"
+            label="Examples"
+            text="Try 77083 or 77546 – both cross a county line."
+          />
+        </form>
+      </div>
+      <div {...tabPanelProps("cmode", "bulk")} hidden={t.mode !== "bulk"}>
+        <form
+          className="pane-form"
+          aria-label="Bulk county lookup"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void t.lookupBulk();
+          }}
+        >
+          <div className="field">
+            <label className="cap" htmlFor="county-bulk">
+              ZIP codes (any separator)
+            </label>
+            <NumberedTextarea
+              id="county-bulk"
+              className="input"
+              rows={9}
+              spellCheck={false}
+              value={t.bulkText}
+              aria-describedby="county-bulk-hint"
+              onChange={(e) => t.setBulkText(e.target.value)}
+            />
+            <p className="hint" id="county-bulk-hint">
+              {formatCount(pieces)} of {formatCount(BULK_LIMIT)} ZIP codes. One
+              per line, or separated by commas or spaces.
+            </p>
+          </div>
+          <button
+            type="submit"
+            className="btn btn-brand wide"
+            aria-busy={t.bulkStatus === "loading"}
+          >
+            <Icon name="table" size={16} />
+            Look up all
+          </button>
+        </form>
+      </div>
       <HelpLine
         className="panel-foot"
         label="About the shares"

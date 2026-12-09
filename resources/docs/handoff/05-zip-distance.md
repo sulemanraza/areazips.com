@@ -39,6 +39,7 @@ Straight-line distance between two places (ZIP, "City, ST", or a bare city / cou
 | `tests/e2e/edges.mjs` | `/zip-code-distance/` added (360–1920, light / dark) |
 
 ## Decisions and why
+- **Tab panels (2026-12-09, PageSpeed):** `role="tabpanel"` (from `tabPanelProps` in `components/ui/Tabs.tsx`) sits on a plain `<div>` that wraps each mode form, never on the `<form>` itself (a form may not have the tabpanel role: Lighthouse "Uses ARIA roles only on compatible elements", Agentic Browsing "Accessibility tree is not well-formed"). The div has no class, so the panel layout is unchanged (same CSS file as live). e2e `webkit` checks no `form[role]`.
 - Ends can be a ZIP or a place name (city / county) – same search as the ZIP map, so "Pasadena" works through `names/`; a name's point = average of its area ZIP locations ("Middle of its N ZIP codes").
 - Bulk takes **ZIP codes only** (pairs or single + From); a line with more than two ZIPs is an error ("Put one pair per line…"), never guessed.
 - Bulk export has only lines with a distance; the About sheet says how many lines had a problem.

@@ -40,6 +40,8 @@ const SUITES = [
   "popovers",
   "textpages",
   "consent",
+  // Safari engine (WebKit): tools work without Next.js polyfills.
+  "webkit",
   // Dev mode (uses a running `next dev` on :3000 or starts one): no Next.js issues.
   "devcheck",
 ];

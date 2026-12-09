@@ -14,6 +14,12 @@ const nextConfig = (phase: string): NextConfig => ({
   // Cache Components, Partial Prefetching and agentFeedback were removed:
   // the first two do not work with output "export", the last is not wanted.
   turbopack: {
+    // Drop Next.js' always-bundled polyfills: our browserslist targets have
+    // them built in (lib/no-polyfills.js says which; Lighthouse "Legacy
+    // JavaScript"). The key is the request inside next/dist/client/app-globals.js.
+    resolveAlias: {
+      "../build/polyfills/polyfill-module": "./lib/no-polyfills.js",
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

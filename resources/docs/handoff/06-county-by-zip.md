@@ -38,6 +38,7 @@ Type a ZIP: its county, county FIPS and state; HUD address shares and Census lan
 | `tests/e2e/edges.mjs` | `/county-by-zip-code/` added; `devcheck` already listed it |
 
 ## Decisions and why
+- **Tab panels (2026-12-09, PageSpeed):** `role="tabpanel"` (from `tabPanelProps` in `components/ui/Tabs.tsx`) sits on a plain `<div>` that wraps each mode form, never on the `<form>` itself (a form may not have the tabpanel role: Lighthouse "Uses ARIA roles only on compatible elements", Agentic Browsing "Accessibility tree is not well-formed"). The div has no class, so the panel layout is unchanged (same CSS file as live). e2e `webkit` checks no `form[role]`.
 - **Main county = largest HUD address share** (same rule as the pipeline's primary county); the **land share is shown separately**, never mixed in.
 - A ZIP gets * on a county card whenever only part of its addresses is in that county – also when that county is its main county (e.g. 77083 is 62% Harris).
 - HUD split UI is US-only → `components/us/` (CLAUDE.md §3c).
