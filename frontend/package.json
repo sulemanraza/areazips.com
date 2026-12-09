@@ -7,7 +7,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/copy-vendor.mjs",
     "build": "next build",
-    "postbuild": "node scripts/fix-export-paths.mjs && node scripts/fix-404-pages.mjs",
+    "postbuild": "node scripts/fix-export-paths.mjs && node scripts/fix-404-pages.mjs && node scripts/write-slash-redirects.mjs",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

@@ -34,8 +34,11 @@ const WRONG_URLS = [
   "/404.html",
   "/_not-found/",
 ];
-/** Cloudflare static assets redirect /about → /about/ with 307 (Pages: 308). */
-const SLASH_REDIRECTS = [301, 307, 308];
+/** Page without its slash → permanent redirect, query string kept. */
+const SLASH_REDIRECTS = [
+  ["/about", "/about/"],
+  ["/zip-codes/tx/houston?x=1", "/zip-codes/tx/houston/?x=1"],
+];
 const SITEMAP_BATCH = 8;
 const RULES = parseHeaders(
   readFileSync(new URL("../public/_headers", import.meta.url), "utf8"),
@@ -111,14 +114,13 @@ for (const path of WRONG_URLS) {
     String(res.status),
   );
 }
-if (IS_LOCAL) warn("trailing slash redirect not checked on the local server");
-else {
-  const noSlash = await get("/about");
+// Permanent, query kept (out/_redirects from scripts/write-slash-redirects.mjs).
+for (const [from, to] of SLASH_REDIRECTS) {
+  const res = await get(from);
   check(
-    "/about → redirect to /about/",
-    SLASH_REDIRECTS.includes(noSlash.status) &&
-      header(noSlash, "location").endsWith("/about/"),
-    `${noSlash.status} ${header(noSlash, "location")}`,
+    `${from} → 301 to ${to}`,
+    res.status === 301 && header(res, "location").endsWith(to),
+    `${res.status} ${header(res, "location")}`,
   );
 }
 

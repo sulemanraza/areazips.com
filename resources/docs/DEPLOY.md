@@ -53,11 +53,11 @@ cd frontend
 npm run smoke -- https://areazips-com.<account>.workers.dev
 ```
 
-It checks: every sitemap page answers 200, wrong addresses (also `/404/`) end with status 404 and our 404 page, `/about` redirects to `/about/`, every header equals `public/_headers`, robots.txt and sitemap, `/cdn-cgi/trace`, 0 CSP problems on the 4 tools + a city page, Google Analytics loads for a US visitor and **not** before "Accept" for a German visitor. It never sends data to your GA reports.
+It checks: every sitemap page answers 200, wrong addresses (also `/404/`) end with status 404 and our 404 page, `/about` (and every page without its `/`) answers a **permanent 301** to `/about/` (query kept), every header equals `public/_headers`, robots.txt and sitemap, `/cdn-cgi/trace`, 0 CSP problems on the 4 tools + a city page, Google Analytics loads for a US visitor and **not** before "Accept" for a German visitor. It never sends data to your GA reports.
 
 The site stays hidden from Google: the pre-launch `noindex` flag is ON, and every `*.workers.dev` address (also preview URLs) sends `X-Robots-Tag: noindex`.
 
-Claude can also test locally before a push: `cd frontend && npm run build && npx wrangler dev`, then `npm run smoke -- http://127.0.0.1:8787` (`/cdn-cgi/trace` and the `/about` redirect are only checked on Cloudflare).
+Claude can also test locally before a push: `cd frontend && npm run build && npx wrangler dev`, then `npm run smoke -- http://127.0.0.1:8787` (`/cdn-cgi/trace` is only checked on Cloudflare).
 
 ---
 
@@ -100,15 +100,15 @@ Action: **Block** → Deploy. After launch, open the 4 tools on areazips.com and
 
 | Field | Value |
 |---|---|
-| Rule name | `www to apex` |
-| If incoming requests match | **Custom filter expression** · Field **Hostname** · Operator **equals** · Value `www.areazips.com` |
+| Rule name | `www to apex` (also http → https) |
+| If incoming requests match | **Custom filter expression** → **Edit expression**: `(http.host eq "www.areazips.com") or (not ssl)` |
 | Then – Type | **Dynamic** |
 | Expression | `concat("https://areazips.com", http.request.uri.path)` |
 | Status code | **301** |
 | Preserve query string | ✔ on |
 
 → **Deploy**. (The www DNS record is created on launch day when you add www as a custom domain, part D.)
-2. **SSL/TLS → Edge Certificates**: **Always Use HTTPS → On** (http → https), **Minimum TLS Version → TLS 1.2**. Leave the dashboard "HSTS" setting off – our site already sends HSTS itself.
+2. **SSL/TLS → Edge Certificates**: **Always Use HTTPS → Off** (the rule above already sends http to https in **one** 301; with Always Use HTTPS on, `http://www` took 2 hops), **Minimum TLS Version → TLS 1.2**. Leave the dashboard "HSTS" setting off – our site already sends HSTS itself.
 
 ### C5. Cloudflare Web Analytics (after the domain is attached, part D)
 **Analytics & Logs → Web Analytics → Add a site** → `areazips.com` → choose **automatic setup** (Cloudflare adds its small cookie-free script to our pages at the edge; the CSP already allows it). If Cloudflare offers only the "JS snippet" way, tell Claude – it adds the snippet to the site.
@@ -137,5 +137,7 @@ Do these in order. Ask Claude for steps 2–3 (code changes).
 | 11 | **PageSpeed Insights** (mobile) on `/`, the 4 tools, a state + a city page. Goal: Performance ≥ 95, Accessibility 100, Best Practices ≥ 95, SEO 100 | pagespeed.web.dev |
 | 12 | **GA4**: Realtime shows your visit (from Spain you get the banner → Accept). Admin → Data retention → **14 months** | analytics.google.com |
 | 13 | After launch: watch Search Console → Pages. Add more states/cities only when > 80% are indexed | Search Console |
+
+**Redirects checked 2026-12-09 on areazips.com:** `http://areazips.com`, `http://www.areazips.com`, `https://www.areazips.com` and `https://www.areazips.com/zip-code-map/?x=1` → one **301** each to `https://areazips.com/…` (path + query kept). Redirect Rule "www to apex": expression `(http.host eq "www.areazips.com") or (not ssl)`, Dynamic `concat("https://areazips.com", http.request.uri.path)`, 301, preserve query string; Always Use HTTPS off (the rule does http → https in one hop).
 
 **Not now (needs your OK first):** HSTS `preload` (very hard to undo), AdSense (needs a CMP and new CSP sources).

@@ -52,7 +52,9 @@ createServer(async (req, res) => {
   }
   const redirect = redirects.get(path);
   if (redirect) {
-    res.writeHead(redirect[1], { Location: redirect[0] });
+    // Like Cloudflare: the query string goes along.
+    const query = new URL(req.url, "http://x").search;
+    res.writeHead(redirect[1], { Location: redirect[0] + query });
     res.end();
     return;
   }
