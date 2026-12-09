@@ -1,26 +1,24 @@
-// Cloudflare Pages `_headers` rules, read the way Pages reads them.
+// Cloudflare static assets `_headers` rules (Workers static assets; same
+// format as Pages), read the way Cloudflare reads them.
 //
 // Used by the local test server (tests/e2e/serve.mjs), the unit test
 // (tests/unit/headers.test.ts), the smoke test (scripts/smoke.mjs) and
-// nothing at build time. Pages rules:
+// nothing at build time. Rules:
 // - a rule = URL pattern line, then indented "Name: value" lines or "! Name"
-//   (removes a header an earlier rule or Pages itself set);
+//   (removes a header an earlier rule or Cloudflare itself set);
 // - a pattern is a path ("/data/*") or an absolute URL with a host
-//   ("https://:project.pages.dev/*"); "*" = anything, ":name" = one segment;
+//   ("https://:worker.:account.workers.dev/*"); "*" = anything, ":name" = one segment;
 // - every matching rule applies; the same header from 2 rules is joined ", ";
-// - Pages' own default headers come first and are replaced by ours.
-// Docs: https://developers.cloudflare.com/pages/configuration/headers/
+// - Cloudflare's own default headers come first and are replaced by ours.
+// Docs: https://developers.cloudflare.com/workers/static-assets/headers/
 
-/** Headers Cloudflare Pages adds to every static file by itself. */
-export const PAGES_DEFAULT_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
+/** Headers Cloudflare adds to every static asset by itself (seen with wrangler dev, besides ETag). */
+export const ASSET_DEFAULT_HEADERS = {
   "Cache-Control": "public, max-age=0, must-revalidate",
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  "X-Content-Type-Options": "nosniff",
 };
 
-/** Pages limits for `_headers`. */
-export const PAGES_HEADER_LIMITS = { rules: 100, lineLength: 2000 };
+/** Cloudflare limits for `_headers`. */
+export const HEADER_LIMITS = { rules: 100, lineLength: 2000 };
 
 /**
  * One rule: its URL pattern (compiled once), headers to set, headers to remove.
@@ -81,11 +79,11 @@ export function parseHeaders(text) {
 }
 
 /**
- * Response headers for a URL: Pages defaults (unless `withDefaults` is
- * false), then every matching rule (joined like Pages), minus detached ones.
+ * Response headers for a URL: Cloudflare defaults (unless `withDefaults` is
+ * false), then every matching rule (joined like Cloudflare), minus detached ones.
  * Keys keep the rule's spelling.
  * @param {HeaderRule[]} rules
- * @param {string} host e.g. "areazips.pages.dev"
+ * @param {string} host e.g. "areazips-com.example.workers.dev"
  * @param {string} path e.g. "/data/us/states.json"
  * @param {boolean} [withDefaults]
  * @returns {Record<string, string>}
@@ -104,7 +102,7 @@ export function headersFor(rules, host, path, withDefaults = true) {
     for (const name of rule.detach) detached.add(name.toLowerCase());
   }
   const out = {};
-  const defaults = withDefaults ? PAGES_DEFAULT_HEADERS : {};
+  const defaults = withDefaults ? ASSET_DEFAULT_HEADERS : {};
   for (const [name, value] of Object.entries(defaults))
     if (!ours.has(name.toLowerCase()) && !detached.has(name.toLowerCase()))
       out[name] = value;

@@ -1,0 +1,17 @@
+// Cloudflare Workers static assets only: no Worker script ("main"), the site is
+// the plain files of the static export in out/ (npm run build).
+// Deploy: Workers Builds runs `npx wrangler deploy` after the build
+// (resources/docs/DEPLOY.md). Headers: out/_headers (from public/_headers).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker name in the Cloudflare dashboard.
+  "name": "areazips-com",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./out",
+    // Unknown URLs get out/404.html with status 404.
+    "not_found_handling": "404-page",
+    // /about → /about/ (our URLs and canonicals end with a slash).
+    "html_handling": "auto-trailing-slash",
+  },
+}

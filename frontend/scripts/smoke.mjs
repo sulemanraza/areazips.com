@@ -1,7 +1,7 @@
-// Smoke test for a deployed AreaZips (Cloudflare Pages) or the local build.
+// Smoke test for a deployed AreaZips (Cloudflare Workers static assets) or the local build.
 //
 // Usage (from frontend/):
-//   npm run smoke -- https://areazips.pages.dev
+//   npm run smoke -- https://areazips-com.<account>.workers.dev
 //   npm run smoke -- http://localhost:4173     (out/ served by tests/e2e/serve.mjs)
 //
 // HTTP checks here; browser checks (CSP violations on the tools, GA + consent)
@@ -13,20 +13,29 @@
 
 import { readFileSync } from "node:fs";
 import { check, failCount } from "../tests/e2e/check.mjs";
-import { headersFor, parseHeaders } from "./pages-headers.mjs";
+import { headersFor, parseHeaders } from "./assets-headers.mjs";
 import { runBrowserChecks } from "./smoke-browser.mjs";
 
 const arg = process.argv[2];
 if (!arg || !/^https?:\/\//.test(arg)) {
   console.error(
-    "Usage: npm run smoke -- <url>  (e.g. https://areazips.pages.dev)",
+    "Usage: npm run smoke -- <url>  (e.g. https://areazips-com.<account>.workers.dev)",
   );
   process.exit(2);
 }
 const BASE = arg.replace(/\/+$/, "");
 const HOST = new URL(BASE).host;
 const IS_LOCAL = /^(localhost|127\.0\.0\.1)(:|$)/.test(HOST);
-const WRONG_URLS = ["/no-such-page-smoke-test/", "/404/", "/_not-found/"];
+/** Unknown URLs, and the 404 page's own addresses (sent on by public/_redirects). */
+const WRONG_URLS = [
+  "/no-such-page-smoke-test/",
+  "/404",
+  "/404/",
+  "/404.html",
+  "/_not-found/",
+];
+/** Cloudflare static assets redirect /about → /about/ with 307 (Pages: 308). */
+const SLASH_REDIRECTS = [301, 307, 308];
 const SITEMAP_BATCH = 8;
 const RULES = parseHeaders(
   readFileSync(new URL("../public/_headers", import.meta.url), "utf8"),
@@ -95,9 +104,9 @@ check(
 
 // ---------- 404 + trailing slash ----------
 for (const path of WRONG_URLS) {
-  const res = await get(path);
+  const res = await get(path, { redirect: "follow" });
   check(
-    `${path} → status 404 with our 404 page`,
+    `${path} → ends with status 404 and our 404 page`,
     res.status === 404 && (await res.text()).includes("Page not found"),
     String(res.status),
   );
@@ -107,7 +116,7 @@ else {
   const noSlash = await get("/about");
   check(
     "/about → redirect to /about/",
-    [301, 308].includes(noSlash.status) &&
+    SLASH_REDIRECTS.includes(noSlash.status) &&
       header(noSlash, "location").endsWith("/about/"),
     `${noSlash.status} ${header(noSlash, "location")}`,
   );
@@ -122,17 +131,16 @@ else check("a /_next/static/ script on the home page", false);
 const data = await checkHeaders("/data/us/states.json");
 check("/data/* is JSON", header(data, "content-type").includes("json"));
 await checkHeaders("/og-image.png");
-// HTML has no rule: Pages' default must make browsers revalidate.
+// HTML has no rule: Cloudflare's default must make browsers revalidate.
 check(
   "HTML must revalidate",
   /max-age=0|no-cache|must-revalidate/.test(header(home, "cache-control")),
   header(home, "cache-control"),
 );
-// Preview hosts (<hash>.<project>.pages.dev) match no _headers rule: Pages
-// itself must send noindex there.
-if (HOST.endsWith(".pages.dev"))
+// The Worker's own addresses (incl. preview URLs) must never be indexed.
+if (HOST.endsWith(".workers.dev"))
   check(
-    "*.pages.dev: X-Robots-Tag noindex",
+    "*.workers.dev: X-Robots-Tag noindex",
     header(home, "x-robots-tag").includes("noindex"),
     header(home, "x-robots-tag"),
   );
@@ -140,10 +148,11 @@ if (header(home, "content-security-policy-report-only"))
   warn("CSP is still Report-Only (switch to enforcing after 0 violations)");
 
 const trace = await get("/cdn-cgi/trace");
-check(
-  "/cdn-cgi/trace reachable (consent country check)",
-  trace.status === 200 && /loc=/.test(await trace.text()),
-);
+const traceOk = trace.status === 200 && /loc=/.test(await trace.text());
+// Only Cloudflare's network (and tests/e2e/serve.mjs) answers it, not wrangler dev.
+if (IS_LOCAL && !traceOk)
+  warn("/cdn-cgi/trace not answered locally (exists only on Cloudflare)");
+else check("/cdn-cgi/trace reachable (consent country check)", traceOk);
 
 if (/<meta name="robots" content="noindex/.test(homeHtml))
   warn("pre-launch noindex flag is ON (INDEXING_ENABLED = false)");

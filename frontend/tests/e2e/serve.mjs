@@ -1,17 +1,27 @@
-// Tiny static server for frontend/out, close to Cloudflare Pages: trailing
-// slashes, 404.html with status 404, and the response headers of out/_headers
-// (scripts/pages-headers.mjs, Pages' own defaults included).
+// Tiny static server for frontend/out, close to Cloudflare static assets: trailing
+// slashes, 404.html with status 404, the exact-path redirects of out/_redirects
+// and the response headers of out/_headers (scripts/assets-headers.mjs,
+// Cloudflare's own defaults included).
 // Usage: node serve.mjs <outDir> <port>
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
-import { headersFor, parseHeaders } from "../../scripts/pages-headers.mjs";
+import { headersFor, parseHeaders } from "../../scripts/assets-headers.mjs";
 
 const [, , outDir, port = "4173"] = process.argv;
 const root = resolve(outDir);
 const rules = parseHeaders(
   await readFile(join(root, "_headers"), "utf8").catch(() => ""),
 );
+/** out/_redirects: exact path → [target, status] (we use no splats there). */
+const redirects = new Map(
+  (await readFile(join(root, "_redirects"), "utf8").catch(() => ""))
+    .split(/\r?\n/)
+    .filter((l) => l.trim() && !l.startsWith("#"))
+    .map((l) => l.trim().split(/\s+/))
+    .map(([from, to, status = "302"]) => [from, [to, Number(status)]]),
+);
+const HIDDEN = new Set(["/_headers", "/_redirects"]);
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -40,7 +50,13 @@ createServer(async (req, res) => {
     res.end(`fl=0\nh=localhost\nloc=${process.env.TRACE_LOC ?? "US"}\n`);
     return;
   }
-  // Serve only files inside out/ (no "..", no NUL byte); Pages never serves _headers.
+  const redirect = redirects.get(path);
+  if (redirect) {
+    res.writeHead(redirect[1], { Location: redirect[0] });
+    res.end();
+    return;
+  }
+  // Serve only files inside out/ (no "..", no NUL byte); Cloudflare never serves _headers / _redirects.
   let file = resolve(root, "." + path);
   if (
     !path ||
@@ -51,7 +67,7 @@ createServer(async (req, res) => {
     res.end("forbidden");
     return;
   }
-  const found = path !== "/_headers" && (await stat(file).catch(() => null));
+  const found = !HIDDEN.has(path) && (await stat(file).catch(() => null));
   if (!found) {
     file = join(root, "404.html");
     res.statusCode = 404;

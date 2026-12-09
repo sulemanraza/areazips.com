@@ -1,8 +1,9 @@
-# Cloudflare Pages response headers. Every source in the CSP and why:
+# Cloudflare Workers static assets response headers (wrangler.jsonc; same
+# format as Pages). Every source in the CSP and why:
 # resources/docs/handoff/50-deploy.md. How to check: npm run smoke -- <url>.
-# Pages joins a header set by 2 matching rules with ", ", so each header is
-# set by one rule only. "! Name" removes a header Pages adds by itself.
-# HTML gets Pages' default "Cache-Control: public, max-age=0, must-revalidate".
+# Cloudflare joins a header set by 2 matching rules with ", ", so each header
+# is set by one rule only. "! Name" removes a header Cloudflare adds itself.
+# HTML gets Cloudflare's default "Cache-Control: public, max-age=0, must-revalidate".
 # Limits: <= 100 rules, <= 2,000 characters per line (unit test).
 
 /*
@@ -34,7 +35,8 @@
 /og/*
   Cache-Control: public, max-age=604800
 
-# The project's own *.pages.dev address never competes with areazips.com in
-# search (preview deploys get this from Pages already).
-https://:project.pages.dev/*
+# The Worker's own addresses never compete with areazips.com in search:
+# areazips-com.<account>.workers.dev and preview URLs
+# <version>-areazips-com.<account>.workers.dev.
+https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex

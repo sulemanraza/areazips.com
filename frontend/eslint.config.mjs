@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Third-party file copied by scripts/copy-vendor.mjs (MapLibre worker).
     "public/js/vendor/**",
+    // Local state of `wrangler dev` (generated, git-ignored).
+    ".wrangler/**",
   ]),
 ]);
 

@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Playwright screenshots and downloads (tests/e2e/run-all.mjs)
 /tests/e2e/output/
+
+# Wrangler local state (wrangler dev)
+/.wrangler/

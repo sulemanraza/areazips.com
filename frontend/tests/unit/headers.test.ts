@@ -1,11 +1,11 @@
-/** Cloudflare Pages public/_headers, read the way Pages reads it (scripts/pages-headers.mjs). */
+/** Cloudflare static assets public/_headers + _redirects, read the way Cloudflare reads them (scripts/assets-headers.mjs). */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  PAGES_HEADER_LIMITS,
+  HEADER_LIMITS,
   headersFor,
   parseHeaders,
-} from "../../scripts/pages-headers.mjs";
+} from "../../scripts/assets-headers.mjs";
 
 const text = readFileSync("public/_headers", "utf8");
 const rules = parseHeaders(text);
@@ -15,10 +15,10 @@ const csp = (path: string) =>
   at(path)["Content-Security-Policy-Report-Only"] ?? "";
 
 describe("public/_headers", () => {
-  it("stays inside the Pages limits", () => {
-    expect(rules.length).toBeLessThanOrEqual(PAGES_HEADER_LIMITS.rules);
+  it("stays inside the Cloudflare limits", () => {
+    expect(rules.length).toBeLessThanOrEqual(HEADER_LIMITS.rules);
     for (const line of text.split("\n"))
-      expect(line.length).toBeLessThanOrEqual(PAGES_HEADER_LIMITS.lineLength);
+      expect(line.length).toBeLessThanOrEqual(HEADER_LIMITS.lineLength);
   });
 
   it("sends the security headers on every page", () => {
@@ -77,8 +77,24 @@ describe("public/_headers", () => {
         expect(name.toLowerCase()).not.toBe("access-control-allow-origin");
   });
 
-  it("keeps the *.pages.dev address out of search, not areazips.com", () => {
-    expect(at("/", "areazips.pages.dev")["X-Robots-Tag"]).toBe("noindex");
+  it("keeps the *.workers.dev addresses out of search, not areazips.com", () => {
+    for (const host of [
+      "areazips-com.example.workers.dev",
+      "1a2b3c4d-areazips-com.example.workers.dev",
+    ])
+      expect(at("/", host)["X-Robots-Tag"]).toBe("noindex");
     expect(at("/")["X-Robots-Tag"]).toBeUndefined();
+  });
+});
+
+describe("public/_redirects", () => {
+  it("sends /404 (+ /404/, /404.html) to a missing URL, so it ends with status 404", () => {
+    const lines = readFileSync("public/_redirects", "utf8")
+      .split(/\r?\n/)
+      .filter((l) => l.trim() && !l.startsWith("#"))
+      .map((l) => l.trim().split(/\s+/));
+    for (const from of ["/404", "/404/", "/404.html"])
+      expect(lines).toContainEqual([from, "/page-not-found/", "301"]);
+    expect(lines.map(([, to]) => to)).not.toContain("/page-not-found");
   });
 });

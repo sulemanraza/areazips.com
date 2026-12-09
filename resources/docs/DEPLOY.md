@@ -1,71 +1,69 @@
-# Deploy AreaZips on Cloudflare Pages (for SR)
+# Deploy AreaZips on Cloudflare Workers (for SR)
 
-Simple steps. Cloudflare builds the site from GitHub by itself after every push to `main`.
-You do not need wrangler or any command line for deploys.
+Simple steps. The site runs as a **Cloudflare Worker with static assets only** (no server code): Cloudflare builds it from GitHub after every push to `main` (Workers Builds) and serves the files in `frontend/out/`.
+Config in the repo: `frontend/wrangler.jsonc` (name `areazips-com`, assets `./out`, 404 page, trailing slashes). Headers: `frontend/public/_headers`, redirects: `frontend/public/_redirects`.
 Technical details (headers, CSP sources, why): `handoff/50-deploy.md`.
 
-**Now (before launch):** do parts A, B and C. Do **not** attach areazips.com yet.
+**Now (before launch):** parts A, B and C. Do **not** attach areazips.com yet.
 **Launch day:** part D.
 
 ---
 
-## A. Create the Pages project (one time, ~10 minutes)
+## A. Workers project settings (one time)
 
-1. Open https://dash.cloudflare.com and log in.
-2. Left menu: **Compute (Workers) → Workers & Pages** (older menu: "Workers & Pages").
-3. Click **Create** (blue button, top right).
-4. Choose the **Pages** tab. (Cloudflare shows "Workers" first. If you see no Pages tab, look for the link "Looking to deploy Pages? Get started".)
-5. Click **Connect to Git** → **GitHub** → **Connect GitHub**.
-   - GitHub asks to install "Cloudflare Workers and Pages".
-   - Pick **Only select repositories** → `sulemanraza/areazips.com` → **Install & Authorize**.
-6. Back in Cloudflare: select the repo `areazips.com` → **Begin setup**.
-7. Fill in exactly:
+You already created the Worker **`areazips-com`** and connected the GitHub repo (Workers & Pages → Create → Import a repository). Check these settings:
+
+1. https://dash.cloudflare.com → **Compute (Workers) → Workers & Pages** → click **areazips-com**.
+2. **Settings → Build** (section "Build configuration" → Edit):
 
 | Field | Value |
 |---|---|
-| Project name | `areazips` (gives `areazips.pages.dev`; if taken, Cloudflare adds a few letters) |
-| Production branch | `main` |
-| Framework preset | **None** (not "Next.js") |
+| Git repository | `sulemanraza/areazips.com` |
+| Production branch (Branch control) | `main` |
+| Root directory (Path) | `frontend` |
 | Build command | `npm run build` |
-| Build output directory | `out` |
-| Root directory (open "Root directory (advanced)") | `frontend` |
+| Deploy command | `npx wrangler deploy` |
+| Non-production branch deploy command | `npx wrangler versions upload` |
+| Builds for non-production branches | on or off (we only use `main`; off saves build minutes) |
 
-8. Open **Environment variables (advanced)** → add 2 variables:
+3. **Settings → Build → Variables and secrets** (these are **build** variables, read while `npm run build` runs – not the Worker's runtime "Variables and Secrets"):
 
 | Variable name | Value | Note |
 |---|---|---|
-| `NODE_VERSION` | `24` | Same Node version as on your PC (the repo also has `frontend/.nvmrc`) |
-| `NEXT_PUBLIC_GA_ID` | your GA4 Measurement ID, e.g. `G-XXXXXXXXXX` | Read at build time. Changing it later needs a new deploy (Deployments → ⋯ → Retry deployment) |
+| `NEXT_PUBLIC_GA_ID` | your GA4 Measurement ID, e.g. `G-XXXXXXXXXX` | Built into the pages. Changing it needs a new build (Deployments → latest build → **Retry build**, or push) |
+| `NODE_VERSION` | `24` | Optional: the repo has `frontend/.nvmrc` (24) too |
 
-9. Click **Save and Deploy**. The first build takes about 3–6 minutes.
-10. Green "Success" → you see the address, e.g. `https://areazips.pages.dev`.
+4. Optional: **Settings → Build → Build watch paths → Include: `frontend/*`** (a change only in `resources/` docs then does not start a build).
+5. **Settings → Domains & Routes**: **workers.dev** = Enabled. The address is `https://areazips-com.<your-account-subdomain>.workers.dev` (shown there and on the Worker's overview page). **Preview URLs** may stay on (they get `noindex` too).
 
-**Good to set after the first deploy (optional):**
-- Project → **Settings → Build → Branch control → Preview branches: None** (we only use `main`; saves build minutes).
-- Project → **Settings → Build → Build watch paths → Include paths: `frontend/*`** (a change only in `resources/` docs then does not start a build).
+The Worker name in the dashboard must stay `areazips-com` – it must match `"name"` in `frontend/wrangler.jsonc`. If you ever rename the Worker, tell Claude.
 
-**If the build fails:** Project → Deployments → click the failed deploy → **View details** → copy the last 30 lines of the log and send them to Claude.
+**Why the first build failed:** without `wrangler.jsonc`, `npx wrangler deploy` guessed "Next.js app" and tried to set up OpenNext (a server). We are a static site, so the repo now has `frontend/wrangler.jsonc` with static assets only. Every push to `main` starts a new build.
+
+**If a build fails:** Worker → **Deployments** (or **Builds**) → click the failed build → copy the last 30 lines of the log and send them to Claude.
 
 ---
 
-## B. After the first deploy: send the address to Claude
+## B. After a green build: send the address to Claude
 
-Send Claude the `*.pages.dev` address. Claude runs:
+Send Claude the `*.workers.dev` address. Claude runs:
 
 ```
 cd frontend
-npm run smoke -- https://areazips.pages.dev
+npm run smoke -- https://areazips-com.<account>.workers.dev
 ```
 
-It checks: every sitemap page answers 200, wrong addresses answer 404, all security and cache headers, robots.txt and sitemap, 0 CSP problems on the 4 tools, Google Analytics loads for a US visitor and **not** before "Accept" for a German visitor. It never sends data to your GA reports.
+It checks: every sitemap page answers 200, wrong addresses (also `/404/`) end with status 404 and our 404 page, `/about` redirects to `/about/`, every header equals `public/_headers`, robots.txt and sitemap, `/cdn-cgi/trace`, 0 CSP problems on the 4 tools + a city page, Google Analytics loads for a US visitor and **not** before "Accept" for a German visitor. It never sends data to your GA reports.
 
-The site stays hidden from Google: the pre-launch `noindex` flag is ON, and `*.pages.dev` always sends `X-Robots-Tag: noindex`.
+The site stays hidden from Google: the pre-launch `noindex` flag is ON, and every `*.workers.dev` address (also preview URLs) sends `X-Robots-Tag: noindex`.
+
+Claude can also test locally before a push: `cd frontend && npm run build && npx wrangler dev`, then `npm run smoke -- http://127.0.0.1:8787` (`/cdn-cgi/trace` and the `/about` redirect are only checked on Cloudflare).
 
 ---
 
 ## C. Security and analytics settings in the dashboard
 
-Parts C1–C5 are settings of the **areazips.com zone** (dashboard → click **areazips.com**). They work only for visitors on areazips.com, not on `*.pages.dev`. You can set them now; they start to matter on launch day.
+Parts C1–C5 are settings of the **areazips.com zone** (dashboard → click **areazips.com**). They work only for visitors on areazips.com, not on `*.workers.dev`. You can set them now; they start to matter on launch day.
 
 ### C1. Bot Fight Mode
 **Security → Bots → Bot Fight Mode → On.**
@@ -112,8 +110,8 @@ Action: **Block** → Deploy. After launch, open the 4 tools on areazips.com and
 → **Deploy**. (The www DNS record is created on launch day when you add www as a custom domain, part D.)
 2. **SSL/TLS → Edge Certificates**: **Always Use HTTPS → On** (http → https), **Minimum TLS Version → TLS 1.2**. Leave the dashboard "HSTS" setting off – our site already sends HSTS itself.
 
-### C5. Cloudflare Web Analytics
-**Workers & Pages → areazips (project) → Metrics → Web Analytics → Enable.** Cloudflare then adds its small cookie-free script to the site on the next deploy. The CSP already allows it.
+### C5. Cloudflare Web Analytics (after the domain is attached, part D)
+**Analytics & Logs → Web Analytics → Add a site** → `areazips.com` → choose **automatic setup** (Cloudflare adds its small cookie-free script to our pages at the edge; the CSP already allows it). If Cloudflare offers only the "JS snippet" way, tell Claude – it adds the snippet to the site.
 
 ### C6. Email Routing
 Already done (`hello@areazips.com`). Nothing to do.
@@ -126,11 +124,11 @@ Do these in order. Ask Claude for steps 2–3 (code changes).
 
 | # | Step | Where |
 |---|---|---|
-| 1 | Last smoke test on `*.pages.dev`: all PASS, **0 CSP violations** | Claude: `npm run smoke -- https://areazips.pages.dev` |
+| 1 | Last smoke test on `*.workers.dev`: all PASS, **0 CSP violations** | Claude: `npm run smoke -- https://areazips-com.<account>.workers.dev` |
 | 2 | Turn the pre-launch flag off: `INDEXING_ENABLED = true` in `frontend/lib/site.ts` | Claude |
 | 3 | Switch CSP to enforcing: `Content-Security-Policy-Report-Only` becomes part of `Content-Security-Policy` in `frontend/public/_headers` (+ unit test) | Claude |
-| 4 | `npm run check` + full e2e green → commit → push to `main` → Pages builds by itself (~5 min) | Claude, then check Deployments = Success |
-| 5 | Attach the domain: project → **Custom domains → Set up a custom domain** → `areazips.com` → Continue → **Activate domain**. Repeat for `www.areazips.com`. Wait until both say **Active** (SSL can take up to 15 minutes) | Dashboard |
+| 4 | `npm run check` + full e2e green → commit → push to `main` → Workers Builds builds and deploys by itself (~5 min) | Claude, then check the build is green |
+| 5 | Attach the domain: Worker `areazips-com` → **Settings → Domains & Routes → Add → Custom domain** → `areazips.com` → **Add domain**. Repeat for `www.areazips.com`. Cloudflare creates the DNS records and the certificate (can take up to 15 minutes) | Dashboard |
 | 6 | Check the redirects: `https://www.areazips.com/about/` → 301 to `https://areazips.com/about/`; `http://areazips.com/` → `https://areazips.com/` | Browser or Claude |
 | 7 | Smoke test on the real domain: all PASS, no "noindex" warning | Claude: `npm run smoke -- https://areazips.com` |
 | 8 | **Google Search Console**: Add property → **Domain** → `areazips.com` → verify (choose "Cloudflare" for automatic DNS verification) → **Sitemaps** → submit `https://areazips.com/sitemap.xml` → URL inspection on the home page → **Request indexing** | search.google.com/search-console |

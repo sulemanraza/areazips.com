@@ -1,0 +1,8 @@
+# Cloudflare Workers static assets redirects (read from out/_redirects, not served).
+# 404.html is the not-found page for every unknown URL (wrangler.jsonc
+# not_found_handling). With html_handling "auto-trailing-slash" it would also
+# answer /404 as a normal page with status 200; send those addresses to a URL
+# that does not exist, so they end with our 404 page and status 404.
+/404 /page-not-found/ 301
+/404/ /page-not-found/ 301
+/404.html /page-not-found/ 301

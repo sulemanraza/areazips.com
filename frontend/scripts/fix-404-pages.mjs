@@ -5,7 +5,7 @@
 //    "noindex, follow" as well. Two robots tags confuse crawlers, so this keeps
 //    only ours. If Next.js stops adding its tag, nothing changes.
 // 2. Only out/404.html: Next.js also writes out/404/index.html and
-//    out/_not-found/, which Cloudflare Pages would serve as normal pages with
+//    out/_not-found/, which Cloudflare would serve as normal pages with
 //    status 200 at /404/ and /_not-found/. Without them every unknown URL,
 //    /404/ included, gets 404.html with status 404.
 //

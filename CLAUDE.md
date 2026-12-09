@@ -73,7 +73,7 @@ areazips.com/          ← repo root
 | Browser data | `public/data/{cc}/` (written by the pipeline only) |
 | Build-time data, launch list | `data/{cc}/` |
 | Our own static scripts / workers | `public/js/` (`theme-init.js`; MapLibre worker in `public/js/vendor/`, copied by `scripts/copy-vendor.mjs`) |
-| Root-only public files | `public/` root: icons, `site.webmanifest`, `_headers` (robots later) |
+| Root-only public files | `public/` root: icons, `site.webmanifest`, `_headers`, `_redirects` (Cloudflare static assets; Worker config in `frontend/wrangler.jsonc`) |
 | Unit tests (Vitest) | `tests/unit/*.test.ts` → `npm test` |
 | Browser tests (Playwright) | `tests/e2e/*.mjs` → `npm run build && npm run test:e2e` (all suites; output in `tests/e2e/output/`, git-ignored) |
 | Build helper scripts | `scripts/` |
