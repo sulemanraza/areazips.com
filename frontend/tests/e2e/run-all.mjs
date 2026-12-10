@@ -40,6 +40,8 @@ const SUITES = [
   "popovers",
   "textpages",
   "consent",
+  // Fixes from the live GUI audit (resources/docs/GUI-AUDIT.md).
+  "gui-audit",
   // Safari engine (WebKit): tools work without Next.js polyfills.
   "webkit",
   // Dev mode (uses a running `next dev` on :3000 or starts one): no Next.js issues.

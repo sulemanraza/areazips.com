@@ -166,3 +166,6 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 
 ### 2026-12-08 SEO audit fixes – step 3 (answer-first + data dates)
 - Home lead starts with the answer: "AreaZips finds every US ZIP code within a radius … – {totalZipCount} ZIP codes in the 50 states and DC …" (`HomeHero`, number from `states.json`).
+
+### 2026-12-10 GUI audit fixes (`resources/docs/GUI-AUDIT.md`)
+- #8: the center list (`.center-list`) scrolls inside only with 2+ centers (`data-multi`, set by `CenterFields`); one center never scrolls, and a list with an error line gets +44 px so the message ("ZIP 00000 was not found.") is readable on wide screens. e2e `gui-audit.mjs` #8 (1440, 1024).

@@ -196,13 +196,17 @@
     height: 8px;
     margin-right: 6px;
   }
-  /* Smart height (≥1024 px): more centers scroll inside their own list, so
-     the panel keeps its size (up to MAX_CENTERS fields). */
+  /* Smart height (≥1024 px): 2+ centers scroll inside their own list, so
+     the panel keeps its size (up to MAX_CENTERS fields). One center never
+     scrolls, and an error line always gets room to be read (GUI audit #8). */
   @media (min-width: 1024px) {
-    .center-list {
+    .center-list[data-multi] {
       max-height: calc(var(--fl-ctl) + 8px);
       overflow-y: auto;
       overscroll-behavior: contain;
+    }
+    .center-list[data-multi]:has(.err) {
+      max-height: calc(var(--fl-ctl) + 52px);
     }
   }
   /* Compact by need, step "space" (lib/ui/fit-steps.ts): slimmer include
