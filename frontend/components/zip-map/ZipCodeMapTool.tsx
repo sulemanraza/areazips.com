@@ -133,7 +133,9 @@ export function ZipCodeMapTool({ acsLabel, stateNames }: Props) {
           query={tool.query}
           onQuery={setQuery}
           onSearch={() => search(tool.query)}
+          onPick={search}
           error={tool.error}
+          choices={tool.choices}
           busy={tool.busy}
           state={tool.state}
           onState={onPickState}

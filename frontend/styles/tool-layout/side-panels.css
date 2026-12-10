@@ -190,4 +190,49 @@
   .side .tabs button {
     white-space: nowrap;
   }
+
+  /* "Did you mean" list under a field (components/ui/ChoiceList, all tools,
+     GUI audit A): one place per row, its ZIP count on the right. */
+  .choices {
+    margin: 4px 0 12px;
+  }
+  .choices .cap {
+    margin-bottom: 4px;
+  }
+  .choices ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .choices .choice {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 34px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 600 14px/1.3 var(--sans);
+    text-align: left;
+    cursor: pointer;
+  }
+  .choices .choice:hover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+  }
+  .choices .choice small {
+    flex: none;
+    color: var(--ink-muted);
+    font: 500 13px var(--mono);
+  }
+  .choices .hint {
+    margin: 6px 0 0;
+  }
 }

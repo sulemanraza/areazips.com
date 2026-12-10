@@ -7,7 +7,7 @@
 import { cityPoint } from "./centers";
 import type { LatLng } from "./geo";
 import type { ZipRecord } from "./inclusion";
-import { resolveMapQuery, type ZipGroup } from "./map-search";
+import { resolveMapQuery, type NameChoices, type ZipGroup } from "./map-search";
 
 export type Place = {
   /** "77002" or "Pasadena, TX". */
@@ -20,12 +20,16 @@ export type Place = {
 };
 
 export type PlaceResult =
-  { ok: true; place: Place } | { ok: false; message: string };
+  | { ok: true; place: Place }
+  /** `choices`: a name in several states – the "Did you mean" list. */
+  | { ok: false; message: string; choices?: NameChoices };
 
 /** Resolve a "From" / "To" field. Never throws. */
 export async function resolvePlace(raw: string): Promise<PlaceResult> {
   const r = await resolveMapQuery(raw, null);
   if (r.kind === "error") return { ok: false, message: r.message };
+  if (r.kind === "choices")
+    return { ok: false, message: r.message, choices: r.choices };
   if (r.kind === "zip") {
     const z = r.record;
     return {
@@ -39,29 +43,5 @@ export async function resolvePlace(raw: string): Promise<PlaceResult> {
   return {
     ok: true,
     place: { label: r.group.name, point, record: null, group: r.group },
-  };
-}
-
-/** How many other states the "Also in" hint names before "…". */
-const OTHER_STATES_SHOWN = 5;
-
-/**
- * A name without its state ("Springfield") that exists in several states was
- * matched to one of them: the label to write back into the field
- * ("Springfield, MO") and a hint naming the others. Null when the field
- * already says exactly that place, or the name is in one state only.
- */
-export function ambiguousPick(
-  raw: string,
-  place: Place,
-): { label: string; note: string } | null {
-  const others = place.group?.others ?? [];
-  if (!others.length) return null;
-  if (raw.trim().toLowerCase() === place.label.toLowerCase()) return null;
-  const shown = others.slice(0, OTHER_STATES_SHOWN).map((s) => s.toUpperCase());
-  const more = others.length > OTHER_STATES_SHOWN ? " …" : "";
-  return {
-    label: place.label,
-    note: `Also in ${shown.join(", ")}${more} – add the state to pick another.`,
   };
 }

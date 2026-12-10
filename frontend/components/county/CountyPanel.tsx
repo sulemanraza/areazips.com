@@ -1,6 +1,8 @@
 "use client";
 
+import { ChoiceList } from "@/components/ui/ChoiceList";
 import { HelpLine } from "@/components/ui/HelpLine";
+import { MAX_QUERY_LENGTH } from "@/lib/us/zip-input";
 import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
 import { Icon } from "@/components/ui/Icon";
 import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
@@ -52,11 +54,16 @@ export function CountyPanel({ t }: { t: CountyTool }) {
                 value={t.zipText}
                 autoComplete="off"
                 spellCheck={false}
-                maxLength={20}
+                maxLength={MAX_QUERY_LENGTH}
                 inputMode="numeric"
                 enterKeyHint="search"
                 aria-invalid={t.error ? true : undefined}
-                aria-describedby={t.error ? "county-zip-err" : "county-hint"}
+                aria-describedby={[
+                  t.error ? "county-zip-err" : "county-hint",
+                  t.choices ? "county-zip-choices" : null,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 onChange={(e) => t.setZipText(e.target.value)}
               />
               <button
@@ -72,6 +79,15 @@ export function CountyPanel({ t }: { t: CountyTool }) {
               <p className="err field-err" id="county-zip-err" role="alert">
                 {t.error}
               </p>
+            ) : null}
+            {t.choices ? (
+              <ChoiceList
+                forId="county-zip"
+                title={t.choices.title}
+                items={t.choices.items}
+                more={t.choices.more}
+                onPick={(label) => void t.pick(label)}
+              />
             ) : null}
           </div>
           <HelpLine

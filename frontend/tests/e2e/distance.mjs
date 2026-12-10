@@ -117,13 +117,24 @@ const TX = await zipPoints("tx");
     /Middle of its \d+ ZIP codes/.test(await p.textContent(".ends")),
     await p.textContent(".ends"),
   );
-  await calc(p, "Pasadena", "77002");
-  const pas = await p.textContent(".ends > div:first-child b");
+  // A bare name in several states: "Did you mean" list, a pick measures.
+  await calcError(p, "Pasadena", "77002", true, false);
+  const offered = await p
+    .locator("#from-choices .choice")
+    .evaluateAll((b) => b.map((x) => x.dataset.choice));
   check(
-    "bare “Pasadena” resolves to a place",
-    /Pasadena, [A-Z]{2}/.test(pas),
-    pas,
+    "bare “Pasadena” → Did you mean (CA, TX, MD), no silent pick",
+    ["Pasadena, CA", "Pasadena, TX", "Pasadena, MD"].every((c) =>
+      offered.includes(c),
+    ) && !(await p.$(".resultbox .big")),
+    offered.join(" | "),
   );
+  await p.click('#from-choices .choice[data-choice="Pasadena, TX"]');
+  await p.waitForFunction(
+    () => new URLSearchParams(location.search).get("from") === "Pasadena, TX",
+  );
+  const pas = await p.textContent(".ends > div:first-child b");
+  check("pick “Pasadena, TX” → measured from it", pas === "Pasadena, TX", pas);
 
   // Errors per field.
   await calcError(p, "7700", "123456", true, true);

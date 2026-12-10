@@ -150,34 +150,15 @@ for (const [w, h] of [
   await ctx.close();
 }
 
-// ---------- #14 / #15 Distance: bare city name, km share link ----------
+// ---------- #15 Distance: the share link keeps km ----------
 {
   const { ctx, p } = await open();
-  const find = async (a, z) => {
-    await p.fill("#from", a);
-    await p.fill("#to", z);
-    await p.click('button:has-text("Find distance")');
-  };
   await p.goto(`${BASE}zip-code-distance/`);
   await p.waitForSelector(".resultbox .big");
-  await find("Springfield", "77002");
-  await p.waitForSelector("#from-note");
-  const f = await p.evaluate(() => ({
-    field: document.querySelector("#from").value,
-    note: document.querySelector("#from-note").textContent,
-    describedBy: document
-      .querySelector("#from")
-      .getAttribute("aria-describedby"),
-  }));
-  check(
-    "#14 distance: bare city → field names the state + Also in hint",
-    /^Springfield, [A-Z]{2}$/.test(f.field) &&
-      /Also in [A-Z]{2}/.test(f.note) &&
-      f.describedBy === "from-note",
-    JSON.stringify(f),
-  );
   await p.check('input[name="dunit"][value="km"]', { force: true });
-  await find("90210", "02108");
+  await p.fill("#from", "90210");
+  await p.fill("#to", "02108");
+  await p.click('button:has-text("Find distance")');
   await p.waitForFunction(() => /from=90210.*u=km/.test(location.search));
   const link = p.url();
   const p2 = await ctx.newPage();
@@ -192,52 +173,190 @@ for (const [w, h] of [
     /[?&]u=km/.test(link) && km.unit === "km" && /km/.test(km.big),
     `${link} ${JSON.stringify(km)}`,
   );
-  check("#14/#15: no console errors", p.errors.length === 0, p.errors[0]);
+  check("#15: no console errors", p.errors.length === 0, p.errors[0]);
   await ctx.close();
 }
 
-// ---------- #11 Radius "Paste ZIP list": the distance is never off to the right ----------
-for (const centers of [1, 2]) {
-  const { ctx, p } = await open({ viewport: { width: 1280, height: 720 } });
-  await p.goto(BASE);
-  await p.waitForSelector(HOME_READY);
-  if (centers === 2) {
-    await p.click('button:has-text("center (1/")');
-    await p.fill("#center-1", "77084");
-    await p.press("#center-1", "Enter");
-    await p.waitForSelector(HOME_READY);
-  }
-  await p.click("#pane-tab-paste");
-  await p.fill("#paste-in", "77001 77002 77003 77084 77450 77002 00000");
-  await p.click('button:has-text("Check distances")');
-  await p.waitForSelector(".paste-out table");
-  const r = await p.evaluate(() => {
-    const box = document.querySelector(".paste-out");
-    const heads = [...box.querySelectorAll("th")].map((t) =>
-      t.textContent.trim(),
+// ---------- A / #14 A bare name in several states: "Did you mean" in all 4 tools ----------
+// Largest first (ZIP count shown), never a silent pick; "City, ST" needs no
+// list; a pick runs the search (county: then offers the place's ZIP codes).
+const TOOLS = [
+  {
+    name: "radius",
+    path: "",
+    ready: HOME_READY,
+    field: "center-0",
+    type: async (p, q) => {
+      await p.fill("#center-0", q);
+      await p.press("#center-0", "Enter");
+    },
+  },
+  {
+    name: "distance",
+    path: "zip-code-distance/",
+    ready: ".resultbox .big",
+    field: "from",
+    type: async (p, q) => {
+      await p.fill("#from", q);
+      await p.fill("#to", "77002");
+      await p.click('button:has-text("Find distance")');
+    },
+  },
+  {
+    name: "zip map",
+    path: "zip-code-map/",
+    ready: "#map-search",
+    field: "map-search",
+    type: async (p, q) => {
+      await p.fill("#map-search", q);
+      await p.press("#map-search", "Enter");
+    },
+  },
+  {
+    name: "county",
+    path: "county-by-zip-code/",
+    ready: '.countybox[data-status="ready"]',
+    field: "county-zip",
+    type: async (p, q) => {
+      await p.fill("#county-zip", q);
+      await p.click('button:has-text("Find county")');
+    },
+  },
+];
+for (const t of TOOLS) {
+  const { ctx, p } = await open();
+  await p.goto(`${BASE}${t.path}`);
+  await p.waitForSelector(t.ready);
+  const list = `#${t.field}-choices .choice`;
+  await t.type(p, "Springfield");
+  await p.waitForSelector(list);
+  const items = await p.locator(list).evaluateAll((b) =>
+    b.map((x) => ({
+      label: x.dataset.choice,
+      zips: Number(x.querySelector("small").textContent.replace(/\D/g, "")),
+    })),
+  );
+  const described = await p.getAttribute(`#${t.field}`, "aria-describedby");
+  check(
+    `A ${t.name}: "Springfield" → Did you mean, largest first, ZIP counts`,
+    items.length >= 2 &&
+      items.every(
+        (c) => /^Springfield, [A-Z]{2}$/.test(c.label) && c.zips > 0,
+      ) &&
+      items.every((c, i) => !i || items[i - 1].zips >= c.zips) &&
+      (described ?? "").includes(`${t.field}-choices`),
+    JSON.stringify(items),
+  );
+  await t.type(p, "Springfield, IL");
+  await p.waitForTimeout(1500);
+  const after = await p.evaluate(
+    (id) => ({
+      title: document.querySelector(`#${id}-choices .cap`)?.textContent ?? "",
+      n: document.querySelectorAll(`#${id}-choices .choice`).length,
+    }),
+    t.field,
+  );
+  check(
+    `A ${t.name}: "Springfield, IL" → no Did you mean list`,
+    t.name === "county"
+      ? after.title === "ZIP codes in Springfield, IL" && after.n > 0
+      : after.n === 0,
+    JSON.stringify(after),
+  );
+  await t.type(p, "Portland");
+  await p.waitForSelector(list);
+  await p.click(`${list}[data-choice="Portland, ME"]`);
+  if (t.name === "county") {
+    await p.waitForSelector(
+      '#county-zip-choices .cap:text("ZIP codes in Portland, ME")',
     );
-    const dist = box.querySelectorAll("th")[1].getBoundingClientRect();
-    return {
-      heads: heads.join("|"),
-      side: box.scrollWidth > box.clientWidth + 1,
-      distInside: dist.right <= box.getBoundingClientRect().right + 0.5,
-      status: box.querySelector("[role=status]").textContent,
-    };
-  });
+    const zip = await p
+      .locator("#county-zip-choices .choice")
+      .first()
+      .getAttribute("data-choice");
+    await p.click(`#county-zip-choices .choice[data-choice="${zip}"]`);
+    await p.waitForSelector(
+      `.countybox[data-zip="${zip}"][data-status="ready"]`,
+    );
+  } else {
+    await p.waitForFunction(
+      (id) => !document.querySelector(`#${id}-choices`),
+      t.field,
+    );
+  }
+  const field = await p.inputValue(`#${t.field}`);
   check(
-    `#11 paste list, ${centers} center(s): ZIP · distance first, no sideways scroll`,
-    /^ZIP\|(Miles|Kilometers)\|City/i.test(r.heads) &&
-      r.heads.includes("Center") === (centers === 2) &&
-      !r.side &&
-      r.distInside,
-    JSON.stringify(r),
+    `A ${t.name}: pick "Portland, ME" → searched, list gone`,
+    t.name === "county" ? /^\d{5}$/.test(field) : field === "Portland, ME",
+    field,
   );
-  check(
-    `#12 paste list, ${centers} center(s): repeats counted`,
-    /1 repeated ZIP skipped/.test(r.status),
-    r.status,
-  );
+  check(`A ${t.name}: no console errors`, p.errors.length === 0, p.errors[0]);
   await ctx.close();
+}
+
+// ---------- #11 / #12 / B Radius "Paste ZIP list" ----------
+// Distance right after the ZIP (never cut off at 1440 / 1024), repeats
+// counted, the nearest center as a readable name, never coordinates.
+for (const [w, h] of [
+  [1440, 900],
+  [1024, 768],
+]) {
+  for (const second of [null, "29.78, -95.55"]) {
+    const { ctx, p } = await open({ viewport: { width: w, height: h } });
+    await p.goto(BASE);
+    await p.waitForSelector(HOME_READY);
+    if (second) {
+      await p.click('button:has-text("center (1/")');
+      await p.fill("#center-1", second);
+      await p.press("#center-1", "Enter");
+      await p.waitForSelector(HOME_READY);
+    }
+    await p.click("#pane-tab-paste");
+    await p.fill("#paste-in", "77001 77002 77003 77084 77450 77002 00000");
+    await p.click('button:has-text("Check distances")');
+    await p.waitForSelector(".paste-out table");
+    const r = await p.evaluate(() => {
+      const box = document.querySelector(".paste-out");
+      const th = [...box.querySelectorAll("th")];
+      const dist = th[1].getBoundingClientRect();
+      return {
+        heads: th.map((t) => t.textContent.trim()).join("|"),
+        side: box.scrollWidth > box.clientWidth + 1,
+        distInside: dist.right <= box.getBoundingClientRect().right + 0.5,
+        status: box.querySelector("[role=status]").textContent,
+        centers: [...box.querySelectorAll(".paste-center")].map(
+          (c) => c.textContent,
+        ),
+        coords: /-?\d+\.\d+,\s*-?\d+\.\d+/.test(box.textContent),
+      };
+    });
+    const tag = `${w}px, ${second ? "2 centers (map point)" : "1 center"}`;
+    check(
+      `#11 paste list ${tag}: ZIP · distance first, no sideways scroll`,
+      /^ZIP\|(Miles|Kilometers)\|City/i.test(r.heads) &&
+        !r.side &&
+        r.distInside,
+      JSON.stringify(r),
+    );
+    check(
+      `#12 paste list ${tag}: repeats counted`,
+      /1 repeated ZIP skipped/.test(r.status),
+      r.status,
+    );
+    check(
+      `B paste list ${tag}: nearest center readable, no coordinates`,
+      !r.coords &&
+        (second
+          ? r.centers.length > 0 &&
+            r.centers.every((c) =>
+              /^(Center 1 · 77002|Map point 2)$/.test(c),
+            ) &&
+            r.centers.includes("Map point 2")
+          : /distance to Center 1 · 77002/.test(r.status)),
+      JSON.stringify({ status: r.status, centers: r.centers }),
+    );
+    await ctx.close();
+  }
 }
 
 // ---------- #21 Phone menu: opened with the keyboard, Tab stays in the menu ----------

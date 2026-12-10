@@ -6,6 +6,7 @@
 
 import { distanceMiles, type LatLng } from "./geo";
 import { nearestCenter, type ZipHit, type ZipRecord } from "./inclusion";
+import { parseQuery } from "@/lib/us/zip-input";
 
 /** Hits in one state (lowercase code), or all hits for null. */
 export function filterByState(
@@ -102,4 +103,16 @@ export function pasteRows(
       miles: near?.miles ?? null,
     };
   });
+}
+
+/**
+ * Readable name of a radius center for lists: "Center 1 · 77002" or
+ * "Center 2 · Katy, TX"; a map click / my location (coordinates) is
+ * "Map point 1" – never raw coordinates (GUI audit B). `fieldIndex` = 0-based.
+ */
+export function centerName(label: string, fieldIndex: number): string {
+  const n = fieldIndex + 1;
+  return parseQuery(label).kind === "point"
+    ? `Map point ${n}`
+    : `Center ${n} · ${label.trim()}`;
 }

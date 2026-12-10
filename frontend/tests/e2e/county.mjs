@@ -179,8 +179,13 @@ const TX = await zipPoints("tx");
     /extra number/.test(await lookupError(p, "770831", /extra/)),
   );
   check(
-    "text → Enter a 5-digit ZIP code",
-    /5-digit ZIP/.test(await lookupError(p, "Houston", /5-digit/)),
+    "bare city in several states → Did you mean",
+    /is in \d+ states/.test(await lookupError(p, "Houston", /states/)) &&
+      (await p.locator("#county-zip-choices .choice").count()) >= 2,
+  );
+  check(
+    "not a ZIP or place → Enter a 5-digit ZIP code",
+    /5-digit ZIP/.test(await lookupError(p, "zzqx", /5-digit/)),
   );
   const nf = await lookupError(p, "77998", /77998/);
   check("not found → message (+ closest ZIP hint)", /77998/.test(nf), nf);

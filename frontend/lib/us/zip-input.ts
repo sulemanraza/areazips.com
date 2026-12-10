@@ -15,7 +15,12 @@ export const ZIP_MESSAGES = {
   notFoundSuggest: (zip: string, near: string) =>
     `ZIP ${zip} was not found. The closest ZIP code number we have is ${near}.`,
   textNotFound: "Not found. Try a ZIP code or a city like “Houston, TX”.",
-  needState: (city: string) => `Add the state, e.g. “${city}, TX”.`,
+  /** A bare name in several states: the "Did you mean" list follows (GUI audit A). */
+  /** County tool: a place is not a ZIP – its ZIP codes follow to pick from. */
+  pickZip: (place: string, zips: number) =>
+    `${place} has ${zips} ZIP code${zips === 1 ? "" : "s"}. Pick one to see its county.`,
+  pickPlace: (name: string, states: number) =>
+    `“${name}” is in ${states} states. Pick one below or add the state.`,
   mapNotFound:
     "Not found. Try a ZIP code, a city like “Pasadena, TX” or a county like “Fort Bend County”.",
   mapNoPoint: "Type a ZIP code, a city or a county.",

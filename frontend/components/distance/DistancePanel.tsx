@@ -1,5 +1,6 @@
 "use client";
 
+import { NameChoiceList } from "@/components/ui/ChoiceList";
 import { HelpLine } from "@/components/ui/HelpLine";
 import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
 import { Icon } from "@/components/ui/Icon";
@@ -26,13 +27,14 @@ function Field(p: {
   value: string;
   onChange: (v: string) => void;
   error: string | null;
-  /** Id of a hint below the pair that describes this field ("Also in …"). */
-  noteId?: string | null;
+  /** Id of a "Did you mean" list below the pair that belongs to this field. */
+  choicesId?: string | null;
   placeholder?: string;
   numeric?: boolean;
 }) {
   const err = `${p.id}-err`;
-  const describedBy = p.error ? err : (p.noteId ?? undefined);
+  const describedBy =
+    [p.error ? err : null, p.choicesId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="field">
       <label className="cap" htmlFor={p.id}>
@@ -93,7 +95,7 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
               value={t.fromText}
               onChange={t.setFrom}
               error={t.errors.from}
-              noteId={t.notes.from ? "from-note" : null}
+              choicesId={t.choices.from ? "from-choices" : null}
               placeholder="ZIP or city"
             />
             <button
@@ -110,21 +112,21 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
               value={t.toText}
               onChange={t.setTo}
               error={t.errors.to}
-              noteId={t.notes.to ? "to-note" : null}
+              choicesId={t.choices.to ? "to-choices" : null}
               placeholder="ZIP or city"
             />
           </div>
-          {/* A bare name in several states: which one was used (GUI audit #14). */}
-          {t.notes.from ? (
-            <p className="hint" id="from-note" role="status">
-              <b>From:</b> {t.notes.from}
-            </p>
-          ) : null}
-          {t.notes.to ? (
-            <p className="hint" id="to-note" role="status">
-              <b>To:</b> {t.notes.to}
-            </p>
-          ) : null}
+          {/* A bare name in several states: pick one (GUI audit A). */}
+          <NameChoiceList
+            forId="from"
+            choices={t.choices.from}
+            onPick={(label) => void t.pick("from", label)}
+          />
+          <NameChoiceList
+            forId="to"
+            choices={t.choices.to}
+            onPick={(label) => void t.pick("to", label)}
+          />
           <fieldset className="fs">
             <legend className="cap">Units</legend>
             <Segmented

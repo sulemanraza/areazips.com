@@ -14,6 +14,52 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** B: paste list with 2 centers (one a map point) at 1440 and 1024: readable center names, distance visible. */
+  async B() {
+    for (const [w, h] of [[1440, 900], [1024, 768]]) {
+      const { ctx, p } = await openPage(b, { w, h });
+      await p.goto(BASE); await p.waitForSelector('.results[data-status="ready"]', { timeout: 60000 }); await toTool(p);
+      await p.click('button:has-text("center (1/")'); await p.fill("#center-1", "29.78, -95.55"); await p.press("#center-1", "Enter"); await p.waitForTimeout(2500);
+      await p.click("#pane-tab-paste");
+      await p.fill("#paste-in", "77001 77002 77003 77084 77450 77494 77002"); await p.click('button:has-text("Check distances")'); await p.waitForTimeout(2500);
+      const r = await p.evaluate(() => { const box = document.querySelector(".paste-out"); const d = box.querySelectorAll("th")[1].getBoundingClientRect(); return { text: box.innerText.replace(/\s+/g, " ").slice(0, 260), coords: /-?\d+\.\d+,\s*-?\d+\.\d+/.test(box.textContent), side: box.scrollWidth > box.clientWidth + 1, distInside: d.right <= box.getBoundingClientRect().right + 0.5 }; });
+      res("B", !r.coords && !r.side && r.distInside, `${w}x${h} ${JSON.stringify(r)}`);
+      await p.locator(".paste-out").screenshot({ path: `${OUT}home-${w}x${h}-light-B-paste-centers-${WHEN}.png` });
+      await ctx.close();
+    }
+  },
+  /** A: a bare name in several states → "Did you mean" list (largest first, ZIP counts) in all 4 tools; "City, ST" → no list. */
+  async A() {
+    const { ctx, p } = await openPage(b, { w: 1440, h: 900 });
+    const list = () => p.evaluate(() => [...document.querySelectorAll("[data-tool] .choices .choice")].map((b) => b.innerText.replace(/\s+/g, " ").trim()));
+    const tools = [
+      ["home", "", async (q) => { await p.fill("#center-0", q); await p.press("#center-0", "Enter"); }, '.results[data-status="ready"]'],
+      ["zip-code-distance", "zip-code-distance/", async (q) => { await p.fill("#from", q); await p.fill("#to", "77002"); await p.click('button:has-text("Find distance")'); }, ".resultbox .big"],
+      ["zip-code-map", "zip-code-map/", async (q) => { await p.fill("#map-search", q); await p.press("#map-search", "Enter"); }, "#map-search"],
+      ["county-by-zip-code", "county-by-zip-code/", async (q) => { await p.fill("#county-zip", q); await p.click('button:has-text("Find county")'); }, '.countybox[data-status="ready"]'],
+    ];
+    for (const [name, path, type, ready] of tools) {
+      await p.goto(BASE + path); await p.waitForSelector(ready, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500); await toTool(p);
+      for (const q of ["Springfield", "Portland"]) {
+        await type(q); await p.waitForTimeout(3500);
+        const l = await list();
+        res("A", l.length >= 2 && l.every((x) => /, [A-Z]{2} \d/.test(x)), `${name} "${q}" → ${l.join(" | ")}`);
+        if (q === "Springfield") await snap(p, `${name}-1440x900-light-A-did-you-mean`, { x: 0, y: 0, width: 1440, height: 640 });
+      }
+      await type("Springfield, IL"); await p.waitForTimeout(3500);
+      const l2 = await list();
+      const shown = await p.evaluate(() => document.querySelector("[data-tool] .choices .cap")?.textContent ?? "");
+      res("A", name === "county-by-zip-code" ? /ZIP codes in Springfield, IL/.test(shown) : l2.length === 0, `${name} "Springfield, IL" → list "${shown}" ${l2.length}`);
+      // Pick from the list (bare name again, first choice).
+      await type("Portland"); await p.waitForTimeout(3500);
+      const first = await p.locator("[data-tool] .choices .choice").first().getAttribute("data-choice");
+      await p.locator("[data-tool] .choices .choice").first().click(); await p.waitForTimeout(3500);
+      const after = await p.evaluate(() => ({ choices: document.querySelectorAll("[data-tool] .choices .choice").length, err: [...document.querySelectorAll("[data-tool] [role=alert]")].map((e) => e.textContent).join(" ") }));
+      res("A", name === "county-by-zip-code" ? after.choices > 0 : after.choices === 0 && !after.err, `${name} pick "${first}" → ${JSON.stringify(after)}`);
+    }
+    res("A", p.errs.length === 0, `console: ${p.errs.slice(0, 2).join(" | ")}`);
+    await ctx.close();
+  },
   /** Data sources table fits 1024 (no sideways scroll); host names break at dots only. */
   async 6() {
     for (const theme of ["light", "dark"]) {

@@ -1,5 +1,7 @@
 "use client";
 
+import { NameChoiceList } from "@/components/ui/ChoiceList";
+import type { NameChoices } from "@/lib/search/map-search";
 import { HelpLine } from "@/components/ui/HelpLine";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { ColorMode } from "@/lib/map/choropleth";
@@ -16,7 +18,11 @@ type Props = {
   query: string;
   onQuery: (text: string) => void;
   onSearch: () => void;
+  /** Search this text now ("Did you mean" pick). */
+  onPick: (text: string) => void;
   error: string | null;
+  /** "Did you mean" list (a bare name in several states). */
+  choices: NameChoices | null;
   busy: boolean;
   /** Lowercase code of the state on screen, or null. */
   state: string | null;
@@ -55,7 +61,11 @@ export function MapToolPanel(p: Props) {
             maxLength={80}
             value={p.query}
             aria-invalid={p.error ? true : undefined}
-            aria-describedby={p.error ? errId : undefined}
+            aria-describedby={
+              [p.error ? errId : null, p.choices ? "map-search-choices" : null]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
             onChange={(e) => p.onQuery(e.target.value)}
           />
           <button
@@ -72,6 +82,11 @@ export function MapToolPanel(p: Props) {
             {p.error}
           </p>
         ) : null}
+        <NameChoiceList
+          forId="map-search"
+          choices={p.choices}
+          onPick={(label) => p.onPick(label)}
+        />
         <HelpLine
           className="hint map-hint"
           label="Examples"

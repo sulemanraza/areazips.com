@@ -15,6 +15,7 @@ import {
   RADIUS_MAX,
   RADIUS_MIN,
 } from "@/lib/site";
+import type { NameChoices } from "./map-search";
 import { snapRadius, type ShareState } from "./url-state";
 
 export type CenterField = {
@@ -23,6 +24,8 @@ export type CenterField = {
   query: string;
   point: LatLng | null;
   error: string | null;
+  /** "Did you mean" list when the text is a name in several states (GUI audit A). */
+  choices?: NameChoices | null;
   /** Text waiting for a lookup (Enter, leaving the field, submit, share link); null = none. */
   pending: string | null;
   /** Text that `point` / `error` belong to; repeats of it are not looked up again. */
@@ -50,6 +53,7 @@ export type ToolAction =
       query: string;
       point: LatLng | null;
       error: string | null;
+      choices?: NameChoices | null;
     }
   | { type: "placeCenter"; point: LatLng; query: string }
   | { type: "addCenter" }
@@ -86,7 +90,14 @@ function commitField(c: CenterField, submit: boolean): CenterField {
   if (q === c.resolvedFor && (q !== "" || !submit))
     return { ...c, pending: null };
   if (q === "" && !submit) {
-    return { ...c, point: null, error: null, pending: null, resolvedFor: "" };
+    return {
+      ...c,
+      point: null,
+      error: null,
+      choices: null,
+      pending: null,
+      resolvedFor: "",
+    };
   }
   return { ...c, pending: q };
 }
@@ -193,6 +204,7 @@ export function toolReducer(s: ToolState, a: ToolAction): ToolState {
       return updateCenter(s, a.id, {
         point: a.point,
         error: a.error,
+        choices: a.choices ?? null,
         pending: null,
         resolvedFor: a.query,
       });
@@ -203,6 +215,7 @@ export function toolReducer(s: ToolState, a: ToolAction): ToolState {
         query: a.query,
         point: a.point,
         error: null,
+        choices: null,
         pending: null,
         resolvedFor: a.query,
       });

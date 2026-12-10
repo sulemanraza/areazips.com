@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { DATA_ERROR, lookupZips } from "@/lib/data/loaders";
 import type { Unit } from "@/lib/search/geo";
 import type { ZipRecord } from "@/lib/search/inclusion";
-import { pasteRows } from "@/lib/search/search-view";
+import { centerName, pasteRows } from "@/lib/search/search-view";
 import { BULK_LIMIT } from "@/lib/site";
 import {
   distanceHeader,
@@ -106,8 +106,8 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
   );
   const missing = rows.filter((r) => !r.record).length;
   const multi = centers.length > 1;
-  const centerTitle = (i: number | null) =>
-    i === null ? undefined : `Center ${i + 1}: ${centers[i].label}`;
+  const nameOf = (i: number) =>
+    centerName(centers[i].label, centers[i].fieldIndex);
   const notes = [
     lookup.truncated
       ? `Only the first ${formatCount(BULK_LIMIT)} were used.`
@@ -121,11 +121,14 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
   return (
     <div className="paste-out">
       <p className="hint" role="status">
-        {formatCount(rows.length)} ZIP codes checked. {notes.join(" ")}
+        {formatCount(rows.length)} ZIP codes checked
+        {!multi && centers.length ? `, distance to ${nameOf(0)}` : ""}.{" "}
+        {notes.join(" ")}
       </p>
       {/* The asked-for number right after the ZIP, so it never sits off to
-          the right of the narrow panel; the center as its number + color,
-          only when there are 2+ centers (GUI audit #11). */}
+          the right of the narrow panel (GUI audit #11); with 2+ centers the
+          nearest one is a readable line under the city, never coordinates
+          (GUI audit B: "Center 1 · 77002", "Map point 2"). */}
       <table>
         <thead>
           <tr>
@@ -134,7 +137,6 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
               {distanceHeader(unit)}
             </th>
             <th scope="col">City</th>
-            {multi ? <th scope="col">Center</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -148,25 +150,20 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
                   </td>
                   <td>
                     {r.record.city}, {r.record.state}
+                    {multi && r.centerIndex !== null ? (
+                      <small className="paste-center">
+                        <span
+                          className={`cdot k${centers[r.centerIndex].fieldIndex}`}
+                          aria-hidden="true"
+                        />
+                        {/* "Center 1" never splits; a break only after "·". */}
+                        {nameOf(r.centerIndex).replace(/ (\d+)/, "\u00a0$1")}
+                      </small>
+                    ) : null}
                   </td>
-                  {multi ? (
-                    <td title={centerTitle(r.centerIndex)}>
-                      {r.centerIndex === null ? (
-                        "–"
-                      ) : (
-                        <>
-                          <span
-                            className={`cdot k${r.centerIndex}`}
-                            aria-hidden="true"
-                          />{" "}
-                          {r.centerIndex + 1}
-                        </>
-                      )}
-                    </td>
-                  ) : null}
                 </>
               ) : (
-                <td colSpan={multi ? 3 : 2} className="muted">
+                <td colSpan={2} className="muted">
                   Not found
                 </td>
               )}

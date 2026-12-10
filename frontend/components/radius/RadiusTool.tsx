@@ -99,6 +99,7 @@ export function RadiusTool({ acsLabel, stateNames }: Props) {
           query,
           point: r.ok ? r.point : null,
           error: r.ok ? null : r.message,
+          choices: r.ok ? null : (r.choices ?? null),
         });
       });
     }

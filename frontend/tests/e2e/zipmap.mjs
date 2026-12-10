@@ -200,24 +200,20 @@ async function screenOf(p, sel, [lng, lat]) {
 
   const q = await open();
   await go(q.p, "#q=Pasadena");
-  await q.p.waitForSelector(".zcard[data-group]");
-  const name = await q.p.getAttribute(".zcard[data-group]", "data-group");
-  const also = await q.p
-    .locator('.zcard .nb:has(.cap:text("Also in")) button')
-    .allTextContents();
+  await q.p.waitForSelector("#map-search-choices .choice");
+  const offered = await q.p
+    .locator("#map-search-choices .choice")
+    .evaluateAll((b) => b.map((x) => x.dataset.choice));
   check(
-    "#q=Pasadena (no state yet) → Pasadena, CA (most people)",
-    name === "Pasadena, CA",
-    name,
+    "#q=Pasadena (no state) → Did you mean CA, TX, MD (no silent pick)",
+    ["Pasadena, CA", "Pasadena, TX", "Pasadena, MD"].every((c) =>
+      offered.includes(c),
+    ) && !(await q.p.$(".zcard[data-group]")),
+    offered.join(" | "),
   );
-  check(
-    "… other states offered (TX, MD)",
-    also.includes("TX") && also.includes("MD"),
-    also.join(","),
-  );
-  await q.p.click('.zcard .chips button:text("TX")');
+  await q.p.click('#map-search-choices .choice[data-choice="Pasadena, TX"]');
   await q.p.waitForSelector('.zcard[data-group="Pasadena, TX"]');
-  check("“Also in TX” → Pasadena, TX", true);
+  check("pick “Pasadena, TX” → its ZIPs", true);
   const grey = await q.p.locator(".zmap path.zp.on.off").count();
   check("ZIPs outside the group are grey", grey > 100, String(grey));
   await q.ctx.close();

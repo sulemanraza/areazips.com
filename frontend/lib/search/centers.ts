@@ -11,7 +11,8 @@ import {
 } from "@/lib/data/loaders";
 import { roundPoint, type LatLng } from "./geo";
 import type { ZipRecord } from "./inclusion";
-import { LAUNCH_CITIES } from "@/lib/us/locations";
+import { resolveMapQuery, type NameChoices } from "./map-search";
+import { stateCodeFor } from "./state-code";
 import {
   ZIP_MESSAGES,
   closestZipNumber,
@@ -21,7 +22,9 @@ import {
 } from "@/lib/us/zip-input";
 
 export type ResolvedCenter =
-  { ok: true; point: LatLng } | { ok: false; message: string };
+  | { ok: true; point: LatLng }
+  /** `choices`: a name in several states – the "Did you mean" list. */
+  | { ok: false; message: string; choices?: NameChoices };
 
 /**
  * City point = average of the ZIP locations with that city name
@@ -34,16 +37,6 @@ export function cityPoint(zips: readonly ZipRecord[]): LatLng | null {
   const lat = use.reduce((s, z) => s + z.lat, 0) / use.length;
   const lng = use.reduce((s, z) => s + z.lng, 0) / use.length;
   return roundPoint({ lat, lng });
-}
-
-/** Lowercase state code for "TX", "tx" or "Texas"; null if unknown. */
-export async function stateCodeFor(text: string): Promise<string | null> {
-  const key = normalizeName(text);
-  const states = await loadStates();
-  const hit = states.find(
-    (s) => s.code === key || normalizeName(s.name) === key,
-  );
-  return hit ? hit.code : null;
 }
 
 async function resolveZip(zip: string): Promise<ResolvedCenter> {
@@ -80,11 +73,14 @@ async function resolveCity(
   const split = splitTrailingState(city, await loadStates());
   const splitPoint = split ? await cityInState(split.city, split.state) : null;
   if (splitPoint) return { ok: true, point: splitPoint };
-  // Without a state we only know our launch cities ("Houston" → TX).
-  const key = normalizeName(city);
-  const code = LAUNCH_CITIES.find((c) => normalizeName(c.name) === key)?.state;
-  if (!code) return { ok: false, message: ZIP_MESSAGES.needState(city) };
-  const point = await cityInState(city, code);
+  // No state: a name in one state is used (city or county); a name in
+  // several states gives the "Did you mean" list, like every tool (GUI audit A).
+  const r = await resolveMapQuery(city, null);
+  if (r.kind === "choices")
+    return { ok: false, message: r.message, choices: r.choices };
+  if (r.kind !== "group")
+    return { ok: false, message: ZIP_MESSAGES.textNotFound };
+  const point = cityPoint(r.group.zips);
   return point
     ? { ok: true, point }
     : { ok: false, message: ZIP_MESSAGES.textNotFound };

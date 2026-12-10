@@ -11,7 +11,8 @@ import {
   type DistanceRow,
 } from "@/lib/search/distance-bulk";
 import { readBulkHash } from "@/lib/search/bulk-link";
-import { ambiguousPick, resolvePlace, type Place } from "@/lib/search/place";
+import { resolvePlace, type Place } from "@/lib/search/place";
+import type { NameChoices } from "@/lib/search/map-search";
 import { COUNTRY } from "@/lib/data/country";
 import type { Unit } from "@/lib/search/geo";
 import { MAX_QUERY_LENGTH, parseQuery } from "@/lib/us/zip-input";
@@ -56,10 +57,10 @@ export function useDistanceTool() {
     from: string | null;
     to: string | null;
   }>({ from: null, to: null });
-  /** "Also in IL, MA …" under a field whose bare name was in several states (#14). */
-  const [notes, setNotes] = useState<{
-    from: string | null;
-    to: string | null;
+  /** "Did you mean" lists for a bare name in several states (GUI audit A). */
+  const [choices, setChoices] = useState<{
+    from: NameChoices | null;
+    to: NameChoices | null;
   }>({ from: null, to: null });
   const [unit, setUnitState] = useState<Unit>(COUNTRY.defaultUnit);
   const unitRef = useRef<Unit>(COUNTRY.defaultUnit);
@@ -82,27 +83,19 @@ export function useDistanceTool() {
     const [a, b] = await Promise.all([resolvePlace(from), resolvePlace(to)]);
     if (id !== run.current) return false;
     setErrors({ from: a.ok ? null : a.message, to: b.ok ? null : b.message });
+    setChoices({
+      from: a.ok ? null : (a.choices ?? null),
+      to: b.ok ? null : (b.choices ?? null),
+    });
     if (!a.ok || !b.ok) {
-      setNotes({ from: null, to: null });
       // No old result next to a wrong field (Copy / Share would use it, #13).
       setSingle(null);
       setSingleStatus("error");
       return false;
     }
-    // "Springfield" → "Springfield, MO" in the field, the other states below.
-    const pickA = ambiguousPick(from, a.place);
-    const pickB = ambiguousPick(to, b.place);
-    if (pickA) setFrom(pickA.label);
-    if (pickB) setTo(pickB.label);
-    setNotes({ from: pickA?.note ?? null, to: pickB?.note ?? null });
     setSingle({ from: a.place, to: b.place });
     setSingleStatus("ready");
-    writeUrl(
-      modeRef.current,
-      pickA?.label ?? from.trim(),
-      pickB?.label ?? to.trim(),
-      unitRef.current,
-    );
+    writeUrl(modeRef.current, from.trim(), to.trim(), unitRef.current);
     return true;
   }, []);
 
@@ -200,7 +193,14 @@ export function useDistanceTool() {
     toText,
     setTo,
     errors,
-    notes,
+    choices,
+    /** A "Did you mean" pick: fill that field and measure again. */
+    pick: (field: "from" | "to", label: string) => {
+      if (field === "from") setFrom(label);
+      else setTo(label);
+      const [a, b] = field === "from" ? [label, toText] : [fromText, label];
+      return calc(a, b).then(trackSingleSearch);
+    },
     unit,
     setUnit,
     single,

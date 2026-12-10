@@ -139,6 +139,21 @@
     margin-top: 10px;
     overflow: auto;
   }
+  /* The narrow left panel (217 px at 1024, minus its scrollbar): the city
+     cell may wrap at spaces so ZIP · distance · city always fit (#11, B). */
+  .paste-out td:last-child {
+    white-space: normal;
+  }
+  /* Nearest center under the city (2+ centers, GUI audit B); may wrap. */
+  .paste-center {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 17px;
+    white-space: normal;
+  }
 
   /* Color dots: r0–r2 = rings, k0–k9 = centers. */
   .cdot {
@@ -217,6 +232,10 @@
     }
     .center-list[data-multi]:has(.err) {
       max-height: calc(var(--fl-ctl) + 52px);
+    }
+    /* A "Did you mean" list is never hidden in the scroll box (GUI audit A). */
+    .center-list[data-multi]:has(.choices) {
+      max-height: none;
     }
   }
   /* Compact by need, step "space" (lib/ui/fit-steps.ts): slimmer include

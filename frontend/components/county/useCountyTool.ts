@@ -12,6 +12,13 @@ import {
   type StateCountySplits,
 } from "@/lib/data/loaders";
 import { readBulkHash } from "@/lib/search/bulk-link";
+import {
+  groupZipChoices,
+  resolveMapQuery,
+  type ZipGroup,
+} from "@/lib/search/map-search";
+import { formatCount } from "@/lib/search/totals";
+import { nameChoiceItems, type ChoiceItem } from "@/components/ui/ChoiceList";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import {
   closestZipNumber,
@@ -24,6 +31,26 @@ import { COUNTY_BULK_EXAMPLE, COUNTY_EXAMPLE_ZIP } from "@/lib/site";
 import { countyAnswer, type CountyAnswer } from "@/lib/us/county-shares";
 
 export type CountyMode = "single" | "bulk";
+
+/** Pick list under the field when a place name was typed (GUI audit A). */
+export type CountyChoices = {
+  title: string;
+  items: ChoiceItem[];
+  more: string | null;
+};
+
+/** A place's ZIP codes to pick from: the county tool needs one ZIP. */
+function zipPickList(group: ZipGroup): CountyChoices {
+  const { zips, more } = groupZipChoices(group);
+  return {
+    title: `ZIP codes in ${group.name}`,
+    items: zips.map((z) => ({
+      label: z.zip,
+      detail: z.pop ? `${formatCount(z.pop)} people` : undefined,
+    })),
+    more: more ? `and ${formatCount(more)} more` : null,
+  };
+}
 type Status = "idle" | "loading" | "ready" | "error";
 
 export type CountyResult = {
@@ -67,6 +94,7 @@ export function useCountyTool() {
   const [mode, setModeState] = useState<CountyMode>("single");
   const [zipText, setZipText] = useState<string>(COUNTY_EXAMPLE_ZIP);
   const [error, setError] = useState<string | null>(null);
+  const [choices, setChoices] = useState<CountyChoices | null>(null);
   const [result, setResult] = useState<CountyResult>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [bulkText, setBulkText] = useState(COUNTY_BULK_EXAMPLE);
@@ -88,11 +116,23 @@ export function useCountyTool() {
       setResult(null);
       setStatus("error");
     };
+    setChoices(null);
+    if (q.kind === "city") {
+      // A place name: "Did you mean" (several states) or its ZIPs to pick.
+      setStatus("loading");
+      const r = await resolveMapQuery(raw, null);
+      if (id !== run.current) return;
+      if (r.kind === "choices") {
+        setChoices({ title: "Did you mean", ...nameChoiceItems(r.choices) });
+        return fail(r.message);
+      }
+      if (r.kind !== "group") return fail(NOT_A_ZIP);
+      setChoices(zipPickList(r.group));
+      return fail(ZIP_MESSAGES.pickZip(r.group.name, r.group.zips.length));
+    }
     if (q.kind !== "zip") {
-      return fail(
-        // Empty or a city: this tool takes ZIP codes only (GUI audit #18).
-        q.kind === "error" ? q.message : NOT_A_ZIP,
-      );
+      // Empty or wrong: this tool takes ZIP codes (GUI audit #18).
+      return fail(q.kind === "error" ? q.message : NOT_A_ZIP);
     }
     setZipText(q.zip);
     setStatus("loading");
@@ -196,6 +236,13 @@ export function useCountyTool() {
     zipText,
     setZipText,
     error,
+    choices,
+    /** A pick from the list: a place ("Springfield, IL") or one of its ZIPs. */
+    pick: (label: string) => {
+      setZipText(label);
+      track("tool_search", { tool: "county", mode: "single" });
+      return lookup(label);
+    },
     result,
     status,
     lookup: (zip?: string) => {

@@ -2,7 +2,11 @@
 
 import { replaceUrl } from "@/lib/ui/replace-url";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { resolveMapQuery, type ZipGroup } from "@/lib/search/map-search";
+import {
+  resolveMapQuery,
+  type NameChoices,
+  type ZipGroup,
+} from "@/lib/search/map-search";
 import {
   decodeMapHash,
   encodeMapHash,
@@ -57,6 +61,8 @@ export function useMapTool() {
   const [view, setView] = useState<View>(START);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
+  /** "Did you mean" list for a bare name in several states (GUI audit A). */
+  const [choices, setChoices] = useState<NameChoices | null>(null);
   const [busy, setBusy] = useState(false);
   const runId = useRef(0);
 
@@ -68,6 +74,7 @@ export function useMapTool() {
     setBusy(false);
     setLink(null);
     setError(null);
+    setChoices(null);
     setQuery("");
     setView((v) => ({
       state: code,
@@ -83,6 +90,7 @@ export function useMapTool() {
   const showZip = useCallback((z: ZipRecord, fly: boolean) => {
     setLink({ zip: z.zip });
     setError(null);
+    setChoices(null);
     setQuery(z.zip);
     setView((v) => ({
       state: z.state.toLowerCase(),
@@ -119,7 +127,8 @@ export function useMapTool() {
       const result = await resolveMapQuery(text, active);
       if (id !== runId.current) return false;
       setBusy(false);
-      if (result.kind === "error") {
+      setChoices(result.kind === "choices" ? result.choices : null);
+      if (result.kind === "error" || result.kind === "choices") {
         setError(result.message);
         return false;
       }
@@ -169,6 +178,7 @@ export function useMapTool() {
     query,
     setQuery,
     error,
+    choices,
     busy,
     pickState,
     showZip,

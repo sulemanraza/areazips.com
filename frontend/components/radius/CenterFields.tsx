@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dispatch } from "react";
+import { NameChoiceList } from "@/components/ui/ChoiceList";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { Icon } from "@/components/ui/Icon";
 import { MAX_CENTERS } from "@/lib/site";
@@ -51,7 +52,14 @@ export function CenterFields({ centers, dispatch, onMyLocation }: Props) {
                   enterKeyHint="search"
                   maxLength={MAX_QUERY_LENGTH}
                   aria-invalid={c.error ? true : undefined}
-                  aria-describedby={c.error ? errId : undefined}
+                  aria-describedby={
+                    [
+                      c.error ? errId : null,
+                      c.choices ? `${inputId}-choices` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  }
                   onChange={(e) =>
                     dispatch({
                       type: "setQuery",
@@ -83,6 +91,14 @@ export function CenterFields({ centers, dispatch, onMyLocation }: Props) {
                   {c.error}
                 </p>
               ) : null}
+              <NameChoiceList
+                forId={inputId}
+                choices={c.choices}
+                onPick={(label) => {
+                  dispatch({ type: "setQuery", id: c.id, query: label });
+                  dispatch({ type: "commit", id: c.id });
+                }}
+              />
             </div>
           );
         })}

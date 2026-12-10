@@ -1,8 +1,10 @@
 /**
- * What the ZIP code map's search box finds: one ZIP, or a group of ZIPs (a city
- * or a county) in one state. Names without a state ("Pasadena") are looked up in
- * the small name index (names/{letter}.json); the state on screen wins, else the
- * state where most people live under that name. Field rules: lib/us/zip-input.ts.
+ * What a ZIP / place field finds (ZIP map, distance, radius, county): one ZIP,
+ * or a group of ZIPs (a city or a county) in one state. Names without a state
+ * ("Pasadena") are looked up in the small name index (names/{letter}.json): a
+ * name in one state is used as is; a name in several states gives a short
+ * "Did you mean" list, largest first – never a silent pick (GUI audit A).
+ * Field rules: lib/us/zip-input.ts.
  */
 
 import {
@@ -20,7 +22,7 @@ import {
   splitTrailingState,
   ZIP_MESSAGES,
 } from "@/lib/us/zip-input";
-import { stateCodeFor } from "./centers";
+import { stateCodeFor } from "./state-code";
 import type { ZipRecord } from "./inclusion";
 
 export type ZipGroup = {
@@ -34,9 +36,25 @@ export type ZipGroup = {
   others: string[];
 };
 
+/** How many places the "Did you mean" list names (each loads one state file). */
+export const PLACE_CHOICES_SHOWN = 6;
+
+/** One place of a "Did you mean" list: "Springfield, IL" with 13 ZIP codes. */
+export type PlaceChoice = { label: string; zips: number };
+
+/** A name without its state found in several states: the places with the most people, most ZIP codes first. */
+export type NameChoices = {
+  /** The name as typed ("Springfield"). */
+  name: string;
+  choices: PlaceChoice[];
+  /** States with the name that the list leaves out. */
+  more: number;
+};
+
 export type MapSearchResult =
   | { kind: "zip"; record: ZipRecord }
   | { kind: "group"; group: ZipGroup }
+  | { kind: "choices"; choices: NameChoices; message: string }
   | { kind: "error"; message: string };
 
 /**
@@ -115,6 +133,26 @@ async function statesWithName(
     : unique;
 }
 
+/** The "Did you mean" list for a name in 2+ states, else null (one place: no list). */
+async function nameChoices(name: string): Promise<NameChoices | null> {
+  const states = await statesWithName(name, null);
+  if (states.length < 2) return null;
+  const groups = await Promise.all(
+    states.slice(0, PLACE_CHOICES_SHOWN).map((code) => findInState(code, name)),
+  );
+  const choices = groups
+    .filter((g): g is ZipGroup => g !== null)
+    .map((g) => ({ label: g.name, zips: g.zips.length }))
+    // Largest first by the number shown (ZIP codes); ties keep most people first.
+    .sort((a, b) => b.zips - a.zips);
+  if (choices.length < 2) return null;
+  return {
+    name: name.trim(),
+    choices,
+    more: Math.max(0, states.length - PLACE_CHOICES_SHOWN),
+  };
+}
+
 async function resolveName(
   city: string,
   stateText: string | null,
@@ -133,6 +171,15 @@ async function resolveName(
   const split = splitTrailingState(city, await loadStates());
   const splitGroup = split ? await findInState(split.state, split.city) : null;
   if (splitGroup) return { kind: "group", group: splitGroup };
+  const choices = await nameChoices(city);
+  if (choices) {
+    const total = choices.choices.length + choices.more;
+    return {
+      kind: "choices",
+      choices,
+      message: ZIP_MESSAGES.pickPlace(city.trim(), total),
+    };
+  }
   const states = await statesWithName(city, active);
   for (const code of states) {
     const group = await findInState(code, city, states);
@@ -172,4 +219,24 @@ export async function resolveMapQuery(
   } catch {
     return { kind: "error", message: DATA_ERROR };
   }
+}
+
+/** How many ZIP codes of a place the county tool offers to pick. */
+export const GROUP_ZIPS_SHOWN = 12;
+
+/**
+ * A place's ZIP codes to pick from (county tool: it needs one ZIP): most
+ * people first, then by ZIP; at most `limit`, plus how many were left out.
+ */
+export function groupZipChoices(
+  group: ZipGroup,
+  limit = GROUP_ZIPS_SHOWN,
+): { zips: ZipRecord[]; more: number } {
+  const sorted = [...group.zips].sort(
+    (a, b) => (b.pop ?? -1) - (a.pop ?? -1) || a.zip.localeCompare(b.zip),
+  );
+  return {
+    zips: sorted.slice(0, limit),
+    more: Math.max(0, sorted.length - limit),
+  };
 }
