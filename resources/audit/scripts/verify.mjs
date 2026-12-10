@@ -14,6 +14,27 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** Distance + county: a wrong input clears the old result (no Copy / Share on it); #18 county empty text. */
+  async 13() {
+    const { ctx, p } = await openPage(b, { w: 1440, h: 900 });
+    await p.goto(BASE + "zip-code-distance/"); await p.waitForTimeout(3000);
+    await p.fill("#from", "77002"); await p.fill("#to", "10001"); await p.click('button:has-text("Find distance")'); await p.waitForTimeout(2000);
+    await toTool(p);
+    const okBefore = await p.locator(".resultbox .big").count();
+    await p.fill("#from", "00000"); await p.click('button:has-text("Find distance")'); await p.waitForTimeout(2000);
+    const d = await p.evaluate(() => ({ big: !!document.querySelector(".resultbox .big"), copy: !!document.querySelector('[data-tool] [data-export="copy-result"]:not([disabled])'), err: document.querySelector("#from-err, [id$=from-err]")?.textContent }));
+    res(13, okBefore && !d.big && !d.copy && d.err, `distance ${JSON.stringify(d)}`);
+    await snap(p, "zip-code-distance-1440x900-light-13-error-clears-result");
+    await p.goto(BASE + "county-by-zip-code/"); await p.waitForSelector('.countybox[data-status="ready"]', { timeout: 60000 });
+    await toTool(p);
+    for (const v of ["00000", ""]) {
+      await p.fill("#county-zip", v); await p.click('button:has-text("Find county")'); await p.waitForTimeout(2000);
+      const c = await p.evaluate(() => ({ card: !!document.querySelector(".countybox .big-name"), copy: !!document.querySelector('[data-tool] [data-export="copy-result"]'), err: document.querySelector("#county-zip-err")?.textContent }));
+      res(v ? 13 : 18, v ? !c.card && !c.copy && c.err : /5-digit/.test(c.err ?? ""), `county "${v}" ${JSON.stringify(c)}`);
+      if (v) await snap(p, "county-by-zip-code-1440x900-light-13-error-clears-result");
+    }
+    await ctx.close();
+  },
   /** County result card on phones / tablet: no inner scroll in shares, links not under the export bar. */
   async 1() {
     for (const [w, h, theme] of [[390, 844, "light"], [360, 740, "dark"], [768, 1024, "light"]]) {

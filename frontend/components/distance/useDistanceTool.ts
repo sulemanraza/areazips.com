@@ -70,6 +70,8 @@ export function useDistanceTool() {
     if (id !== run.current) return false;
     setErrors({ from: a.ok ? null : a.message, to: b.ok ? null : b.message });
     if (!a.ok || !b.ok) {
+      // No old result next to a wrong field (Copy / Share would use it, #13).
+      setSingle(null);
       setSingleStatus("error");
       return false;
     }

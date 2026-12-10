@@ -81,15 +81,18 @@ export function useCountyTool() {
     const q = parseQuery(raw);
     // Every lookup (even a wrong entry) makes older answers stale.
     const id = ++run.current;
+    // A failed lookup clears the old answer: no result (or Copy / Share)
+    // that does not match the field (GUI audit #13).
+    const fail = (message: string) => {
+      setError(message);
+      setResult(null);
+      setStatus("error");
+    };
     if (q.kind !== "zip") {
-      setError(
-        q.kind === "error"
-          ? q.message
-          : q.kind === "empty"
-            ? ZIP_MESSAGES.empty
-            : NOT_A_ZIP,
+      return fail(
+        // Empty or a city: this tool takes ZIP codes only (GUI audit #18).
+        q.kind === "error" ? q.message : NOT_A_ZIP,
       );
-      return setStatus("error");
     }
     setZipText(q.zip);
     setStatus("loading");
@@ -98,12 +101,11 @@ export function useCountyTool() {
       if (!record) {
         const near = closestZipNumber(q.zip, samePrefix);
         if (id !== run.current) return;
-        setError(
+        return fail(
           near
             ? ZIP_MESSAGES.notFoundSuggest(q.zip, near)
             : ZIP_MESSAGES.notFound(q.zip),
         );
-        return setStatus("error");
       }
       const code = record.state.toLowerCase();
       const [splits, stateZips] = await Promise.all([
@@ -118,8 +120,7 @@ export function useCountyTool() {
       writeUrl(modeRef.current, q.zip);
     } catch {
       if (id !== run.current) return;
-      setError(DATA_ERROR);
-      setStatus("error");
+      fail(DATA_ERROR);
     }
   }, []);
 

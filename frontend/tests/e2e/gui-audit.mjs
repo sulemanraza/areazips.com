@@ -115,5 +115,40 @@ for (const [w, h] of [
   await ctx.close();
 }
 
+// ---------- #13 A wrong input clears the old result (distance + county) ----------
+{
+  const { ctx, p } = await open();
+  await p.goto(`${BASE}zip-code-distance/`);
+  await p.waitForSelector(".resultbox .big");
+  await p.fill("#from", "00000");
+  await p.click('button:has-text("Find distance")');
+  await p.waitForSelector('.resultbox[data-status="error"]');
+  const d = await p.evaluate(() => ({
+    result: !!document.querySelector(".resultbox .big"),
+    copy: !!document.querySelector('[data-tool] [data-export="copy-result"]'),
+  }));
+  check(
+    "#13 distance: wrong From → old result and Copy / Share gone",
+    !d.result && !d.copy,
+    JSON.stringify(d),
+  );
+  await p.goto(`${BASE}county-by-zip-code/`);
+  await p.waitForSelector('.countybox[data-status="ready"]');
+  await p.fill("#county-zip", "00000");
+  await p.click('button:has-text("Find county")');
+  await p.waitForSelector('.resultbox[data-status="error"]');
+  const c = await p.evaluate(() => ({
+    result: !!document.querySelector(".countybox .big-name"),
+    copy: !!document.querySelector('[data-tool] [data-export="copy-result"]'),
+  }));
+  check(
+    "#13 county: wrong ZIP → old result and Copy / Share gone",
+    !c.result && !c.copy,
+    JSON.stringify(c),
+  );
+  check("#13: no console errors", p.errors.length === 0, p.errors[0]);
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);

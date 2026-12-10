@@ -18,6 +18,7 @@ import {
   type SceneZip,
 } from "@/lib/map/map-scene";
 import type { Camera, MapView } from "@/lib/map/map-view";
+import { MAP_SHAPE_LIMIT } from "@/lib/site";
 import type { MapHandle } from "./mapHandle";
 import { MapControls } from "./MapControls";
 import { useMapEvents } from "./useMapEvents";
@@ -27,6 +28,10 @@ import { MapTooltip, type MapTooltipHandle } from "./MapTooltip";
 import { StreetMapLayer } from "./StreetMapLayer";
 import { StreetToggle } from "./StreetToggle";
 import { SvgMap, type SvgMapHandle } from "./SvgMap";
+
+/** SVG map note when ZIPs are dots: "Many ZIPs" only above the shape limit (GUI audit #20). */
+const pointsNote = (n: number) =>
+  n > MAP_SHAPE_LIMIT ? "Many ZIPs: shown as points" : "ZIPs shown as points";
 
 /** What the tables and panels may ask the map to do. */
 export type ZipMapHandle = {
@@ -229,8 +234,8 @@ export function ZipMap({ ref, ...p }: Props) {
   };
   const note = pick.on
     ? "Click the map to place the center"
-    : scene.pointsOnly && !street
-      ? "Many ZIPs: shown as points"
+    : scene.pointsOnly && !street && scene.area.length > 0
+      ? pointsNote(scene.area.length)
       : p.note;
 
   return (

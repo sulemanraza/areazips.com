@@ -84,7 +84,8 @@ export function CountySide({ t, tab, onTab, others, ...p }: Props) {
           status={t.status}
           stateName={p.stateName}
         />
-        {tab === "details" ? (
+        {/* No result (e.g. after a wrong ZIP): nothing to copy or share (#13). */}
+        {tab === "details" && t.result ? (
           <CountyExportBar exports={p.exports} what="this result" />
         ) : null}
       </div>

@@ -80,3 +80,6 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 
 ### 2026-12-10 GUI audit fixes (`resources/docs/GUI-AUDIT.md`)
 - #1, #2: below 1024 px the "Details" card has its natural height: the shared phone cap on `.side-panel` (560 px + scroll) is lifted for `.side-panel:has(> .countybox)`, and the shrinking / scrolling `.share-box` (min 96 px) only applies from 1024 px (smart height). Phones and tablets: no inner scroll in the card, the ZIP map / radius / distance links sit above the export bar. The "Other ZIPs" tab keeps the 560 px list box. e2e `gui-audit.mjs` #1/#2 (390, 360, 768).
+- #13: a failed lookup (wrong / unknown ZIP, empty field, data error) clears the old result (`fail()` in `useCountyTool.lookup`): the card shows "Enter a ZIP code", the map is empty and the Details export bar (Copy result / Map PNG / Share link) is not rendered without a result (`CountySide`). e2e `gui-audit.mjs` #13.
+- #18: empty field or a city → "Enter a 5-digit ZIP code, like 77083." (this tool takes ZIP codes only).
+- #20: the SVG map note for dots is "ZIPs shown as points"; "Many ZIPs: shown as points" only above `MAP_SHAPE_LIMIT` (2,500) area ZIPs; no note on an empty map (`pointsNote` in the shared `components/map/ZipMap.tsx`, all tools).
