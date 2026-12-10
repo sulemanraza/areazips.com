@@ -14,7 +14,7 @@ History: first planned as Cloudflare Pages (SR 2026-12-08); SR created a Workers
 | File | Purpose |
 |---|---|
 | `frontend/wrangler.jsonc` | Worker `areazips-com` (= dashboard name), `compatibility_date`, `assets`: `./out`, `not_found_handling: "404-page"`, `html_handling: "auto-trailing-slash"`. No `main`: nothing runs as code |
-| `frontend/public/_headers` | Security headers, CSP (Report-Only), cache rules, `/data/*` rules, `*.workers.dev` noindex |
+| `frontend/public/_headers` | Security headers, CSP (enforcing since launch 2026-12-10), cache rules, `/data/*` rules, `*.workers.dev` noindex |
 | `frontend/public/_redirects` | `/404`, `/404/`, `/404.html` → 301 `/page-not-found/` (a URL that does not exist), so they end with the 404 page + status 404 |
 | `frontend/scripts/slash-redirects.mjs` + `write-slash-redirects.mjs` | postbuild (after `fix-404-pages.mjs`): one `/{page} /{page}/ 301` line per page folder in `out/` (has `index.html`), appended to `out/_redirects` under a marker (idempotent). Never the root, `404`, `cdn-cgi/*`, `_…` (Next.js) or names with a dot (files). Build fails above 2,000 rules (Cloudflare static redirect limit). Unit test `tests/unit/slash-redirects.test.ts` |
 | `frontend/.nvmrc` | Node version for the build (`24`, same as local; `NODE_VERSION` build variable as backup) |
@@ -55,7 +55,7 @@ Workers static assets use the same `_headers` format as Pages (wrangler dev: "Pa
 
 Nothing is production-only: every header works the same on `*.workers.dev` (HSTS there only covers that host and its sub-hosts, which are HTTPS anyway).
 
-### CSP sources and why (Report-Only, 2026-12-08)
+### CSP sources and why (2026-12-08; enforcing since launch 2026-12-10)
 | Directive | Source | Why |
 |---|---|---|
 | `default-src` | `'self'` | Everything else only from our own site |
@@ -86,7 +86,7 @@ Negative test done: with `tiles.openfreemap.org` and GA removed from `connect-sr
 
 ## Decisions and why
 - Cloudflare **Pages + GitHub integration** planned (SR 2026-12-08); SR created a **Workers project with Workers Builds** instead → `wrangler.jsonc` with static assets only, deploy command `npx wrangler deploy` run by Cloudflare (no deploy from Claude's PC) – SR 2026-12-09.
-- CSP **Report-Only** until the smoke test shows 0 violations on the live `*.workers.dev` build; then rename the header to `Content-Security-Policy` (merge with the enforced one) on launch day (DEPLOY.md part D).
+- CSP was **Report-Only** until the smoke test showed 0 violations live; on launch day (2026-12-10, DEPLOY.md part D) it became the one enforcing `Content-Security-Policy` (same sources + `frame-ancestors 'none'`), no Report-Only header. Smoke now fails on a Report-Only header, a missing `default-src` / `frame-ancestors`, or any sitemap page that is not `index, follow`; `INDEXING_ENABLED = true` in `lib/site.ts`. The WebKit suite no longer skips Safari's report-only console note.
 - `'unsafe-inline'` in `script-src` (see table) – Next.js static export.
 - `/data/*` keeps 1-day cache (names not versioned).
 

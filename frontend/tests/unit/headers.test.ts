@@ -11,8 +11,7 @@ const text = readFileSync("public/_headers", "utf8");
 const rules = parseHeaders(text);
 const HOST = "areazips.com";
 const at = (path: string, host = HOST) => headersFor(rules, host, path);
-const csp = (path: string) =>
-  at(path)["Content-Security-Policy-Report-Only"] ?? "";
+const csp = (path: string) => at(path)["Content-Security-Policy"] ?? "";
 
 describe("public/_headers", () => {
   it("stays inside the Cloudflare limits", () => {
@@ -31,9 +30,10 @@ describe("public/_headers", () => {
     expect(h["Permissions-Policy"]).toMatch(/^geolocation=\(self\)/);
     expect(h["Permissions-Policy"]).toContain("camera=()");
     expect(h["X-Frame-Options"]).toBe("DENY");
-    // frame-ancestors only works in an enforced policy, never in Report-Only.
-    expect(h["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
-    expect(csp("/")).not.toContain("frame-ancestors");
+    // One enforcing policy since launch (SR 2026-12-10): no Report-Only copy.
+    expect(csp("/")).toContain("default-src 'self'");
+    expect(csp("/")).toContain("frame-ancestors 'none'");
+    expect(h["Content-Security-Policy-Report-Only"]).toBeUndefined();
   });
 
   it("allows only the CSP sources listed in handoff/50-deploy.md", () => {

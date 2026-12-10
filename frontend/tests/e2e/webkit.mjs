@@ -16,13 +16,8 @@ async function open(profile) {
   p.setDefaultTimeout(30000);
   p.errors = [];
   p.on("pageerror", (e) => p.errors.push(String(e)));
-  // Safari ignores a Report-Only CSP without "report-to" and says so on every
-  // page; that note goes away when the CSP is enforced (DEPLOY.md, launch day).
   p.on("console", (m) => {
-    if (m.type() !== "error") return;
-    if (/delivered in report-only mode, but does not specify/.test(m.text()))
-      return;
-    p.errors.push(m.text());
+    if (m.type() === "error") p.errors.push(m.text());
   });
   return { ctx, p };
 }

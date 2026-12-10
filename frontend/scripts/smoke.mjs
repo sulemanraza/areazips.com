@@ -26,6 +26,7 @@ if (!arg || !/^https?:\/\//.test(arg)) {
 const BASE = arg.replace(/\/+$/, "");
 const HOST = new URL(BASE).host;
 const IS_LOCAL = /^(localhost|127\.0\.0\.1)(:|$)/.test(HOST);
+const IS_WORKERS_DEV = HOST.endsWith(".workers.dev");
 /** Unknown URLs, and the 404 page's own addresses (sent on by public/_redirects). */
 const WRONG_URLS = [
   "/no-such-page-smoke-test/",
@@ -50,6 +51,10 @@ const warn = (name, info = "") =>
 const get = (path, init = {}) =>
   fetch(BASE + path, { redirect: "manual", ...init });
 const header = (res, name) => res.headers.get(name) ?? "";
+/** content of <meta name="robots"> ("" when there is none). */
+const robotsMetaOf = (html) =>
+  html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? "";
+const today = () => new Date().toISOString().slice(0, 10);
 
 /** Every header our _headers rules set (or remove) for `path` is live as written. */
 async function checkHeaders(path) {
@@ -80,38 +85,70 @@ check("robots.txt names the sitemap", /Sitemap: https?:\/\//.test(robotsText));
 check("robots.txt keeps /data/ out", robotsText.includes("Disallow: /data/"));
 
 const sitemap = await get("/sitemap.xml");
-const paths = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+const sitemapXml = await sitemap.text();
+const paths = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (m) => new URL(m[1]).pathname,
+);
+const lastmods = [...sitemapXml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(
+  (m) => m[1],
 );
 check(
   "sitemap.xml 200",
   sitemap.status === 200 && paths.length > 0,
   `${paths.length} URLs`,
 );
+check(
+  "sitemap.xml: every URL has a lastmod (YYYY-MM-DD, not in the future)",
+  lastmods.length === paths.length &&
+    lastmods.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today()),
+  `${lastmods.length} lastmod for ${paths.length} URLs`,
+);
 const bad = [];
+const notIndexed = [];
 for (let i = 0; i < paths.length; i += SITEMAP_BATCH) {
   const batch = paths.slice(i, i + SITEMAP_BATCH);
-  const answers = await Promise.all(
-    batch.map((path) => get(path, { method: "HEAD" })),
-  );
-  answers.forEach((res, j) => {
+  const answers = await Promise.all(batch.map((path) => get(path)));
+  for (const [j, res] of answers.entries()) {
     if (res.status !== 200 || !header(res, "content-type").includes("html"))
       bad.push(`${res.status} ${batch[j]}`);
-  });
+    // Since launch every sitemap page is indexable: meta robots index, follow
+    // and no X-Robots-Tag noindex (except the Worker's own *.workers.dev host).
+    const robotsMeta = robotsMetaOf(await res.text());
+    const xRobots = header(res, "x-robots-tag");
+    if (
+      robotsMeta !== "index, follow" ||
+      (!IS_WORKERS_DEV && xRobots.includes("noindex"))
+    )
+      notIndexed.push(`${batch[j]} (meta "${robotsMeta}" x "${xRobots}")`);
+  }
 }
 check(
   `all ${paths.length} sitemap URLs 200 (HTML)`,
   bad.length === 0,
   bad.join(", "),
 );
+check(
+  `all ${paths.length} sitemap URLs: robots index, follow`,
+  notIndexed.length === 0,
+  notIndexed.join(", "),
+);
+const llms = await get("/llms.txt");
+check(
+  "llms.txt 200 (text, links to the tools)",
+  llms.status === 200 && (await llms.text()).includes("](http"),
+  String(llms.status),
+);
 
 // ---------- 404 + trailing slash ----------
 for (const path of WRONG_URLS) {
   const res = await get(path, { redirect: "follow" });
+  const html = await res.text();
   check(
-    `${path} → ends with status 404 and our 404 page`,
-    res.status === 404 && (await res.text()).includes("Page not found"),
-    String(res.status),
+    `${path} → ends with status 404 and our 404 page (noindex)`,
+    res.status === 404 &&
+      html.includes("Page not found") &&
+      robotsMetaOf(html).startsWith("noindex"),
+    `${res.status} meta "${robotsMetaOf(html)}"`,
   );
 }
 // Permanent, query kept (out/_redirects from scripts/write-slash-redirects.mjs).
@@ -140,14 +177,20 @@ check(
   header(home, "cache-control"),
 );
 // The Worker's own addresses (incl. preview URLs) must never be indexed.
-if (HOST.endsWith(".workers.dev"))
+if (IS_WORKERS_DEV)
   check(
     "*.workers.dev: X-Robots-Tag noindex",
     header(home, "x-robots-tag").includes("noindex"),
     header(home, "x-robots-tag"),
   );
-if (header(home, "content-security-policy-report-only"))
-  warn("CSP is still Report-Only (switch to enforcing after 0 violations)");
+// Since launch the CSP is enforced (one policy, no Report-Only copy).
+check(
+  "CSP enforcing (default-src + frame-ancestors), no Report-Only header",
+  /default-src 'self'/.test(header(home, "content-security-policy")) &&
+    /frame-ancestors 'none'/.test(header(home, "content-security-policy")) &&
+    !home.headers.has("content-security-policy-report-only"),
+  header(home, "content-security-policy").slice(0, 60),
+);
 
 const trace = await get("/cdn-cgi/trace");
 const traceOk = trace.status === 200 && /loc=/.test(await trace.text());
@@ -156,8 +199,6 @@ if (IS_LOCAL && !traceOk)
   warn("/cdn-cgi/trace not answered locally (exists only on Cloudflare)");
 else check("/cdn-cgi/trace reachable (consent country check)", traceOk);
 
-if (/<meta name="robots" content="noindex/.test(homeHtml))
-  warn("pre-launch noindex flag is ON (INDEXING_ENABLED = false)");
 const gaInBuild = homeHtml.includes("/js/consent-init.js");
 if (!gaInBuild)
   warn("GA is off in this build (no NEXT_PUBLIC_GA_ID at build time)");

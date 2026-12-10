@@ -1,5 +1,7 @@
 # AreaZips – roadmap (after launch)
 
+**Launched 2026-12-10:** indexing on, CSP enforcing, sitemap submitted next (DEPLOY.md part D steps 8–9). Batch 2 waits for Search Console data.
+
 ## Launch set (Phase 1) – ~26 URLs
 Home, ZIP map, distance, county, hub, 5 states (CA, TX, FL, NY, NJ), 15 cities, data sources, about, contact, privacy, terms (+ 404, llms.txt).
 

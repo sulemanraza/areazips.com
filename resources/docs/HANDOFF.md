@@ -72,6 +72,7 @@
 | GUI audit fixes (live audit 2026-12-09) | Fix every high + medium issue of `resources/docs/GUI-AUDIT.md` (incl. the distance share link keeping km); #26: one line in the PNG popover when the street map is on; #27 backlog; small safe low issues fixed, the rest in its "Post-launch backlog". One commit per issue group; e2e `tests/e2e/gui-audit.mjs` guards every high / medium fix. Radius center list: scrolls only with 2+ centers, an error line always gets room (#8). – SR 2026-12-10 |
 | Ambiguous place names (all tools) | A name without its state that exists in 2+ states is never picked silently: radius, distance, ZIP map and county show a short "Did you mean" list (6 states with most people, shown most ZIP codes first, "City, ST · N ZIPs"; more → "Also in N more states – type “Name, ST”"); "City, ST" shows no list; a name in one state is used directly. County: a place then offers its ZIP codes (12, most people first) to pick. – SR 2026-12-10 |
 | Paste list center names | "Nearest center" is always readable: "Center 1 · 77002" / "Map point 2", never coordinates; one center → said once in the summary; distance column right after the ZIP, visible at 1440 and 1024. – SR 2026-12-10 |
+| Launch: indexing + CSP | **Launched 2026-12-10 (SR):** `INDEXING_ENABLED = true` – every public page `index, follow`; 404 `noindex, follow`; `/data/*` `X-Robots-Tag: noindex`; `*.workers.dev` noindex. CSP **enforcing** (one `Content-Security-Policy`, same sources + `frame-ancestors 'none'`), no Report-Only. Smoke requires both (+ lastmod on all 30 sitemap URLs, llms.txt). – SR 2026-12-10 |
 
 ## What the previews are (and are not)
 - `resources/previews/*.html` are **design + behavior references**, single files with inline CSS/JS and **demo data** (Houston area only, Voronoi shapes, fake population and county splits). Port the layout, components and logic; **replace all data** with the real pipeline.
@@ -115,7 +116,7 @@
 | 3 | County by ZIP | done 2026-12-05 (Lighthouse ≥ 95 not reached in every run – see note) | `handoff/06-county-by-zip.md` |
 | 4 | Hub / state / city pages | done 2026-12-06 (not pushed) | `handoff/07-location-pages.md` |
 | 5 | Text pages, SEO, sitemap, robots, llms.txt, OG images | done 2026-12-07 (not pushed) | `handoff/08-text-pages.md` |
-| 6 | Checks + deploy | Workers config pushed 2026-12-09 – smoke test on `*.workers.dev` after the first green build | `handoff/50-deploy.md` |
+| 6 | Checks + deploy | **Launched 2026-12-10**: index on, CSP enforcing, smoke on areazips.com all PASS (DEPLOY.md part D steps 2–4, 7); SR: Search Console, Bing, PageSpeed (steps 8–12) | `handoff/50-deploy.md` |
 
 ## Step notes
 - **2026-12-05 Step 0 done.** Repo root is the git repo (`main`, origin GitHub). Static export works (35 pages), Lighthouse mobile 99–100 / A11y 100 / BP 100 / CLS 0 (SEO low only because `noindex` is on until launch). Windows-only Next.js 16.5 export bug worked around by `frontend/scripts/fix-export-paths.mjs`. **Next:** Step 1 data pipeline (needs Census + HUD keys).

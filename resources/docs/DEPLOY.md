@@ -5,7 +5,7 @@ Config in the repo: `frontend/wrangler.jsonc` (name `areazips-com`, assets `./ou
 Technical details (headers, CSP sources, why): `handoff/50-deploy.md`.
 
 **Now (before launch):** parts A, B and C. Do **not** attach areazips.com yet.
-**Launch day:** part D.
+**Launch day:** part D – **launched 2026-12-10** (index on, CSP enforcing; see the note under the part D table).
 
 ---
 
@@ -55,7 +55,7 @@ npm run smoke -- https://areazips-com.<account>.workers.dev
 
 It checks: every sitemap page answers 200, wrong addresses (also `/404/`) end with status 404 and our 404 page, `/about` (and every page without its `/`) answers a **permanent 301** to `/about/` (query kept), every header equals `public/_headers`, robots.txt and sitemap, `/cdn-cgi/trace`, 0 CSP problems on the 4 tools + a city page, Google Analytics loads for a US visitor and **not** before "Accept" for a German visitor. It never sends data to your GA reports.
 
-The site stays hidden from Google: the pre-launch `noindex` flag is ON, and every `*.workers.dev` address (also preview URLs) sends `X-Robots-Tag: noindex`.
+Since launch (2026-12-10) every sitemap page is `index, follow` (smoke requires it); the 404 page stays `noindex`, `/data/*` sends `X-Robots-Tag: noindex`, and every `*.workers.dev` address (also preview URLs) sends `X-Robots-Tag: noindex`.
 
 Claude can also test locally before a push: `cd frontend && npm run build && npx wrangler dev`, then `npm run smoke -- http://127.0.0.1:8787` (`/cdn-cgi/trace` is only checked on Cloudflare).
 
@@ -137,6 +137,8 @@ Do these in order. Ask Claude for steps 2–3 (code changes).
 | 11 | **PageSpeed Insights** (mobile) on `/`, the 4 tools, a state + a city page. Goal: Performance ≥ 95, Accessibility 100, Best Practices ≥ 95, SEO 100 | pagespeed.web.dev |
 | 12 | **GA4**: Realtime shows your visit (from Spain you get the banner → Accept). Admin → Data retention → **14 months** | analytics.google.com |
 | 13 | After launch: watch Search Console → Pages. Add more states/cities only when > 80% are indexed | Search Console |
+
+**Part D code steps done 2026-12-10 (Claude):** step 2 `INDEXING_ENABLED = true` (every public page `index, follow`, 404 `noindex, follow`, `/data/*` `X-Robots-Tag: noindex`); step 3 one enforcing `Content-Security-Policy` (same sources + `frame-ancestors 'none'`), Report-Only header removed; step 4 `npm run check` + full e2e, commit "Launch: index on, CSP enforcing", pushed to `main`; step 7 `npm run smoke -- https://areazips.com` all PASS – smoke now **requires** `index, follow` on all 30 sitemap URLs, a lastmod on each, llms.txt, the enforcing CSP with 0 violations on the 4 tools + Houston and no Report-Only header. Steps 5–6 (domain + redirects) were done 2026-12-09. **SR next:** steps 8–12 (Search Console, Bing, Rich Results, PageSpeed, GA4 retention).
 
 **Redirects checked 2026-12-09 on areazips.com:** `http://areazips.com`, `http://www.areazips.com`, `https://www.areazips.com` and `https://www.areazips.com/zip-code-map/?x=1` → one **301** each to `https://areazips.com/…` (path + query kept). Redirect Rule "www to apex": expression `(http.host eq "www.areazips.com") or (not ssl)`, Dynamic `concat("https://areazips.com", http.request.uri.path)`, 301, preserve query string; Always Use HTTPS off (the rule does http → https in one hop).
 

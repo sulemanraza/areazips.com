@@ -25,10 +25,10 @@ export const DESCRIPTION_MAX = 160;
 export const OG_IMAGE_PATH = "/og-image.png";
 
 /**
- * Search engines may index the site only after launch (Step 6).
- * While false, every page gets `noindex, nofollow`.
+ * Search engines may index the site (on since launch, SR 2026-12-10).
+ * false = every page gets `noindex, nofollow` (pre-launch mode).
  */
-export const INDEXING_ENABLED = false;
+export const INDEXING_ENABLED = true;
 
 /**
  * Show ad slots only after AdSense approval, so visitors never see empty boxes.
