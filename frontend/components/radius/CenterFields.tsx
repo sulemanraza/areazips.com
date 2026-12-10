@@ -20,7 +20,7 @@ type Props = {
 export function CenterFields({ centers, dispatch, onMyLocation }: Props) {
   const multi = centers.length > 1;
   return (
-    <fieldset className="fs">
+    <fieldset className="fs centers-fs">
       <legend className="cap">
         Center point{" "}
         <HelpTip label="About the center point">{CENTER_HINT}</HelpTip>
@@ -96,8 +96,10 @@ export function CenterFields({ centers, dispatch, onMyLocation }: Props) {
           onClick={() => dispatch({ type: "addCenter" })}
         >
           <Icon name="add" size={16} />
+          {/* Narrow panel (1024–1180 px): "Add center (1/10)" (radius.css). */}
           <span>
-            Add another center ({centers.length}/{MAX_CENTERS})
+            Add <span className="add-word">another </span>center (
+            {centers.length}/{MAX_CENTERS})
           </span>
         </button>
         <button

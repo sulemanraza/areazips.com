@@ -27,6 +27,16 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
+  /* Last word + "?" stay on one line; the narrow 3-column width (1024–1279
+     px) gets tighter letters so "POPULATION ?" fits (GUI audit #24). */
+  .totals .lbl-end {
+    white-space: nowrap;
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .totals dt {
+      letter-spacing: 0.02em;
+    }
+  }
   .totals dd {
     margin: 4px 0 0;
     color: var(--ink);

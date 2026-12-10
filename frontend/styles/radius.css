@@ -26,6 +26,16 @@
   .grow {
     flex: 1;
   }
+  /* The "Add another center" row must fit next to "Use my location" in the
+     narrow 3-column panel (1024–1180 px): drop "another" there (GUI audit #3). */
+  .centers-fs {
+    container-type: inline-size;
+  }
+  @container (max-width: 255px) {
+    .add-word {
+      display: none;
+    }
+  }
   .center-row {
     margin-bottom: 8px;
   }

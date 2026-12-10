@@ -35,5 +35,45 @@ for (const [w, h] of [
   await ctx.close();
 }
 
+// ---------- #3 / #24 Radius at the narrow 3-column width ----------
+// 1009 = 1024 minus a classic scrollbar (headless Chrome has none).
+for (const w of [1024, 1009]) {
+  const { ctx, p } = await open({ viewport: { width: w, height: 768 } });
+  await p.goto(BASE);
+  await p.waitForSelector(HOME_READY);
+  const r = await p.evaluate(() => {
+    const fs = document.querySelector(".centers-fs");
+    const row = fs.querySelector(".center-list ~ .row");
+    const loc = document.querySelector('button[aria-label="Use my location"]');
+    return {
+      rowSide: row.scrollWidth > row.clientWidth + 1,
+      locInside:
+        loc.getBoundingClientRect().right <=
+        fs.getBoundingClientRect().right + 0.5,
+    };
+  });
+  check(
+    `#3 ${w}px: "Add center" row fits, "Use my location" inside`,
+    !r.rowSide && r.locInside,
+    JSON.stringify(r),
+  );
+  const lone = await p.evaluate(() =>
+    [...document.querySelectorAll("[data-tool] .totals dt")]
+      .filter((d) => d.querySelector("button"))
+      .filter((d) => {
+        const b = d.querySelector("button").getBoundingClientRect();
+        const t = d.querySelector(".lbl-end").getBoundingClientRect();
+        return b.top > t.top + 4 || d.scrollWidth > d.clientWidth + 1;
+      })
+      .map((d) => d.textContent),
+  );
+  check(
+    `#24 ${w}px: every stats "?" on its label line`,
+    lone.length === 0,
+    lone.join(),
+  );
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);

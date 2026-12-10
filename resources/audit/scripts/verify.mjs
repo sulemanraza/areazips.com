@@ -14,6 +14,25 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** Radius left panel at 1024: no sideways scroll, "Use my location" inside; #24 "?" on the label line. */
+  async 3() {
+    for (const theme of ["light", "dark"]) {
+      const { ctx, p } = await openPage(b, { w: 1024, h: 768, theme });
+      await p.goto(BASE); await p.waitForSelector('.results[data-status="ready"]', { timeout: 60000 }); await p.waitForTimeout(800);
+      await toTool(p);
+      const r = await p.evaluate(() => {
+        const panel = document.querySelector(".centers-fs, .center-list").closest(".split-left, aside, .panel, [class*=left]");
+        const loc = document.querySelector('button[aria-label="Use my location"]').getBoundingClientRect();
+        const fs = document.querySelector(".center-list").closest("fieldset").getBoundingClientRect();
+        return { panelSide: panel ? panel.scrollWidth > panel.clientWidth + 1 : null, locInside: loc.right <= fs.right + 0.5 };
+      });
+      res(3, !r.panelSide && r.locInside, `1024x768 ${theme} ${JSON.stringify(r)}`);
+      const q = await p.evaluate(() => [...document.querySelectorAll("[data-tool] .totals dt")].filter((d) => d.querySelector("button")).map((d) => { const b = d.querySelector("button").getBoundingClientRect(); const dr = d.getBoundingClientRect(); return b.top - dr.top < 8; }));
+      res(24, q.every(Boolean), `1024x768 ${theme} "?" on label line ${q}`);
+      await snap(p, `home-1024x768-${theme}-3-24-left-panel-stats`, { x: 0, y: 0, width: 1024, height: 330 });
+      await ctx.close();
+    }
+  },
   /** Radius center error visible (not clipped in the center list) at wide screens. */
   async 8() {
     for (const [w, h] of [[1440, 900], [1024, 768]]) {

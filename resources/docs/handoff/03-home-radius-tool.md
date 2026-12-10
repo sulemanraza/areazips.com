@@ -169,3 +169,5 @@ The home page radius tool with real data: type a ZIP, "City, ST", use your locat
 
 ### 2026-12-10 GUI audit fixes (`resources/docs/GUI-AUDIT.md`)
 - #8: the center list (`.center-list`) scrolls inside only with 2+ centers (`data-multi`, set by `CenterFields`); one center never scrolls, and a list with an error line gets +44 px so the message ("ZIP 00000 was not found.") is readable on wide screens. e2e `gui-audit.mjs` #8 (1440, 1024).
+- #3: at the narrow 3-column width (center fieldset < 256 px, i.e. 1024–1180 px) the button reads "Add center (1/10)" (`.add-word` "another" hidden by a container query on `.centers-fs`), so "Use my location" fits next to it and the left panel never scrolls sideways.
+- #24: stats bar labels with a "?" keep their last word and the "?" together (`LabelWithTip` in `components/ui/StatsBar.tsx`, `.lbl-end` nowrap); at 1024–1279 px the labels use letter-spacing 0.02em so "POPULATION ?" fits one line even with a classic scrollbar (all tools + location pages). e2e `gui-audit.mjs` #3/#24 (1024 and 1009 px).

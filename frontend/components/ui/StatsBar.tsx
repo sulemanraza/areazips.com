@@ -26,12 +26,11 @@ export function StatsBar({ items, label }: { items: Stat[]; label: string }) {
         {items.map((s) => (
           <div key={s.label} data-stat={s.label}>
             <dt>
-              {s.label}
               {s.note ? (
-                <HelpTip label={`About ${s.label.toLowerCase()}`}>
-                  {s.note}
-                </HelpTip>
-              ) : null}
+                <LabelWithTip label={s.label} note={s.note} />
+              ) : (
+                s.label
+              )}
             </dt>
             <dd className={s.text ? "txt" : undefined}>
               <span
@@ -53,5 +52,19 @@ export function StatsBar({ items, label }: { items: Stat[]; label: string }) {
         ))}
       </dl>
     </div>
+  );
+}
+
+/** The label's last word and its "?" never part (no lone "?" line, GUI audit #24). */
+function LabelWithTip({ label, note }: { label: string; note: ReactNode }) {
+  const cut = label.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {label.slice(0, cut)}
+      <span className="lbl-end">
+        {label.slice(cut)}
+        <HelpTip label={`About ${label.toLowerCase()}`}>{note}</HelpTip>
+      </span>
+    </>
   );
 }
