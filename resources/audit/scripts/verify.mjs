@@ -14,6 +14,22 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** Hub tile map: no text under 12 px, names never cut. */
+  async 5() {
+    for (const [w, h, theme] of [[1440, 900, "light"], [768, 1024, "dark"], [390, 844, "light"], [360, 740, "dark"]]) {
+      const { ctx, p } = await openPage(b, { w, h, theme });
+      await p.goto(BASE + "zip-codes/"); await p.waitForTimeout(1500);
+      const r = await p.evaluate(() => {
+        const els = [...document.querySelectorAll(".tiles .t, .tiles .t small")].filter((e) => e.offsetParent && e.getClientRects().length);
+        const sizes = els.map((e) => parseFloat(getComputedStyle(e).fontSize));
+        const cut = [...document.querySelectorAll(".tiles .t small")].filter((s) => s.offsetParent && s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent);
+        return { min: Math.min(...sizes), cut };
+      });
+      res(5, r.min >= 12 && !r.cut.length, `${w}x${h} ${theme} ${JSON.stringify(r)}`);
+      await p.locator(".tiles").screenshot({ path: `${OUT}zip-codes-${w}x${h}-${theme}-5-tile-labels-${WHEN}.png` });
+      await ctx.close();
+    }
+  },
   /** Phone menu: after opening with the keyboard, focus is in the menu links; #22 back-to-top by keyboard → skip link. */
   async 21() {
     for (const theme of ["light", "dark"]) {

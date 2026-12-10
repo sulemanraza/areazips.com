@@ -27,10 +27,10 @@ export function StateTiles({ states }: { states: readonly StateInfo[] }) {
                 key={code}
                 className="t live"
                 href={statePath(code)}
+                aria-label={`${stateAbbr(code)} ${label} ZIP codes`}
               >
                 {stateAbbr(code)}
-                <small>{label}</small>
-                <span className="sr-only"> ZIP codes</span>
+                <small aria-hidden="true">{label}</small>
               </Link>
             ) : (
               <span

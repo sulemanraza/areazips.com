@@ -148,3 +148,6 @@ Every state and city page shows, in the static HTML: H1, an answer box with the 
 - Stats bar: "Boroughs" instead of "Counties" on New York City (`LocationStats` prop `boroughs`).
 - "What stands out": split ZIPs "cross a borough line", named by borough ("10038 (Manhattan / Brooklyn)"; counties outside NYC keep their name, e.g. "Queens / Nassau County") – `CityNoteInput.boroughs`.
 - Comparisons name "New York State" when the city's name starts with the state's (`stateLabel` in `lib/us/city-notes.ts`). Unit tests in `city-notes.test.ts`, e2e in `location.mjs`.
+
+### 2026-12-10 GUI audit fixes (`resources/docs/GUI-AUDIT.md`)
+- #5 (hub `/zip-codes/` tile map): no text under 12 px. Tile codes 14 px (12 px ≤ 560 px); the state name under a live tile is 12 px and shows only when the tile row is ≥ 860 px wide (`@container` on `.tiles`, tiles ≥ 66 px), else the 2-letter code alone. Each live tile link is named "NY New York ZIP codes" (`aria-label`, contains the visible text). e2e `gui-audit.mjs` #5 (1440, 768, 390, 360).

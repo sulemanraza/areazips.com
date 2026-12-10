@@ -264,5 +264,37 @@ for (const w of [390, 768]) {
   await ctx.close();
 }
 
+// ---------- #5 Hub tile map: no text under 12 px, names never cut ----------
+for (const w of [1440, 768, 390, 360]) {
+  const { ctx, p } = await open({ viewport: { width: w, height: 900 } });
+  await p.goto(`${BASE}zip-codes/`);
+  const r = await p.evaluate(() => {
+    const shown = [
+      ...document.querySelectorAll(".tiles .t, .tiles .t small"),
+    ].filter((e) => e.getClientRects().length && e.textContent.trim());
+    return {
+      min: Math.min(
+        ...shown.map((e) => parseFloat(getComputedStyle(e).fontSize)),
+      ),
+      cut: [...document.querySelectorAll(".tiles .t small")]
+        .filter((s) => s.getClientRects().length)
+        .filter((s) => s.scrollWidth > s.clientWidth + 1)
+        .map((s) => s.textContent),
+      names: [...document.querySelectorAll(".tiles a.t")].map((a) =>
+        a.getAttribute("aria-label"),
+      ),
+    };
+  });
+  check(
+    `#5 ${w}px: hub tiles ≥ 12 px, no cut names, links named`,
+    r.min >= 12 &&
+      r.cut.length === 0 &&
+      r.names.length === 5 &&
+      r.names.every((n) => / ZIP codes$/.test(n)),
+    JSON.stringify(r),
+  );
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);

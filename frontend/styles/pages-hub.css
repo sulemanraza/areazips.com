@@ -11,6 +11,7 @@
     padding: clamp(16px, 3vw, 32px);
   }
   .tiles {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 6px;
@@ -38,22 +39,28 @@
   .tiles a.t:hover {
     background: var(--brand-hover);
   }
+  /* Text never under 12 px (GUI audit #5): the state name under a live
+     tile only when the tiles are wide enough for it (≥ 66 px each), else
+     the 2-letter code alone (the full name is the link's label). */
   .tiles .t small {
+    display: none;
     max-width: 100%;
     overflow: hidden;
-    font: 600 10px var(--sans);
+    font: 600 12px var(--sans);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  @container (min-width: 860px) {
+    .tiles .t small {
+      display: block;
+    }
   }
   @media (max-width: 560px) {
     .tiles {
       gap: 3px;
     }
     .tiles .t {
-      font-size: 11px;
-    }
-    .tiles .t small {
-      display: none;
+      font-size: 12px;
     }
   }
   .key2 {
