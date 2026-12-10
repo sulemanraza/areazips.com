@@ -41,3 +41,27 @@ export async function resolvePlace(raw: string): Promise<PlaceResult> {
     place: { label: r.group.name, point, record: null, group: r.group },
   };
 }
+
+/** How many other states the "Also in" hint names before "…". */
+const OTHER_STATES_SHOWN = 5;
+
+/**
+ * A name without its state ("Springfield") that exists in several states was
+ * matched to one of them: the label to write back into the field
+ * ("Springfield, MO") and a hint naming the others. Null when the field
+ * already says exactly that place, or the name is in one state only.
+ */
+export function ambiguousPick(
+  raw: string,
+  place: Place,
+): { label: string; note: string } | null {
+  const others = place.group?.others ?? [];
+  if (!others.length) return null;
+  if (raw.trim().toLowerCase() === place.label.toLowerCase()) return null;
+  const shown = others.slice(0, OTHER_STATES_SHOWN).map((s) => s.toUpperCase());
+  const more = others.length > OTHER_STATES_SHOWN ? " …" : "";
+  return {
+    label: place.label,
+    note: `Also in ${shown.join(", ")}${more} – add the state to pick another.`,
+  };
+}

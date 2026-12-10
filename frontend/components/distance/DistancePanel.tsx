@@ -26,10 +26,13 @@ function Field(p: {
   value: string;
   onChange: (v: string) => void;
   error: string | null;
+  /** Id of a hint below the pair that describes this field ("Also in …"). */
+  noteId?: string | null;
   placeholder?: string;
   numeric?: boolean;
 }) {
   const err = `${p.id}-err`;
+  const describedBy = p.error ? err : (p.noteId ?? undefined);
   return (
     <div className="field">
       <label className="cap" htmlFor={p.id}>
@@ -47,7 +50,7 @@ function Field(p: {
         inputMode={p.numeric ? "numeric" : undefined}
         enterKeyHint="go"
         aria-invalid={p.error ? true : undefined}
-        aria-describedby={p.error ? err : undefined}
+        aria-describedby={describedBy}
         onChange={(e) => p.onChange(e.target.value)}
       />
       {p.error ? (
@@ -90,6 +93,7 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
               value={t.fromText}
               onChange={t.setFrom}
               error={t.errors.from}
+              noteId={t.notes.from ? "from-note" : null}
               placeholder="ZIP or city"
             />
             <button
@@ -106,9 +110,21 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
               value={t.toText}
               onChange={t.setTo}
               error={t.errors.to}
+              noteId={t.notes.to ? "to-note" : null}
               placeholder="ZIP or city"
             />
           </div>
+          {/* A bare name in several states: which one was used (GUI audit #14). */}
+          {t.notes.from ? (
+            <p className="hint" id="from-note" role="status">
+              <b>From:</b> {t.notes.from}
+            </p>
+          ) : null}
+          {t.notes.to ? (
+            <p className="hint" id="to-note" role="status">
+              <b>To:</b> {t.notes.to}
+            </p>
+          ) : null}
           <fieldset className="fs">
             <legend className="cap">Units</legend>
             <Segmented

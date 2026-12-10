@@ -11,7 +11,9 @@ import {
   type DistanceRow,
 } from "@/lib/search/distance-bulk";
 import { readBulkHash } from "@/lib/search/bulk-link";
-import { resolvePlace, type Place } from "@/lib/search/place";
+import { ambiguousPick, resolvePlace, type Place } from "@/lib/search/place";
+import { COUNTRY } from "@/lib/data/country";
+import type { Unit } from "@/lib/search/geo";
 import { MAX_QUERY_LENGTH, parseQuery } from "@/lib/us/zip-input";
 import { DISTANCE_BULK_EXAMPLE, DISTANCE_EXAMPLE } from "@/lib/site";
 
@@ -26,11 +28,15 @@ export type BulkResult = {
   run: number;
 } | null;
 
-/** Keep ?from=&to= and #bulk in the address bar (no new history entry). */
-function writeUrl(mode: DistanceMode, from: string, to: string) {
+/**
+ * Keep ?from=&to= (+ u=km when not the default unit) and #bulk in the address
+ * bar (no new history entry): the share link is this address (GUI audit #15).
+ */
+function writeUrl(mode: DistanceMode, from: string, to: string, unit: Unit) {
   const q = new URLSearchParams();
   if (from) q.set("from", from);
   if (to) q.set("to", to);
+  if (unit !== COUNTRY.defaultUnit) q.set("u", unit);
   const query = q.toString();
   replaceUrl(
     `${window.location.pathname}${query ? `?${query}` : ""}${mode === "bulk" ? "#bulk" : ""}`,
@@ -50,6 +56,13 @@ export function useDistanceTool() {
     from: string | null;
     to: string | null;
   }>({ from: null, to: null });
+  /** "Also in IL, MA …" under a field whose bare name was in several states (#14). */
+  const [notes, setNotes] = useState<{
+    from: string | null;
+    to: string | null;
+  }>({ from: null, to: null });
+  const [unit, setUnitState] = useState<Unit>(COUNTRY.defaultUnit);
+  const unitRef = useRef<Unit>(COUNTRY.defaultUnit);
   const [single, setSingle] = useState<SingleResult>(null);
   const [singleStatus, setSingleStatus] = useState<Status>("idle");
   const [bulkText, setBulkText] = useState(DISTANCE_BULK_EXAMPLE);
@@ -70,14 +83,26 @@ export function useDistanceTool() {
     if (id !== run.current) return false;
     setErrors({ from: a.ok ? null : a.message, to: b.ok ? null : b.message });
     if (!a.ok || !b.ok) {
+      setNotes({ from: null, to: null });
       // No old result next to a wrong field (Copy / Share would use it, #13).
       setSingle(null);
       setSingleStatus("error");
       return false;
     }
+    // "Springfield" → "Springfield, MO" in the field, the other states below.
+    const pickA = ambiguousPick(from, a.place);
+    const pickB = ambiguousPick(to, b.place);
+    if (pickA) setFrom(pickA.label);
+    if (pickB) setTo(pickB.label);
+    setNotes({ from: pickA?.note ?? null, to: pickB?.note ?? null });
     setSingle({ from: a.place, to: b.place });
     setSingleStatus("ready");
-    writeUrl(modeRef.current, from.trim(), to.trim());
+    writeUrl(
+      modeRef.current,
+      pickA?.label ?? from.trim(),
+      pickB?.label ?? to.trim(),
+      unitRef.current,
+    );
     return true;
   }, []);
 
@@ -113,11 +138,21 @@ export function useDistanceTool() {
     (next: DistanceMode) => {
       setModeState(next);
       modeRef.current = next;
-      writeUrl(next, fromText.trim(), toText.trim());
+      writeUrl(next, fromText.trim(), toText.trim(), unitRef.current);
       if (next === "bulk" && !bulk) void calcBulk(bulkText, bulkFrom);
     },
     [fromText, toText, bulk, bulkText, bulkFrom, calcBulk],
   );
+
+  /** Miles / kilometers, kept in the address bar (u=km) for share links. */
+  const setUnit = useCallback((next: Unit) => {
+    setUnitState(next);
+    unitRef.current = next;
+    const url = new URL(window.location.href);
+    if (next === COUNTRY.defaultUnit) url.searchParams.delete("u");
+    else url.searchParams.set("u", next);
+    replaceUrl(`${url.pathname}${url.search}${url.hash}`);
+  }, []);
 
   const swap = useCallback(() => {
     setFrom(toText);
@@ -140,6 +175,12 @@ export function useDistanceTool() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFrom(from);
     setTo(to);
+    // A shared link in kilometers (u=km) opens in kilometers.
+    const u = q.get("u");
+    if (u === "mi" || u === "km") {
+      unitRef.current = u;
+      setUnitState(u);
+    }
     if (to) void calc(from, to);
     if (bulk) {
       const list = bulk.list ?? DISTANCE_BULK_EXAMPLE;
@@ -159,6 +200,9 @@ export function useDistanceTool() {
     toText,
     setTo,
     errors,
+    notes,
+    unit,
+    setUnit,
     single,
     singleStatus,
     // A search counts only when the input is valid (empty / wrong sends nothing).

@@ -97,7 +97,9 @@ export function DistanceResult({ result, unit, status, exportBar }: Props) {
       <div className="dact">
         <a className="btn btn-brand" href={radiusLink(from.label, ring)}>
           <Icon name="radius" size={16} />
-          All ZIPs within {ring} miles of {from.label}
+          All ZIPs within {ring} {ring === 1 ? "mile" : "miles"}
+          {ring === RADIUS_MAX && mi > RADIUS_MAX ? " (max)" : ""} of{" "}
+          {from.label}
         </a>
       </div>
       {exportBar}

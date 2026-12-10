@@ -14,6 +14,30 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** Distance: bare city name shows the picked state + "Also in"; km share link; "1 mile" / "(max)". */
+  async 14() {
+    const { ctx, p } = await openPage(b, { w: 1440, h: 900 });
+    const find = async (a, z) => { await p.fill("#from", a); await p.fill("#to", z); await p.click('button:has-text("Find distance")'); await p.waitForTimeout(2500); };
+    await p.goto(BASE + "zip-code-distance/"); await p.waitForTimeout(3000); await toTool(p);
+    await find("Springfield", "77002");
+    const f = await p.evaluate(() => ({ field: document.querySelector("#from").value, note: document.querySelector("#from-note")?.textContent ?? null }));
+    res(14, /, [A-Z]{2}$/.test(f.field) && /Also in/.test(f.note ?? ""), JSON.stringify(f));
+    await snap(p, "zip-code-distance-1440x900-light-14-ambiguous-city", { x: 0, y: 0, width: 1440, height: 520 });
+    await p.check('input[name="dunit"][value="km"]', { force: true }); await p.waitForTimeout(500);
+    await find("90210", "02108");
+    await p.locator('[data-tool] [data-export="share"]:visible').first().click(); await p.waitForTimeout(500);
+    const link = await p.evaluate(() => navigator.clipboard.readText());
+    const p2 = await ctx.newPage(); await p2.goto(link); await p2.waitForTimeout(4000);
+    const km = await p2.evaluate(() => ({ checked: document.querySelector('input[name="dunit"]:checked')?.value, big: document.querySelector(".resultbox .big")?.textContent }));
+    await p2.close();
+    res(15, /u=km/.test(link) && km.checked === "km" && /km|kilomet/i.test(km.big ?? ""), `${link} → ${JSON.stringify(km)}`);
+    await find("77002", "77010");
+    const one = await p.locator(".resultbox .dact a").first().innerText();
+    await find("90210", "02108");
+    const max = await p.locator(".resultbox .dact a").first().innerText();
+    res(16, /within 1 mile of/.test(one) && /\(max\)/.test(max), `"${one.trim()}" | "${max.trim()}"`);
+    await ctx.close();
+  },
   /** Distance + county: a wrong input clears the old result (no Copy / Share on it); #18 county empty text. */
   async 13() {
     const { ctx, p } = await openPage(b, { w: 1440, h: 900 });

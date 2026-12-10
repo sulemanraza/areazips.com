@@ -82,3 +82,6 @@ See the Lighthouse table in `HANDOFF.md` (2026-12-05 Step 3 Part B done note).
 
 ### 2026-12-10 GUI audit fixes (`resources/docs/GUI-AUDIT.md`)
 - #13: when From or To is wrong, the old result is cleared (`setSingle(null)` in `useDistanceTool.calc`): the panel shows "Enter two ZIP codes", no export bar, so Copy result / Share link never use the old pair. e2e `gui-audit.mjs` #13.
+- #14: a city name without its state that exists in several states ("Springfield", "Portland") is written back as the place used ("Springfield, MO") and a hint below the pair names the others: "From: Also in MA, IL, VA, OH, OR … – add the state to pick another." (`ambiguousPick` in `lib/search/place.ts`, 5 states then "…"; the field's `aria-describedby` points to it). Unit test `tests/unit/place-pick.test.ts`, e2e `gui-audit.mjs` #14.
+- #15: the unit lives in `useDistanceTool` (`unit`, `setUnit`); kilometers are kept in the address bar as `u=km` (default unit = no parameter), so Share link / a copied URL opens in km. e2e `gui-audit.mjs` #15.
+- #16: radius button "All ZIPs within 1 mile of …" (singular) and "within 500 miles (max) of …" when the distance is over `RADIUS_MAX`.

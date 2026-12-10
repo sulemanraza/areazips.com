@@ -11,8 +11,7 @@ import { Toast, useToast } from "@/components/ui/Toast";
 import { useInView } from "@/components/ui/useInView";
 import { FROM_PAINT, TO_PAINT } from "@/lib/map/distance-scene";
 import { NO_ZIP_SET } from "@/lib/map/map-scene";
-import { COUNTRY } from "@/lib/data/country";
-import { distanceMiles, fromMiles, type Unit } from "@/lib/search/geo";
+import { distanceMiles, fromMiles } from "@/lib/search/geo";
 import { formatCount, formatDecimal } from "@/lib/search/totals";
 import { BulkDistanceTable } from "./BulkDistanceTable";
 import { DistancePanel } from "./DistancePanel";
@@ -28,7 +27,7 @@ const IGNORE = () => {};
 /** The ZIP code distance tool: panel | map with the line | result or bulk table. */
 export function DistanceTool() {
   const t = useDistanceTool();
-  const [unit, setUnit] = useState<Unit>(COUNTRY.defaultUnit);
+  const { unit, setUnit } = t;
   const [hoverZip, setHoverZip] = useState<string | null>(null);
   const [hoverLine, setHoverLine] = useState<number | null>(null);
   const { message, show: toast } = useToast();

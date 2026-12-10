@@ -150,5 +150,51 @@ for (const [w, h] of [
   await ctx.close();
 }
 
+// ---------- #14 / #15 Distance: bare city name, km share link ----------
+{
+  const { ctx, p } = await open();
+  const find = async (a, z) => {
+    await p.fill("#from", a);
+    await p.fill("#to", z);
+    await p.click('button:has-text("Find distance")');
+  };
+  await p.goto(`${BASE}zip-code-distance/`);
+  await p.waitForSelector(".resultbox .big");
+  await find("Springfield", "77002");
+  await p.waitForSelector("#from-note");
+  const f = await p.evaluate(() => ({
+    field: document.querySelector("#from").value,
+    note: document.querySelector("#from-note").textContent,
+    describedBy: document
+      .querySelector("#from")
+      .getAttribute("aria-describedby"),
+  }));
+  check(
+    "#14 distance: bare city → field names the state + Also in hint",
+    /^Springfield, [A-Z]{2}$/.test(f.field) &&
+      /Also in [A-Z]{2}/.test(f.note) &&
+      f.describedBy === "from-note",
+    JSON.stringify(f),
+  );
+  await p.check('input[name="dunit"][value="km"]', { force: true });
+  await find("90210", "02108");
+  await p.waitForFunction(() => /from=90210.*u=km/.test(location.search));
+  const link = p.url();
+  const p2 = await ctx.newPage();
+  await p2.goto(link);
+  await p2.waitForSelector(".resultbox .big");
+  const km = await p2.evaluate(() => ({
+    unit: document.querySelector('input[name="dunit"]:checked')?.value,
+    big: document.querySelector(".resultbox .big").textContent,
+  }));
+  check(
+    "#15 distance: share link keeps km (u=km) and opens in km",
+    /[?&]u=km/.test(link) && km.unit === "km" && /km/.test(km.big),
+    `${link} ${JSON.stringify(km)}`,
+  );
+  check("#14/#15: no console errors", p.errors.length === 0, p.errors[0]);
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);
