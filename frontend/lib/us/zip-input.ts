@@ -111,17 +111,20 @@ export type ZipList = {
   invalid: string[];
   /** True if the list had more than `limit` ZIPs and was cut. */
   truncated: boolean;
+  /** ZIPs skipped because they were already in the list (said to the user). */
+  duplicates: number;
 };
 
 /**
  * Read a pasted list: any separator (comma, space, semicolon, new line, tab),
- * ZIP+4 accepted, duplicates removed, at most `limit` ZIPs.
+ * ZIP+4 accepted, duplicates removed (and counted), at most `limit` ZIPs.
  */
 export function parseZipList(text: string, limit = BULK_LIMIT): ZipList {
   const seen = new Set<string>();
   const zips: string[] = [];
   const invalid: string[] = [];
   let truncated = false;
+  let duplicates = 0;
   for (const token of text.split(/[\s,;]+/)) {
     if (token === "") continue;
     const m = token.match(/^(\d{5})(?:-\d{4})?$/);
@@ -129,7 +132,10 @@ export function parseZipList(text: string, limit = BULK_LIMIT): ZipList {
       if (invalid.length < limit) invalid.push(token.slice(0, 20));
       continue;
     }
-    if (seen.has(m[1])) continue;
+    if (seen.has(m[1])) {
+      duplicates++;
+      continue;
+    }
     if (zips.length >= limit) {
       truncated = true;
       continue;
@@ -137,7 +143,7 @@ export function parseZipList(text: string, limit = BULK_LIMIT): ZipList {
     seen.add(m[1]);
     zips.push(m[1]);
   }
-  return { zips, invalid, truncated };
+  return { zips, invalid, truncated, duplicates };
 }
 
 /**

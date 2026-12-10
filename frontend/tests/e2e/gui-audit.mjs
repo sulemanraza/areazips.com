@@ -196,5 +196,49 @@ for (const [w, h] of [
   await ctx.close();
 }
 
+// ---------- #11 Radius "Paste ZIP list": the distance is never off to the right ----------
+for (const centers of [1, 2]) {
+  const { ctx, p } = await open({ viewport: { width: 1280, height: 720 } });
+  await p.goto(BASE);
+  await p.waitForSelector(HOME_READY);
+  if (centers === 2) {
+    await p.click('button:has-text("center (1/")');
+    await p.fill("#center-1", "77084");
+    await p.press("#center-1", "Enter");
+    await p.waitForSelector(HOME_READY);
+  }
+  await p.click("#pane-tab-paste");
+  await p.fill("#paste-in", "77001 77002 77003 77084 77450 77002 00000");
+  await p.click('button:has-text("Check distances")');
+  await p.waitForSelector(".paste-out table");
+  const r = await p.evaluate(() => {
+    const box = document.querySelector(".paste-out");
+    const heads = [...box.querySelectorAll("th")].map((t) =>
+      t.textContent.trim(),
+    );
+    const dist = box.querySelectorAll("th")[1].getBoundingClientRect();
+    return {
+      heads: heads.join("|"),
+      side: box.scrollWidth > box.clientWidth + 1,
+      distInside: dist.right <= box.getBoundingClientRect().right + 0.5,
+      status: box.querySelector("[role=status]").textContent,
+    };
+  });
+  check(
+    `#11 paste list, ${centers} center(s): ZIP · distance first, no sideways scroll`,
+    /^ZIP\|(Miles|Kilometers)\|City/i.test(r.heads) &&
+      r.heads.includes("Center") === (centers === 2) &&
+      !r.side &&
+      r.distInside,
+    JSON.stringify(r),
+  );
+  check(
+    `#12 paste list, ${centers} center(s): repeats counted`,
+    /1 repeated ZIP skipped/.test(r.status),
+    r.status,
+  );
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);

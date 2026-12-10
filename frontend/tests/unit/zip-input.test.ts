@@ -76,6 +76,7 @@ describe("parseZipList", () => {
     expect(r.zips).toEqual(["77005", "77401", "77584", "02134"]);
     expect(r.invalid).toEqual(["abc", "1234"]);
     expect(r.truncated).toBe(false);
+    expect(r.duplicates).toBe(2);
   });
   it("stops at the limit and says so", () => {
     const r = parseZipList("10001 10002 10003", 2);

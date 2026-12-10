@@ -28,6 +28,7 @@ type Lookup = {
   found: Map<string, ZipRecord>;
   invalid: number;
   truncated: boolean;
+  duplicates: number;
 };
 
 /** Paste a ZIP list → distance from each ZIP to the nearest center of the radius search. */
@@ -51,6 +52,7 @@ export function PastePanel({ centers, unit }: Props) {
         found,
         invalid: list.invalid.length,
         truncated: list.truncated,
+        duplicates: list.duplicates,
       });
     } catch {
       setError(DATA_ERROR);
@@ -103,9 +105,15 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
     [lookup, points],
   );
   const missing = rows.filter((r) => !r.record).length;
+  const multi = centers.length > 1;
+  const centerTitle = (i: number | null) =>
+    i === null ? undefined : `Center ${i + 1}: ${centers[i].label}`;
   const notes = [
     lookup.truncated
       ? `Only the first ${formatCount(BULK_LIMIT)} were used.`
+      : "",
+    lookup.duplicates
+      ? `${formatCount(lookup.duplicates)} repeated ${lookup.duplicates === 1 ? "ZIP" : "ZIPs"} skipped.`
       : "",
     missing ? `${missing} not found.` : "",
     lookup.invalid ? `Not a ZIP code: ${lookup.invalid}.` : "",
@@ -113,17 +121,20 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
   return (
     <div className="paste-out">
       <p className="hint" role="status">
-        {rows.length} ZIP codes checked. {notes.join(" ")}
+        {formatCount(rows.length)} ZIP codes checked. {notes.join(" ")}
       </p>
+      {/* The asked-for number right after the ZIP, so it never sits off to
+          the right of the narrow panel; the center as its number + color,
+          only when there are 2+ centers (GUI audit #11). */}
       <table>
         <thead>
           <tr>
             <th scope="col">ZIP</th>
-            <th scope="col">City</th>
-            <th scope="col">Nearest center</th>
             <th scope="col" className="num">
               {distanceHeader(unit)}
             </th>
+            <th scope="col">City</th>
+            {multi ? <th scope="col">Center</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -132,20 +143,30 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
               <td className="zip">{r.zip}</td>
               {r.record ? (
                 <>
-                  <td>
-                    {r.record.city}, {r.record.state}
-                  </td>
-                  <td>
-                    {r.centerIndex === null
-                      ? "–"
-                      : centers[r.centerIndex].label}
-                  </td>
                   <td className="num">
                     {r.miles === null ? "–" : formatDistance(r.miles, unit)}
                   </td>
+                  <td>
+                    {r.record.city}, {r.record.state}
+                  </td>
+                  {multi ? (
+                    <td title={centerTitle(r.centerIndex)}>
+                      {r.centerIndex === null ? (
+                        "–"
+                      ) : (
+                        <>
+                          <span
+                            className={`cdot k${r.centerIndex}`}
+                            aria-hidden="true"
+                          />{" "}
+                          {r.centerIndex + 1}
+                        </>
+                      )}
+                    </td>
+                  ) : null}
                 </>
               ) : (
-                <td colSpan={3} className="muted">
+                <td colSpan={multi ? 3 : 2} className="muted">
                   Not found
                 </td>
               )}

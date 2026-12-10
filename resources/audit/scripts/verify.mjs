@@ -14,6 +14,26 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** Radius paste list: distance column visible without sideways scroll; repeats counted. */
+  async 11() {
+    for (const [w, h] of [[1440, 900], [1280, 720]]) {
+      const { ctx, p } = await openPage(b, { w, h });
+      await p.goto(BASE); await p.waitForSelector('.results[data-status="ready"]', { timeout: 60000 }); await toTool(p);
+      await p.click("#pane-tab-paste");
+      const z = []; for (let i = 0; i < 1000; i++) z.push(String(77001 + (i % 600)));
+      await p.fill("#paste-in", z.join("\n")); await p.click('button:has-text("Check distances")'); await p.waitForTimeout(3000);
+      const r = await p.evaluate(() => {
+        const box = document.querySelector(".paste-out"); const th = [...box.querySelectorAll("th")];
+        const dist = th.find((t) => /^(mi|km|miles|kilometers)/i.test(t.textContent.trim()));
+        const br = box.getBoundingClientRect(), dr = dist?.getBoundingClientRect();
+        return { heads: th.map((t) => t.textContent.trim()).join("|"), distVisible: !!dr && dr.right <= br.right + 0.5, side: box.scrollWidth > box.clientWidth + 1, status: box.querySelector("[role=status]").textContent };
+      });
+      res(11, r.distVisible && !r.side, `${w}x${h} ${JSON.stringify(r)}`);
+      res(12, /repeated/.test(r.status), `${w}x${h} ${r.status}`);
+      await p.locator(".paste-out").screenshot({ path: `${OUT}home-${w}x${h}-light-11-paste-results-${WHEN}.png` });
+      await ctx.close();
+    }
+  },
   /** Distance: bare city name shows the picked state + "Also in"; km share link; "1 mile" / "(max)". */
   async 14() {
     const { ctx, p } = await openPage(b, { w: 1440, h: 900 });
