@@ -14,6 +14,26 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** County result card on phones / tablet: no inner scroll in shares, links not under the export bar. */
+  async 1() {
+    for (const [w, h, theme] of [[390, 844, "light"], [360, 740, "dark"], [768, 1024, "light"]]) {
+      const { ctx, p } = await openPage(b, { w, h, theme });
+      await p.goto(BASE + "county-by-zip-code/"); await p.waitForSelector('.countybox[data-status="ready"]', { timeout: 60000 }); await p.waitForTimeout(800);
+      const r = await p.evaluate(() => {
+        const sb = document.querySelector(".countybox > .share-box");
+        const scrolls = [...document.querySelectorAll("[data-tool] *")].filter((e) => { const cs = getComputedStyle(e); return /auto|scroll/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 1 && e.clientHeight > 0 && !e.matches(".tbl-wrap, .county-zips-body, textarea"); }).map((e) => e.className.toString().slice(0, 30));
+        const links = [...document.querySelectorAll(".countybox .dact a, .countybox .dact button")];
+        document.documentElement.style.scrollBehavior = "auto"; const covered = links.filter((a) => { a.scrollIntoView({ block: "center", behavior: "instant" }); const r = a.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !(el && (el === a || a.contains(el))); }).map((a) => a.innerText.trim());
+        return { shareScroll: sb ? sb.scrollHeight > sb.clientHeight + 1 : null, scrolls, links: links.length, covered };
+      });
+      res(w === 768 ? 2 : 1, !r.shareScroll && !r.scrolls.length && r.links > 0 && !r.covered.length, `${w}x${h} ${theme} ${JSON.stringify(r)}`);
+      const box = await p.locator(".countybox").boundingBox();
+      await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.querySelector(".countybox").scrollIntoView({ block: "start" }); scrollBy(0, -10); });
+      await p.waitForTimeout(400);
+      await snap(p, `county-by-zip-code-${w}x${h}-${theme}-${w === 768 ? 2 : 1}-result-card`);
+      await ctx.close();
+    }
+  },
   /** Radius left panel at 1024: no sideways scroll, "Use my location" inside; #24 "?" on the label line. */
   async 3() {
     for (const theme of ["light", "dark"]) {

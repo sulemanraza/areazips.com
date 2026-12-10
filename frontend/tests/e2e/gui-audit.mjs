@@ -75,5 +75,45 @@ for (const w of [1024, 1009]) {
   await ctx.close();
 }
 
+// ---------- #1 / #2 County result card on phones and tablets ----------
+// Natural height: no inner scroll in the card, the 3 tool links are visible
+// and not under the export bar.
+for (const [w, h] of [
+  [390, 844],
+  [360, 740],
+  [768, 1024],
+]) {
+  const { ctx, p } = await open({ viewport: { width: w, height: h } });
+  await p.goto(`${BASE}county-by-zip-code/`);
+  await p.waitForSelector('.countybox[data-status="ready"]');
+  const r = await p.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const card = document.querySelector(".countybox");
+    const inner = [card, ...card.querySelectorAll("*"), card.parentElement]
+      .filter((e) => e.scrollHeight > e.clientHeight + 1)
+      .filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY))
+      .map((e) => e.className);
+    const links = [...card.querySelectorAll(".dact a")];
+    const hidden = links
+      .filter((a) => {
+        a.scrollIntoView({ block: "center", behavior: "instant" });
+        const b = a.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          b.x + b.width / 2,
+          b.y + b.height / 2,
+        );
+        return !hit || !a.contains(hit);
+      })
+      .map((a) => a.textContent);
+    return { inner, links: links.length, hidden };
+  });
+  check(
+    `#1/#2 ${w}px: county card has no inner scroll, ${r.links} links visible`,
+    r.inner.length === 0 && r.links === 3 && r.hidden.length === 0,
+    JSON.stringify(r),
+  );
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);

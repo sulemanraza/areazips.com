@@ -17,12 +17,11 @@
     color: var(--amber-ink);
   }
 
-  /* County "Details" tab: the card fills the tab; when a ZIP reaches many
-     counties the shares area scrolls first. Only on a very short screen
-     (shares already at their minimum) does the tab scroll as a whole. */
-  .countytool .side-panel:has(> .countybox) {
-    overflow-y: auto;
-  }
+  /* County "Details" tab (smart height, ≥ 1024 px): the card fills the tab;
+     when a ZIP reaches many counties the shares area scrolls first. Only on a
+     very short screen (shares already at their minimum) does the tab scroll
+     as a whole. Phones / tablets: the card has its natural height, nothing
+     scrolls inside and the links stay above the export bar (GUI audit #1, #2). */
   .countybox {
     display: flex;
     flex: 1 1 auto;
@@ -33,10 +32,21 @@
   .countybox > * {
     flex: none;
   }
-  .countybox > .share-box {
-    flex: 0 1 auto;
-    min-height: 96px;
-    overflow-y: auto;
+  @media (max-width: 1023px) {
+    .countytool .side-panel:has(> .countybox) {
+      max-height: none;
+      overflow: visible;
+    }
+  }
+  @media (min-width: 1024px) {
+    .countytool .side-panel:has(> .countybox) {
+      overflow-y: auto;
+    }
+    .countybox > .share-box {
+      flex: 0 1 auto;
+      min-height: 96px;
+      overflow-y: auto;
+    }
   }
   .countybox .big-name {
     font-size: 30px;
