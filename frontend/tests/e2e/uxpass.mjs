@@ -17,7 +17,14 @@ import {
 const POP = ".png-pop:popover-open";
 const labels = (p, scope) =>
   p.$$eval(`${scope} .totals dt`, (els) =>
-    els.map((e) => e.firstChild.textContent.trim()).join(","),
+    // The label text only: drop the "?" button and its tip text.
+    els
+      .map((e) => {
+        const c = e.cloneNode(true);
+        c.querySelectorAll(".help-q, .help-pop").forEach((x) => x.remove());
+        return c.textContent.trim();
+      })
+      .join(","),
   );
 /** The stats bar sits right above the map. */
 /** Stats bar right above the map, as wide as map + right panel (like radius), values on one line. */

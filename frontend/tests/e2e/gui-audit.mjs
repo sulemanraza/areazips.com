@@ -324,10 +324,11 @@ for (const [w, h] of [
         side: box.scrollWidth > box.clientWidth + 1,
         distInside: dist.right <= box.getBoundingClientRect().right + 0.5,
         status: box.querySelector("[role=status]").textContent,
-        centers: [...box.querySelectorAll(".paste-center")].map(
-          (c) => c.textContent,
+        // "Center 1" is kept together with a no-break space.
+        centers: [...box.querySelectorAll(".paste-center")].map((c) =>
+          c.textContent.replace(/\u00a0/g, " "),
         ),
-        coords: /-?\d+\.\d+,\s*-?\d+\.\d+/.test(box.textContent),
+        coords: (box.textContent.match(/-?\d+\.\d+,\s*-?\d+\.\d+/) ?? [""])[0],
       };
     });
     const tag = `${w}px, ${second ? "2 centers (map point)" : "1 center"}`;
@@ -353,7 +354,11 @@ for (const [w, h] of [
             ) &&
             r.centers.includes("Map point 2")
           : /distance to Center 1 · 77002/.test(r.status)),
-      JSON.stringify({ status: r.status, centers: r.centers }),
+      JSON.stringify({
+        status: r.status,
+        centers: r.centers,
+        coords: r.coords,
+      }),
     );
     await ctx.close();
   }
