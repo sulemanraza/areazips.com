@@ -36,12 +36,19 @@ export function BackToTop() {
       className="to-top"
       aria-label="Back to top"
       title="Back to top"
-      onClick={() =>
+      onClick={(e) => {
         window.scrollTo({
           top: 0,
           behavior: prefersReducedMotion() ? "instant" : "smooth",
-        })
-      }
+        });
+        // Keyboard (detail 0): continue from the top of the page, at the skip
+        // link, not from the footer (GUI audit #22). A mouse click keeps focus
+        // where it is (the skip link would show itself).
+        if (e.detail === 0)
+          document
+            .querySelector<HTMLElement>(".skip")
+            ?.focus({ preventScroll: true });
+      }}
     >
       <Icon name="arrow-up" size={18} />
     </button>

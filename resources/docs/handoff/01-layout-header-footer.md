@@ -72,3 +72,7 @@ Footer "Directory" column = hub + launch states from `lib/us/locations.ts` (list
 - `<Link prefetch={false}>` everywhere except `Header.tsx`, `MainNav.tsx`, `Logo.tsx` (they only point at the 5 tools). Before, long link lists prefetched each target's RSC data when scrolled into view (~1 MB per city / state page on mobile).
 - Measured on the static build (Pixel 7, scroll to the bottom): `/zip-codes/tx/houston/` 3,004 → 1,819 KB, prefetch 44 files / 1,080 KB → 3 files / 40 KB; `/zip-codes/tx/` 3,378 → 2,267 KB, 40 files / 1,007 KB → 3 files / 40 KB.
 - New links: add `prefetch={false}` (unit test `tests/unit/link-prefetch.test.ts` fails otherwise).
+
+### 2026-12-10 GUI audit fixes (`resources/docs/GUI-AUDIT.md`)
+- #21: the nav comes before the menu button in the DOM (desktop order), so opening the phone / tablet menu now moves focus to its first link (`useEffect` on `open` in `MainNav`); Tab walks the links, Esc closes and returns focus to the button. Mouse / touch opening shows no focus ring (programmatic focus after a pointer click is not `:focus-visible`). e2e `gui-audit.mjs` #21 (390, 768).
+- #22: "Back to top" pressed with the keyboard (`click` with `detail === 0`) moves focus to the skip link at the top (no scroll jump); a mouse click keeps focus where it is, because `.skip:focus` shows the link.

@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Icon } from "@/components/ui/Icon";
 import { isCurrentPath } from "@/lib/ui/nav";
 import { MAIN_NAV } from "@/lib/site";
@@ -18,6 +24,13 @@ export function MainNav({ actions }: { actions: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  // The nav comes before the menu button in the page, so Tab after opening
+  // would skip it: move focus to the first link (GUI audit #21).
+  useEffect(() => {
+    if (open) navRef.current?.querySelector("a")?.focus();
+  }, [open]);
 
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key === "Escape" && open) {
@@ -29,6 +42,7 @@ export function MainNav({ actions }: { actions: ReactNode }) {
   return (
     <>
       <nav
+        ref={navRef}
         id={NAV_ID}
         className={open ? "nav is-open" : "nav"}
         aria-label="Main"

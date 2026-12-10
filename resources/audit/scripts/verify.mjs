@@ -14,6 +14,25 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** Phone menu: after opening with the keyboard, focus is in the menu links; #22 back-to-top by keyboard → skip link. */
+  async 21() {
+    for (const theme of ["light", "dark"]) {
+      const { ctx, p } = await openPage(b, { w: 390, h: 844, theme });
+      await p.goto(BASE + "about/"); await p.waitForTimeout(1500);
+      await p.focus("button.menu-btn"); await p.keyboard.press("Enter"); await p.waitForTimeout(400);
+      const a = await p.evaluate(() => ({ el: document.activeElement?.textContent?.trim(), inNav: !!document.activeElement?.closest("#main-nav") }));
+      await p.keyboard.press("Tab"); await p.waitForTimeout(150);
+      const t = await p.evaluate(() => ({ el: document.activeElement?.textContent?.trim(), inNav: !!document.activeElement?.closest("#main-nav") }));
+      res(21, a.inNav && t.inNav, `390 ${theme} open→${JSON.stringify(a)} Tab→${JSON.stringify(t)}`);
+      await snap(p, `about-390x844-${theme}-21-menu-focus`, { x: 0, y: 0, width: 390, height: 520 });
+      await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+      await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, document.body.scrollHeight); }); await p.waitForTimeout(800);
+      await p.focus("button.to-top"); await p.keyboard.press("Enter"); await p.waitForTimeout(1200);
+      const f = await p.evaluate(() => ({ y: Math.round(scrollY), el: document.activeElement?.className || document.activeElement?.tagName }));
+      res(22, f.y === 0 && f.el === "skip", `390 ${theme} back-to-top by keyboard → ${JSON.stringify(f)}`);
+      await ctx.close();
+    }
+  },
   /** Radius paste list: distance column visible without sideways scroll; repeats counted. */
   async 11() {
     for (const [w, h] of [[1440, 900], [1280, 720]]) {

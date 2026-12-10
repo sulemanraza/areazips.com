@@ -240,5 +240,29 @@ for (const centers of [1, 2]) {
   await ctx.close();
 }
 
+// ---------- #21 Phone menu: opened with the keyboard, Tab stays in the menu ----------
+for (const w of [390, 768]) {
+  const { ctx, p } = await open({ viewport: { width: w, height: 844 } });
+  await p.goto(`${BASE}about/`);
+  await p.focus("button.menu-btn");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#main-nav.is-open");
+  const inNav = () =>
+    p.evaluate(() => !!document.activeElement?.closest("#main-nav"));
+  const first = await inNav();
+  await p.keyboard.press("Tab");
+  const second = await inNav();
+  await p.keyboard.press("Escape");
+  const back = await p.evaluate(() =>
+    document.activeElement?.classList.contains("menu-btn"),
+  );
+  check(
+    `#21 ${w}px: menu opened by keyboard → focus on its links, Esc → button`,
+    first && second && back,
+    JSON.stringify({ first, second, back }),
+  );
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);
