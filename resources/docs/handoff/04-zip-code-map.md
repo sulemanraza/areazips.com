@@ -131,3 +131,6 @@ An interactive US ZIP code map. It opens light: only the state outlines (8 KB gz
 
 ## 2026-12-08 SR visual review
 - "ZIP code maps by state" cards are now `components/ui/StateCards.tsx` (also on the hub); CSS in `pages.css`. Same look.
+
+### 2026-12-10 GUI audit fixes (`resources/docs/GUI-AUDIT.md`)
+- #26 (all tools, shared `components/ui/PngButton.tsx`): while the tool's street map is on, the Map PNG popover says "Street map roads are not included in the image." (`.png-street-note`, shown by CSS `[data-tool]:has(.mapbox[data-map="street"])`, so the popover is measured with it). The picture itself stays as decided (ZIP shapes at the street map's camera, SR 2026-12-05).

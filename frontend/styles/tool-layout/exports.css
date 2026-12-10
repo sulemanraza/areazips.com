@@ -126,6 +126,18 @@
   .png-form .btn {
     justify-content: center;
   }
+  /* The picture is drawn from the ZIP shapes, not the street tiles: say so
+     while the street map is on (GUI audit #26). */
+  .png-street-note {
+    display: none;
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  [data-tool]:has(.mapbox[data-map="street"]) .png-street-note {
+    display: block;
+  }
   .hero.hero-sm {
     padding: 22px 0 28px;
   }

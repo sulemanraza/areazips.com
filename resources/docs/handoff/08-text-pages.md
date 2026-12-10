@@ -173,3 +173,6 @@ Audit: `resources/docs/SEO-AUDIT.md` (SR approved all fixes).
 
 ## 2026-12-08 /simplify
 - `PrivacyController` reads `FOUNDER` / `LEGAL_COUNTRY` itself (only `mail` is a prop); `DPA.fullName` in `lib/site.ts` (complaint line built from `LEGAL_COUNTRY` + `DPA`). About / Contact: one `TITLE` constant for H1 + JSON-LD name. Same page text.
+
+### 2026-12-10 GUI audit fixes (`resources/docs/GUI-AUDIT.md`)
+- #6: the data sources table no longer scrolls sideways at 1024 px: the link host ("download.geonames.org") may wrap after its dots only (`<wbr>` in `HostName`, `components/text/SourcesTable.tsx`); words never break.

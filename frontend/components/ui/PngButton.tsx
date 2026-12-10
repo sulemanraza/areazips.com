@@ -97,6 +97,10 @@ export function PngButton({ label, disabled, onDownload }: Props) {
             />
             Show map key
           </label>
+          {/* Shown by CSS only while this tool's street map is on (#26). */}
+          <p className="png-street-note">
+            Street map roads are not included in the image.
+          </p>
           <button type="submit" className="btn btn-brand" data-png-download>
             <Icon name="download" size={16} />
             Download PNG

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { DataSource } from "@/lib/data/build-data";
 
 /** "Dec 5, 2026" from "2026-12-05". */
@@ -65,7 +66,7 @@ export function SourcesTable({ sources }: { sources: readonly DataSource[] }) {
               </td>
               <td data-label={COLUMNS[5]}>
                 <a href={s.url} rel="noopener">
-                  {new URL(s.url).host}
+                  <HostName host={new URL(s.url).host} />
                 </a>
               </td>
             </tr>
@@ -74,4 +75,21 @@ export function SourcesTable({ sources }: { sources: readonly DataSource[] }) {
       </table>
     </div>
   );
+}
+
+/**
+ * "download.geonames.org" may wrap after its dots only (never inside a word),
+ * so the table fits a 1024 px screen without scrolling sideways (GUI audit #6).
+ */
+function HostName({ host }: { host: string }) {
+  return host.split(".").map((part, i, all) => (
+    <Fragment key={i}>
+      {part}
+      {i < all.length - 1 ? (
+        <>
+          .<wbr />
+        </>
+      ) : null}
+    </Fragment>
+  ));
 }

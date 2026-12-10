@@ -14,6 +14,30 @@ const snap = (p, name, clip) => p.screenshot({ path: `${OUT}${name}-${WHEN}.png`
 const pad = (r, m = 12) => ({ x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: r.width + 2 * m, height: r.height + 2 * m });
 
 export const CHECKS = {
+  /** Data sources table fits 1024 (no sideways scroll); host names break at dots only. */
+  async 6() {
+    for (const theme of ["light", "dark"]) {
+      const { ctx, p } = await openPage(b, { w: 1024, h: 768, theme });
+      await p.goto(BASE + "data-sources/"); await p.waitForTimeout(1200);
+      const r = await p.evaluate(() => { const w = document.querySelector(".dtable-wrap"); return { side: w.scrollWidth > w.clientWidth + 1 }; });
+      res(6, !r.side, `1024 ${theme} ${JSON.stringify(r)}`);
+      await p.locator(".dtable-wrap").screenshot({ path: `${OUT}data-sources-1024x768-${theme}-6-table-${WHEN}.png` });
+      await ctx.close();
+    }
+  },
+  /** PNG popover says roads are not in the picture while the street map is on (and only then). */
+  async 26() {
+    const { ctx, p } = await openPage(b, { w: 1440, h: 900 });
+    await p.goto(BASE); await p.waitForSelector('.results[data-status="ready"]', { timeout: 60000 }); await toTool(p);
+    const note = async () => { await p.locator('[data-tool] [data-export="png"]:visible').first().click(); await p.waitForTimeout(300); const v = await p.evaluate(() => { const n = document.querySelector(":popover-open .png-street-note"); const pop = document.querySelector(":popover-open").getBoundingClientRect(); return { shown: !!n && n.getClientRects().length > 0, inside: pop.bottom <= innerHeight && pop.top >= 0 }; }); return v; };
+    const off = await note(); await p.keyboard.press("Escape");
+    await p.locator("[data-street]").first().click(); await p.waitForSelector(".maplibregl-canvas", { timeout: 30000 }); await p.waitForTimeout(3000);
+    const on = await note();
+    const pop = await p.locator(":popover-open").boundingBox();
+    await snap(p, "home-1440x900-light-26-png-popover-street", pad(pop, 16));
+    res(26, !off.shown && on.shown && on.inside, `svg ${JSON.stringify(off)} street ${JSON.stringify(on)}`);
+    await ctx.close();
+  },
   /** Hub tile map: no text under 12 px, names never cut. */
   async 5() {
     for (const [w, h, theme] of [[1440, 900, "light"], [768, 1024, "dark"], [390, 844, "light"], [360, 740, "dark"]]) {
