@@ -1,7 +1,11 @@
 "use client";
 
 import type { Dispatch } from "react";
-import { NameChoiceList } from "@/components/ui/ChoiceList";
+import {
+  NameChoiceList,
+  choicesId,
+  describedBy,
+} from "@/components/ui/ChoiceList";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { Icon } from "@/components/ui/Icon";
 import { MAX_CENTERS } from "@/lib/site";
@@ -52,14 +56,10 @@ export function CenterFields({ centers, dispatch, onMyLocation }: Props) {
                   enterKeyHint="search"
                   maxLength={MAX_QUERY_LENGTH}
                   aria-invalid={c.error ? true : undefined}
-                  aria-describedby={
-                    [
-                      c.error ? errId : null,
-                      c.choices ? `${inputId}-choices` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" ") || undefined
-                  }
+                  aria-describedby={describedBy(
+                    !!c.error && errId,
+                    !!c.choices && choicesId(inputId),
+                  )}
                   onChange={(e) =>
                     dispatch({
                       type: "setQuery",

@@ -112,7 +112,8 @@ export function pasteRows(
  */
 export function centerName(label: string, fieldIndex: number): string {
   const n = fieldIndex + 1;
+  // A no-break space: "Center 1" never splits, a line break only after "·".
   return parseQuery(label).kind === "point"
-    ? `Map point ${n}`
-    : `Center ${n} · ${label.trim()}`;
+    ? `Map\u00a0point\u00a0${n}`
+    : `Center\u00a0${n} · ${label.trim()}`;
 }

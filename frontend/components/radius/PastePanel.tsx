@@ -106,8 +106,10 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
   );
   const missing = rows.filter((r) => !r.record).length;
   const multi = centers.length > 1;
-  const nameOf = (i: number) =>
-    centerName(centers[i].label, centers[i].fieldIndex);
+  const names = useMemo(
+    () => centers.map((c) => centerName(c.label, c.fieldIndex)),
+    [centers],
+  );
   const notes = [
     lookup.truncated
       ? `Only the first ${formatCount(BULK_LIMIT)} were used.`
@@ -122,7 +124,7 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
     <div className="paste-out">
       <p className="hint" role="status">
         {formatCount(rows.length)} ZIP codes checked
-        {!multi && centers.length ? `, distance to ${nameOf(0)}` : ""}.{" "}
+        {!multi && centers.length ? `, distance to ${names[0]}` : ""}.{" "}
         {notes.join(" ")}
       </p>
       {/* The asked-for number right after the ZIP, so it never sits off to
@@ -156,8 +158,7 @@ function PasteResult({ lookup, centers, unit }: ResultProps) {
                           className={`cdot k${centers[r.centerIndex].fieldIndex}`}
                           aria-hidden="true"
                         />
-                        {/* "Center 1" never splits; a break only after "·". */}
-                        {nameOf(r.centerIndex).replace(/ (\d+)/, "\u00a0$1")}
+                        {names[r.centerIndex]}
                       </small>
                     ) : null}
                   </td>

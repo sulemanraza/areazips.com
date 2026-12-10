@@ -12,6 +12,7 @@ import {
   useExportActions,
   type ExportHandlers,
 } from "@/components/ui/useExportActions";
+import { COUNTRY } from "@/lib/data/country";
 import { distanceExportTable } from "@/lib/exports/distance-export";
 import { bulkHash, pageLink } from "@/lib/search/bulk-link";
 import { formatCount } from "@/lib/search/totals";
@@ -33,7 +34,9 @@ export function useDistanceExports(
   const shareUrl = () => {
     if (t.mode === "single") return window.location.href;
     const hash = bulkHash(t.bulkText, t.bulkFrom);
-    return hash ? pageLink(hash) : null;
+    // Keep u=km like the single link (GUI audit #15): a km table opens in km.
+    const unit = t.unit === COUNTRY.defaultUnit ? "" : `?u=${t.unit}`;
+    return hash ? pageLink(`${unit}${hash}`) : null;
   };
   const shared: ExportHandlers = {
     png: pngHandler({

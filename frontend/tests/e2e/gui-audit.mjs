@@ -323,7 +323,9 @@ for (const [w, h] of [
         heads: th.map((t) => t.textContent.trim()).join("|"),
         side: box.scrollWidth > box.clientWidth + 1,
         distInside: dist.right <= box.getBoundingClientRect().right + 0.5,
-        status: box.querySelector("[role=status]").textContent,
+        status: box
+          .querySelector("[role=status]")
+          .textContent.replace(/\u00a0/g, " "),
         // "Center 1" is kept together with a no-break space.
         centers: [...box.querySelectorAll(".paste-center")].map((c) =>
           c.textContent.replace(/\u00a0/g, " "),

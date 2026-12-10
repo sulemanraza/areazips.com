@@ -27,7 +27,7 @@ export function readBulkHash(
   return { list, from: q.get("from")?.slice(0, 20) ?? null };
 }
 
-/** This page's link with a hash (browser only; bulk lists travel in the hash). */
+/** This page's link + `rest` ("#bulk…", optionally after "?u=km"); browser only, bulk lists travel in the hash. */
 export function pageLink(hash: string): string {
   return `${window.location.origin}${window.location.pathname}${hash}`;
 }

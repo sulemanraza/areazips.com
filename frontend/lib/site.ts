@@ -254,6 +254,10 @@ export const COUNTY_BULK_EXAMPLE = "77002\n77083\n02108\n06103\n90210\n99999";
 export const SAME_PLACE_MI = 0.05;
 /** Distances shown in the static example table. */
 export const DISTANCE_EXAMPLE_ROWS = 12;
+/** Places a "Did you mean" list names (each loads one state file, GUI audit A). */
+export const PLACE_CHOICES_SHOWN = 6;
+/** ZIP codes of a place the county tool offers to pick. */
+export const GROUP_ZIPS_SHOWN = 12;
 /* ---------- State / city pages (/zip-codes/) ---------- */
 
 /** Grey context around a city on its map: the city's box grown by this share per side. */

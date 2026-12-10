@@ -1,6 +1,10 @@
 "use client";
 
-import { NameChoiceList } from "@/components/ui/ChoiceList";
+import {
+  NameChoiceList,
+  choicesId,
+  describedBy,
+} from "@/components/ui/ChoiceList";
 import { HelpLine } from "@/components/ui/HelpLine";
 import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
 import { Icon } from "@/components/ui/Icon";
@@ -27,14 +31,12 @@ function Field(p: {
   value: string;
   onChange: (v: string) => void;
   error: string | null;
-  /** Id of a "Did you mean" list below the pair that belongs to this field. */
-  choicesId?: string | null;
+  /** A "Did you mean" list below the pair belongs to this field. */
+  hasChoices?: boolean;
   placeholder?: string;
   numeric?: boolean;
 }) {
   const err = `${p.id}-err`;
-  const describedBy =
-    [p.error ? err : null, p.choicesId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="field">
       <label className="cap" htmlFor={p.id}>
@@ -52,7 +54,10 @@ function Field(p: {
         inputMode={p.numeric ? "numeric" : undefined}
         enterKeyHint="go"
         aria-invalid={p.error ? true : undefined}
-        aria-describedby={describedBy}
+        aria-describedby={describedBy(
+          !!p.error && err,
+          !!p.hasChoices && choicesId(p.id),
+        )}
         onChange={(e) => p.onChange(e.target.value)}
       />
       {p.error ? (
@@ -95,7 +100,7 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
               value={t.fromText}
               onChange={t.setFrom}
               error={t.errors.from}
-              choicesId={t.choices.from ? "from-choices" : null}
+              hasChoices={!!t.choices.from}
               placeholder="ZIP or city"
             />
             <button
@@ -112,7 +117,7 @@ export function DistancePanel({ t, unit, onUnit }: Props) {
               value={t.toText}
               onChange={t.setTo}
               error={t.errors.to}
-              choicesId={t.choices.to ? "to-choices" : null}
+              hasChoices={!!t.choices.to}
               placeholder="ZIP or city"
             />
           </div>

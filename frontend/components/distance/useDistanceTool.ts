@@ -37,11 +37,17 @@ function writeUrl(mode: DistanceMode, from: string, to: string, unit: Unit) {
   const q = new URLSearchParams();
   if (from) q.set("from", from);
   if (to) q.set("to", to);
-  if (unit !== COUNTRY.defaultUnit) q.set("u", unit);
+  setUnitParam(q, unit);
   const query = q.toString();
   replaceUrl(
     `${window.location.pathname}${query ? `?${query}` : ""}${mode === "bulk" ? "#bulk" : ""}`,
   );
+}
+
+/** u=km in a link; the default unit is left out. */
+function setUnitParam(q: URLSearchParams, unit: Unit) {
+  if (unit === COUNTRY.defaultUnit) q.delete("u");
+  else q.set("u", unit);
 }
 
 function trackSingleSearch(ok: boolean) {
@@ -141,9 +147,9 @@ export function useDistanceTool() {
   const setUnit = useCallback((next: Unit) => {
     setUnitState(next);
     unitRef.current = next;
+    // Edits only u=: the rest (a shared #bulk&list=…) stays as it is.
     const url = new URL(window.location.href);
-    if (next === COUNTRY.defaultUnit) url.searchParams.delete("u");
-    else url.searchParams.set("u", next);
+    setUnitParam(url.searchParams, next);
     replaceUrl(`${url.pathname}${url.search}${url.hash}`);
   }, []);
 

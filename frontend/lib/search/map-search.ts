@@ -22,6 +22,7 @@ import {
   splitTrailingState,
   ZIP_MESSAGES,
 } from "@/lib/us/zip-input";
+import { GROUP_ZIPS_SHOWN, PLACE_CHOICES_SHOWN } from "@/lib/site";
 import { stateCodeFor } from "./state-code";
 import type { ZipRecord } from "./inclusion";
 
@@ -35,9 +36,6 @@ export type ZipGroup = {
   /** Other states with the same name, most people first. */
   others: string[];
 };
-
-/** How many places the "Did you mean" list names (each loads one state file). */
-export const PLACE_CHOICES_SHOWN = 6;
 
 /** One place of a "Did you mean" list: "Springfield, IL" with 13 ZIP codes. */
 export type PlaceChoice = { label: string; zips: number };
@@ -153,7 +151,12 @@ async function nameChoices(name: string): Promise<NameChoices | null> {
   };
 }
 
-async function resolveName(
+/**
+ * A place name ("Springfield", "Pasadena TX", "Harris County" + state text):
+ * its group (city first, then county), a "Did you mean" list, or not found.
+ * Data errors throw (callers turn them into DATA_ERROR).
+ */
+export async function resolveName(
   city: string,
   stateText: string | null,
   active: string | null,
@@ -221,22 +224,19 @@ export async function resolveMapQuery(
   }
 }
 
-/** How many ZIP codes of a place the county tool offers to pick. */
-export const GROUP_ZIPS_SHOWN = 12;
-
 /**
  * A place's ZIP codes to pick from (county tool: it needs one ZIP): most
- * people first, then by ZIP; at most `limit`, plus how many were left out.
+ * people first, then by ZIP; at most GROUP_ZIPS_SHOWN, plus how many were left out.
  */
-export function groupZipChoices(
-  group: ZipGroup,
-  limit = GROUP_ZIPS_SHOWN,
-): { zips: ZipRecord[]; more: number } {
+export function groupZipChoices(group: ZipGroup): {
+  zips: ZipRecord[];
+  more: number;
+} {
   const sorted = [...group.zips].sort(
     (a, b) => (b.pop ?? -1) - (a.pop ?? -1) || a.zip.localeCompare(b.zip),
   );
   return {
-    zips: sorted.slice(0, limit),
-    more: Math.max(0, sorted.length - limit),
+    zips: sorted.slice(0, GROUP_ZIPS_SHOWN),
+    more: Math.max(0, sorted.length - GROUP_ZIPS_SHOWN),
   };
 }

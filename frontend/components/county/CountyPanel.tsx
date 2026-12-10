@@ -1,6 +1,6 @@
 "use client";
 
-import { ChoiceList } from "@/components/ui/ChoiceList";
+import { ChoiceList, choicesId, describedBy } from "@/components/ui/ChoiceList";
 import { HelpLine } from "@/components/ui/HelpLine";
 import { MAX_QUERY_LENGTH } from "@/lib/us/zip-input";
 import { NumberedTextarea } from "@/components/ui/NumberedTextarea";
@@ -58,12 +58,10 @@ export function CountyPanel({ t }: { t: CountyTool }) {
                 inputMode="numeric"
                 enterKeyHint="search"
                 aria-invalid={t.error ? true : undefined}
-                aria-describedby={[
+                aria-describedby={describedBy(
                   t.error ? "county-zip-err" : "county-hint",
-                  t.choices ? "county-zip-choices" : null,
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
+                  !!t.choices && choicesId("county-zip"),
+                )}
                 onChange={(e) => t.setZipText(e.target.value)}
               />
               <button

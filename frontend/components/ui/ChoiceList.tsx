@@ -1,5 +1,5 @@
 import type { NameChoices } from "@/lib/search/map-search";
-import { formatCount } from "@/lib/search/totals";
+import { plural } from "@/lib/search/totals";
 
 /** One button of a choice list: "Springfield, IL" + "13 ZIPs". */
 export type ChoiceItem = { label: string; detail?: string };
@@ -20,7 +20,7 @@ type Props = {
  * field and runs the search.
  */
 export function ChoiceList({ forId, title, items, more, onPick }: Props) {
-  const id = `${forId}-choices`;
+  const id = choicesId(forId);
   return (
     <div className="choices" id={id} role="group" aria-labelledby={`${id}-t`}>
       <p className="cap" id={`${id}-t`}>
@@ -46,18 +46,28 @@ export function ChoiceList({ forId, title, items, more, onPick }: Props) {
   );
 }
 
-/** "Did you mean" list items for a name in several states, largest first. */
-export function nameChoiceItems(c: NameChoices): {
+/** Id of the choice list under the field `forId`. */
+export const choicesId = (forId: string) => `${forId}-choices`;
+
+/** A field's aria-describedby from its error / hint / choice-list ids (unset when none). */
+export function describedBy(...ids: (string | null | false)[]) {
+  return ids.filter(Boolean).join(" ") || undefined;
+}
+
+/** The "Did you mean" list for a name in several states, largest first. */
+export function nameChoiceList(c: NameChoices): {
+  title: string;
   items: ChoiceItem[];
   more: string | null;
 } {
   return {
+    title: "Did you mean",
     items: c.choices.map((p) => ({
       label: p.label,
-      detail: `${formatCount(p.zips)} ZIP${p.zips === 1 ? "" : "s"}`,
+      detail: plural(p.zips, "ZIP"),
     })),
     more: c.more
-      ? `Also in ${formatCount(c.more)} more state${c.more === 1 ? "" : "s"} – type “${c.name}, ST”.`
+      ? `Also in ${plural(c.more, "more state")} – type “${c.name}, ST”.`
       : null,
   };
 }
@@ -69,13 +79,10 @@ export function NameChoiceList(p: {
   onPick: (label: string) => void;
 }) {
   if (!p.choices) return null;
-  const { items, more } = nameChoiceItems(p.choices);
   return (
     <ChoiceList
       forId={p.forId}
-      title="Did you mean"
-      items={items}
-      more={more}
+      {...nameChoiceList(p.choices)}
       onPick={p.onPick}
     />
   );

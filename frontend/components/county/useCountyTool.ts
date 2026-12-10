@@ -18,7 +18,7 @@ import {
   type ZipGroup,
 } from "@/lib/search/map-search";
 import { formatCount } from "@/lib/search/totals";
-import { nameChoiceItems, type ChoiceItem } from "@/components/ui/ChoiceList";
+import { nameChoiceList, type ChoiceItem } from "@/components/ui/ChoiceList";
 import type { ZipRecord } from "@/lib/search/inclusion";
 import {
   closestZipNumber,
@@ -51,6 +51,24 @@ function zipPickList(group: ZipGroup): CountyChoices {
     more: more ? `and ${formatCount(more)} more` : null,
   };
 }
+
+/** A place name typed in the ZIP field: "Did you mean" (several states) or its ZIPs to pick. */
+async function placeAnswer(
+  raw: string,
+): Promise<{ choices: CountyChoices | null; message: string }> {
+  const r = await resolveMapQuery(raw, null);
+  if (r.kind === "choices")
+    return { choices: nameChoiceList(r.choices), message: r.message };
+  // A failed data load stays a data error, not "not a ZIP".
+  if (r.kind === "error" && r.message === DATA_ERROR)
+    return { choices: null, message: DATA_ERROR };
+  if (r.kind !== "group") return { choices: null, message: NOT_A_ZIP };
+  return {
+    choices: zipPickList(r.group),
+    message: ZIP_MESSAGES.pickZip(r.group.name, r.group.zips.length),
+  };
+}
+
 type Status = "idle" | "loading" | "ready" | "error";
 
 export type CountyResult = {
@@ -120,15 +138,10 @@ export function useCountyTool() {
     if (q.kind === "city") {
       // A place name: "Did you mean" (several states) or its ZIPs to pick.
       setStatus("loading");
-      const r = await resolveMapQuery(raw, null);
+      const a = await placeAnswer(raw);
       if (id !== run.current) return;
-      if (r.kind === "choices") {
-        setChoices({ title: "Did you mean", ...nameChoiceItems(r.choices) });
-        return fail(r.message);
-      }
-      if (r.kind !== "group") return fail(NOT_A_ZIP);
-      setChoices(zipPickList(r.group));
-      return fail(ZIP_MESSAGES.pickZip(r.group.name, r.group.zips.length));
+      setChoices(a.choices);
+      return fail(a.message);
     }
     if (q.kind !== "zip") {
       // Empty or wrong: this tool takes ZIP codes (GUI audit #18).
@@ -230,6 +243,11 @@ export function useCountyTool() {
     }
   }, [lookup, lookupBulk]);
 
+  const search = (text: string) => {
+    track("tool_search", { tool: "county", mode: "single" });
+    return lookup(text);
+  };
+
   return {
     mode,
     setMode,
@@ -240,15 +258,11 @@ export function useCountyTool() {
     /** A pick from the list: a place ("Springfield, IL") or one of its ZIPs. */
     pick: (label: string) => {
       setZipText(label);
-      track("tool_search", { tool: "county", mode: "single" });
-      return lookup(label);
+      return search(label);
     },
     result,
     status,
-    lookup: (zip?: string) => {
-      track("tool_search", { tool: "county", mode: "single" });
-      return lookup(zip ?? zipText);
-    },
+    lookup: (zip?: string) => search(zip ?? zipText),
     bulkText,
     setBulkText,
     bulk,

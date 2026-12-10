@@ -1,6 +1,10 @@
 "use client";
 
-import { NameChoiceList } from "@/components/ui/ChoiceList";
+import {
+  NameChoiceList,
+  choicesId,
+  describedBy,
+} from "@/components/ui/ChoiceList";
 import type { NameChoices } from "@/lib/search/map-search";
 import { HelpLine } from "@/components/ui/HelpLine";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -61,11 +65,10 @@ export function MapToolPanel(p: Props) {
             maxLength={80}
             value={p.query}
             aria-invalid={p.error ? true : undefined}
-            aria-describedby={
-              [p.error ? errId : null, p.choices ? "map-search-choices" : null]
-                .filter(Boolean)
-                .join(" ") || undefined
-            }
+            aria-describedby={describedBy(
+              !!p.error && errId,
+              !!p.choices && choicesId("map-search"),
+            )}
             onChange={(e) => p.onQuery(e.target.value)}
           />
           <button
@@ -85,7 +88,7 @@ export function MapToolPanel(p: Props) {
         <NameChoiceList
           forId="map-search"
           choices={p.choices}
-          onPick={(label) => p.onPick(label)}
+          onPick={p.onPick}
         />
         <HelpLine
           className="hint map-hint"
