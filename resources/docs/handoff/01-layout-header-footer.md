@@ -89,3 +89,7 @@ Footer "Directory" column = hub + launch states from `lib/us/locations.ts` (list
 - From 768px: `display: flex; flex-wrap: wrap; justify-content: space-between`. Both lines need ~1000px, so one row only from ~1060px; narrower they wrap and stay left-aligned (same look as phones), never squeezed.
 - Back-to-top clearance: `--to-top-clear: 72px` (tokens.css: 16px offset + 44px button + 12px gap). The last line gets `padding-right: max(0, clear − page margin − gutter)`; the page margin uses `100cqw` (`.ftr` has `container-type: inline-size`), so 1920 gets 0, 1440 20px, 1280 / 1024 40px. Change it with the button size.
 - Tests: `footer.mjs` bottom bar block (390, 767, 768, 1024, 1280, 1440, 1920 · light + dark: one row ≥ 1280, stacked + left-aligned below, the USPS note ≥ 8px left of the shown back-to-top button, no sideways scroll); `popovers.mjs` credits text in the new order.
+
+## 2026-12-12 Schema-only listings (SR)
+- `SCHEMA_ONLY_PROFILES` in `lib/site.ts`: G2 reviews page + Crunchbase organization. `siteJsonLd()` puts them in the Organization `sameAs` after the 6 `SOCIAL_PROFILES` (8 in all); the footer still renders only `SOCIAL_PROFILES`.
+- Tests: unit (exact `sameAs` order; no listing in the footer list); `footer.mjs` (every page: 8 `sameAs`, footer links = the first 6).

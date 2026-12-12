@@ -7,7 +7,7 @@ import {
   siteJsonLd,
   webApplicationJsonLd,
 } from "@/lib/json-ld";
-import { SOCIAL_PROFILES } from "@/lib/site";
+import { SCHEMA_ONLY_PROFILES, SOCIAL_PROFILES } from "@/lib/site";
 
 describe("serializeJsonLd", () => {
   it("escapes < so data cannot close the script tag", () => {
@@ -29,7 +29,12 @@ describe("schema builders", () => {
       url: "https://areazips.com/",
       logo: "https://areazips.com/icon-512.png",
       email: "hello@areazips.com",
-      sameAs: SOCIAL_PROFILES.map((p) => p.url),
+      // The 6 footer profiles, then the listings (schema only).
+      sameAs: [
+        ...SOCIAL_PROFILES.map((p) => p.url),
+        "https://www.g2.com/products/areazips/reviews",
+        "https://www.crunchbase.com/organization/areazips",
+      ],
       // A reference only: the full Person node lives on /about/.
       founder: { "@id": "https://areazips.com/about/#founder" },
     });
@@ -43,6 +48,11 @@ describe("schema builders", () => {
       name: "Suleman Raza",
       sameAs: ["https://www.linkedin.com/in/sulemanraza/"],
     });
+  });
+
+  it("keeps the schema-only listings out of the footer profiles", () => {
+    const footer = SOCIAL_PROFILES.map((p) => p.url) as readonly string[];
+    expect(SCHEMA_ONLY_PROFILES.some((u) => footer.includes(u))).toBe(false);
   });
 
   it("lists 6 official profiles, each once, over https", () => {

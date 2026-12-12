@@ -1,6 +1,7 @@
 // Footer social icons + site-wide Organization schema (SR 2026-12-10).
 // Static: every built HTML page has one row of social links equal to the
-// Organization `sameAs` (field values are pinned by tests/unit/json-ld.test.ts),
+// first 6 Organization `sameAs` entries (the 2 listings after them are schema
+// only; field values are pinned by tests/unit/json-ld.test.ts),
 // exactly one Organization node, and the Person node only on /about/.
 // Browser: 360 / 390 / 1440 px, light + dark: 40px touch targets, one row,
 // lined up, no sideways scroll, green on hover and focus, focus ring.
@@ -12,6 +13,8 @@ import { BASE, browser, check, failCount, open, schemas } from "./helpers.mjs";
 
 const OUT = fileURLToPath(new URL("../../out/", import.meta.url));
 const PROFILE_COUNT = 6;
+/** Footer profiles + schema-only listings (G2, Crunchbase). */
+const SAME_AS_COUNT = 8;
 const ABOUT_PAGE = join("about", "index.html");
 
 // ---------- Static HTML of every page ----------
@@ -23,7 +26,7 @@ for (const file of files) {
   const html = readFileSync(join(OUT, file), "utf8");
   const nodes = schemas(html);
   const orgs = nodes.filter((o) => o["@type"] === "Organization");
-  if (orgs.length !== 1 || orgs[0].sameAs?.length !== PROFILE_COUNT)
+  if (orgs.length !== 1 || orgs[0].sameAs?.length !== SAME_AS_COUNT)
     bad.org.push(file);
   const persons = nodes.filter((o) => o["@type"] === "Person");
   if (persons.length !== (file === ABOUT_PAGE ? 1 : 0)) bad.person.push(file);
@@ -34,7 +37,7 @@ for (const file of files) {
   );
   const linksOk =
     rows.length === 1 &&
-    links.length === orgs[0]?.sameAs?.length &&
+    links.length === PROFILE_COUNT &&
     links.every(
       (a, i) =>
         a.includes(`href="${orgs[0].sameAs[i]}"`) &&
@@ -47,12 +50,12 @@ for (const file of files) {
 }
 check(`static pages found (${files.length})`, files.length > 20);
 check(
-  "every page: one Organization with 6 sameAs",
+  "every page: one Organization with 8 sameAs",
   bad.org.length === 0,
   bad.org.join(", "),
 );
 check(
-  "every page: footer links = Organization sameAs (label, title, new tab, rel=noopener me)",
+  "every page: footer links = first 6 sameAs, no listings (label, title, new tab, rel=noopener me)",
   bad.links.length === 0,
   bad.links.join(", "),
 );

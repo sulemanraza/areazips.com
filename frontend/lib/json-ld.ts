@@ -1,6 +1,7 @@
 import {
   CONTACT_EMAIL,
   FOUNDER,
+  SCHEMA_ONLY_PROFILES,
   SITE_ALT_NAME,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -47,7 +48,10 @@ export function siteJsonLd(): JsonLdObject[] {
       url: `${SITE_URL}/`,
       logo: absoluteUrl("/icon-512.png"),
       email: CONTACT_EMAIL,
-      sameAs: SOCIAL_PROFILES.map((profile) => profile.url),
+      sameAs: [
+        ...SOCIAL_PROFILES.map((profile) => profile.url),
+        ...SCHEMA_ONLY_PROFILES,
+      ],
       // Reference only: the full Person node is on /about/ (one node per id).
       founder: { "@id": FOUNDER_ID },
     },

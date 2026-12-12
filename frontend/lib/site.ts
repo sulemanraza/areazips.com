@@ -72,6 +72,14 @@ export const SOCIAL_PROFILES = [
   { id: "github", name: "GitHub", url: "https://github.com/areazips" },
 ] as const;
 export type SocialId = (typeof SOCIAL_PROFILES)[number]["id"];
+/**
+ * Listings about AreaZips on other sites (SR 2026-12-12): in the Organization
+ * `sameAs` only, not in the footer (they are not our own social profiles).
+ */
+export const SCHEMA_ONLY_PROFILES: readonly string[] = [
+  "https://www.g2.com/products/areazips/reviews",
+  "https://www.crunchbase.com/organization/areazips",
+];
 /** "Last updated" of the privacy policy and the terms (change it with the text). */
 export const LEGAL_UPDATED = "2026-12-08";
 /** Where the data controller is (privacy) and whose law applies (terms) – SR 2026-12-08. */
