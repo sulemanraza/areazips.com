@@ -74,6 +74,8 @@
      so left and right edges line up at every width. */
   --container: 1400px;
   --gutter: clamp(16px, 4vw, 32px);
+  /* Space the fixed back-to-top button takes from the right edge: 16px offset + 44px button + 12px gap. */
+  --to-top-clear: 72px;
   /* Comfortable line length for long text (leads, intros, FAQ answers). */
   --measure: 720px;
   --header-h: 68px;

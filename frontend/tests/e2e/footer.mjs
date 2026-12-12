@@ -165,5 +165,59 @@ for (const colorScheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+// ---------- Bottom bar: credits left, USPS note right (SR 2026-12-12) ----------
+/** Bottom bar lines + the back-to-top button, page scrolled to the end. */
+const measureLegal = (p) =>
+  p.evaluate(() => {
+    const [left, right] = [...document.querySelectorAll(".ftr-legal p")];
+    const text = (el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect();
+    };
+    const l = text(left);
+    const r = text(right);
+    const btn = document.querySelector(".to-top");
+    const b = btn.getBoundingClientRect();
+    return {
+      sameRow: Math.abs(l.top - r.top) < 2,
+      leftAligned: Math.abs(l.left - r.left) < 1,
+      // Gap between the USPS note's last glyph and the button (negative = under it).
+      clear: b.left - r.right,
+      shown: btn.hasAttribute("data-shown"),
+      scroll: document.documentElement.scrollWidth,
+    };
+  });
+
+for (const colorScheme of ["light", "dark"]) {
+  const { ctx, p } = await open({ colorScheme, reducedMotion: "reduce" });
+  await p.goto(BASE + "about/");
+  for (const width of [390, 767, 768, 1024, 1280, 1440, 1920]) {
+    await p.setViewportSize({ width, height: 900 });
+    await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await p.waitForSelector(".to-top[data-shown]");
+    const tag = `${colorScheme} ${width}px`;
+    const r = await measureLegal(p);
+    // Both lines need ~1000px: one row from ~1060px; narrower, they stack
+    // left-aligned like on phones (flex-wrap), never squeezed.
+    if (width >= 1280)
+      check(`${tag}: bottom bar in one row`, r.sameRow, JSON.stringify(r));
+    else
+      check(
+        `${tag}: bottom bar stacked, left-aligned`,
+        !r.sameRow && r.leftAligned,
+        JSON.stringify(r),
+      );
+    check(
+      `${tag}: USPS note never under the back-to-top button`,
+      r.shown && r.clear >= 8 && r.scroll <= width,
+      JSON.stringify(r),
+    );
+    if (colorScheme === "light" || width === 1440)
+      await p.screenshot({ path: `footer-legal-${colorScheme}-${width}.png` });
+  }
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(failCount() ? 1 : 0);

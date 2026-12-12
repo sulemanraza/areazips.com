@@ -75,16 +75,16 @@ export function Footer() {
             extra={GA_ENABLED ? <PrivacyLinks /> : null}
           />
         </div>
-        {/* Two short lines (SR 2026-12-07); full credits on /data-sources/. */}
+        {/* Two short lines (SR 2026-12-07): credits left, USPS note right
+            from 768px (SR 2026-12-12); full credits on /data-sources/. */}
         <div className="ftr-legal">
-          <p>{FOOTER_DISCLAIMER}</p>
           <p>
-            {FOOTER_DATA} ·{" "}
+            © {year} {SITE_NAME} · {FOOTER_DATA} ·{" "}
             <Link prefetch={false} href="/data-sources/">
               Data sources
-            </Link>{" "}
-            · © {year} {SITE_NAME}
+            </Link>
           </p>
+          <p>{FOOTER_DISCLAIMER}</p>
         </div>
       </div>
     </footer>

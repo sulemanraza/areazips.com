@@ -129,11 +129,11 @@ const scrolledTo = (p, px) =>
     check(
       `/${path}: footer = 2 short lines`,
       lines.length === 2 &&
-        lines[0] ===
-          "AreaZips is not affiliated with USPS. ZIP Code™ is a USPS trademark." &&
-        /^Data: US Census, HUD, GeoNames \(CC BY 4\.0\) · Data sources · © \d{4} AreaZips$/.test(
-          lines[1],
-        ),
+        /^© \d{4} AreaZips · Data: US Census, HUD, GeoNames \(CC BY 4\.0\) · Data sources$/.test(
+          lines[0],
+        ) &&
+        lines[1] ===
+          "AreaZips is not affiliated with USPS. ZIP Code™ is a USPS trademark.",
       lines.join(" | "),
     );
     const notes = await p.$$eval("[data-tool-note]", (n) =>

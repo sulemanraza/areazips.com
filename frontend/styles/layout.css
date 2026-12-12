@@ -171,6 +171,7 @@
 
   /* Footer */
   .ftr {
+    container-type: inline-size;
     margin-top: 80px;
     padding: 56px 0 36px;
     background: var(--surface-raised);
@@ -249,6 +250,27 @@
   }
   .ftr-legal p {
     margin: 0 0 6px;
+  }
+  /* The last line ends at the right edge, where the fixed back-to-top button
+     sits: pad it only by what the page margin does not already clear
+     (cqw = footer width, see .ftr container-type). */
+  .ftr-legal p:last-child {
+    padding-right: max(
+      0px,
+      var(--to-top-clear) - max(0px, (100cqw - var(--container)) / 2) -
+        var(--gutter)
+    );
+  }
+  @media (min-width: 768px) {
+    .ftr-legal {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 24px;
+    }
+    .ftr-legal p {
+      margin: 0;
+    }
   }
   @media (max-width: 820px) {
     .ftr-grid {
