@@ -5,6 +5,8 @@
 /** Absolute site URL, no trailing slash. */
 export const SITE_URL = "https://areazips.com";
 export const SITE_NAME = "AreaZips";
+/** Other name people use for the site (Organization `alternateName`, SR 2026-12-10). */
+export const SITE_ALT_NAME = "AreaZips.com";
 export const SITE_TAGLINE = "Explore ZIP Codes. Map Your Area.";
 export const SITE_DESCRIPTION =
   "Free US ZIP code maps and tools: radius search, ZIP code map, distance, county lookup, and state and city ZIP lists with Excel export.";
@@ -44,6 +46,32 @@ export const FOUNDER = {
   role: "Founder and developer",
   url: "https://www.linkedin.com/in/sulemanraza/",
 } as const;
+/**
+ * Official AreaZips profiles (all checked live, SR 2026-12-10). The footer icons
+ * and the Organization `sameAs` both read this list. Personal profiles
+ * (e.g. Product Hunt) do not belong here.
+ */
+export const SOCIAL_PROFILES = [
+  {
+    id: "linkedin",
+    name: "LinkedIn",
+    url: "https://www.linkedin.com/company/areazips/",
+  },
+  { id: "x", name: "X", url: "https://x.com/areazips" },
+  {
+    id: "facebook",
+    name: "Facebook",
+    url: "https://www.facebook.com/areazips",
+  },
+  { id: "youtube", name: "YouTube", url: "https://www.youtube.com/@areazips" },
+  {
+    id: "pinterest",
+    name: "Pinterest",
+    url: "https://www.pinterest.com/areazips/",
+  },
+  { id: "github", name: "GitHub", url: "https://github.com/areazips" },
+] as const;
+export type SocialId = (typeof SOCIAL_PROFILES)[number]["id"];
 /** "Last updated" of the privacy policy and the terms (change it with the text). */
 export const LEGAL_UPDATED = "2026-12-08";
 /** Where the data controller is (privacy) and whose law applies (terms) – SR 2026-12-08. */

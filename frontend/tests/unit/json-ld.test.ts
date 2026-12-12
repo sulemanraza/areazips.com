@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  aboutJsonLd,
   breadcrumbJsonLd,
   faqJsonLd,
   serializeJsonLd,
   siteJsonLd,
   webApplicationJsonLd,
 } from "@/lib/json-ld";
+import { SOCIAL_PROFILES } from "@/lib/site";
 
 describe("serializeJsonLd", () => {
   it("escapes < so data cannot close the script tag", () => {
@@ -16,11 +18,38 @@ describe("serializeJsonLd", () => {
 });
 
 describe("schema builders", () => {
-  it("makes WebSite + Organization", () => {
-    const [site, org] = siteJsonLd();
-    expect(site["@type"]).toBe("WebSite");
-    expect(org["@type"]).toBe("Organization");
-    expect(org.logo).toBe("https://areazips.com/icon-512.png");
+  it("makes WebSite + one Organization (stable id, profiles, founder by id)", () => {
+    const nodes = siteJsonLd();
+    expect(nodes.map((o) => o["@type"])).toEqual(["WebSite", "Organization"]);
+    const org = nodes[1];
+    expect(org).toMatchObject({
+      "@id": "https://areazips.com/#organization",
+      name: "AreaZips",
+      alternateName: "AreaZips.com",
+      url: "https://areazips.com/",
+      logo: "https://areazips.com/icon-512.png",
+      email: "hello@areazips.com",
+      sameAs: SOCIAL_PROFILES.map((p) => p.url),
+      // A reference only: the full Person node lives on /about/.
+      founder: { "@id": "https://areazips.com/about/#founder" },
+    });
+  });
+
+  it("keeps the founder Person on /about/ under the id the Organization uses", () => {
+    const [, person] = aboutJsonLd("/about/", "About");
+    expect(person).toMatchObject({
+      "@type": "Person",
+      "@id": "https://areazips.com/about/#founder",
+      name: "Suleman Raza",
+      sameAs: ["https://www.linkedin.com/in/sulemanraza/"],
+    });
+  });
+
+  it("lists 6 official profiles, each once, over https", () => {
+    const urls = SOCIAL_PROFILES.map((p) => p.url);
+    expect(urls).toHaveLength(6);
+    expect(new Set(urls).size).toBe(urls.length);
+    expect(urls.every((u) => u.startsWith("https://"))).toBe(true);
   });
 
   it("leaves crumbs without a path out (except the last) and renumbers", () => {

@@ -1,9 +1,11 @@
 import {
   CONTACT_EMAIL,
   FOUNDER,
+  SITE_ALT_NAME,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
+  SOCIAL_PROFILES,
 } from "./site";
 import { absoluteUrl } from "./seo";
 
@@ -41,9 +43,12 @@ export function siteJsonLd(): JsonLdObject[] {
       "@type": "Organization",
       "@id": ORG_ID,
       name: SITE_NAME,
+      alternateName: SITE_ALT_NAME,
       url: `${SITE_URL}/`,
       logo: absoluteUrl("/icon-512.png"),
       email: CONTACT_EMAIL,
+      sameAs: SOCIAL_PROFILES.map((profile) => profile.url),
+      // Reference only: the full Person node is on /about/ (one node per id).
       founder: { "@id": FOUNDER_ID },
     },
   ];

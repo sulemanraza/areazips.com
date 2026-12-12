@@ -194,22 +194,50 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .ftr ul {
+  /* Text link lists of the columns (LinkColumn in Footer.tsx). */
+  .ftr-links {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .ftr li {
+  .ftr-links li {
     margin: 8px 0;
   }
-  .ftr-grid a:not(.logo) {
+  .ftr-links a {
     color: var(--ink-muted);
     font-weight: 500;
     text-decoration: none;
   }
-  .ftr-grid a:not(.logo):hover {
+  .ftr-links a:hover {
     color: var(--brand);
     text-decoration: underline;
+  }
+  /* Social icons (SocialLinks.tsx): 20px glyph in a 40px touch target; the
+     row starts half the difference (-10px) left so the first glyph lines up
+     with the tagline. */
+  .ftr-social {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 12px 0 0 -10px;
+    padding: 0;
+    list-style: none;
+  }
+  .ftr-social a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: var(--ink-muted);
+  }
+  .ftr-social a:hover,
+  .ftr-social a:focus-visible {
+    color: var(--brand);
+  }
+  .ftr-social svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
   }
   .ftr-legal {
     margin-top: 40px;

@@ -13,6 +13,7 @@ import {
   type NavLink,
 } from "@/lib/site";
 import { Logo } from "./Logo";
+import { SocialLinks } from "./SocialLinks";
 
 function LinkColumn({
   title,
@@ -27,7 +28,7 @@ function LinkColumn({
   return (
     <div>
       <p className="ftr-label">{title}</p>
-      <ul>
+      <ul className="ftr-links">
         {links.map((link) => (
           <li key={link.href}>
             <Link prefetch={false} href={link.href}>
@@ -64,6 +65,7 @@ export function Footer() {
               {SITE_TAGLINE} Free ZIP code radius maps, city lists and Excel
               export.
             </p>
+            <SocialLinks />
           </div>
           <LinkColumn title="Tools" links={FOOTER_TOOLS} />
           <LinkColumn title="Directory" links={DIRECTORY_LINKS} />

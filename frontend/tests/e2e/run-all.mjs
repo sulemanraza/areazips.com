@@ -39,6 +39,7 @@ const SUITES = [
   "phones",
   "popovers",
   "textpages",
+  "footer",
   "consent",
   // Fixes from the live GUI audit (resources/docs/GUI-AUDIT.md).
   "gui-audit",

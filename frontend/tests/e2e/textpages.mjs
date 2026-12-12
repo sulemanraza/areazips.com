@@ -4,7 +4,7 @@
 // 200, mailto, credits rule, 404 links + search, 360 / 1440 light + dark
 // without sideways scroll, no console errors. Screenshots: text-*.png.
 import { readFileSync } from "node:fs";
-import { BASE, browser, check, failCount, open } from "./helpers.mjs";
+import { BASE, browser, check, failCount, open, schemas } from "./helpers.mjs";
 
 const SOURCES = JSON.parse(
   readFileSync(new URL("../../data/us/sources.json", import.meta.url), "utf8"),
@@ -13,11 +13,6 @@ const ORIGIN = "https://areazips.com";
 const TEXT_PAGES = ["data-sources", "about", "contact", "privacy", "terms"];
 const EMAIL = "hello@areazips.com";
 
-/** All JSON-LD objects of an HTML string (arrays flattened). */
-const schemas = (html) =>
-  [
-    ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g),
-  ].flatMap((m) => [JSON.parse(m[1])].flat());
 const types = (html) => schemas(html).map((o) => o["@type"]);
 const get = async (path) => {
   const r = await fetch(new URL(path, BASE));

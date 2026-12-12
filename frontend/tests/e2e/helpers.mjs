@@ -16,6 +16,12 @@ import { checkSameCamera as sameCamera, settled } from "./map-wait.mjs";
 /** Street map opens at the SVG map's camera (map-wait.mjs), counted here. */
 export const checkSameCamera = (p) => sameCamera(p, check);
 
+/** All JSON-LD objects of an HTML string (arrays flattened). */
+export const schemas = (html) =>
+  [
+    ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g),
+  ].flatMap((m) => [JSON.parse(m[1])].flat());
+
 export const browser = await chromium.launch();
 
 /** New page with error + request logs and clipboard access. */
